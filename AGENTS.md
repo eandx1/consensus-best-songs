@@ -8,6 +8,8 @@ For detailed roadmap and UI feature checklists, consult:
 - [`docs/PLAN.md`](docs/PLAN.md) — Architecture, data pipeline stages, ranking math, and v1.0 vs. v1.1 scope.
 - [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) — Complete UI/UX feature checklist (carried over and updated from the 2025 site).
 
+For the code and data for the previous incarnation from 2025, see ~/projects/consensus-best-songs-2025.
+
 ---
 
 ## Technical Design
