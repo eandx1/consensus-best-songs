@@ -1,0 +1,129 @@
+# UI & UX Feature Map: 2025 vs. 2026 (v1.0)
+
+Audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.md`) so no micro-features get lost during the 2026 build.
+
+---
+
+## 1. 2025 Site Feature Tree (Baseline)
+
+```text
+2025 Site (bestsongs2025.com)
+├── Header & Nav
+│   ├── Brand title ("Consensus Best Songs 2025")
+│   ├── "Tune" button -> switches to highlighted "Tuned" badge when customized
+│   └── Hamburger menu (☰) [click-outside & Esc to close]
+│       ├── Listen on YouTube (opens modal)
+│       ├── Download playlist (opens modal)
+│       ├── About (opens modal)
+│       └── Theme dropdown (Original, Light, Studio 808, Deep-Space CRT, Hyper-Neon)
+│
+├── Main Song List & Page Controls
+│   ├── Song Cards
+│   │   ├── Rank number (#N)
+│   │   ├── Lazy YouTube preview (<lite-youtube>, video_id -> music_id fallback, custom hover play button, disc fallback)
+│   │   ├── Title, Artist, Genres subtitle
+│   │   ├── Stats icon (ⓘ) -> opens Ranking Details modal
+│   │   ├── Clickable/keyboard-focusable Sources line ("Source#Rank · Unranked (Top N)") -> opens Reviews modal
+│   │   └── Dynamic Listen links (YouTube, YTM [both if present], Spotify, Apple, Bandcamp, Other)
+│   ├── Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
+│   ├── Empty-filter state (lists active filters + "Adjust Filters" CTA) & Load-error state ("Refresh Page")
+│   └── Floating "Back to Top" button (#fixed-btt, appears after scrolling > 800px)
+│
+├── Modals (6 native <dialog> overlays; unified scroll + footer "Back to top" & "Close")
+│   ├── 1. Tune Ranking ("Tune Ranking" -> "Tuned Ranking" when customized)
+│   │   ├── Decay Mode cards (Consensus vs Conviction + inline SVG <math-formula>)
+│   │   ├── K or P slider + live helper ("Rank #10 / #25 / #50 is worth X% of #1")
+│   │   ├── 7 Boost/Bonus sliders (Consensus, Provocation, Cluster, Cluster Threshold, Rank 1/2/3)
+│   │   ├── Source Weights (0.00–1.50, grouped by cluster fieldset + highlighted label when modified)
+│   │   ├── Shadow Ranks (1.0–100.0 for unranked lists, showing "(N songs)")
+│   │   ├── Song Filters ("Including X of Y songs", Min Source Count 1–10, Rank Cutoff 0="Any"..100)
+│   │   └── Footer: "Back to top" | "Reset" (resets params while keeping current Theme!) | "Close"
+│   ├── 2. Reviews Modal
+│   │   └── Source cards: Name, category label, #Rank / tooltipped shadow rank, quote blockquote, "Read Full Review" link
+│   ├── 3. Ranking Details (Stats) Modal
+│   │   ├── Summary table: Normalized Score, Raw Score, Base Score, List Count, 3 Boost % rows
+│   │   └── Source Contributions table (+X.XX sorted highest-first)
+│   ├── 4. Listen on YouTube Modal
+│   │   ├── Dynamic "tuned ranking" subtitle badge
+│   │   ├── Chips: Media preference (Music Videos / Audio Only) & Count (Top 10 / 25 / 50)
+│   │   └── Ready count + filter note + missing-ID warning list -> opens youtube.com/watch_videos
+│   ├── 5. Download Playlist (CSV) Modal
+│   │   ├── Dynamic "tuned ranking" subtitle badge & Count chips (Top 25 / 100 / 200 / 500 / All)
+│   │   ├── Missing-ISRC warning list + UTF-8 CSV download (title, artist, isrc, spotify, yt, ytm, apple, other)
+│   │   └── Post-download footer swap: Soundiiz & TuneMyMusic import buttons + "Download Again"
+│   └── 6. About Modal
+│       ├── Personal intro + dynamic <kbd> total song count + GitHub & LinkedIn links
+│       ├── Methodology summary
+│       └── Auto-generated Ranked & Unranked Sources tables (category tooltip, link, song count)
+│
+└── Under-the-Hood Polish
+    ├── Sparse URL query-string sync (history.replaceState; only non-default params written)
+    ├── Pre-paint theme init + immediate data.json fetch
+    ├── 250ms debounced slider re-ranking
+    ├── iOS Safari .using-keyboard focus-ring fix (only shows focus outlines after Tab key)
+    └── Hidden ?tskbd Ctrl/Cmd+T theme-cycler shortcut for testing
+```
+
+---
+
+## 2. 2026 Site Feature Tree (Modified for v1.0)
+
+Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enhanced · `[NEW]` added for 2026 · `[DROP]` removed · `[v1.1]` deferred
+
+```text
+2026 Site (/2026/ — Vanilla Modern CSS, Zero Build)
+├── Header, Filter Strip, & Nav
+│   ├── [UPGRADE] Stylized editorial title ("Consensus Best Songs 2026" — uncluttered by dropdowns so skins can style it freely)
+│   ├── [NEW]     View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view)
+│   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized (+ quick Share/Copy URL action)
+│   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
+│   │   ├── [KEEP] Listen on YouTube
+│   │   ├── [NEW?] Export to Spotify (if developer tier OAuth check passes)
+│   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
+│   │   ├── [KEEP] About
+│   │   ├── [UPGRADE] Skin selector (3–5 structurally distinct skins, not just color swaps)
+│   │   └── [v1.1] Year selector (lives here in the hamburger menu once 2025 is backfilled)
+│   └── [NEW]     Lightweight Filter Bar above list: Instant Search (artist/title) + active Genre/Source filter chips
+│
+├── Sticky / Minimized Live-Tuning Bar & Audio Bar
+│   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
+│   │             [Consensus ━━●━━ Conviction] + live "#10 = X% of #1" pill + [Reset] + [Expand Tune ⤢]
+│   └── [NEW?]    Optional In-Page Continuous Player Bar (pending YouTube status.embeddable rate check)
+│
+├── Main Song List & Page Controls
+│   ├── [UPGRADE] Song Cards (Expanded Mode) & Song Rows (Compact Mode, with live ▲/▼ rank-shift badges while tuning)
+│   │   ├── [KEEP] Rank number (#N), Title, Artist
+│   │   ├── [KEEP] Lazy <lite-youtube> preview (Expanded mode) / inline play trigger (Compact mode)
+│   │   ├── [UPGRADE] Clickable Genre pills & Publication pills (click to filter, or open Reviews)
+│   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
+│   │   └── [KEEP] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, Other)
+│   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
+│   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search") & Load-error state ("Refresh Page")
+│   └── [KEEP]    Floating "Back to Top" button (#fixed-btt after scrolling > 800px; shifts cleanly above mini-bar)
+│
+├── Modals (<dialog> overlays; keep unified scroll + footer "Back to top" & "Close")
+│   ├── 1. Tune Ranking ("Tune Ranking" -> "Tuned Ranking" + new "Minimize to Live Bar" button in header)
+│   │   ├── [SIMPLIFY] Single continuous Ranking Curve slider (t ∈ [0..100]) with clickable "Consensus" & "Conviction"
+│   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
+│   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
+│   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
+│   │   ├── [KEEP]     Shadow Ranks (1.0–100.0 for unranked lists, showing "(N songs)")
+│   │   ├── [SIMPLIFY] Song Filters:
+│   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
+│   │   │   └── [DROP] Rank Cutoff removed for v1.0 (revisit in v1.1 alongside Preset Chips & One-Song-Per-Artist vs Artist Acclaim)
+│   │   └── [KEEP]     Footer: "Back to top" | "Reset" (preserves active Skin!) | "Minimize" | "Close"
+│   ├── 2. Reviews Modal
+│   │   └── [UPGRADE]  Same clean quote cards, clean typographic shadow-rank pill ("UNRANKED · 13.0"), AND
+│   │                  "Read Full Review" now deep-links to the exact song #anchor / sub-page URL when available!
+│   ├── 3. Ranking Details (Stats) Modal
+│   │   └── [SIMPLIFY] Purely additive breakdown: Normalized Score (0–1), Total Score, List Count, and
+│   │                  Source Contributions table (weight × curve(rank) = +X.XX)
+│   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
+│   ├── 5. Download Playlist Modal -> [KEEP] (with "tuned" badge, Top 25..All, ISRC check, CSV + Soundiiz/TuneMyMusic)
+│   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
+│
+└── Under-the-Hood Polish
+    ├── [KEEP]    Sparse URL query-string sync (only non-default params) + per-year fetch ("/data/2026/data.json")
+    ├── [KEEP]    Pre-paint skin init, XSS/CSV escaping, iOS .using-keyboard focus fix, ?tskbd skin-cycler shortcut
+    └── [UPGRADE] Fast (<5ms) live re-ranking so the Minimized Live-Tune Bar updates smoothly as you drag
+```

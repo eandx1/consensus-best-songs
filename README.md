@@ -1,0 +1,52 @@
+# Consensus Best Songs
+
+Static web app and Python data pipeline for aggregating, normalizing, and interactively ranking year-end **"Best Songs of the Year"** critic lists across years (starting with **2026**, with a multi-year architecture ready for **2025** backfill and future editions).
+
+Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025).
+
+## Architecture Overview
+
+- **Zero-backend, zero-build static web app (`site/`)**:
+  - Plain semantic HTML, vanilla ES6+ JavaScript, and modern CSS (`@layer`, CSS Grid, native `<dialog>`, CSS custom properties for structurally distinct visual skins).
+  - Separate per-year payloads (`site/data/<year>/data.json` indexed by `site/data/years.json`) so client download and parse overhead stay constant as years are added.
+  - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s};\, t)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
+- **Reusable Python library & test suite (`python/`)**:
+  - Managed with `uv` (Python 3.13+).
+  - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
+  - Unit tests + Playwright browser & visual regression tests.
+- **Year-isolated inputs, parsers, and stage checkpoints (`years/<year>/`)**:
+  - Per-year BeautifulSoup parsers (`years/2026/parsers/`) tailored to that year's publication markup, extracting rank, artist, title, review text, embedded media links, and per-song review `#anchor` links.
+  - Resumable stage checkpoints (`01_parsed` -> `02_canonical` -> `03_media` -> `04_quotes`) alongside local API caches and CSV manual override tables.
+
+## Repository Layout
+
+```text
+consensus-best-songs/
+├── docs/
+│   ├── PLAN.md                   # 2026 & multi-year architecture, pipeline, and scope plan
+│   ├── FEATURE_MAP.md            # UI/UX feature checklist (2025 baseline -> 2026 v1.0)
+│   └── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
+├── site/                         # Static web root deployed by Vercel
+│   ├── styles/                   # Base CSS + per-skin stylesheets
+│   ├── fonts/                    # Self-hosted WOFF2 fonts
+│   └── data/
+│       ├── years.json            # Manifest of published years
+│       └── 2026/                 # Standalone 2026 data.json payload
+├── python/
+│   ├── pyproject.toml            # Python 3.13+, uv-managed
+│   ├── src/consensus_songs/      # Shared library modules
+│   └── tests/                    # Unit + Playwright E2E/visual tests
+└── years/
+    └── 2026/                     # 2026 config, BS4 parsers, overrides, notebooks, & analysis
+```
+
+## Design Docs
+
+- **[AGENTS.md](AGENTS.md)** — Technical invariants, data schemas, security rules, and test commands for contributors and coding agents.
+- **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
+- **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
+- **[2025 Ranking Engine Review](docs/RANKING_REVIEW_2025.md)** — Mathematical review of the 2025 ranking engine and boost interactions.
+
+## License
+
+[MIT](LICENSE)
