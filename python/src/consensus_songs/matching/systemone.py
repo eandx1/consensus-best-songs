@@ -328,6 +328,52 @@ class SystemOneClient:
         self.timeout = timeout
         self.max_retries = max_retries
 
+    def query_payload(
+        self,
+        payload: dict[str, Any],
+        *,
+        meta: dict[str, Any] | None = None,
+        offline_only: bool = False,
+    ) -> tuple[dict[str, Any], bool]:
+        """Execute or fetch from cache a raw `/v1/systemone` JSON payload, returning `(response, from_cache)`."""
+        cache_key = compute_payload_cache_key(payload)
+        cached = self.cache.get(cache_key)
+        if cached is not None:
+            return cached, True
+
+        if offline_only:
+            label = f"{(meta or {}).get('artist', '?')} — {(meta or {}).get('title', '?')}"
+            raise RuntimeError(f"SystemOne cache miss in offline mode for {label}")
+
+        headers = {"Content-Type": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = f"Bearer {self.api_key}"
+
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries):
+            try:
+                resp = requests.post(
+                    self.api_url,
+                    headers=headers,
+                    json=payload,
+                    timeout=self.timeout,
+                )
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt + 1 < self.max_retries:
+                    time.sleep(1.5 * (2**attempt))
+                    continue
+                resp.raise_for_status()
+                resp_json = resp.json()
+                self.cache.put(cache_key, resp_json, meta=meta)
+                return resp_json, False
+            except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+                last_err = exc
+                if attempt + 1 < self.max_retries:
+                    time.sleep(1.5 * (2**attempt))
+                    continue
+                raise
+        assert last_err is not None
+        raise last_err
+
     def evaluate_candidates(
         self,
         query: MatchQuery,
@@ -359,53 +405,17 @@ class SystemOneClient:
             review_text=review_text,
             model=self.model,
         )
-        cache_key = compute_payload_cache_key(payload)
-        cached = self.cache.get(cache_key)
-        if cached is not None:
-            return parse_systemone_response(cached, candidates, from_cache=True)
-
-        if offline_only:
-            raise RuntimeError(
-                f"SystemOne cache miss in offline mode for {query.artist} — {query.title}"
-            )
-
-        headers = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
-
-        last_err: Exception | None = None
-        for attempt in range(self.max_retries):
-            try:
-                resp = requests.post(
-                    self.api_url,
-                    headers=headers,
-                    json=payload,
-                    timeout=self.timeout,
-                )
-                if resp.status_code in (429, 500, 502, 503, 504) and attempt + 1 < self.max_retries:
-                    time.sleep(1.5 * (2**attempt))
-                    continue
-                resp.raise_for_status()
-                resp_json = resp.json()
-                self.cache.put(
-                    cache_key,
-                    resp_json,
-                    meta={
-                        "artist": query.artist,
-                        "title": query.title,
-                        "featuring": query.featuring,
-                        "candidate_count": len(candidates),
-                    },
-                )
-                return parse_systemone_response(resp_json, candidates, from_cache=False)
-            except requests.exceptions.Timeout as exc:
-                last_err = exc
-                if attempt + 1 < self.max_retries:
-                    time.sleep(1.5 * (2**attempt))
-                    continue
-                raise
-        assert last_err is not None
-        raise last_err
+        resp_json, from_cache = self.query_payload(
+            payload,
+            meta={
+                "artist": query.artist,
+                "title": query.title,
+                "featuring": query.featuring,
+                "candidate_count": len(candidates),
+            },
+            offline_only=offline_only,
+        )
+        return parse_systemone_response(resp_json, candidates, from_cache=from_cache)
 
     def evaluate_batch(
         self,
