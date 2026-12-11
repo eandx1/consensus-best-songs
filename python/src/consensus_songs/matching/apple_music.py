@@ -804,13 +804,18 @@ def hydrate_apple_music_for_songs(
         notes_parts: list[str] = []
 
         if jev_resp is not None:
+            dur_exact = bool(
+                ref_dur
+                and best_h_cand.duration_ms
+                and abs(best_h_cand.duration_ms - ref_dur) <= 3000
+            )
+            is_isrc_hit = bool(target_isrc and best_h_cand.isrc == target_isrc)
             jev_accepts = (
                 jev_cand is not None
                 and jev_choice_key != "none"
                 and jev_same >= 0.85
                 and jev_exact >= 0.50
             )
-            is_isrc_hit = bool(target_isrc and best_h_cand.isrc == target_isrc)
 
             if jev_accepts and jev_cand is not None:
                 # Upgrade Jev's choice to an explicit non-compilation sibling if equivalent recording
@@ -826,15 +831,15 @@ def hydrate_apple_music_for_songs(
                 ):
                     status = "accepted"
                     notes_parts.append(f"agree({chosen.source_tag},h={best_h_score:.3f},jev_same={jev_same:.2f})")
+                elif _are_equivalent_apple_candidates(chosen, best_h_cand):
+                    status = "accepted"
+                    notes_parts.append(f"agree_equiv({chosen.source_tag},h={best_h_score:.3f},jev_same={jev_same:.2f})")
                 elif best_h_score >= 0.96 and not best_h_warns:
-                    # Both high, examine whether Jev picked a clean sibling vs different song
                     status = "review"
                     notes_parts.append(
                         f"heuristic_jev_candidate_disagreement(h=cand_{best_h_idx}:{best_h_score:.3f},jev={jev_choice_key})"
                     )
                 else:
-                    # Jev rescued a match that RapidFuzz scored < 0.94 (e.g. billing/translation difference):
-                    # auto-accept if ISRC matches and Jev is very confident, else surface for quick review
                     if target_isrc and chosen.isrc == target_isrc and jev_same >= 0.90:
                         status = "accepted"
                         notes_parts.append(f"isrc_jev_accepted(h={best_h_score:.3f},jev_same={jev_same:.2f})")
@@ -846,8 +851,42 @@ def hydrate_apple_music_for_songs(
                         notes_parts.append(
                             f"jev_only_or_borderline(h={best_h_score:.3f},jev={jev_choice_key},same={jev_same:.2f},exact={jev_exact:.2f})"
                         )
+            elif (
+                is_isrc_hit
+                and best_h_score >= 0.98
+                and not best_h_warns
+                and dur_exact
+                and jev_same >= 0.95
+                and jev_exact >= 0.85
+            ):
+                # Exact ISRC + exact artist/title + exact duration + Jev noul heads >= 0.95/0.85
+                chosen = best_h_cand
+                status = "accepted"
+                notes_parts.append(
+                    f"isrc_exact_noul_accepted(h={best_h_score:.3f},same={jev_same:.2f},exact={jev_exact:.2f})"
+                )
+            elif (
+                best_h_score >= 0.98
+                and not best_h_warns
+                and dur_exact
+                and jev_same >= 0.65
+                and (
+                    (jev_cand is not None and _are_equivalent_apple_candidates(jev_cand, best_h_cand))
+                    or jev_same >= 0.75
+                )
+            ):
+                # Distributor/Dolby-Atmos split ISRC where artist, title, and duration (<= 3s) match identically
+                chosen = jev_cand if (jev_cand and _are_equivalent_apple_candidates(jev_cand, best_h_cand)) else best_h_cand
+                if prefer_explicit and not chosen.explicit:
+                    for _, _, alt_c, _, _ in scored:
+                        if alt_c.explicit and _are_equivalent_apple_candidates(chosen, alt_c):
+                            chosen = alt_c
+                            break
+                status = "accepted"
+                notes_parts.append(
+                    f"atmos_or_split_isrc_duration_verified(h={best_h_score:.3f},same={jev_same:.2f},exact={jev_exact:.2f})"
+                )
             else:
-                # Jev did not auto-accept
                 if is_isrc_hit and best_h_score >= 0.95 and not best_h_warns and jev_same >= 0.70:
                     chosen = best_h_cand
                     status = "review"
@@ -892,6 +931,18 @@ def hydrate_apple_music_for_songs(
                 scraped_check = "agree_exact_id"
             elif any(_are_equivalent_apple_candidates(sc, chosen) for sc in sc_cands):
                 scraped_check = "agree_equivalent_recording"
+            elif (
+                status == "accepted"
+                and target_isrc
+                and chosen.isrc == target_isrc
+                and best_h_score >= 0.95
+                and jev_same >= 0.90
+            ):
+                # Keep our ISRC + Jev verified match when a publication embedded a wrong/older song URL
+                scraped_check = f"disagree_kept_verified_isrc(chosen={chosen.track_id},scraped={sc_cands[0].track_id})"
+                notes_parts.append(
+                    f"ignored_mismatched_scraped_apple(scraped={sc_cands[0].artist_name} - {sc_cands[0].title})"
+                )
             else:
                 scraped_check = f"disagree(chosen={chosen.track_id},scraped={sc_cands[0].track_id})"
                 status = "review"

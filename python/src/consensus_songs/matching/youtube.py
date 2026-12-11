@@ -95,16 +95,22 @@ def _is_topic_channel(channel_name: str | None) -> bool:
 
 
 def _clean_video_title_for_matching(raw_title: str, artist: str) -> str:
-    """Strip standard YouTube `(Official Video)` suffixes and leading `Artist - ` prefixes for RapidFuzz."""
+    """Strip standard YouTube `(Official Video)` suffixes and leading `Artist - ` or `Artist "Title"` prefixes."""
     cleaned = _VIDEO_NOISE_SUFFIX_RE.sub("", raw_title).strip()
+    artist_primary = re.split(r",|&|\bfeat\.?\b", artist, maxsplit=1)[0].strip()
+    # Handle `Artist "Song Title"` or `Artist 'Song Title'` without a hyphen (e.g. `Bill Callahan "Lonely City"`)
+    m_quoted = re.match(r"^(.+?)\s+[“\"'‘](.+?)[”\"'’]$", cleaned)
+    if m_quoted and artist_primary:
+        left_cf = m_quoted.group(1).strip().casefold()
+        if artist_primary.casefold() in left_cf or left_cf in artist.casefold():
+            return m_quoted.group(2).strip()
     # Many YouTube videos format titles as `Artist - Song Title`
     if " - " in cleaned or " – " in cleaned or " — " in cleaned:
         parts = re.split(r"\s+[-–—]\s+", cleaned, maxsplit=1)
         if len(parts) == 2:
             left, right = parts[0].strip(), parts[1].strip()
-            artist_primary = re.split(r",|&|\bfeat\.?\b", artist, maxsplit=1)[0].strip().casefold()
             left_cf = left.casefold()
-            if artist_primary and (artist_primary in left_cf or left_cf in artist.casefold()):
+            if artist_primary and (artist_primary.casefold() in left_cf or left_cf in artist.casefold()):
                 cleaned = right
     return cleaned.strip() or raw_title.strip()
 
@@ -278,6 +284,8 @@ class ThreadSafeYTMusicFetcher:
 
     def get_video_details(self, video_id: str, *, check_oembed: bool = True) -> dict[str, Any]:
         """Fetch compact `get_song` playability/metadata + optional `oembed` verification for `video_id`."""
+        import requests
+
         last_exc: Exception | None = None
         raw: dict[str, Any] = {}
         for attempt in range(self.max_retries):
@@ -286,6 +294,12 @@ class ThreadSafeYTMusicFetcher:
                     time.sleep(self.request_pause_s)
                 raw = self._yt().get_song(video_id) or {}
                 break
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+                last_exc = exc
+                if attempt + 1 < self.max_retries:
+                    time.sleep(1.5 * (2**attempt))
+                    continue
+                raise
             except Exception as exc:
                 last_exc = exc
                 if attempt + 1 < self.max_retries:
@@ -1112,7 +1126,29 @@ def hydrate_youtube_for_songs(
                 notes_s: list[str] = []
 
                 if j_resp is not None:
-                    j_accepts = j_cand is not None and j_choice != "none" and j_same >= 0.85 and j_studio >= 0.55
+                    target_is_live = bool(_LIVE_RE.search(title))
+                    cand_dur_exact = bool(
+                        j_cand
+                        and ref_dur_s
+                        and j_cand.duration_seconds
+                        and abs(j_cand.duration_seconds - ref_dur_s) <= 3.0
+                    )
+                    j_accepts = (
+                        j_cand is not None
+                        and j_choice != "none"
+                        and j_same >= 0.85
+                        and (
+                            j_studio >= 0.50
+                            or (target_is_live and j_same >= 0.95)
+                            or (
+                                j_cand.video_type == "MUSIC_VIDEO_TYPE_ATV"
+                                and best_hs >= 0.98
+                                and not best_hw
+                                and cand_dur_exact
+                                and j_same >= 0.95
+                            )
+                        )
+                    )
                     if j_accepts and j_cand is not None:
                         chosen_s = j_cand
                         # Upgrade clean -> explicit studio sibling if identical title & duration
@@ -1261,40 +1297,52 @@ def hydrate_youtube_for_songs(
                 notes_v: list[str] = []
 
                 if jv_resp is not None:
+                    chosen_v_hscore = 0.0
+                    chosen_v_warns: tuple[str, ...] = ()
+                    if jv_cand is not None:
+                        for sc_val, _, c_item, _, c_warns in scored_v:
+                            if c_item.video_id == jv_cand.video_id:
+                                chosen_v_hscore = sc_val
+                                chosen_v_warns = c_warns
+                                break
+                    has_bad_mod = any(
+                        w in chosen_v_warns
+                        for w in ("unrequested_live", "unrequested_remix", "teaser", "unofficial_title_hint")
+                    )
+                    is_omv_type = bool(
+                        jv_cand
+                        and jv_cand.video_type
+                        in ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC")
+                    )
                     jv_accepts = (
                         jv_cand is not None
                         and jv_choice != "none"
                         and not jv_cand.is_topic_art_track
-                        and jv_same >= 0.85
-                        and jv_official >= 0.70
+                        and not has_bad_mod
+                        and (
+                            (is_omv_type and jv_official >= 0.65 and jv_same >= 0.60 and chosen_v_hscore >= 0.85)
+                            or (jv_official >= 0.70 and jv_same >= 0.70 and chosen_v_hscore >= 0.85)
+                            or (jv_official >= 0.85 and jv_same >= 0.85 and chosen_v_hscore >= 0.75)
+                        )
                     )
                     if jv_accepts and jv_cand is not None:
                         chosen_v = jv_cand
-                        # Check heuristic score of Jev's chosen candidate directly
-                        chosen_v_hscore = next((sc for sc, _, c, _, _ in scored_v if c.video_id == chosen_v.video_id), 0.0)
-                        if chosen_v_hscore >= 0.85 or (jv_same >= 0.94 and jv_official >= 0.85 and chosen_v_hscore >= 0.65):
-                            status_v = "accepted"
-                            notes_v.append(
-                                f"accepted(h={chosen_v_hscore:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
-                            )
-                        else:
-                            status_v = "review"
-                            notes_v.append(
-                                f"jev_accepted_low_heuristic(h={chosen_v_hscore:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
-                            )
+                        status_v = "accepted"
+                        notes_v.append(
+                            f"accepted(h={chosen_v_hscore:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
+                        )
                     else:
-                        # Neither accepted as official video, OR borderline between 0.50 and 0.85
-                        if jv_choice != "none" and jv_cand is not None and jv_same >= 0.75 and 0.45 <= jv_official < 0.70:
+                        if (
+                            jv_choice != "none"
+                            and jv_cand is not None
+                            and not has_bad_mod
+                            and jv_same >= 0.65
+                            and jv_official >= 0.45
+                        ):
                             chosen_v = jv_cand
                             status_v = "review"
                             notes_v.append(
-                                f"borderline_official_authority(h={best_vs:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
-                            )
-                        elif best_vs >= 0.96 and "non_artist_channel" not in best_vw and jv_same >= 0.60:
-                            chosen_v = best_vc
-                            status_v = "review"
-                            notes_v.append(
-                                f"heuristic_high_jev_declined(h={best_vs:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
+                                f"borderline_official_authority(h={chosen_v_hscore:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
                             )
                         else:
                             chosen_v = None
