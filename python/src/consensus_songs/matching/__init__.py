@@ -3,9 +3,12 @@
 from .spotify import (
     CanonicalResolution,
     SpotifyCache,
+    audit_canonical_dataframe,
     canonicalize_entries,
     create_clean_spotify_query,
     make_canonical_artist_from_spotify_item,
+    make_minimal_artist_key,
+    make_minimal_title_key,
     oxford_comma_join,
     resolutions_to_dataframe,
 )
@@ -33,9 +36,12 @@ __all__ = [
     "SystemOneDecision",
     "TrackCandidate",
     "VerificationResult",
+    "audit_canonical_dataframe",
     "canonicalize_entries",
     "create_clean_spotify_query",
     "make_canonical_artist_from_spotify_item",
+    "make_minimal_artist_key",
+    "make_minimal_title_key",
     "oxford_comma_join",
     "resolutions_to_dataframe",
 ]

@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from rapidfuzz import fuzz
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
 
@@ -1019,3 +1022,230 @@ def resolutions_to_dataframe(
     if not df.empty:
         df["rank"] = df["rank"].astype("Int64")
     return df
+
+
+_AUDIT_DANGER_WORDS = (
+    "remix",
+    "live",
+    "demo",
+    "acoustic",
+    "instrumental",
+    "pt.",
+    "part",
+    "reprise",
+    "edit",
+    "version",
+    "tiny desk",
+)
+
+
+def _strip_accents(text: str) -> str:
+    return "".join(
+        ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch)
+    )
+
+
+def make_minimal_artist_key(artist: str) -> str:
+    """High-recall primary artist key (accents/punctuation/articles/collaborators stripped)."""
+    s = _strip_accents(str(artist)).casefold()
+    s = re.split(r",|&|\band\b|\bx\b|\+|\bfeat\.?\b|\bft\.?\b|\bwith\b|/", s)[0]
+    s = re.sub(r"^the\s+", "", s.strip())
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def make_minimal_title_key(title: str) -> str:
+    """High-recall base title key (parentheticals, `- ...` suffixes, `feat.`, and punctuation stripped)."""
+    s = _strip_accents(str(title)).casefold()
+    s = re.sub(r"[\(\[].*?[\)\]]", "", s)
+    s = re.split(r"\s+-\s+|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\+", s)[0]
+    s = re.sub(r"^the\s+", "", s.strip())
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def _artist_tokens(artist: str) -> set[str]:
+    s = _strip_accents(str(artist)).casefold()
+    return {
+        tok
+        for tok in re.split(r"[^a-z0-9]+", s)
+        if len(tok) >= 2 and tok not in {"the", "and", "feat", "ft", "with", "featuring"}
+    }
+
+
+def audit_canonical_dataframe(
+    canon_df: pd.DataFrame,
+    manual_overrides_csv: Path | None = None,
+) -> dict[str, pd.DataFrame]:
+    """Run post-canonicalization deduplication and integrity checks on `02_canonical`:
+    - `high_recall_splits`: distinct `canonical_id` pairs sharing minimal `(artist, title)` keys or high fuzzy similarity
+    - `exact_canonical_collisions`: distinct `canonical_id`s sharing casefolded `(canonical_artist, canonical_title)`
+    - `missed_overrides`: non-override rows fuzzy-matching an entry in `manual_overrides.csv`
+    - `artist0_conflicts`: `spotify_artist0_id` shared across distinct lead artists or split across one lead artist
+    - `overmerge_candidates`: multi-citation `canonical_id`s with low title similarity or mismatched edition modifiers
+    """
+    if canon_df.empty:
+        empty = pd.DataFrame()
+        return {
+            "high_recall_splits": empty,
+            "exact_canonical_collisions": empty,
+            "missed_overrides": empty,
+            "artist0_conflicts": empty,
+            "overmerge_candidates": empty,
+        }
+
+    songs = canon_df.groupby("canonical_id", as_index=False).agg(
+        canonical_artist=("canonical_artist", "first"),
+        canonical_title=("canonical_title", "first"),
+        isrc=("isrc", "first"),
+        spotify_id=("spotify_id", "first"),
+        spotify_artist0_id=("spotify_artist0_id", "first"),
+        list_count=("source", "nunique"),
+        sources=("source", lambda s: ", ".join(dict.fromkeys(s))),
+    )
+    songs["min_artist"] = songs["canonical_artist"].map(make_minimal_artist_key)
+    songs["min_title"] = songs["canonical_title"].map(make_minimal_title_key)
+
+    # 1. High-recall minimal-ID & fuzzy split-entity detection
+    recs = songs.to_dict("records")
+    for r in recs:
+        r["_atok"] = _artist_tokens(r["canonical_artist"])
+
+    split_rows: list[dict[str, Any]] = []
+    for i in range(len(recs)):
+        for j in range(i + 1, len(recs)):
+            a, b = recs[i], recs[j]
+            same_min_id = bool(
+                a["min_artist"]
+                and a["min_title"]
+                and a["min_artist"] == b["min_artist"]
+                and a["min_title"] == b["min_title"]
+            )
+            same_a0 = bool(
+                pd.notna(a["spotify_artist0_id"])
+                and a["spotify_artist0_id"]
+                and a["spotify_artist0_id"] == b["spotify_artist0_id"]
+            )
+            art_overlap = bool(a["_atok"] & b["_atok"])
+            art_sim = fuzz.token_sort_ratio(
+                a["canonical_artist"].casefold(), b["canonical_artist"].casefold()
+            )
+            if not (same_min_id or same_a0 or art_overlap or art_sim > 85):
+                continue
+
+            min_title_sim = (
+                fuzz.ratio(a["min_title"], b["min_title"])
+                if (len(a["min_title"]) >= 3 and len(b["min_title"]) >= 3)
+                else 0.0
+            )
+            full_title_set_sim = fuzz.token_set_ratio(
+                a["canonical_title"].casefold(), b["canonical_title"].casefold()
+            )
+            if same_min_id or min_title_sim >= 85 or ((same_a0 or art_sim > 85) and full_title_set_sim > 82):
+                split_rows.append(
+                    {
+                        "match_type": "exact_minimal_id" if same_min_id else "fuzzy_split",
+                        "min_title_similarity": round(min_title_sim, 1),
+                        "title_token_set_similarity": round(full_title_set_sim, 1),
+                        "id_a": a["canonical_id"],
+                        "artist_a": a["canonical_artist"],
+                        "title_a": a["canonical_title"],
+                        "lists_a": a["sources"],
+                        "id_b": b["canonical_id"],
+                        "artist_b": b["canonical_artist"],
+                        "title_b": b["canonical_title"],
+                        "lists_b": b["sources"],
+                    }
+                )
+    high_recall_splits_df = pd.DataFrame(split_rows)
+
+    # 2. Exact casefolded canonical name collisions
+    cf_songs = songs.assign(
+        _cf_art=songs["canonical_artist"].str.casefold().str.strip(),
+        _cf_tit=songs["canonical_title"].str.casefold().str.strip(),
+    )
+    exact_collisions_df = cf_songs[
+        cf_songs.duplicated(subset=["_cf_art", "_cf_tit"], keep=False)
+    ].drop(columns=["_cf_art", "_cf_tit", "min_artist", "min_title"])
+
+    # 3. Missed manual overrides check
+    missed_rows: list[dict[str, Any]] = []
+    if manual_overrides_csv is not None and manual_overrides_csv.exists():
+        ov_df = pd.read_csv(manual_overrides_csv, keep_default_na=False)
+        ov_records = ov_df.to_dict("records")
+        non_ov = canon_df[~canon_df["is_manual_override"]]
+        for _, r in non_ov.iterrows():
+            sa = str(r["original_artist"]).casefold().strip()
+            st = str(r["original_title"]).casefold().strip()
+            for ov in ov_records:
+                oa = str(ov.get("original_artist", "")).casefold().strip()
+                ot = str(ov.get("original_title") or ov.get("original_name", "")).casefold().strip()
+                if not oa or not ot:
+                    continue
+                if (fuzz.ratio(sa, oa) > 85 or make_minimal_artist_key(sa) == make_minimal_artist_key(oa)) and (
+                    fuzz.ratio(st, ot) > 85 or make_minimal_title_key(st) == make_minimal_title_key(ot)
+                ):
+                    ov_cid = ov.get("isrc") or (
+                        f"SPOTIFY:{ov['spotify_id']}" if ov.get("spotify_id") else ""
+                    )
+                    if r["canonical_id"] != ov_cid:
+                        missed_rows.append(
+                            {
+                                "source": r["source"],
+                                "original_artist": r["original_artist"],
+                                "original_title": r["original_title"],
+                                "resolved_id": r["canonical_id"],
+                                "override_artist": ov.get("original_artist", ""),
+                                "override_title": ov.get("original_title") or ov.get("original_name", ""),
+                                "override_target": ov_cid or ov.get("other_url", ""),
+                            }
+                        )
+    missed_overrides_df = pd.DataFrame(missed_rows)
+
+    # 4. `spotify_artist0_id` lead-artist conflicts
+    sp_songs = songs[songs["spotify_artist0_id"].notna() & (songs["spotify_artist0_id"] != "")].copy()
+    if not sp_songs.empty:
+        sp_songs["lead_artist"] = sp_songs["canonical_artist"].map(
+            lambda x: re.split(r", | & | feat\. ", str(x))[0].strip()
+        )
+        id_conf = sp_songs.groupby("spotify_artist0_id")["lead_artist"].transform("nunique") > 1
+        name_conf = sp_songs.groupby("lead_artist")["spotify_artist0_id"].transform("nunique") > 1
+        artist0_conflicts_df = sp_songs[id_conf | name_conf][
+            ["canonical_id", "lead_artist", "spotify_artist0_id", "canonical_artist", "canonical_title"]
+        ].sort_values(["lead_artist", "spotify_artist0_id"])
+    else:
+        artist0_conflicts_df = pd.DataFrame()
+
+    # 5. Over-merge risk check
+    overmerge_rows: list[dict[str, Any]] = []
+    for cid, grp in canon_df.groupby("canonical_id"):
+        unique_titles = list(dict.fromkeys(grp["original_title"]))
+        unique_artists = list(dict.fromkeys(grp["original_artist"]))
+        if len(unique_titles) < 2 and len(unique_artists) < 2:
+            continue
+        reasons: list[str] = []
+        for t1, t2 in itertools.combinations(unique_titles, 2):
+            sim = fuzz.ratio(t1.casefold(), t2.casefold())
+            if sim < 80:
+                reasons.append(f"low_title_sim({sim:.0f}%: {t1!r} vs {t2!r})")
+            for word in _AUDIT_DANGER_WORDS:
+                if (word in t1.casefold()) != (word in t2.casefold()):
+                    reasons.append(f"modifier_mismatch({word!r}: {t1!r} vs {t2!r})")
+        if reasons:
+            overmerge_rows.append(
+                {
+                    "canonical_id": cid,
+                    "canonical_artist": grp["canonical_artist"].iloc[0],
+                    "canonical_title": grp["canonical_title"].iloc[0],
+                    "original_artist_variants": " | ".join(unique_artists),
+                    "original_title_variants": " | ".join(unique_titles),
+                    "reasons": "; ".join(dict.fromkeys(reasons)),
+                }
+            )
+    overmerge_df = pd.DataFrame(overmerge_rows)
+
+    return {
+        "high_recall_splits": high_recall_splits_df,
+        "exact_canonical_collisions": exact_collisions_df,
+        "missed_overrides": missed_overrides_df,
+        "artist0_conflicts": artist0_conflicts_df,
+        "overmerge_candidates": overmerge_df,
+    }

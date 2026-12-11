@@ -6,8 +6,11 @@ from pathlib import Path
 
 from consensus_songs.matching.spotify import (
     SpotifyCache,
+    audit_canonical_dataframe,
     canonicalize_entries,
     create_clean_spotify_query,
+    make_minimal_artist_key,
+    make_minimal_title_key,
     oxford_comma_join,
     resolutions_to_dataframe,
 )
@@ -203,3 +206,44 @@ def test_explicit_preferred_over_higher_popularity_clean_edit(tmp_path: Path) ->
     )
     assert resolutions[0].spotify_id == "0HGiBth3dhLw2NFF0M3AsS"
     assert resolutions[0].spotify_explicit is True
+
+
+def test_audit_canonical_dataframe_detects_high_recall_splits_and_conflicts() -> None:
+    import pandas as pd
+
+    assert make_minimal_artist_key("The Zara Larsson & PinkPantheress") == "zaralarsson"
+    assert make_minimal_title_key("Midnight Sun (Girls Trip) - Remix") == "midnightsun"
+
+    df = pd.DataFrame(
+        [
+            {
+                "canonical_id": "USSM12502221",
+                "canonical_artist": "Zara Larsson",
+                "canonical_title": "Midnight Sun",
+                "isrc": "USSM12502221",
+                "spotify_id": "sp1",
+                "spotify_artist0_id": "art_zara",
+                "source": "USA Today",
+                "original_artist": "Zara Larsson",
+                "original_title": "Midnight Sun",
+                "is_manual_override": False,
+            },
+            {
+                "canonical_id": "USSM12601129",
+                "canonical_artist": "Zara Larsson & PinkPantheress",
+                "canonical_title": "Midnight Sun - Girls Trip",
+                "isrc": "USSM12601129",
+                "spotify_id": "sp2",
+                "spotify_artist0_id": "art_zara",
+                "source": "Pitchfork",
+                "original_artist": "Zara Larsson / PinkPantheress",
+                "original_title": "Midnight Sun (Girls Trip)",
+                "is_manual_override": False,
+            },
+        ]
+    )
+    audits = audit_canonical_dataframe(df)
+    assert len(audits["high_recall_splits"]) == 1
+    assert audits["high_recall_splits"].iloc[0]["match_type"] == "exact_minimal_id"
+    assert audits["exact_canonical_collisions"].empty
+    assert audits["artist0_conflicts"].empty
