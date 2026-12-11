@@ -51,7 +51,7 @@ def test_genre_casing_and_display_selection() -> None:
     ) == [
         "Urbano Latino",
         "Singer-Songwriter",
-        "Hip-Hop",
+        "Hip Hop",
         "Rap",
         "IDM",
         "Experimental",
@@ -66,7 +66,7 @@ def test_genre_casing_and_display_selection() -> None:
     assert format_spotify_genres(["art pop", "idm", "IDM", "uk hip hop"]) == [
         "Art Pop",
         "IDM",
-        "UK Hip-Hop",
+        "UK Hip Hop",
     ]
     assert format_apple_music_genres(["Alternative", "Music", "Rock"]) == [
         "Alternative",
@@ -318,4 +318,4 @@ def test_apple_music_isrc_hydration_offline(tmp_path: Path) -> None:
     am = res["US6PQ2600138"]
     assert am.status == "accepted"
     assert am.apple_music_url == "https://geo.music.apple.com/us/album/brain-of-the-firm/1880763990?i=1880763999"
-    assert am.apple_music_genres == ["Prog Rock", "Art Rock", "Rock"]
+    assert am.apple_music_genres == ["Progressive Rock", "Art Rock", "Rock"]
