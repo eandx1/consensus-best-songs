@@ -54,14 +54,15 @@ _CANONICAL_GENRE_SYNONYMS: dict[str, str] = {
     "electronica": "Electronic",
     "rock y alternativo": "Latin Alternative",
     "prog-rock": "Progressive Rock",
-    "hip-hop": "Hip Hop",
+    "hip hop": "Hip-Hop",
+    "hip-hop": "Hip-Hop",
 }
 
-_HIP_HOP_RE = re.compile(r"\bHip-Hop\b", re.IGNORECASE)
+_HIP_HOP_RE = re.compile(r"\bHip[\s-]+Hop\b", re.IGNORECASE)
 
 
 def fix_genre_casing(genre: str) -> str:
-    """Title-case/normalize a genre string and restore standard music acronyms & Spotify spellings."""
+    """Title-case/normalize a genre string and restore standard music acronyms & canonical spellings."""
     cleaned = " ".join(genre.strip().split())
     if not cleaned:
         return ""
@@ -75,7 +76,7 @@ def fix_genre_casing(genre: str) -> str:
         titled = pattern.sub(replacement, titled)
     for pattern, replacement in _ACRONYM_FIXES:
         titled = pattern.sub(replacement, titled)
-    titled = _HIP_HOP_RE.sub("Hip Hop", titled)
+    titled = _HIP_HOP_RE.sub("Hip-Hop", titled)
     return _CANONICAL_GENRE_SYNONYMS.get(titled.casefold(), titled)
 
 
@@ -103,7 +104,7 @@ def _expand_genre_components(raw_genre: str, *, preserve_apple_case: bool = Fals
                 for idx, w in enumerate(words)
                 if idx == 0 or w.casefold() not in ("y", "en", "de", "and", "of")
             )
-            norm = fix_genre_casing(part) if has_unexpected_lower else _HIP_HOP_RE.sub("Hip Hop", part)
+            norm = fix_genre_casing(part) if has_unexpected_lower else _HIP_HOP_RE.sub("Hip-Hop", part)
             resolved.append(_CANONICAL_GENRE_SYNONYMS.get(norm.casefold(), norm))
         else:
             resolved.append(fix_genre_casing(part))

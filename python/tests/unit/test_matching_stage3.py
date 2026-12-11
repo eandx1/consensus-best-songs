@@ -51,7 +51,7 @@ def test_genre_casing_and_display_selection() -> None:
     ) == [
         "Urbano Latino",
         "Singer-Songwriter",
-        "Hip Hop",
+        "Hip-Hop",
         "Rap",
         "IDM",
         "Experimental",
@@ -66,7 +66,7 @@ def test_genre_casing_and_display_selection() -> None:
     assert format_spotify_genres(["art pop", "idm", "IDM", "uk hip hop"]) == [
         "Art Pop",
         "IDM",
-        "UK Hip Hop",
+        "UK Hip-Hop",
     ]
     assert format_apple_music_genres(["Alternative", "Music", "Rock"]) == [
         "Alternative",
