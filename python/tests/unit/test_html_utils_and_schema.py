@@ -1,0 +1,178 @@
+"""Unit tests for Pydantic schema models and markup/media normalization helpers."""
+
+from __future__ import annotations
+
+import pytest
+from bs4 import BeautifulSoup
+
+from consensus_songs.html_utils import (
+    build_review_url,
+    classify_media_url,
+    clean_artist_and_title,
+    extract_apple_music_url,
+    extract_bandcamp_url,
+    extract_media_from_nodes,
+    extract_soundcloud_url,
+    extract_spotify_track_id,
+    extract_youtube_video_id,
+    normalize_whitespace,
+    split_featuring,
+    strip_outer_quotes,
+)
+from consensus_songs.schema import (
+    AppConfig,
+    ClusterConfig,
+    DataJson,
+    ParsedEntry,
+    RankingConfig,
+    SourceConfig,
+)
+
+
+def test_normalize_whitespace_and_quotes() -> None:
+    assert normalize_whitespace("  Tinashe,\u00a0\n\t‘Melatonin’\u200b ") == "Tinashe, ‘Melatonin’"
+    assert strip_outer_quotes("“Melatonin”") == "Melatonin"
+    assert strip_outer_quotes("‘I Knew It, I Knew You’") == "I Knew It, I Knew You"
+    assert strip_outer_quotes("'Babydoll'") == "Babydoll"
+    assert strip_outer_quotes('"Music"') == "Music"
+    # Do not strip when matching straight quotes appear mid-string
+    assert strip_outer_quotes("'Body' and 'E85'") == "'Body' and 'E85'"
+
+
+def test_split_featuring_and_clean_artist_and_title() -> None:
+    # Do not treat `(With You)` as a featured-artist suffix
+    assert split_featuring("Something (With You)") == ("Something (With You)", None)
+
+    artist, title, feat = clean_artist_and_title(
+        "Thundercat", "“She Knows Too Much” (feat. Mac Miller)"
+    )
+    assert (artist, title, feat) == ("Thundercat", "She Knows Too Much", "Mac Miller")
+
+    artist2, title2, feat2 = clean_artist_and_title(
+        "Zach Bryan feat. Lana Del Rey", "‘Lies’"
+    )
+    assert (artist2, title2, feat2) == ("Zach Bryan", "Lies", "Lana Del Rey")
+
+    artist3, title3, feat3 = clean_artist_and_title(
+        "Fontaines D.C.", "“Where Is Gone? [ft. Rosalía]”"
+    )
+    assert (artist3, title3, feat3) == ("Fontaines D.C.", "Where Is Gone?", "Rosalía")
+
+
+def test_media_extractors() -> None:
+    assert (
+        extract_spotify_track_id("https://open.spotify.com/track/1QrbZhFYlViXd60g130vw1?si=abc")
+        == "1QrbZhFYlViXd60g130vw1"
+    )
+    assert (
+        extract_spotify_track_id(
+            "/embed?url=https%3A%2F%2Fopen.spotify.com%2Ftrack%2F5uz5v1hRZLjNGatcPtOWUv"
+        )
+        == "5uz5v1hRZLjNGatcPtOWUv"
+    )
+    # Must ignore playlists, albums, and podcast episodes
+    assert extract_spotify_track_id("https://open.spotify.com/embed/playlist/37i9dQZF1DWSYXDfndvXy2") is None
+    assert extract_spotify_track_id("https://open.spotify.com/episode/0CkVk98RZtm958CHO4LAka") is None
+
+    assert extract_youtube_video_id("https://www.youtube.com/watch?v=Xh0GyxWgKPs") == "Xh0GyxWgKPs"
+    assert extract_youtube_video_id("https://youtu.be/7BUI9S6PEiI?t=12") == "7BUI9S6PEiI"
+    assert (
+        extract_youtube_video_id("//www.youtube-nocookie.com/embed/R2-yomhYAj4?rel=0")
+        == "R2-yomhYAj4"
+    )
+    assert extract_youtube_video_id("https://www.youtube.com/c/elle") is None
+
+    assert (
+        extract_apple_music_url(
+            "https://embed.music.apple.com/us/album/melatonin/1805902839?i=1805902841&app=music"
+        )
+        == "https://music.apple.com/us/album/melatonin/1805902839?i=1805902841"
+    )
+    # Album-only link without `?i=` or `/song/` is ignored
+    assert extract_apple_music_url("https://music.apple.com/us/album/popstar/1805902839") is None
+
+    assert (
+        extract_bandcamp_url("https://paperclipminimiser.bandcamp.com/track/ii-b1?from=embed")
+        == "https://paperclipminimiser.bandcamp.com/track/ii-b1"
+    )
+    assert extract_bandcamp_url("https://paperclipminimiser.bandcamp.com/album/lp") is None
+
+    assert (
+        extract_soundcloud_url(
+            "https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/bmgmusix/stophatin&color=ff5500"
+        )
+        == "https://soundcloud.com/bmgmusix/stophatin"
+    )
+    assert extract_soundcloud_url("https://soundcloud.com/thefader") is None
+    assert classify_media_url("https://youtu.be/Xh0GyxWgKPs") == ("youtube", "Xh0GyxWgKPs")
+
+
+def test_extract_media_from_nodes_and_review_url() -> None:
+    soup = BeautifulSoup(
+        '<div id="song-10">'
+        '<iframe data-src="https://youtube.com/embed/Xh0GyxWgKPs?version=3"></iframe>'
+        '<a href="https://paperclipminimiser.bandcamp.com/track/ii-b1">Listen</a>'
+        "</div>",
+        "lxml",
+    )
+    div = soup.find("div")
+    assert div is not None
+    media = extract_media_from_nodes([div])
+    assert media == {
+        "youtube": "Xh0GyxWgKPs",
+        "bandcamp": "https://paperclipminimiser.bandcamp.com/track/ii-b1",
+    }
+    assert (
+        build_review_url("https://ra.co/features/4533", "eoy-26_rank-10")
+        == "https://ra.co/features/4533#eoy-26_rank-10"
+    )
+    assert build_review_url("https://ra.co/features/4533#old", None) == "https://ra.co/features/4533"
+
+
+def test_parsed_entry_and_data_json_validation() -> None:
+    entry = ParsedEntry(
+        source="Pitchfork",
+        rank=1,
+        artist=" Tinashe ",
+        title=" Melatonin ",
+        scraped_media={"youtube": "Xh0GyxWgKPs"},
+    )
+    assert entry.artist == "Tinashe"
+    assert entry.title == "Melatonin"
+
+    with pytest.raises(ValueError):
+        ParsedEntry(source="Pitchfork", rank=0, artist="A", title="B")
+
+    with pytest.raises(ValueError):
+        ParsedEntry(source="Pitchfork", artist="A", title="B", scraped_media={"tiktok": "123"})
+
+    # Unranked SourceConfig requires shadow_rank
+    with pytest.raises(ValueError):
+        SourceConfig(
+            url="https://example.com",
+            weight=0.5,
+            cluster="Mainstream",
+            type="unranked",
+            song_count=10,
+        )
+
+    payload = DataJson(
+        year=2026,
+        config=AppConfig(
+            ranking=RankingConfig(),
+            clusters={"Mainstream": ClusterConfig(name="Mainstream", descriptor="Desc")},
+            sources={
+                "AP": SourceConfig(
+                    url="https://apnews.com",
+                    weight=0.6,
+                    cluster="Mainstream",
+                    type="unranked",
+                    song_count=10,
+                    full_name="Associated Press",
+                    shadow_rank=5.5,
+                )
+            },
+        ),
+        songs=[],
+    )
+    assert payload.year == 2026

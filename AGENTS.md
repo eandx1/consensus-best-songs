@@ -85,7 +85,7 @@ consensus-best-songs/
      $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, t)$$
    - **No global boost multipliers** (Podium `#1/#2/#3`, Provocation, Cluster, and Consensus boosts were intentionally retired for 2026).
    - A single continuous `curve_position` parameter $t \in [0, 100]$ interpolates smoothly from broad consensus (flat top shoulder) through the **Consensus** (`t = 30`, matching 2025 `K = 20`) and **Conviction** (`t = 75`, matching 2025 `P = 0.55`) benchmarks up to steep `#1` passion (`t = 100`), normalized so $W(1;\, t) = 1.0$.
-   - Unranked lists use a configurable midpoint **Shadow Rank** $\bar{r} = (1 + N) / 2$.
+   - Unranked lists use a configurable midpoint **Shadow Rank** $\bar{r} = (1 + N) / 2$. Hybrid ranked lists that bundle additional unnumbered picks into a single artist slot (e.g. *The Guardian* 2026, default `15.5`) may also define a source-level `shadow_rank` applied only to citations with `uses_shadow_rank: true` (and must receive a Shadow Rank slider + URL sync whenever `shadow_rank` is defined).
    - Setting a source's `weight` to `0` must completely zero out its score contribution and exclude songs whose remaining active contributions are all zero.
    - Do **not** cap scraped list lengths (e.g., 200-song lists stay intact).
 2. **Strict 1:1 Python <-> JavaScript Parity**:
@@ -118,7 +118,7 @@ root (object)
 │           ├── type (string: "ranked" | "unranked")
 │           ├── song_count (integer)
 │           ├── full_name (string, optional)
-│           └── shadow_rank (float, optional: required when type == "unranked")
+│           └── shadow_rank (float, optional: required when type == "unranked"; also allowed on hybrid "ranked" sources with unnumbered bundled citations)
 └── songs (array of song objects)
     └── [song] (object)
         ├── id (string: ISRC when available, else deterministic fallback ID)

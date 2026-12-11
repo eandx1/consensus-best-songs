@@ -94,7 +94,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   ├── [UPGRADE] Song Cards (Expanded Mode) & Song Rows (Compact Mode, with live ▲/▼ rank-shift badges while tuning)
 │   │   ├── [KEEP] Rank number (#N), Title, Artist
 │   │   ├── [KEEP] Lazy <lite-youtube> preview (Expanded mode) / inline play trigger (Compact mode)
-│   │   ├── [UPGRADE] Clickable Genre pills & Publication pills (click to filter, or open Reviews)
+│   │   ├── [UPGRADE] Clickable Genre pills & Publication pills (click to filter, or open Reviews; check per-citation `citation.uses_shadow_rank` rather than `source.shadow_rank !== undefined` so hybrid sources render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [KEEP] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, Other)
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
@@ -107,7 +107,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
 │   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
 │   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
-│   │   ├── [KEEP]     Shadow Ranks (1.0–100.0 for unranked lists, showing "(N songs)")
+│   │   ├── [UPGRADE]  Shadow Ranks (1.0–100.0 for EVERY source with `shadow_rank` defined in `config.sources`—including hybrid `type: "ranked"` sources like The Guardian that carry a `shadow_rank` for bundled unnumbered picks, not just `type: "unranked"`)
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
 │   │   │   └── [DROP] Rank Cutoff removed for v1.0 (revisit in v1.1 alongside Preset Chips & One-Song-Per-Artist vs Artist Acclaim)
@@ -127,3 +127,13 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
     ├── [KEEP]    Pre-paint skin init, XSS/CSV escaping, iOS .using-keyboard focus fix, ?tskbd skin-cycler shortcut
     └── [UPGRADE] Fast (<5ms) live re-ranking so the Minimized Live-Tune Bar updates smoothly as you drag
 ```
+
+---
+
+## 3. Implementation Reminders & 2026 Editorial Edge Cases
+
+- **Hybrid Ranked + Shadow-Rank Sources (*The Guardian* 2026)**:
+  - In 2026, *The Guardian* ranked 20 artist slots (`#1..#20`) and bundled 7 additional Top-20 tracks by repeat artists into the lead track's slot (`Lead Song / Runner-Up 1 / Runner-Up 2`).
+  - The 20 first-listed tracks keep `rank: 1..20`; the 7 bundled tracks use `uses_shadow_rank: true` backed by `"shadow_rank": 15.5` (midpoint of slots `11..20`) on `config.sources["Guardian"]` (`type: "ranked"`).
+  - **UI & URL Sync Check**: Generate Shadow Rank sliders in the Tune modal and sync URL query params whenever `typeof srcCfg.shadow_rank === "number"` (do **not** gate on `srcCfg.type === "unranked"` as 2025's `script.js` did), and check `Boolean(citation.uses_shadow_rank)` per citation when formatting rank badges.
+  - **Documentation Check**: Explain this hybrid multi-song handling clearly in both [`README.md`](../README.md) and the in-app **About** modal methodology section when finalizing the 2026 release write-up.

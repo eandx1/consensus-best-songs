@@ -146,8 +146,9 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
      - **High $t$ (`100` — Extreme `#1` Passion)**: Steep power decay (`K -> 0, P = 1.0`; Rank `#2` = `50%`, Rank `#10` = `10%` of `#1`).
    - Clicking the **`Consensus`** or **`Conviction`** snap pills above the slider jumps to those familiar benchmarks, while a live plain-English readout updates as you drag: *"Rank #2 is worth **95%** of #1 · Rank #10 is worth **70%** of #1."*
 
-4. **Keep Midpoint Shadow Ranks (`(1 + N) / 2`) for Unranked Lists:**
-   - Unranked Top-10 (`5.5`) naturally scores higher than unranked Top-60 (`31.0`), and moving the Curve slider toward Conviction automatically discounts unranked lists relative to `#1` picks (via Jensen's inequality) because an unranked list declined to crown a `#1` song.
+4. **Keep Midpoint Shadow Ranks (`(1 + N) / 2`) for Unranked Lists (+ Hybrid Bundled Slots):**
+   - Unranked Top-10 (`5.5`) naturally scores higher than unranked Top-60 (`30.5`), and moving the Curve slider toward Conviction automatically discounts unranked lists relative to `#1` picks (via Jensen's inequality) because an unranked list declined to crown a `#1` song.
+   - **Hybrid multi-song slots (*The Guardian* 2026)**: When *The Guardian* had multiple tracks by the same artist reach its Top 20, editors bundled them under the highest-voted track's slot (`Lead / Runner-Up`). We assign the published integer rank `1..20` to the lead track and `uses_shadow_rank: true` to the 7 bundled tracks using a back-half Top-20 `shadow_rank` (`15.5`) on *The Guardian* (exposed with its own Shadow Rank slider in the Tune modal and documented in `README.md` and the About modal).
 
 5. **Data-Driven Publication Grouping & Source Weights:**
    - Run hierarchical clustering on the 2026 Song + Artist Overlap Matrix (`consensus_songs/analysis/overlap.py`) to group sources into empirical categories (used as clean visual headers & optional category-level weight multipliers in the Source Weights drawer, without a separate Cluster Boost formula) and sanity-check default weights (e.g., multi-critic splits or 200-song lists).

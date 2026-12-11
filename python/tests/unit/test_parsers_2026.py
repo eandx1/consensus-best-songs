@@ -1,0 +1,236 @@
+"""Unit and local-scrape verification tests for 2026 BeautifulSoup parsers."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+YEAR_2026_DIR = REPO_ROOT / "years" / "2026"
+SCRAPES_2026_DIR = YEAR_2026_DIR / "scrapes"
+
+if str(YEAR_2026_DIR) not in sys.path:
+    sys.path.insert(0, str(YEAR_2026_DIR))
+
+import parsers
+import sources
+
+
+def test_sources_and_parser_registry_invariants() -> None:
+    """Every active 2026 source must be registered in PARSERS and consistent across tables."""
+    src_keys = set(sources.SOURCES.keys())
+    ws_sources = {w["source"] for w in sources.WEBSITES}
+    pref_keys = set(sources.SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST)
+
+    assert set(parsers.PARSERS.keys()) == src_keys
+    assert src_keys == ws_sources
+    assert src_keys == pref_keys
+    assert len(sources.SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST) == len(pref_keys)
+
+    suffixes = [cfg["suffix"] for cfg in sources.SOURCES.values()]
+    assert len(suffixes) == len(set(suffixes))
+
+    for name, sr in sources.SHADOW_RANKS.items():
+        assert name in sources.SOURCES
+        if name in sources.UNRANKED_SOURCES:
+            assert sources.SOURCES[name]["type"] == "unranked"
+            assert sr == (1 + int(sources.SOURCES[name]["expected_count"])) / 2.0
+        else:
+            # Hybrid ranked list with bundled unnumbered picks (The Guardian)
+            assert sources.SOURCES[name]["type"] == "ranked"
+            assert sr > 0.0
+
+
+def test_ew_excludes_three_worst_songs_section() -> None:
+    html = """
+    <div class="structured-content">
+      <h2 id="best">The 10 best songs of 2026</h2>
+      <h3 id="mntl-sc-block_14-0">2. “Melatonin” by Tinashe</h3>
+      <p>A club-quake comeback single.</p>
+      <h3 id="mntl-sc-block_18-0">1. “The Cure” by Olivia Rodrigo</h3>
+      <p>Cathartic rock crescendo.</p>
+      <h2 id="worst">The 3 worst songs of 2026</h2>
+      <h3 id="mntl-sc-block_90-0">3. “Awful Track” by Bad Artist</h3>
+      <p>Should never be parsed.</p>
+    </div>
+    """
+    entries = parsers.PARSERS["Entertainment Weekly"]([("https://ew.com/best-2026", html)])
+    assert len(entries) == 2
+    assert [(e.rank, e.artist, e.title) for e in entries] == [
+        (1, "Olivia Rodrigo", "The Cure"),
+        (2, "Tinashe", "Melatonin"),
+    ]
+    assert entries[0].review_url == "https://ew.com/best-2026#mntl-sc-block_18-0"
+    assert all("Should never be parsed" not in (e.review_text or "") for e in entries)
+
+
+def test_vulture_excludes_honorable_mentions_and_extracts_origsrc() -> None:
+    html = """
+    <div id="vulture-zephr-anchor">
+      <h2>2. Thundercat, “She Knows Too Much” (feat. Mac Miller)</h2>
+      <aside class="video-component" data-origsrc="https://www.youtube.com/watch?v=3APvI_L6yJI"></aside>
+      <p class="clay-paragraph">Unreal musical match.</p>
+      <h2>1. Kelela, “Idea 1”</h2>
+      <p class="clay-paragraph">Sublime opener.</p>
+      <h2>Other Musical Highlights From This Year</h2>
+      <h2>. Olivia Rodrigo, “Purple”</h2>
+      <p class="clay-paragraph">Honorable mention blurb.</p>
+    </div>
+    """
+    entries = parsers.PARSERS["Vulture"]([("https://www.vulture.com/best.html", html)])
+    assert len(entries) == 2
+    assert entries[0].rank == 1 and entries[0].artist == "Kelela"
+    assert entries[1].rank == 2
+    assert entries[1].featuring == "Mac Miller"
+    assert entries[1].scraped_media == {"youtube": "3APvI_L6yJI"}
+
+
+def test_guardian_splits_multi_song_slots_and_preserves_anchor() -> None:
+    html = """
+    <div class="list-item" id="list-item-0">
+      <p class="list-item__number-paragraph">2</p>
+      <h2 id="tinashe-melatonin">Tinashe – Melatonin</h2>
+      <p>Club anthem.</p>
+    </div>
+    <div class="list-item" id="list-item-1">
+      <p class="list-item__number-paragraph">1</p>
+      <h2 id="olivia-rodrigo-trio">Olivia Rodrigo – Expectations (ft Chappell Roan) / The Cure</h2>
+      <p>Double triumph.</p>
+    </div>
+    """
+    entries = parsers.PARSERS["The Guardian"]([("https://theguardian.com/best", html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (1, "Olivia Rodrigo", "Expectations", "Chappell Roan"),
+        (2, "Tinashe", "Melatonin", None),
+        (None, "Olivia Rodrigo", "The Cure", None),
+    ]
+    assert entries[0].review_url == "https://theguardian.com/best#olivia-rodrigo-trio"
+    df = parsers.entries_to_dataframe(entries, shadow_ranks=sources.SHADOW_RANKS)
+    assert list(df["effective_rank"]) == [1.0, 2.0, 15.5]
+    assert list(df["uses_shadow_rank"]) == [False, False, True]
+
+
+def test_usa_today_splits_dual_song_headings() -> None:
+    html = """
+    <div class="gnt_ar_b">
+      <h2 class="gnt_ar_b_mt">'Babydoll' by Dominic Fike</h2>
+      <p class="gnt_ar_b_p">Breezy guitar hook.</p>
+      <h2 class="gnt_ar_b_mt">'Body' and 'E85' by Don Toliver</h2>
+      <p class="gnt_ar_b_p">Two inescapable hits.</p>
+    </div>
+    """
+    entries = parsers.PARSERS["USA Today"]([("https://usatoday.com/hits", html)])
+    assert len(entries) == 3
+    assert [(e.rank, e.artist, e.title) for e in entries] == [
+        (None, "Dominic Fike", "Babydoll"),
+        (None, "Don Toliver", "Body"),
+        (None, "Don Toliver", "E85"),
+    ]
+
+
+def test_dazed_flattens_interleaved_embed_content_divs() -> None:
+    html = """
+    <div class="article-body wrapper">
+      <div class="embed-content"><h1>2. FONTAINES D.C., “WHERE IS GONE? FEAT. ROSALÍA”</h1></div>
+      <div class="social-embed-consent"><a href="https://www.youtube.com/watch?v=Xh0GyxWgKPs">Watch</a></div>
+      <div class="embed-content">
+        <p>First song review blurb.</p>
+        <h1>1. TINASHE, “MELATONIN”</h1>
+      </div>
+      <div class="social-embed-consent"><a href="https://www.youtube.com/watch?v=7BUI9S6PEiI">Watch</a></div>
+      <div class="embed-content"><p>Top track review blurb.</p></div>
+    </div>
+    """
+    entries = parsers.PARSERS["Dazed"]([("https://dazeddigital.com/best", html)])
+    assert len(entries) == 2
+    assert entries[0].rank == 1
+    assert entries[0].review_text == "Top track review blurb."
+    assert entries[0].scraped_media == {"youtube": "7BUI9S6PEiI"}
+    assert entries[1].rank == 2
+    assert entries[1].title == "WHERE IS GONE?"
+    assert entries[1].featuring == "ROSALÍA"
+    assert entries[1].review_text == "First song review blurb."
+    assert entries[1].scraped_media == {"youtube": "Xh0GyxWgKPs"}
+
+
+def test_gorilla_vs_bear_ignores_albums_post_and_strips_editors_note() -> None:
+    html = """
+    <article id="post-1" data-location="/gorilla-vs-bears-songs-of-2026/">
+      <p>
+        40 <strong>LANCER</strong> | <a href="https://www.youtube.com/watch?v=WbrYNy4tNrE">Nobody</a><br/>
+        01 <strong>BURIAL</strong> | <a href="https://burial.bandcamp.com/track/shy-occult">Shy Occult</a> ( editor's note : too soon? )
+      </p>
+    </article>
+    <article id="post-2" data-location="/gorilla-vs-bears-albums-of-2026/">
+      <p>01 <strong>STAR MOLES</strong> | Highway to Hell</p>
+    </article>
+    """
+    entries = parsers.PARSERS["Gorilla vs. Bear"]([("https://gorillavsbear.net/songs", html)])
+    assert len(entries) == 2
+    assert entries[0].title == "Shy Occult"
+    assert entries[0].scraped_media == {"bandcamp": "https://burial.bandcamp.com/track/shy-occult"}
+
+
+def test_stereogum_strips_record_label_parenthetical() -> None:
+    html = """
+    <section class="FlexListItem_wrapper__7p2Eh">
+      <div class="FlexListItem_inner___hN4Z">1</div>
+      <div class="FlexListItem_content__1iLkr">
+        <div class="MediaCard_wrapper__0wRPO">
+          <h2>Kurt Vile - "Chance To Bleed" (overnite kv/Verve)</h2>
+          <ul class="MediaCardItems_wrapper___Md7B">
+            <li><a href="https://open.spotify.com/track/1QrbZhFYlViXd60g130vw1">Spotify</a></li>
+          </ul>
+        </div>
+        <p>Laid-back groove.</p>
+      </div>
+    </section>
+    """
+    entries = parsers.PARSERS["Stereogum"]([("https://stereogum.com/best", html)])
+    assert len(entries) == 1
+    assert entries[0].artist == "Kurt Vile"
+    assert entries[0].title == "Chance To Bleed"
+    assert entries[0].scraped_media == {"spotify": "1QrbZhFYlViXd60g130vw1"}
+
+    df = parsers.entries_to_dataframe(entries, shadow_ranks=sources.SHADOW_RANKS)
+    assert list(df["spotify_id"]) == ["1QrbZhFYlViXd60g130vw1"]
+    assert list(df["effective_rank"]) == [1.0]
+    assert list(df["uses_shadow_rank"]) == [False]
+
+
+@pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
+def test_real_2026_scrapes_when_present(source_name: str) -> None:
+    """Validate all 27 parsers against local saved HTML scrapes when available."""
+    source_pages = [ws for ws in sources.WEBSITES if ws["source"] == source_name]
+    if not all((SCRAPES_2026_DIR / ws["filename"]).exists() for ws in source_pages):
+        pytest.skip(f"Local gitignored scrape not present for {source_name}")
+
+    cfg = sources.SOURCES[source_name]
+    expected_count = int(cfg["expected_count"])
+    entries = parsers.parse_source(source_name, sources.WEBSITES, scrapes_dir=SCRAPES_2026_DIR)
+
+    assert entries, f"No entries parsed for {source_name}"
+    assert all(e.source == source_name for e in entries)
+
+    if cfg["type"] == "unranked":
+        assert len(entries) == expected_count
+        assert all(e.rank is None for e in entries)
+    elif source_name == "The Guardian":
+        ranked_only = [e.rank for e in entries if e.rank is not None]
+        bundled_only = [e for e in entries if e.rank is None]
+        assert ranked_only == list(range(1, expected_count + 1))
+        assert len(bundled_only) == 7
+    else:
+        ranks = [e.rank for e in entries]
+        assert all(isinstance(r, int) for r in ranks)
+        assert ranks == sorted(ranks)  # type: ignore[type-var]
+        assert set(ranks) == set(range(1, expected_count + 1))
+        assert len(entries) == expected_count
+
+    # Ensure no outer smart quotes or worst-songs bleed into parsed entries
+    for entry in entries:
+        assert not entry.title.startswith(("“", "”", '"', "‘"))
+        assert not entry.title.endswith(("“", "”", '"'))
+        assert "the 3 worst songs of 2026" not in (entry.review_text or "").lower()
