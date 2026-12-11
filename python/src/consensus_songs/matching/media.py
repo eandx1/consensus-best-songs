@@ -715,9 +715,23 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
                 scraped_summary_rows.append({"check_column": col, "outcome": bucket, "count": int(cnt)})
     scraped_disagreements = pd.DataFrame(scraped_summary_rows)
 
+    missing_genres = df[df["genres"].isna()][
+        [
+            "canonical_id",
+            "canonical_artist",
+            "canonical_title",
+            "list_count",
+            "citing_sources",
+            "bandcamp_url",
+            "other_url",
+            "youtube_video_id",
+        ]
+    ].reset_index(drop=True)
+
     return {
         "coverage_summary": coverage_summary,
         "orphan_songs": orphan_songs,
+        "missing_genres": missing_genres,
         "duration_divergences": duration_divergences,
         "apple_isrc_divergences": apple_isrc_divergences,
         "explicit_mismatches": explicit_mismatches,
