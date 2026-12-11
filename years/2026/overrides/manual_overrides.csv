@@ -1,0 +1,42 @@
+original_artist,original_title,original_featuring,canonical_artist,canonical_title,name_override_by,isrc,spotify_id,spotify_artist0_id,spotify_artist0_name,youtube_id,youtube_music_id,other_url,notes
+Massive Attack & Tom Waits,Boots on the Ground,,Massive Attack & Tom Waits,Boots on the Ground,kept_original,,,,,L-57FrioeuE,kVTVWRaAImM,,Kept off Spotify
+Massive Attack and Tom Waits,Boots on the Ground,,Massive Attack & Tom Waits,Boots on the Ground,agent_normalized,,,,,L-57FrioeuE,kVTVWRaAImM,,Kept off Spotify
+Tom Waits & Massive Attack,Boots on the Ground,,Massive Attack & Tom Waits,Boots on the Ground,agent_normalized,,,,,L-57FrioeuE,kVTVWRaAImM,,Kept off Spotify
+Jay-Z,Roots Picnic Freestyle,,Jay-Z,Roots Picnic Freestyle,kept_original,,,,,dVVpLg7pnME,,,Live performance
+Cameron Winter,Emperor XIII in Shades,,Cameron Winter,Emperor XIII in Shades - Live at Carnegie Hall,user_spotify_match,USBQU2600135,6UIqRlYsnQVpWzCD1GkoeX,0kGweFvHWUfh6oLnookVeO,Cameron Winter,,,,Live performance
+Cameron Winter,It All Fell in the River,,Cameron Winter,It All Fell in the River - Live at Carnegie Hall,user_spotify_match,USBQU2600133,6QoOy0hBf3GnUyZiEVCHol,0kGweFvHWUfh6oLnookVeO,Cameron Winter,,,,Live performance
+Halsey,Afraid of the Dark,,Halsey,Afraid of the Dark - Demo,user_spotify_match,USSM12602579,4d52uEehkpzDfcEmnkug3a,26VFTg2z8YR0cCuwLzESi2,Halsey,,,,Demo version
+Madra Salach,The Man Who Seeks Pleasure,,Madra Salach,The Man Who Seeks Pleasure - Live from Ailfionn Studios,user_spotify_match,QZZ8B2595172,32msSh7ipShC5euqD5Yc9O,4ndHOxgaVPMt9xqdNzldgp,Madra Salach,,,,Live performance and there's also a live from London version but I'm not sure which they meant
+Tame Impala,Dracula (Jennie Remix),Jennie,Tame Impala & JENNIE,Dracula (with JENNIE),user_spotify_match,USQX92600464,5yvVYFDUpbnjcnRBgjwTzM,5INjqkS1o8h1imAzPqGZBb,Tame Impala,,,,Let's consolidate on the version with JENNIE since it was released in 2026 and the original 2025
+Ditonellapiaga,How Annoying! (Che Fastidio!),,Ditonellapiaga,Che fastidio!,user_spotify_match,ITDV92600011,1k3pzheXrbtHgvvOsQeMkU,7HtzacrJpksCiS6qHypb8l,Ditonellapiaga,,,,One of the titles has the English translation in it
+Billy Strings,"If You’re Going to Be Dumb, You Gotta Be Tough",,Billy Strings,"If You're Gonna Be Dumb, You Gotta Be Tough (from jackass: best and last)",user_spotify_match,USREI2600003,4fDZIUFr4ntAQvqCHCvl3k,1ZN1c1qWEGZNX1pGeKCPpf,Billy Strings,,,,
+Olivia Rodrigo,expectations,,Olivia Rodrigo & Chappell Roan,expectations (feat. Chappell Roan),user_spotify_match,USUG12609027,3XmwAZpIMNpTJy8faw3ajD,1McMsnEElThX1knmY4oliG,Olivia Rodrigo,,,,"Technically the Chappell Roan one is a remix and they were both released in 2026. Let's consolidate on the Chappell Roan one, though."
+Horse Lords,Eureka 378-B/Brain of the Firm,,Horse Lords,Eureka378-B / Brain of the Firm,user_spotify_match,,6KdLNWrbJ120tIHNOExYt5,0Oslq5zLftqRVwKseBJ7MV,Horse Lords,,,,These are two separate songs separated by a '/' character but they have one YouTube video for it together and a Spotify track video as 6KdLNWrbJ120tIHNOExYt5. But they're separate on the actual album. Perhaps we should use the Spotify 6KdLNWrbJ120tIHNOExYt5 id for them?
+Noah Kahan,Great Divide,,Noah Kahan,The Great Divide,user_spotify_match,USUM72600177,4ck9vo0gEmjVHWUb5q2rYe,2RQXRUsr4IW1f3mKyKsy4B,Noah Kahan,,,,I think the explicit version is the one to use
+This Is Lorelei,Kid With the Crown,,This Is Lorelei,The Kid With the Crown,user_spotify_match,USMTD2500359,67mmg6cNrlhAzJVQpP7NYc,0GmYGGZZIU8vHbI0bAXZun,This Is Lorelei,,,,
+Chuquimamani-Condori,thought of you e dj edit,,Chuquimamani-Condori,thought of you e dj edit,kept_original,,,,,,,https://soundcloud.com/chuquimamani-condori/thought-of-you-e-dj-edit,There's a fan posted version on YouTube but not an official one
+Los Thuthanaka,Quta (capo-kullawada),,Los Thuthanaka,Quta (capo-kullawada),kept_original,,,,,,,https://losthuthanaka.bandcamp.com/track/quta-capo-kullawada,
+re:ni & BiggaBush,Bass Is the Space,,re:ni & BiggaBush,Bass Is the Space,kept_original,,,,,,,https://iliantape.bandcamp.com/album/itx042-bass-is-the-space,
+okk70 ensemble,live in London 291125,"aloisius, Kenichi Iwasa, Ben Vince, BJ Holy, Sean Being, Otto Hashmi & Guava & _",okk70 ensemble,live in London 291125,agent_normalized,,,,,,,https://lifeisbeautifulrecords.bandcamp.com/track/live-in-london-291125-ft-aloisius-kenichi-iwasa-ben-vince-bj-holy-sean-being-otto-hashmi-guava,
+Ulo S.,Visitors From The Low End,,Ulo S.,Visitors From The Low End,kept_original,,,,,,,,May be released on bandcamp soon. There's an unofficial YouTube video right now. Might need to use a link to the vinyl.
+Excalibur and DJ Spence,Simmer,,Excalibur and DJ Spence,Simmer,kept_original,,,,,,,https://doo-solution.bandcamp.com/track/simmer,
+Shearling,Your Reward,,Shearling,Your Reward,kept_original,,,,,,,https://shearlingofficial.bandcamp.com/track/your-reward,
+saylem celeste,Untitled (Indigo),,saylem celeste,Untitled (Indigo),kept_original,,,,,,,https://submerge.com/product/ur7isf3-06-indigo-interstellar-fugitives-7ep/,
+WU LYF,Tib St. Tabernacle,,WU LYF,Tib St. Tabernacle,kept_original,,,,,,,https://wulyf.bandcamp.com/track/tib-st-tabernacle,
+RodMan,Rompeolas,,RodMan,Rompeolas,kept_original,,,,,,,https://isla.bandcamp.com/track/rompeolas,
+Andy Martin,Tierra de Nahuales,,Andy Martin,Tierra de Nahuales,kept_original,,,,,,,https://diasporaechoes.bandcamp.com/track/tierra-de-nahuales,
+DEAN BLUNT,RIP MY BRO,Elias Rønnenfelt + Vegyn,"Dean Blunt, Elias Rønnenfelt, & Vegyn",RIP MY BRO,agent_normalized,,,,,,,,Sounds like even the YouTube and Soundcloud links are fan re-uploads.
+Trooper Salute,Yodaka,,Trooper Salute,よだか,user_spotify_match,JPZ922602463,6kflm8VuNgytGbUWkLcFt2,7mPU5YS06Msig34yoAHBHL,Trooper Salute,,,,
+Circus Operandi,Blah Blah,,Circus Operandi,Blah Blah,kept_original,,,,,,,https://circusoperandi.bandcamp.com/track/blah-blah,
+Steve,Steve Goes to a Party,,Suzanne Ciani,Steve Goes to a Party,user_spotify_match,QT9XL2617371,45IhPWHlMWZbp3HbcRd6Xw,6E7hjfR2Qy6392SnUqCnzr,Suzanne Ciani,,,https://steve-ciani.bandcamp.com/track/steve-goes-to-a-party,Billed as Suzanne Ciani on Spotify (Steve is her pitch-shifted Eventide H949 persona)
+Jakub Jósef Orliński,Non t'amo per il ciel,,"Johann Joseph Fux, Jakub Józef Orliński, & Michał Biel","Fux: Il fonte della salute, aperto dalla grazia nel calvario, K. 293: ""Non t'amo per il ciel""",user_spotify_match,GBAYC2503267,0yjQzvPh6RSoc68UAK6BSp,7Msitr7N39gsSU8nDUEWX5,Johann Joseph Fux,G5ATjqZaZZE,,,
+HELENA DELAND,Great Dreams,,Helena Deland,Great Dreams,agent_normalized,,,,,,,,Not available on bandcamp or anywhere yet. Will eventually be under https://helenadeland.bandcamp.com/album/eternity-shrugs
+Lucinda Williams,Low Life,,Lucinda Williams,Low Life,kept_original,,,,,Rr8Afvmkw8I,,,
+Tomeka Reid Quartet,dance! skip! hop!,,Tomeka Reid Quartet,dance! skip! hop!,kept_original,,,,,,,https://outofyourheadrecords.bandcamp.com/album/dance-skip-hop,
+Mia Koden,Slink,,Mia Koden,Slink,kept_original,,,,,,,https://iliantape.bandcamp.com/track/slink,
+Massive Attack / Tom Waits,Boots on the Ground,,Massive Attack & Tom Waits,Boots on the Ground,agent_normalized,,,,,L-57FrioeuE,kVTVWRaAImM,,
+ex_libris,#12 (Kinetic Sculpture),,ex_libris,#12 (Kinetic Sculpture),kept_original,,,,,,,https://amadeupsound.bandcamp.com/track/12-kinetic-sculpture,
+Danny Riley,Itself Felt,,Danny Riley,Itself Felt,kept_original,,,,,,,https://sensoryleakage.bandcamp.com/track/itself-felt,
+NASHPAINTS,The Giver,,Nashpaints,The Giver,agent_normalized,,,,,,,https://nashpaints.bandcamp.com/track/the-giver,
+Fcukers,LUCKY,,Fcukers,L.U.C.K.Y,user_spotify_match,GBCFB2500740,1KoTSKG0vs2vbzMvrbpWjp,3UtzOHYm3lQALkKzVD4wyO,Fcukers,,,,Unites Time Out LUCKY citation with L.U.C.K.Y (avoiding Dec 2026 remix lucky2)
+Jenny Sparks & Cash Kende,Forbes Rich List,,Jenny Sparks & Rackaz,Forbes Rich List,user_spotify_match,QZPLR2699326,4Iqy2KGgITleGtRT0ssZX9,0S8h1aYM60QtOHIKqWfNvf,Jenny Sparks,,,,Confirmed: 4Iqy2KGgITleGtRT0ssZX9 (billed to Jenny Sparks & Rackaz on Spotify) has the Cash Kende tag and vocals
