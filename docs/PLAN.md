@@ -161,9 +161,9 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 ## 5. Pipeline Upgrades: Pluggable Verifier, Quote Cost Bakeoff, & Playlist/Embed Checks
 
 ### 1. Two-Stage Media Matching + Pluggable Decision Verifier (`verifier.py`)
-- **Stage 1 — Scraped Seeds + RapidFuzz Blocking**:
-  - Use `scraped_media` IDs extracted by BS4 whenever the publication embedded a track link directly.
-  - Otherwise query Spotify / YTM / Apple Music and score candidates with RapidFuzz heuristics.
+- **Stage 1 — Text/ISRC Search + `scraped_media` Cross-Verification**:
+  - Always run the canonical text search (Spotify) / ISRC-first search (Apple Music, YTM) as the primary path rather than blindly seeding with `scraped_media`, since publication embeds sometimes point to lyric videos, wrong versions, or unplayable regional tracks.
+  - Use `scraped_media` IDs/URLs extracted by BS4 as a strong **independent cross-check**: when text/ISRC search and `scraped_media` agree on track ID or ISRC, boost confidence; when they disagree, surface the discrepancy in `review_queue.csv`.
 - **Stage 2 — Pluggable `MatchVerifier` Protocol**:
   - Define a clean backend interface (`verify_match(scraped, candidate) -> VerificationResult(probability, reason)`) supporting **TypeSafe Jev**, a **Google Decisions API**, or a structured Gemini/LLM scorer via config:
     - `p >= 0.95`: Auto-accept and cache.
