@@ -458,6 +458,11 @@ def hydrate_stage3_media(
             }
         )
 
+        spotify_url = (
+            f"https://open.spotify.com/track/{s['spotify_id']}" if s.get("spotify_id") else ""
+        )
+        combined_other_url = " | ".join(u for u in (bc_url, oth_url) if u)
+
         if am.status == "review":
             review_rows.append(
                 {
@@ -467,6 +472,8 @@ def hydrate_stage3_media(
                     "best_effective_rank": s["best_effective_rank"],
                     "canonical_artist": s["canonical_artist"],
                     "canonical_title": s["canonical_title"],
+                    "spotify_url": spotify_url,
+                    "other_url": combined_other_url,
                     "candidate_id_or_url": am.apple_music_us_url or am.track_id or "",
                     "candidate_artist_or_channel": am.apple_artist or "",
                     "candidate_title": am.apple_title or "",
@@ -490,6 +497,8 @@ def hydrate_stage3_media(
                     "best_effective_rank": s["best_effective_rank"],
                     "canonical_artist": s["canonical_artist"],
                     "canonical_title": s["canonical_title"],
+                    "spotify_url": spotify_url,
+                    "other_url": combined_other_url,
                     "candidate_id_or_url": cand_mid,
                     "candidate_artist_or_channel": ytm.ytm_artist or "",
                     "candidate_title": ytm.ytm_title or "",
@@ -513,6 +522,8 @@ def hydrate_stage3_media(
                     "best_effective_rank": s["best_effective_rank"],
                     "canonical_artist": s["canonical_artist"],
                     "canonical_title": s["canonical_title"],
+                    "spotify_url": spotify_url,
+                    "other_url": combined_other_url,
                     "candidate_id_or_url": cand_vid,
                     "candidate_artist_or_channel": ytv.ytv_channel or "",
                     "candidate_title": ytv.ytv_title or "",
@@ -534,6 +545,8 @@ def hydrate_stage3_media(
         "best_effective_rank",
         "canonical_artist",
         "canonical_title",
+        "spotify_url",
+        "other_url",
         "candidate_id_or_url",
         "candidate_artist_or_channel",
         "candidate_title",

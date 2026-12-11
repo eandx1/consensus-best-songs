@@ -174,3 +174,13 @@ uv run pytest tests/e2e  # Playwright E2E + axe accessibility tests (visual test
 - **Schema Validation**: Any generated or test `data.json` must validate cleanly against `consensus_songs.schema.DataJson`.
 - **Quote Verification**: Every LLM-extracted quote must pass deterministic normalized-substring verification (allowing `...` joins) against the scraped `review_text`; never bypass verification.
 - **Visual Regression Tests**: Run inside the pinned Linux Playwright Docker container so font rendering matches GitHub Actions CI.
+
+---
+
+## Agent Sandbox Execution
+
+- **Direct Sandbox Bypass (`BypassSandbox: true`)**: Skip the initial sandboxed attempt and run directly with `BypassSandbox: true` for single commands that:
+  - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `typesafe.ai`, or `anthropic.com`.
+  - Run `git` write or remote operations (`add`, `commit`, `checkout`, `branch`, `pull`, `push`) or `gh-gemini` CLI calls.
+  - Copy user-reviewed CSV files from `~/Downloads/`.
+- **Keep Offline Work Sandboxed**: Run offline Python scripts, cache inspections, file processing, and `pytest` unit tests inside the standard sandbox (`BypassSandbox: false`), splitting mixed chains so only the network/git step runs unsandboxed.
