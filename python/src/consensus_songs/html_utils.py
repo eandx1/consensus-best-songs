@@ -75,6 +75,30 @@ def normalize_whitespace(text: str) -> str:
     return _WHITESPACE_RE.sub(" ", text).strip()
 
 
+def split_br_lines(tag: Tag) -> list[str]:
+    """Split a BS4 `Tag`'s text strictly on `<br>` boundaries (preserving inline tags on the same line)."""
+    parts: list[str] = []
+
+    def _walk(node: Tag) -> None:
+        for child in node.children:
+            if isinstance(child, Tag):
+                if child.name == "br":
+                    parts.append("\n")
+                else:
+                    parts.append(" ")
+                    _walk(child)
+                    parts.append(" ")
+            else:
+                parts.append(str(child))
+
+    _walk(tag)
+    return [
+        normalize_whitespace(line)
+        for line in "".join(parts).split("\n")
+        if normalize_whitespace(line)
+    ]
+
+
 def strip_outer_quotes(text: str) -> str:
     """Strip one layer of matching outer quotation marks if they wrap the entire string."""
     cleaned = text.strip()

@@ -9,6 +9,7 @@ from consensus_songs.html_utils import (
     clean_artist_and_title,
     extract_media_from_nodes,
     normalize_whitespace,
+    split_br_lines,
 )
 from consensus_songs.schema import ParsedEntry
 
@@ -41,9 +42,7 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
                     break
                 block_nodes.append(sib)
                 if sib.name == "p":
-                    txt = normalize_whitespace(sib.get_text(" ", strip=True))
-                    if txt:
-                        p_texts.append(txt)
+                    p_texts.extend(split_br_lines(sib))
 
             if not p_texts:
                 continue

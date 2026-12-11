@@ -11,6 +11,7 @@ from consensus_songs.html_utils import (
     clean_artist_and_title,
     extract_media_from_nodes,
     normalize_whitespace,
+    split_br_lines,
 )
 from consensus_songs.schema import ParsedEntry
 
@@ -27,11 +28,7 @@ def _extract_header_fields(p: Tag) -> tuple[int, str, str] | None:
     if not m_rank:
         return None
     rank = int(m_rank.group(1))
-    lines = [
-        normalize_whitespace(line)
-        for line in p.get_text("\n").splitlines()
-        if normalize_whitespace(line)
-    ]
+    lines = split_br_lines(p)
     if len(lines) >= 3:
         raw_artist = lines[1]
         raw_title = lines[2]
