@@ -1,14 +1,14 @@
 canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,bandcamp_url,other_url,genres_override,notes
-GBRKQ2603263,aLex vs aLex,venus & romeo,,,19Fcs4gCfPs,,,,
+GBRKQ2603263,aLex vs aLex,venus & romeo,,,19Fcs4gCfPs,https://alexvsalex.bandcamp.com/track/venus-romeo-2,,,
 GBBKS2600038,Arca,Finisher,https://music.apple.com/us/album/finisher/6771049554?i=6771049790,,,https://arca1000000.bandcamp.com/track/finisher,,,I think some slight track misalignment on one of the services but it's the same song.
 USUG12607743,AUDREY NUNA & VALORANT,superHuman,,,BUlfV_cymn4,,,,
-ZZA0Z2601215,Billboard Style,Billboard Style,,,yHh_Hd02G34,,,,
+ZZA0Z2601215,Billboard Style,Billboard Style,,,yHh_Hd02G34,https://billboardstyle.bandcamp.com/track/billboard-style,,,
 USREI2600003,Billy Strings,"If You’re Going to Be Dumb, You Gotta Be Tough",,Cq-LlC51qbU,,,,,
-QZK6Q2681570,Brat Star,Margot Tenenbaum,,,PtshO0nZ6YE,,,,
+QZK6Q2681570,Brat Star,Margot Tenenbaum,,,PtshO0nZ6YE,https://bratstar.bandcamp.com/track/margot-tenenbaum,,,
 USSM12600334,Bruce Springsteen,Streets of Minneapolis,,Z-AvSY1Nw0I,,,,,
-GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,,,,Looks like the channel (Hyperdub) is the label's.
-DEF272638307,Donato Dozzy,Ryoma - Lò Song,,,12WlQlh89bY,,,,
-FR9W12611839,Eliana Glass,On the Way Down (E at Home Version),,hh2MEduQeSc,,,,,replacement_url has the E at Home album version
+GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,https://burial.bandcamp.com/track/shy-occult,,,Looks like the channel (Hyperdub) is the label's.
+DEF272638307,Donato Dozzy,Ryoma - Lò Song,,,12WlQlh89bY,https://donaotodozzy.bandcamp.com/track/ryoma-l-song,,,
+FR9W12611839,Eliana Glass,On the Way Down (E at Home Version),,hh2MEduQeSc,,https://elianaglass.bandcamp.com/track/on-the-way-down-2,,,replacement_url has the E at Home album version
 US38Y2546738,EsDeeKid,4 Raws,,,none,,,,"This seems like a lyric video by ""HipHopLyrics"" which is not the label. It _is_ the right song but I'm a bit hesitant to link to a likely transient upload like this. The other video available is the remix with Timothée Chalamet. Since the review wanted the original, let's blocklist the youtube_video version and fall back to the youtube music version which is the same as the spotify one."
 US2U62640805,feeble little horse,Dior,,,none,,,,David Dean Burkhart upload is a fan/curator upload; official YTM Art Track eqw_qj0vtd0 is already in youtube_music_id.
 DEF272638605,Fireground,Fixed In Flux,,,hTkIubzfl7E,,,,
