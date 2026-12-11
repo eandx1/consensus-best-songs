@@ -32,10 +32,41 @@ def test_genre_casing_and_display_selection() -> None:
     assert fix_genre_casing("uk garage") == "UK Garage"
     assert fix_genre_casing("alternative r&b") == "Alternative R&B"
     assert fix_genre_casing("children's music") == "Children's Music"
+    assert fix_genre_casing("drum and bass") == "Drum and Bass"
+    assert fix_genre_casing("reggae en español") == "Reggae en Español"
+    assert format_apple_music_genres(
+        [
+            "Urbano latino",
+            "Singer/Songwriter",
+            "Hip-Hop/Rap",
+            "IDM/Experimental",
+            "Jungle/Drum'n'bass",
+            "Pop Latino",
+            "Rock y Alternativo",
+            "Electronica",
+            "Afro-Beat",
+            "Afro-Pop",
+            "Music",
+        ]
+    ) == [
+        "Urbano Latino",
+        "Singer-Songwriter",
+        "Hip-Hop",
+        "Rap",
+        "IDM",
+        "Experimental",
+        "Jungle",
+        "Drum and Bass",
+        "Latin Pop",
+        "Latin Alternative",
+        "Electronic",
+        "Afrobeat",
+        "Afropop",
+    ]
     assert format_spotify_genres(["art pop", "idm", "IDM", "uk hip hop"]) == [
         "Art Pop",
         "IDM",
-        "UK Hip Hop",
+        "UK Hip-Hop",
     ]
     assert format_apple_music_genres(["Alternative", "Music", "Rock"]) == [
         "Alternative",
@@ -287,4 +318,4 @@ def test_apple_music_isrc_hydration_offline(tmp_path: Path) -> None:
     am = res["US6PQ2600138"]
     assert am.status == "accepted"
     assert am.apple_music_url == "https://geo.music.apple.com/us/album/brain-of-the-firm/1880763990?i=1880763999"
-    assert am.apple_music_genres == ["Prog-Rock/Art Rock", "Rock"]
+    assert am.apple_music_genres == ["Prog Rock", "Art Rock", "Rock"]

@@ -30,17 +30,84 @@ _ACRONYM_FIXES: tuple[tuple[re.Pattern[str], str], ...] = tuple(
 )
 
 
+_LOWERCASE_CONNECTORS: tuple[tuple[re.Pattern[str], str], ...] = tuple(
+    (re.compile(rf"(?<=\S)\s+{re.escape(word)}\s+(?=\S)"), f" {replacement} ")
+    for word, replacement in (
+        ("And", "and"),
+        ("En", "en"),
+        ("Y", "y"),
+        ("Of", "of"),
+    )
+)
+
+_CANONICAL_GENRE_SYNONYMS: dict[str, str] = {
+    "urbano latino": "Urbano Latino",
+    "singer/songwriter": "Singer-Songwriter",
+    "singer-songwriter": "Singer-Songwriter",
+    "drum and bass": "Drum and Bass",
+    "drum'n'bass": "Drum and Bass",
+    "drum & bass": "Drum and Bass",
+    "reggae en español": "Reggae en Español",
+    "afro-beat": "Afrobeat",
+    "afro-pop": "Afropop",
+    "pop latino": "Latin Pop",
+    "electronica": "Electronic",
+    "rock y alternativo": "Latin Alternative",
+    "prog-rock": "Prog Rock",
+    "hip hop": "Hip-Hop",
+}
+
+_HIP_HOP_RE = re.compile(r"\bHip\s+Hop\b")
+
+
 def fix_genre_casing(genre: str) -> str:
-    """Title-case a raw Spotify genre string and restore standard music acronyms (`IDM`, `UK`, etc.)."""
+    """Title-case/normalize a genre string and restore standard music acronyms & canonical spellings."""
     cleaned = " ".join(genre.strip().split())
     if not cleaned:
         return ""
+    direct = _CANONICAL_GENRE_SYNONYMS.get(cleaned.casefold())
+    if direct is not None:
+        return direct
     titled = cleaned.title()
     # Fix possessive apostrophe-S turned into `'S` by Python's `.title()` (e.g. `Children'S Music`)
     titled = re.sub(r"([A-Za-z])'S\b", r"\1's", titled)
+    for pattern, replacement in _LOWERCASE_CONNECTORS:
+        titled = pattern.sub(replacement, titled)
     for pattern, replacement in _ACRONYM_FIXES:
         titled = pattern.sub(replacement, titled)
-    return titled
+    titled = _HIP_HOP_RE.sub("Hip-Hop", titled)
+    return _CANONICAL_GENRE_SYNONYMS.get(titled.casefold(), titled)
+
+
+def _expand_genre_components(raw_genre: str, *, preserve_apple_case: bool = False) -> list[str]:
+    """Normalize one raw genre tag, splitting compound `A/B` tags (after `Singer/Songwriter` mapping)."""
+    cleaned = " ".join(str(raw_genre).strip().split())
+    if not cleaned or cleaned.casefold() == "music":
+        return []
+    direct = _CANONICAL_GENRE_SYNONYMS.get(cleaned.casefold())
+    if direct is not None:
+        return [direct]
+    parts = [p.strip() for p in cleaned.split("/") if p.strip()] if "/" in cleaned else [cleaned]
+    resolved: list[str] = []
+    for part in parts:
+        if part.casefold() == "music":
+            continue
+        syn = _CANONICAL_GENRE_SYNONYMS.get(part.casefold())
+        if syn is not None:
+            resolved.append(syn)
+            continue
+        if preserve_apple_case:
+            words = part.split()
+            has_unexpected_lower = any(
+                w[:1].islower()
+                for idx, w in enumerate(words)
+                if idx == 0 or w.casefold() not in ("y", "en", "de", "and", "of")
+            )
+            norm = fix_genre_casing(part) if has_unexpected_lower else _HIP_HOP_RE.sub("Hip-Hop", part)
+            resolved.append(_CANONICAL_GENRE_SYNONYMS.get(norm.casefold(), norm))
+        else:
+            resolved.append(fix_genre_casing(part))
+    return [r for r in resolved if r]
 
 
 def format_spotify_genres(raw_genres: list[str] | None) -> list[str]:
@@ -50,26 +117,24 @@ def format_spotify_genres(raw_genres: list[str] | None) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
     for g in raw_genres:
-        fixed = fix_genre_casing(str(g))
-        if fixed and fixed.casefold() not in seen:
-            seen.add(fixed.casefold())
-            out.append(fixed)
+        for fixed in _expand_genre_components(str(g), preserve_apple_case=False):
+            if fixed.casefold() not in seen:
+                seen.add(fixed.casefold())
+                out.append(fixed)
     return out
 
 
 def format_apple_music_genres(raw_genres: list[str] | None) -> list[str]:
-    """Filter generic `'Music'` tags and clean Apple Music song `genreNames`."""
+    """Filter generic `'Music'` tags, split slash compounds, and normalize Apple Music `genreNames`."""
     if not raw_genres:
         return []
     out: list[str] = []
     seen: set[str] = set()
     for g in raw_genres:
-        cleaned = " ".join(str(g).strip().split())
-        if not cleaned or cleaned.casefold() == "music":
-            continue
-        if cleaned.casefold() not in seen:
-            seen.add(cleaned.casefold())
-            out.append(cleaned)
+        for fixed in _expand_genre_components(str(g), preserve_apple_case=True):
+            if fixed.casefold() not in seen:
+                seen.add(fixed.casefold())
+                out.append(fixed)
     return out
 
 
