@@ -68,33 +68,34 @@ Audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.
 
 ## 2. 2026 Site Feature Tree (Modified for v1.0)
 
-Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enhanced · `[NEW]` added for 2026 · `[DROP]` removed · `[v1.1]` deferred
+Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enhanced · `[NEW]` added for 2026 · `[DROP]` removed · `[v1.1]` / `[v1.2]` deferred
 
 ```text
-2026 Site (/2026/ — Vanilla Modern CSS, Zero Build)
-├── Header, Filter Strip, & Nav
-│   ├── [UPGRADE] Stylized editorial title ("Consensus Best Songs 2026" — uncluttered by dropdowns so skins can style it freely)
-│   ├── [NEW]     View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view)
-│   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized (+ quick Share/Copy URL action)
+2026 Site (/2026/ — Vanilla Modern CSS, Zero Build, Skin-Ready Dark Mode Default)
+├── Header & Nav
+│   ├── [UPGRADE] Clean editorial title ("Consensus Best Songs 2026")
+│   ├── [v1.1]    View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, deferred to v1.1)
+│   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
 │   │   ├── [KEEP] Listen on YouTube
-│   │   ├── [NEW?] Export to Spotify (if developer tier OAuth check passes)
 │   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
 │   │   ├── [KEEP] About
-│   │   ├── [UPGRADE] Skin selector (3–5 structurally distinct skins, not just color swaps)
-│   │   └── [v1.1] Year selector (lives here in the hamburger menu once 2025 is backfilled)
-│   └── [NEW]     Lightweight Filter Bar above list: Instant Search (artist/title) + active Genre/Source filter chips
+│   │   ├── [v1.1] Skin selector (v1.0 ships a single clean, high-readability Dark Mode skin on `[data-skin="dark"]`; multi-skin dropdown deferred to v1.1)
+│   │   ├── [v1.1] Year selector (lives here in the hamburger menu once 2025 is backfilled)
+│   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
+│   └── [v1.1]    Filter Bar above list: Instant Search (artist/title) + clickable Genre/Publication filter pills
 │
 ├── Sticky / Minimized Live-Tuning Bar & Audio Bar
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
-│   │             [Consensus ━━●━━ Conviction] + live "#10 = X% of #1" pill + [Reset] + [Expand Tune ⤢]
-│   └── [NEW?]    Optional In-Page Continuous Player Bar (pending YouTube status.embeddable rate check)
+│   │             [Consensus ━━●━━ Conviction] + live "#10 = X% of #1" readout + [Reset] + [Expand Tune ⤢]
+│   └── [v1.1]    In-Page "Play Through the List" Continuous Player Bar (deferred to v1.1)
 │
 ├── Main Song List & Page Controls
-│   ├── [UPGRADE] Song Cards (Expanded Mode) & Song Rows (Compact Mode, with live ▲/▼ rank-shift badges while tuning)
-│   │   ├── [KEEP] Rank number (#N), Title, Artist
-│   │   ├── [KEEP] Lazy <lite-youtube> preview (Expanded mode) / inline play trigger (Compact mode)
-│   │   ├── [UPGRADE] Clickable Genre pills & Publication pills (click to filter, or open Reviews; check per-citation `citation.uses_shadow_rank` rather than `source.shadow_rank !== undefined` so hybrid sources render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
+│   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode deferred to v1.1)
+│   │   ├── [KEEP] Rank number (#N), Title, Artist, Genres subtitle
+│   │   ├── [v1.1] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (deferred to v1.1)
+│   │   ├── [KEEP] Lazy <lite-youtube> preview (`video_id` preferred, `music_id` fallback, disc fallback when neither exists)
+│   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
@@ -112,7 +113,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
 │   │   │   └── [DROP] Rank Cutoff removed for v1.0 (revisit in v1.1 alongside Preset Chips & One-Song-Per-Artist vs Artist Acclaim)
-│   │   └── [KEEP]     Footer: "Back to top" | "Reset" (preserves active Skin!) | "Minimize" | "Close"
+│   │   └── [KEEP]     Footer: "Back to top" | "Reset" | "Minimize" | "Close"
 │   ├── 2. Reviews Modal
 │   │   └── [UPGRADE]  Same clean quote cards, clean typographic shadow-rank pill ("UNRANKED · 13.0"), AND
 │   │                  "Read Full Review" now deep-links to the exact song #anchor / sub-page URL when available!
@@ -125,7 +126,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │
 └── Under-the-Hood Polish
     ├── [KEEP]    Sparse URL query-string sync (only non-default params) + per-year fetch ("/data/2026/data.json")
-    ├── [KEEP]    Pre-paint skin init, XSS/CSV escaping, iOS .using-keyboard focus fix, ?tskbd skin-cycler shortcut
+    ├── [KEEP]    Skin-ready CSS `@layer` + `[data-skin="dark"]` custom properties, XSS/CSV escaping, iOS .using-keyboard focus fix
     └── [UPGRADE] Fast (<5ms) live re-ranking so the Minimized Live-Tune Bar updates smoothly as you drag
 ```
 
