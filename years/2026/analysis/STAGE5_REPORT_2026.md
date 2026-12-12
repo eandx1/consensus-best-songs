@@ -9,7 +9,7 @@ This report explains what we found after building the 2026 ranking engine, expor
 ## Executive Summary (TL;DR)
 
 1. **Our simplified single-curve ranking math works cleanly—with zero boost multipliers needed.**
-   - Even with 200-song lists left completely uncapped, **no long list hijacks the rankings** and **zero 1-list outlier songs sneak into the Top 25** anywhere from `t = 0` through `t = 75` (Conviction).
+   - Even with 200-song lists left completely uncapped, **no long list hijacks the rankings**, **zero 1-list songs sneak into the Top 25** anywhere from `t = 0` through `t = 65` (`0` in the Top 10 and just `1`—*NPR `#1`*—in the Top 25 at the `t = 75` Conviction mark), and accelerating power decay from `t = 60 → 100` (`P = 0.55 → 1.85`) makes Conviction and Pure `#1` Obsession noticeably reshape the board.
    - When we randomly split the 28 publications in half 300 times (14 lists vs. 14 lists) to see where two independent groups of critics agree best, agreement peaked **right at `t = 30`**—our exact default **Consensus** mark.
 2. **Our 4 publication groups make intuitive sense, with only 1–2 optional moves to consider.**
    - **`Mainstream` (8 of 8 lists)** and **`Tastemakers` (9 of 10 lists)** form tight, unmistakable neighborhoods in the data.
@@ -105,14 +105,14 @@ So a publication's real influence on the main leaderboard isn't how many deep cu
 | **Mainstream** | 8 | 0.58 | 353 (24.3%) | **24.8%** | **20.0%** | **18.7%** | **18.7%** | **19.5%** |
 | **Specialists** | 5 | 0.70 | 180 (12.4%) | **5.8%** | **4.3%** | **7.6%** | **7.7%** | **13.7%** |
 
-#### Conviction Mode (`t = 75`)
+#### Conviction Mode (`t = 75`, `P ≈ 0.815`)
 
 | Group | # of Lists | Avg Weight | **Top 10** Share | **Top 25** Share | **Top 50** Share | **Top 100** Share | **All 965 Songs** Share |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tastemakers** | 10 | 0.81 | **44.1%** | **50.3%** | **48.8%** | **45.1%** | **46.4%** |
-| **Critical Authority** | 5 | 0.98 | **25.3%** | **24.6%** | **23.9%** | **27.8%** | **20.7%** |
-| **Mainstream** | 8 | 0.58 | **23.2%** | **19.6%** | **17.1%** | **17.8%** | **19.3%** |
-| **Specialists** | 5 | 0.70 | **7.4%** | **5.6%** | **10.3%** | **9.4%** | **13.6%** |
+| **Tastemakers** | 10 | 0.81 | **45.4%** | **51.3%** | **46.2%** | **43.8%** | **44.6%** |
+| **Critical Authority** | 5 | 0.98 | **25.3%** | **25.8%** | **26.4%** | **27.7%** | **22.1%** |
+| **Mainstream** | 8 | 0.58 | **21.4%** | **17.5%** | **16.5%** | **17.2%** | **19.0%** |
+| **Specialists** | 5 | 0.70 | **7.9%** | **5.4%** | **10.8%** | **11.2%** | **14.3%** |
 
 *(Note: Once pending December lists like New York Times, Time, Variety, The Independent, NME, and The Quietus are added, `Critical Authority` and `Mainstream` will naturally pick up a few more percentage points.)*
 
@@ -122,34 +122,34 @@ So a publication's real influence on the main leaderboard isn't how many deep cu
 
 | Publication | Group | Type & Size | Current Weight | Unique Songs (`1-list %`) | Top-50 Songs Cited | **Consensus Top-50 Point Share** | Conviction Top-50 Share | Top-25 Songs Swapped If Removed |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Pitchfork** | Tastemakers | Ranked (100) | `1.00` | 43% | 26 / 50 | **9.2%** | 9.0% | 2 |
-| **The Guardian** | Critical Auth. | Ranked (20+7) | `0.90` | **7%** | 20 / 50 | **8.9%** | 8.2% | 3 |
-| **Rolling Stone** | Critical Auth. | Ranked (100) | `1.00` | 49% | 22 / 50 | **7.7%** | 6.6% | 1 |
-| **Stereogum** | Tastemakers | Ranked (50) | `0.80` | 44% | 19 / 50 | **6.1%** | 5.2% | 3 |
-| **Billboard Staff** | Mainstream | Ranked (100) | `0.70` | 39% | 24 / 50 | **6.0%** | 5.0% | 1 |
-| **Slant** | Tastemakers | Ranked (50) | `0.70` | 36% | 18 / 50 | **5.5%** | 5.4% | 1 |
-| **Consequence** | Tastemakers | Ranked (200) | `0.80` | 67% | 26 / 50 | **5.5%** | 5.4% | 3 |
-| **Complex** | Tastemakers | Ranked (50) | `0.90` | 46% | 12 / 50 | **5.3%** | 4.8% | 1 |
-| **Exclaim!** | Tastemakers | Ranked (20) | `0.70` | 15% | 13 / 50 | **4.8%** | 4.6% | 2 |
-| **Paste** | Tastemakers | Ranked (50) | `0.70` | 32% | 13 / 50 | **3.8%** | 4.0% | 1 |
-| **LA Times** | Critical Auth. | Ranked (20) | `1.00` | 55% | 7 / 50 | **3.5%** | 3.3% | 1 |
-| **Spotify Editors** | Mainstream | Ranked (100) | `0.70` | 58% | 14 / 50 | **3.4%** | 4.0% | 1 |
+| **Pitchfork** | Tastemakers | Ranked (100) | `1.00` | 43% | 26 / 50 | **9.2%** | 7.7% | 2 |
+| **The Guardian** | Critical Auth. | Ranked (20+7) | `0.90` | **7%** | 20 / 50 | **8.9%** | 7.6% | 3 |
+| **Rolling Stone** | Critical Auth. | Ranked (100) | `1.00` | 49% | 22 / 50 | **7.7%** | 5.8% | 1 |
+| **Stereogum** | Tastemakers | Ranked (50) | `0.80` | 44% | 19 / 50 | **6.1%** | 4.7% | 3 |
+| **Billboard Staff** | Mainstream | Ranked (100) | `0.70` | 39% | 24 / 50 | **6.0%** | 4.1% | 1 |
+| **Slant** | Tastemakers | Ranked (50) | `0.70` | 36% | 18 / 50 | **5.5%** | 5.2% | 1 |
+| **Consequence** | Tastemakers | Ranked (200) | `0.80` | 67% | 26 / 50 | **5.5%** | 4.7% | 3 |
+| **Complex** | Tastemakers | Ranked (50) | `0.90` | 46% | 12 / 50 | **5.3%** | 5.0% | 1 |
+| **Exclaim!** | Tastemakers | Ranked (20) | `0.70` | 15% | 13 / 50 | **4.8%** | 4.5% | 2 |
+| **Paste** | Tastemakers | Ranked (50) | `0.70` | 32% | 13 / 50 | **3.8%** | 3.7% | 1 |
+| **LA Times** | Critical Auth. | Ranked (20) | `1.00` | 55% | 7 / 50 | **3.5%** | 4.6% | 1 |
+| **Spotify Editors** | Mainstream | Ranked (100) | `0.70` | 58% | 14 / 50 | **3.4%** | 3.5% | 1 |
 | **The FADER** | Tastemakers | Ranked (50) | `0.90` | 62% | 8 / 50 | **3.1%** | 4.2% | 0 |
-| **Gorilla vs. Bear** | Tastemakers | Ranked (40) | `0.90` | 63% | 6 / 50 | **2.7%** | 3.1% | 1 |
+| **Gorilla vs. Bear** | Tastemakers | Ranked (40) | `0.90` | 63% | 6 / 50 | **2.7%** | 3.6% | 1 |
 | **Treble** | Tastemakers | Ranked (100) | `0.70` | 68% | 13 / 50 | **2.7%** | 3.0% | 1 |
-| **NPR** | Critical Auth. | Ranked (50) | `1.00` | 54% | 7 / 50 | **2.6%** | 3.4% | 1 |
-| **Dazed** | Specialists | Ranked (20) | `0.60` | 35% | 8 / 50 | **2.5%** | 2.7% | 0 |
-| **Vulture** | Critical Auth. | Ranked (10) | `1.00` | 20% | 4 / 50 | **2.3%** | 2.4% | 1 |
-| **EW** | Mainstream | Ranked (10) | `0.50` | 10% | 7 / 50 | **2.0%** | 1.9% | 0 |
-| **Resident Advisor** | Specialists | Ranked (50) | `0.80` | **84%** | 5 / 50 | **2.0%** | 2.5% | 1 |
-| **ELLE** | Mainstream | Unranked (50) | `0.50` | 38% | 12 / 50 | **1.9%** | 1.1% | 1 |
-| **Time Out** | Mainstream | Ranked (21) | `0.60` | 33% | 5 / 50 | **1.6%** | 1.8% | 0 |
-| **Crack Magazine** | Specialists | Ranked (25) | `0.70` | 56% | 5 / 50 | **1.5%** | 2.7% | 0 |
-| **AP** | Mainstream | Unranked (10) | `0.60` | 20% | 4 / 50 | **1.4%** | 1.6% | 0 |
-| **Buzzfeed** | Mainstream | Ranked (50) | `0.50` | 60% | 7 / 50 | **1.3%** | 1.0% | 0 |
-| **Rough Trade** | Specialists | Unranked (60) | `0.60` | 65% | 7 / 50 | **1.2%** | 0.7% | 0 |
-| **USA Today** | Mainstream | Unranked (12) | `0.50` | 25% | 4 / 50 | **1.1%** | 0.7% | 0 |
-| **Holler** | Specialists | Ranked (25) | `0.80` | **88%** | 1 / 50 | **0.5%** | **1.7%** | 0 |
+| **NPR** | Critical Auth. | Ranked (50) | `1.00` | 54% | 7 / 50 | **2.6%** | 4.4% | 1 |
+| **Dazed** | Specialists | Ranked (20) | `0.60` | 35% | 8 / 50 | **2.5%** | 2.9% | 0 |
+| **Vulture** | Critical Auth. | Ranked (10) | `1.00` | 20% | 4 / 50 | **2.3%** | 4.0% | 1 |
+| **EW** | Mainstream | Ranked (10) | `0.50` | 10% | 7 / 50 | **2.0%** | 2.2% | 0 |
+| **Resident Advisor** | Specialists | Ranked (50) | `0.80` | **84%** | 5 / 50 | **2.0%** | 2.8% | 1 |
+| **ELLE** | Mainstream | Unranked (50) | `0.50` | 38% | 12 / 50 | **1.9%** | 0.7% | 1 |
+| **Time Out** | Mainstream | Ranked (21) | `0.60` | 33% | 5 / 50 | **1.6%** | 2.1% | 0 |
+| **Crack Magazine** | Specialists | Ranked (25) | `0.70` | 56% | 5 / 50 | **1.5%** | 2.5% | 0 |
+| **AP** | Mainstream | Unranked (10) | `0.60` | 20% | 4 / 50 | **1.4%** | 1.4% | 0 |
+| **Buzzfeed** | Mainstream | Ranked (50) | `0.50` | 60% | 7 / 50 | **1.3%** | 1.7% | 0 |
+| **Rough Trade** | Specialists | Unranked (60) | `0.60` | 65% | 7 / 50 | **1.2%** | 0.4% | 0 |
+| **USA Today** | Mainstream | Unranked (12) | `0.50` | 25% | 4 / 50 | **1.1%** | 0.6% | 0 |
+| **Holler** | Specialists | Ranked (25) | `0.80` | **88%** | 1 / 50 | **0.5%** | **2.2%** | 0 |
 
 ### Four Plain-English Takeaways on Weights
 
@@ -180,13 +180,13 @@ To test whether a slider setting finds a real critical consensus rather than ran
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`0`** | Ultra-Flat Consensus | 98% | 85% | 51% | 46.5% | **0** | **0** |
 | **`30` (Default)** | **Consensus Benchmark** | **95%** | **70%** | **30%** | **47.9% (Peak)** | **0** | **0** |
-| **`50`** | Balanced Midpoint | 82% | 47% | 20% | 46.9% | **0** | **0** |
-| **`75` (Snap Mark)** | **Conviction Benchmark** | **68%** | **28%** | **12%** | **41.9%** | **0** | **2** *(NPR#1 at #35, Holler#1 at #48)* |
-| **`90`** | High `#1` Passion | 57% | 15% | 4% | 34.2% | 1 | 5 |
-| **`100`** | Extreme `#1` Passion | 50% | 10% | 2% | 29.5% | 2 | 7 |
+| **`60`** | Mild Conviction (`P = 0.55`) | 68% | 28% | 12% | 41.9% | **0** | **2** |
+| **`75` (Snap Mark)** | **Conviction Benchmark (`P ≈ 0.815`)** | **57%** | **15%** | **4%** | **34.3%** | **1** *(NPR#1 at #18)* | **5** |
+| **`90`** | High `#1` Passion (`P ≈ 1.35`) | 39% | 4.5% | 0.5% | 23.0% | 3 | 11 |
+| **`100`** | **Pure `#1` Obsession (`P = 1.85`)** | **28%** | **1.4%** | **0.1%** | 18.8% | 3 | 12 |
 
 - **`t = 30` is the empirical sweet spot**: Agreement between independent halves of the music press peaks right at `t = 30` (`47.9%`), with an average of `8.2` citing lists per Top-25 song and **zero** 1-list songs in the Top 50.
-- **`t = 75` (Conviction) stays clean without needing a `Consensus Boost` guardrail**: Even at `t = 75`, **zero** 1-list songs reach the Top 25 (averaging `8.1` lists per Top-25 song), while passionate `#1` picks on 4–7 lists jump sharply up the board. Only when a user deliberately drags past `85–100` do single-list `#1` statements break into the Top 25.
+- **Accelerating Conviction (`t = 60 → 100`) gives real teeth to `#1` picks**: Reaching `P = 0.55` at `t = 60` and accelerating quadratically to `P ≈ 0.815` at `t = 75` (**Conviction**) and `P = 1.85` at `t = 100` folds 2025's podium steepness smoothly into the curve—turning over **8 of the Top 25 songs (`32%`)** at `t = 75` (with **0** 1-list songs in the Top 15) and **nearly half (`48%`)** of the Top 25 at `t = 100`.
 
 ---
 
@@ -195,45 +195,46 @@ To test whether a slider setting finds a real critical consensus rather than ran
 | Cons. Rank | Conv. Rank | Shift | Artist — Song | Lists | Raw Score | Norm. Score | Highest Placements |
 | :---: | :---: | :---: | :--- | :---: | :---: | :---: | :--- |
 | **#1** | #1 | — | **Tinashe — Melatonin** | **17** | 9.91 | `1.000` | Rolling Stone#1 · Slant#1 · Dazed#1 · FADER#2 · Guardian#2 · Pitchfork#3 |
-| **#2** | #2 | — | **Slayyyter — brand new chanel$** | **12** | 6.41 | `0.646` | Time Out#1 · Slant#2 · Paste#2 · Spotify Editors#2 · Exclaim!#5 · FADER#7 |
-| **#3** | #3 | — | **ADÉLA — Nicole Kidman** | **12** | 5.96 | `0.602` | LA Times#1 · Billboard Staff#1 · EW#3 · AP~5.5 · Complex#6 · Guardian#8 |
+| **#2** | #3 | -1 | **Slayyyter — brand new chanel$** | **12** | 6.41 | `0.646` | Time Out#1 · Slant#2 · Paste#2 · Spotify Editors#2 · Exclaim!#5 · FADER#7 |
+| **#3** | **#2** | **+1** | **ADÉLA — Nicole Kidman** | **12** | 5.96 | `0.602` | LA Times#1 · Billboard Staff#1 · EW#3 · AP~5.5 · Complex#6 · Guardian#8 |
 | **#4** | #4 | — | **Olivia Rodrigo — the cure** | **10** | 5.54 | `0.559` | EW#1 · Billboard Staff#3 · Spotify Editors#4 · Slant#5 · Exclaim!#6 · Complex#9 |
-| **#5** | #7 | -2 | **Madonna — Danceteria** | **11** | 4.78 | `0.482` | Guardian#3 · Buzzfeed#4 · Pitchfork#8 · Slant#9 · Billboard Staff#11 · Rolling Stone#17 |
-| **#6** | #5 | +1 | **@ — Autosmile** | **10** | 4.34 | `0.438` | Pitchfork#1 · Guardian#6 · Stereogum#8 · Paste#10 · Exclaim!#13 |
-| **#7** | #11 | -4 | **Yung Miami — Spend Dat** | **8** | 3.95 | `0.398` | Complex#3 · AP~5.5 · Stereogum#9 · Rolling Stone#10 · Billboard Staff#25 |
-| **#8** | #19 | -11 | **Slayyyter — DANCE...** | **10** | 3.85 | `0.389` | USA Today~6.5 · Slant#7 · Billboard Staff#14 · Guardian~15.5 · Pitchfork#23 |
-| **#9** | #18 | -9 | **Robyn — Talk To Me** | **9** | 3.78 | `0.382` | Guardian#5 · Consequence#11 · Stereogum#16 · NPR#18 · Slant#18 |
-| **#10** | #16 | -6 | **Lana Del Rey — White Feather Hawk Tail Deer Hunter** | **9** | 3.72 | `0.375` | Slant#3 · AP~5.5 · Guardian#18 · Stereogum#23 · Pitchfork#25 |
-| **#11** | **#6** | **+5** | **Olivia Rodrigo & Chappell Roan — expectations (feat. Chappell Roan)** | **7** | 3.72 | `0.375` | Guardian#1 · Exclaim!#2 · Stereogum#7 · NPR#9 · Treble#19 |
-| **#12** | #15 | -3 | **Kacey Musgraves — Dry Spell** | **9** | 3.55 | `0.358` | EW#2 · Billboard Staff#4 · NPR#8 · Exclaim!#17 · Slant#25 |
-| **#13** | **#9** | **+4** | **KAROL G, Judeline, & rusowsky — BbY WOW** | **7** | 3.51 | `0.354` | Rolling Stone#2 · Complex#4 · AP~5.5 · Spotify Editors#8 · Billboard Staff#19 |
-| **#14** | #13 | +1 | **Drake — Janice STFU** | **7** | 3.50 | `0.353` | Complex#2 · Rolling Stone#5 · LA Times#14 · GvsB#27 · Stereogum#39 |
-| **#15** | #20 | -5 | **Kim Petras — Brutalist** | **8** | 3.42 | `0.345` | Slant#4 · Pitchfork#11 · FADER#12 · Paste#12 · Guardian#16 |
-| **#16** | **#10** | **+6** | **Don Toliver — E85** | **7** | 3.21 | `0.323` | Complex#1 · USA Today~6.5 · LA Times#16 · Rolling Stone#22 · Billboard Staff#36 |
-| **#17** | **#14** | **+3** | **Phoebe Bridgers — Lost Boys** | **7** | 3.12 | `0.315` | Treble#1 · Slant#6 · Guardian#7 · Billboard Staff#21 · Pitchfork#30 |
-| **#18** | #28 | -10 | **Grace Ives — Stupid Bitches** | **8** | 2.90 | `0.293` | Guardian#10 · Pitchfork#12 · Paste#14 · Slant#20 · Spotify Editors#39 |
-| **#19** | **#12** | **+7** | **PISS — blocking a scene you can't remember** | **5** | 2.89 | `0.291` | Paste#1 · Exclaim!#3 · NPR#7 · Consequence#12 · Treble#40 |
-| **#20** | #26 | -6 | **Charli xcx — SS26** | **6** | 2.84 | `0.286` | LA Times#7 · Guardian#11 · Rolling Stone#12 · Slant#38 · FADER#39 |
-| **#21** | #24 | -3 | **Olivia Rodrigo — stupid song** | **6** | 2.79 | `0.281` | Consequence#3 · Stereogum#13 · Guardian~15.5 · Slant#21 · Crack#21 |
-| **#22** | **#8** | **+14** | **Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen — Shattered** | **5** | 2.76 | `0.278` | RA#1 · GvsB#2 · Stereogum#3 · Pitchfork#72 · Treble#85 |
-| **#23** | #27 | -4 | **underscores — The Peace** | **6** | 2.63 | `0.265` | Pitchfork#4 · Consequence#9 · Stereogum#22 · Slant#24 · ELLE~25.5 |
-| **#24** | **#17** | **+7** | **Kelela — idea 1** | **5** | 2.53 | `0.255` | Vulture#1 · Stereogum#17 · Billboard Staff#23 · Pitchfork#26 · Consequence#41 |
-| **#25** | #34 | -9 | **Fontaines D.C. — Marianne** | **5** | 2.49 | `0.251` | Spotify Editors#7 · Treble#7 · Exclaim!#12 · Guardian~15.5 · Consequence#21 |
-| **#26** | #37 | -11 | **xaviersobased, Skrillex, & Dylan Brady — Party At My Place** | **5** | 2.40 | `0.242` | FADER#9 · Crack#12 · Pitchfork#13 · Complex#34 · RA#35 |
-| **#27** | #33 | -6 | **Fine — Everything in the shade** | **6** | 2.36 | `0.238` | GvsB#4 · Dazed#16 · Pitchfork#18 · Rough Trade~30.5 · Paste#43 |
-| **#28** | #38 | -10 | **Star Moles — Born Again** | **6** | 2.28 | `0.230` | Crack#7 · Exclaim!#7 · Pitchfork#20 · Rough Trade~30.5 · Consequence#49 |
-| **#29** | #31 | -2 | **300SkullsAndCounting & Jenny Sparks — The Ballad of St Nick's Park** | **4** | 2.21 | `0.223` | Dazed#3 · Pitchfork#5 · Guardian#13 · Rough Trade~30.5 |
-| **#30** | #45 | -15 | **Jim Legxacy — idk idk** | **6** | 2.18 | `0.220` | Complex#14 · Dazed#12 · Paste#18 · NPR#41 · Spotify Editors#36 · Rolling Stone#69 |
+| **#5** | #13 | -8 | **Madonna — Danceteria** | **11** | 4.78 | `0.482` | Guardian#3 · Buzzfeed#4 · Pitchfork#8 · Slant#9 · Billboard Staff#11 · Rolling Stone#17 |
+| **#6** | #6 | — | **@ — Autosmile** | **10** | 4.34 | `0.438` | Pitchfork#1 · Guardian#6 · Stereogum#8 · Paste#10 · Exclaim!#13 |
+| **#7** | #17 | -10 | **Yung Miami — Spend Dat** | **8** | 3.95 | `0.398` | Complex#3 · AP~5.5 · Stereogum#9 · Rolling Stone#10 · Billboard Staff#25 |
+| **#8** | #31 | -23 | **Slayyyter — DANCE...** | **10** | 3.85 | `0.389` | USA Today~6.5 · Slant#7 · Billboard Staff#14 · Guardian~15.5 · Pitchfork#23 |
+| **#9** | #27 | -18 | **Robyn — Talk To Me** | **9** | 3.78 | `0.382` | Guardian#5 · Consequence#11 · Stereogum#16 · NPR#18 · Slant#18 |
+| **#10** | #25 | -15 | **Lana Del Rey — White Feather Hawk Tail Deer Hunter** | **9** | 3.72 | `0.375` | Slant#3 · AP~5.5 · Guardian#18 · Stereogum#23 · Pitchfork#25 |
+| **#11** | **#5** | **+6** | **Olivia Rodrigo & Chappell Roan — expectations (feat. Chappell Roan)** | **7** | 3.72 | `0.375` | Guardian#1 · Exclaim!#2 · Stereogum#7 · NPR#9 · Treble#19 |
+| **#12** | #20 | -8 | **Kacey Musgraves — Dry Spell** | **9** | 3.55 | `0.358` | EW#2 · Billboard Staff#4 · NPR#8 · Exclaim!#17 · Slant#25 |
+| **#13** | **#10** | **+3** | **KAROL G, Judeline, & rusowsky — BbY WOW** | **7** | 3.51 | `0.354` | Rolling Stone#2 · Complex#4 · AP~5.5 · Spotify Editors#8 · Billboard Staff#19 |
+| **#14** | #15 | -1 | **Drake — Janice STFU** | **7** | 3.50 | `0.353` | Complex#2 · Rolling Stone#5 · LA Times#14 · GvsB#27 · Stereogum#39 |
+| **#15** | #28 | -13 | **Kim Petras — Brutalist** | **8** | 3.42 | `0.345` | Slant#4 · Pitchfork#11 · FADER#12 · Paste#12 · Guardian#16 |
+| **#16** | **#9** | **+7** | **Don Toliver — E85** | **7** | 3.21 | `0.323` | Complex#1 · USA Today~6.5 · LA Times#16 · Rolling Stone#22 · Billboard Staff#36 |
+| **#17** | **#12** | **+5** | **Phoebe Bridgers — Lost Boys** | **7** | 3.12 | `0.315` | Treble#1 · Slant#6 · Guardian#7 · Billboard Staff#21 · Pitchfork#30 |
+| **#18** | #46 | -28 | **Grace Ives — Stupid Bitches** | **8** | 2.90 | `0.293` | Guardian#10 · Pitchfork#12 · Paste#14 · Slant#20 · Spotify Editors#39 |
+| **#19** | **#8** | **+11** | **PISS — blocking a scene you can't remember** | **5** | 2.89 | `0.291` | Paste#1 · Exclaim!#3 · NPR#7 · Consequence#12 · Treble#40 |
+| **#20** | #40 | -20 | **Charli xcx — SS26** | **6** | 2.84 | `0.286` | LA Times#7 · Guardian#11 · Rolling Stone#12 · Slant#38 · FADER#39 |
+| **#21** | #32 | -11 | **Olivia Rodrigo — stupid song** | **6** | 2.79 | `0.281` | Consequence#3 · Stereogum#13 · Guardian~15.5 · Slant#21 · Crack#21 |
+| **#22** | **#7** | **+15** | **Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen — Shattered** | **5** | 2.76 | `0.278` | RA#1 · GvsB#2 · Stereogum#3 · Pitchfork#72 · Treble#85 |
+| **#23** | #35 | -12 | **underscores — The Peace** | **6** | 2.63 | `0.265` | Pitchfork#4 · Consequence#9 · Stereogum#22 · Slant#24 · ELLE~25.5 |
+| **#24** | **#11** | **+13** | **Kelela — idea 1** | **5** | 2.53 | `0.255` | Vulture#1 · Stereogum#17 · Billboard Staff#23 · Pitchfork#26 · Consequence#41 |
+| **#25** | #45 | -20 | **Fontaines D.C. — Marianne** | **5** | 2.49 | `0.251` | Spotify Editors#7 · Treble#7 · Exclaim!#12 · Guardian~15.5 · Consequence#21 |
+| **#26** | #52 | -26 | **xaviersobased, Skrillex, & Dylan Brady — Party At My Place** | **5** | 2.40 | `0.242` | FADER#9 · Crack#12 · Pitchfork#13 · Complex#34 · RA#35 |
+| **#27** | #44 | -17 | **Fine — Everything in the shade** | **6** | 2.36 | `0.238` | GvsB#4 · Dazed#16 · Pitchfork#18 · Rough Trade~30.5 · Paste#43 |
+| **#28** | #51 | -23 | **Star Moles — Born Again** | **6** | 2.28 | `0.230` | Crack#7 · Exclaim!#7 · Pitchfork#20 · Rough Trade~30.5 · Consequence#49 |
+| **#29** | #33 | -4 | **300SkullsAndCounting & Jenny Sparks — The Ballad of St Nick's Park** | **4** | 2.21 | `0.223` | Dazed#3 · Pitchfork#5 · Guardian#13 · Rough Trade~30.5 |
+| **#30** | #68 | -38 | **Jim Legxacy — idk idk** | **6** | 2.18 | `0.220` | Complex#14 · Dazed#12 · Paste#18 · NPR#41 · Spotify Editors#36 · Rolling Stone#69 |
 
 ### Fun Movers When You Slide from Consensus (`t = 30`) to Conviction (`t = 75`)
 - **Passionate `#1` Risers**:
-  - **Jump Source et al. — "Shattered"**: Jumps **`#22 -> #8` (`+14`)** thanks to `Resident Advisor #1`, `Gorilla vs. Bear #2`, and `Stereogum #3`.
-  - **L'Rain — "soulless cycle"**: Jumps **`#45 -> #25` (`+20`)** thanks to `Stereogum #1` and `Paste #4`.
-  - **Massive Attack & Tom Waits — "Boots on the Ground"**: Jumps **`#56 -> #29` (`+27`)** thanks to `Consequence #1`.
-  - **Worldpeace DMT — "Stratocaster"**: Jumps **`#74 -> #32` (`+42`)** thanks to `The FADER #1`.
-  - **Ella Langley & Miranda Lambert — "Butterfly Season"**: Jumps **`#134 -> #48` (`+86`)** thanks to `Holler #1`.
+  - **Jump Source et al. — "Shattered"**: Jumps **`#22 -> #7` (`+15`)** thanks to `Resident Advisor #1`, `Gorilla vs. Bear #2`, and `Stereogum #3`.
+  - **Kelela — "idea 1"**: Jumps **`#24 -> #11` (`+13`)** thanks to `Vulture #1`.
+  - **PISS — "blocking a scene you can't remember"**: Jumps **`#19 -> #8` (`+11`)** thanks to `Paste #1` and `Exclaim! #3`.
+  - **Worldpeace DMT — "Stratocaster"**: Jumps **`#77 -> #21` (`+56`)** thanks to `The FADER #1`.
+  - **Massive Attack & Tom Waits — "Boots on the Ground"**: Jumps **`#61 -> #22` (`+39`)** thanks to `Consequence #1`.
+  - **Ella Langley & Miranda Lambert — "Butterfly Season"**: Jumps **`#134 -> #26` (`+108`)** thanks to `Holler #1`.
 - **Broad Consensus Pillars** (loved across 8–10 lists without a `#1` crown):
-  - **Slayyyter — "DANCE..."** (`10` lists, best rank `6.5`, `#8 -> #19`) and **Robyn — "Talk To Me"** (`9` lists, best rank `#5`, `#9 -> #18`) hold Top-10 spots in Consensus before making room for `#1`-crowned obsessions in Conviction.
+  - **Slayyyter — "DANCE..."** (`10` lists, best rank `6.5`, `#8 -> #31`), **Robyn — "Talk To Me"** (`9` lists, best rank `#5`, `#9 -> #27`), and **Grace Ives — "Stupid Bitches"** (`8` lists, best rank `#10`, `#18 -> #46`) hold high Consensus spots before making room for `#1`-crowned obsessions in Conviction.
 
 ---
 

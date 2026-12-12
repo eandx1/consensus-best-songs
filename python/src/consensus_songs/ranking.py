@@ -5,10 +5,12 @@ Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
 - Continuous single-curve decay ``W(r; t)`` for ``t in [0, 100]`` normalized so ``W(1; t) = 1.0``:
   - ``t in [0, 30]``: Reciprocal Rank Fusion ``(1 + K) / (r + K)`` with ``K = 50 - t``
     (``t = 0 -> K = 50`` ultra-broad consensus; ``t = 30 -> K = 20`` 2025 Consensus benchmark).
-  - ``t in (30, 75]``: Smooth log-linear (geometric) interpolation between Consensus ``21 / (r + 20)``
-    and Conviction ``r ** -0.55``, guaranteeing strict monotonicity across all ``r > 1``.
-  - ``t in (75, 100]``: Power-law (Zipf) decay ``r ** -P`` with ``P = 0.55 + 0.45 * ((t - 75) / 25)``
-    (``t = 75 -> P = 0.55`` 2025 Conviction benchmark; ``t = 100 -> P = 1.0`` extreme #1 passion).
+  - ``t in (30, 60]``: Smooth log-linear (geometric) interpolation between Consensus ``21 / (r + 20)``
+    and mild power decay ``r ** -0.55`` at ``t = 60``, guaranteeing strict monotonicity across all ``r > 1``.
+  - ``t in (60, 100]``: Quadratically accelerating power-law (Zipf) decay ``r ** -P(t)`` with
+    ``u = (t - 60) / 40`` and ``P(t) = 0.55 + 0.35 * u + 0.95 * u^2``
+    (``t = 75 -> P ≈ 0.815`` Conviction snap mark where ``#2 ≈ 57%`` and ``#10 ≈ 15%`` of ``#1``;
+    ``t = 100 -> P = 1.85`` pure ``#1`` obsession where ``#2 ≈ 28%`` and ``#10 ≈ 1.4%`` of ``#1``).
 - Zero global boost multipliers.
 - Setting a source's ``weight`` to ``0`` zeroes its contribution and excludes songs whose active
   (positive-weight) citation count falls below ``max(1, min_sources)``.
@@ -62,13 +64,14 @@ def curve_weight(rank: float, curve_position: float = DEFAULT_CURVE_POSITION) ->
     if t <= 30.0:
         k = 50.0 - t
         return (1.0 + k) / (r + k)
-    if t <= 75.0:
-        alpha = (t - 30.0) / 45.0
+    if t <= 60.0:
+        alpha = (t - 30.0) / 30.0
         w_consensus = 21.0 / (r + 20.0)
-        w_conviction = math.pow(r, -0.55)
-        return math.pow(w_consensus, 1.0 - alpha) * math.pow(w_conviction, alpha)
+        w_mild_conv = math.pow(r, -0.55)
+        return math.pow(w_consensus, 1.0 - alpha) * math.pow(w_mild_conv, alpha)
 
-    p = 0.55 + 0.45 * ((t - 75.0) / 25.0)
+    u = (t - 60.0) / 40.0
+    p = 0.55 + 0.35 * u + 0.95 * (u * u)
     return math.pow(r, -p)
 
 

@@ -149,10 +149,11 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 
 3. **One Continuous Ranking Curve Slider (`t ∈ [0, 100]`):**
    - Smoothly traverses a calibrated 1D trajectory $(K(t), P(t))$ through generalized decay $W(r;\, t) = \left(\frac{1 + K(t)}{r + K(t)}\right)^{P(t)}$ (normalized so $W(1;\, t) = 1.0$ everywhere):
-     - **Low $t$ (`0` — Ultra-Broad Consensus)**: Flat shoulder (`K ≈ 50, P = 1`; Rank `#10` ≈ `85%` of `#1`), rewarding songs cited across the widest coalition of lists.
-     - **Consensus Snap Mark (`t ≈ 30`, Default)**: Matches 2025 Consensus (`K = 20, P = 1`; Rank `#2` = `95%`, Rank `#10` = `70%`, Rank `#50` = `30%` of `#1`).
-     - **Conviction Snap Mark (`t ≈ 75`)**: Matches 2025 Conviction (`K -> 0, P = 0.55`; Rank `#2` = `68%`, Rank `#10` = `28%`, Rank `#50` = `12%` of `#1`), surfacing passionate `#1` critic obsessions.
-     - **High $t$ (`100` — Extreme `#1` Passion)**: Steep power decay (`K -> 0, P = 1.0`; Rank `#2` = `50%`, Rank `#10` = `10%` of `#1`).
+     - **Low $t$ (`0` — Ultra-Broad Consensus)**: Flat shoulder (`K = 50, P = 1`; Rank `#10` = `85%` of `#1`), rewarding songs cited across the widest coalition of lists.
+     - **Consensus Snap Mark (`t = 30`, Default)**: Matches 2025 Consensus (`K = 20, P = 1`; Rank `#2` = `95%`, Rank `#10` = `70%`, Rank `#50` = `30%` of `#1`).
+     - **Mild Conviction (`t = 60`)**: Reaches `K = 0, P = 0.55` (`#2` = `68%`, `#10` = `28%` of `#1`), then accelerates quadratically for `t ∈ (60, 100]`.
+     - **Conviction Snap Mark (`t = 75`)**: `K = 0, P ≈ 0.815` (Rank `#2` = `57%`, Rank `#10` = `15%`, Rank `#50` = `4%` of `#1`), folding 2025's podium steepness smoothly into the curve to surface `#1/#2` critic obsessions without 1-list Top-10 noise.
+     - **High $t$ (`100` — Pure `#1` Obsession)**: Steep accelerating power decay (`K = 0, P = 1.85`; Rank `#2` = `28%`, Rank `#10` = `1.4%` of `#1`).
    - Clicking the **`Consensus`** or **`Conviction`** snap pills above the slider jumps to those familiar benchmarks, while a live plain-English readout updates as you drag: *"Rank #2 is worth **95%** of #1 · Rank #10 is worth **70%** of #1."*
 
 4. **Keep Midpoint Shadow Ranks (`(1 + N) / 2`) for Unranked Lists (+ Hybrid Bundled Slots):**

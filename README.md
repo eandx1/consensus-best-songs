@@ -54,7 +54,7 @@ consensus-best-songs/
 
 ## 2026 Editorial & Ranking Notes
 
-- **Single Continuous Ranking Curve (`curve_position` $t \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, t)$ with zero global boost multipliers, interpolating smoothly from ultra-flat consensus (`t = 0`) through the **Consensus** (`t = 30`, default) and **Conviction** (`t = 75`) benchmarks up to steep `#1` passion (`t = 100`).
+- **Single Continuous Ranking Curve (`curve_position` $t \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, t)$ with zero global boost multipliers, interpolating smoothly from ultra-flat consensus (`t = 0`, `K = 50`) through **Consensus** (`t = 30`, `K = 20`, default) and **Conviction** (`t = 75`, `P ≈ 0.815`), accelerating quadratically from `t = 60` (`P = 0.55`) up to steep `#1` obsession at `t = 100` (`P = 1.85`).
 - **Midpoint Shadow Ranks & Hybrid Multi-Song Slots**: Unranked lists use a configurable midpoint shadow rank $(1 + N) / 2$. When *The Guardian* (2026) bundled multiple Top-20 tracks by repeat artists into a single numbered slot, the lead track uses its published integer rank (`1..20`) and the 7 bundled runner-up tracks use `uses_shadow_rank: true` with a configurable back-half Top-20 `shadow_rank` (`15.5`).
 
 ## TODOs
