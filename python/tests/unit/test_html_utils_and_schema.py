@@ -228,6 +228,14 @@ def test_validate_site_data_dir_validates_repo_and_catches_errors(tmp_path: Path
     assert 2026 in validated
     assert len(validated[2026].songs) > 0
 
+    # Ensure synthetic E2E test payload also strictly conforms to DataJson
+    e2e_test_data = (
+        Path(__file__).resolve().parents[1] / "e2e" / "testdata" / "test_data_2026.json"
+    )
+    e2e_validated = DataJson.model_validate_json(e2e_test_data.read_text(encoding="utf-8"))
+    assert e2e_validated.year == 2026
+    assert len(e2e_validated.songs) == 30
+
     # Test missing default entry in years.json
     bad_site = tmp_path / "site"
     (bad_site / "data").mkdir(parents=True)

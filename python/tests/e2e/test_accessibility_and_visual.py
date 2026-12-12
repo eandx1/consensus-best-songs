@@ -1,0 +1,244 @@
+"""WCAG 2.1 AA accessibility (`axe`), keyboard interaction, and Docker visual regression tests."""
+
+from __future__ import annotations
+
+from axe_playwright_python.sync_playwright import Axe
+from playwright.sync_api import Page, expect
+import pytest
+
+SNAPSHOT_THRESHOLD = 0.1
+
+
+def _prepare_visual_page(
+    page: Page, server_url: str, width: int = 1280, height: int = 800
+) -> None:
+    page.set_viewport_size({"width": width, "height": height})
+    page.goto(f"{server_url}/2026/")
+    page.wait_for_selector("article.song-card")
+    page.wait_for_load_state("networkidle")
+    page.evaluate("() => document.fonts.ready")
+    page.add_style_tag(
+        content="""
+        *, *::before, *::after {
+            animation-duration: 0s !important;
+            animation-delay: 0s !important;
+            transition-duration: 0s !important;
+            transition-delay: 0s !important;
+            scroll-behavior: auto !important;
+        }
+        lite-youtube, .video-placeholder {
+            visibility: hidden !important;
+        }
+        """
+    )
+
+
+def _assert_zero_serious_axe_violations(page: Page, context_name: str) -> None:
+    results = Axe().run(page)
+    serious = [
+        v
+        for v in results.response.get("violations", [])
+        if v.get("impact") in ("critical", "serious")
+    ]
+    assert serious == [], f"{context_name} WCAG AA violations: {serious}"
+
+
+def test_wcag_aa_accessibility_across_all_views_and_modals(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Audit main view, Minimized Live-Tuning Bar, Empty Filter view, and all 6 modals with axe."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    _assert_zero_serious_axe_violations(synthetic_page, "Default song list")
+
+    # 1. Tune modal + Minimized Live-Tuning Bar
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Tune modal")
+
+    synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
+    expect(synthetic_page.locator("#live-tune-bar")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Minimized Live-Tuning Bar")
+    synthetic_page.locator("#live-tune-close").click()
+
+    # 2. Ranking Details & Reviews modals
+    first_card = synthetic_page.locator("article.song-card").first
+    first_card.locator("[data-action='show-stats']").click()
+    expect(synthetic_page.locator("#modal-stats")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Ranking Details modal")
+    synthetic_page.locator("#modal-stats .close-modal").first.click()
+
+    first_card.locator("[data-action='show-reviews']").click()
+    expect(synthetic_page.locator("#modal-reviews")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Reviews modal")
+    synthetic_page.locator("#modal-reviews .close-modal").first.click()
+
+    # 3. YouTube, Download, and About modals
+    for menu_id, modal_id in [
+        ("#open-youtube-menu", "#modal-youtube"),
+        ("#open-download-menu", "#modal-download"),
+        ("#open-about-menu", "#modal-about"),
+    ]:
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator(menu_id).click()
+        expect(synthetic_page.locator(modal_id)).to_be_visible()
+        _assert_zero_serious_axe_violations(synthetic_page, modal_id)
+        synthetic_page.locator(f"{modal_id} .close-modal").first.click()
+
+    # 4. Empty Filter state
+    synthetic_page.evaluate("window.updateSetting('ranking', 'min_sources', 10)")
+    expect(synthetic_page.locator(".empty-filter-state")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Empty filter state")
+
+
+def test_keyboard_focus_mode_and_escape_dismissal(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Tab toggles `body.using-keyboard` focus-ring mode; Escape closes menus and dialogs."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    synthetic_page.keyboard.press("Tab")
+    assert synthetic_page.evaluate(
+        "() => document.body.classList.contains('using-keyboard')"
+    )
+
+    synthetic_page.locator("#hamburger-btn").click()
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
+    synthetic_page.keyboard.press("Escape")
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_hidden()
+
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    synthetic_page.keyboard.press("Escape")
+    expect(synthetic_page.locator("#modal-tune")).to_be_hidden()
+
+
+@pytest.mark.visual
+class TestVisualRegression:
+    """Pixel-level visual regression snapshots (run in Linux Playwright Docker / CI)."""
+
+    def test_desktop_song_card(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        card = synthetic_page.locator("article.song-card").first
+        expect(card).to_be_visible()
+        assert_snapshot(
+            card.screenshot(),
+            name="dark-desktop-song-card.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_mobile_song_card(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=390, height=844)
+        card = synthetic_page.locator("article.song-card").first
+        expect(card).to_be_visible()
+        assert_snapshot(
+            card.screenshot(),
+            name="dark-mobile-song-card.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_live_tune_bar(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#open-tune").click()
+        synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
+        bar = synthetic_page.locator("#live-tune-bar")
+        expect(bar).to_be_visible()
+        assert_snapshot(
+            bar.screenshot(),
+            name="dark-live-tune-bar.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_tune_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#open-tune").click()
+        modal = synthetic_page.locator("#modal-tune")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-tune-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_stats_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("article.song-card").first.locator(
+            "[data-action='show-stats']"
+        ).click()
+        modal = synthetic_page.locator("#modal-stats")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-stats-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_reviews_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("article.song-card").first.locator(
+            "[data-action='show-reviews']"
+        ).click()
+        modal = synthetic_page.locator("#modal-reviews")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-reviews-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_youtube_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator("#open-youtube-menu").click()
+        modal = synthetic_page.locator("#modal-youtube")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-youtube-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_download_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator("#open-download-menu").click()
+        modal = synthetic_page.locator("#modal-download")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-download-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_about_modal(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator("#open-about-menu").click()
+        modal = synthetic_page.locator("#modal-about")
+        expect(modal).to_be_visible()
+        assert_snapshot(
+            modal.screenshot(),
+            name="dark-about-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )

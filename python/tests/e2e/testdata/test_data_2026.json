@@ -1,0 +1,798 @@
+{
+  "year": 2026,
+  "config": {
+    "ranking": {
+      "curve_position": 30.0,
+      "min_sources": 1
+    },
+    "clusters": {
+      "Critical Authority": {
+        "name": "Critical Authority",
+        "descriptor": "Major critical institutions known for editorial depth."
+      },
+      "Tastemakers": {
+        "name": "Tastemakers",
+        "descriptor": "Independent music publications driving discovery."
+      },
+      "Specialists": {
+        "name": "Specialists",
+        "descriptor": "Genre-focused curators and record shops."
+      },
+      "Mainstream": {
+        "name": "Mainstream",
+        "descriptor": "Broad cultural and chart-focused outlets."
+      }
+    },
+    "sources": {
+      "Pitchfork": {
+        "url": "https://pitchfork.com/story/best-songs-2026/",
+        "weight": 1.0,
+        "cluster": "Critical Authority",
+        "type": "ranked",
+        "song_count": 100,
+        "full_name": "Pitchfork"
+      },
+      "Guardian": {
+        "url": "https://www.theguardian.com/music/2026/best-songs",
+        "weight": 0.9,
+        "cluster": "Critical Authority",
+        "type": "ranked",
+        "song_count": 20,
+        "full_name": "The Guardian",
+        "shadow_rank": 15.5
+      },
+      "Stereogum": {
+        "url": "https://stereogum.com/2026/best-songs",
+        "weight": 0.8,
+        "cluster": "Tastemakers",
+        "type": "ranked",
+        "song_count": 50,
+        "full_name": "Stereogum"
+      },
+      "Consequence": {
+        "url": "https://consequence.net/list/200-best-songs-2026/",
+        "weight": 0.8,
+        "cluster": "Tastemakers",
+        "type": "ranked",
+        "song_count": 200,
+        "full_name": "Consequence"
+      },
+      "HNHH": {
+        "url": "https://www.hotnewhiphop.com/best-rap-songs-2026",
+        "weight": 0.8,
+        "cluster": "Specialists",
+        "type": "ranked",
+        "song_count": 40,
+        "full_name": "HotNewHipHop"
+      },
+      "Rough Trade": {
+        "url": "https://blog.roughtrade.com/the-best-songs-of-2026/",
+        "weight": 0.6,
+        "cluster": "Specialists",
+        "type": "unranked",
+        "song_count": 60,
+        "full_name": "Rough Trade",
+        "shadow_rank": 30.5
+      },
+      "Billboard Staff": {
+        "url": "https://www.billboard.com/lists/best-songs-2026/",
+        "weight": 0.8,
+        "cluster": "Mainstream",
+        "type": "ranked",
+        "song_count": 100,
+        "full_name": "Billboard (Staff Picks)"
+      },
+      "AP": {
+        "url": "https://apnews.com/article/best-songs-2026",
+        "weight": 0.6,
+        "cluster": "Mainstream",
+        "type": "unranked",
+        "song_count": 10,
+        "full_name": "Associated Press",
+        "shadow_rank": 5.5
+      }
+    }
+  },
+  "songs": [
+    {
+      "id": "USRC12600001",
+      "artist": "Neon Velvet",
+      "artist_id": "sp_artist_neon",
+      "name": "Aurora Borealis",
+      "list_count": 5,
+      "genres": "Synth-Pop, Indie Electronic",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 4,
+          "quote": "A crystalline midnight rush that never loses its human pulse."
+        },
+        {
+          "name": "Guardian",
+          "rank": 3,
+          "quote": "Shimmering synth architecture built for late-night headphones.",
+          "review_url": "https://www.theguardian.com/music/2026/best-songs#neon-velvet-aurora"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 3,
+          "quote": "Effortless hooks layered over motorik percussion."
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 4,
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/neon-velvet-aurora-borealis/"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "Pure widescreen euphoria from first bar to last.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#aurora-borealis"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "dQw4w9WgXcQ",
+          "music_id": "9bZkp7q19f0"
+        },
+        "spotify": {
+          "id": "4cOdK2wGLETKBW3PvgPWqT"
+        },
+        "apple": {
+          "url": "https://music.apple.com/us/album/aurora-borealis/1800000001?i=1800000002"
+        },
+        "bandcamp": {
+          "url": "https://neonvelvet.bandcamp.com/track/aurora-borealis"
+        },
+        "soundcloud": {
+          "url": "https://soundcloud.com/neonvelvet/aurora-borealis"
+        },
+        "other": {
+          "url": "https://neonvelvet.example.com/aurora"
+        }
+      }
+    },
+    {
+      "id": "USRC12600002",
+      "artist": "Vespera",
+      "artist_id": "sp_artist_vespera",
+      "name": "Obsidian Crown",
+      "list_count": 3,
+      "genres": "Art Rock, Post-Punk",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 1,
+          "quote": "Ferocious guitar catharsis that commands every room it enters."
+        },
+        {
+          "name": "Guardian",
+          "rank": 1,
+          "quote": "Uncompromising, towering songcraft.",
+          "review_url": "https://www.theguardian.com/music/2026/best-songs#vespera-obsidian-crown"
+        },
+        {
+          "name": "HNHH",
+          "rank": 1,
+          "review_url": "https://www.hotnewhiphop.com/best-rap-songs-2026#h-1-vespera"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "3JZ_D3ELwOQ"
+        },
+        "spotify": {
+          "id": "7GhIk7Il098yCjg4BQjzvb"
+        }
+      }
+    },
+    {
+      "id": "USRC12600003",
+      "artist": "Neon Velvet",
+      "artist_id": "sp_artist_neon",
+      "name": "Bundled Echoes",
+      "list_count": 2,
+      "genres": "Dream Pop",
+      "sources": [
+        {
+          "name": "Guardian",
+          "uses_shadow_rank": true,
+          "quote": "Equally intoxicating companion single.",
+          "review_url": "https://www.theguardian.com/music/2026/best-songs#neon-velvet-aurora"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 6
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "kJQP7kiw5Fk"
+        },
+        "bandcamp": {
+          "url": "https://neonvelvet.bandcamp.com/track/bundled-echoes"
+        }
+      }
+    },
+    {
+      "id": "fallback:static_youth:ghost",
+      "artist": "Static Youth",
+      "name": "Ghost Frequency",
+      "list_count": 2,
+      "genres": "Noise Pop",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 5,
+          "review_url": "https://consequence.net/list/200-best-songs-2026/static-youth/"
+        },
+        {
+          "name": "AP",
+          "uses_shadow_rank": true
+        }
+      ],
+      "media": {
+        "bandcamp": {
+          "url": "https://staticyouth.bandcamp.com/track/ghost-frequency"
+        },
+        "soundcloud": {
+          "url": "https://soundcloud.com/staticyouth/ghost-frequency"
+        }
+      }
+    },
+    {
+      "id": "USRC12600005",
+      "artist": "Subbass Collective",
+      "name": "Audio Only Drift",
+      "list_count": 2,
+      "genres": "Dub Techno, UK Bass",
+      "sources": [
+        {
+          "name": "HNHH",
+          "rank": 3,
+          "review_url": "https://www.hotnewhiphop.com/best-rap-songs-2026#h-3-subbass"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true
+        }
+      ],
+      "media": {
+        "youtube": {
+          "music_id": "fJ9rUzIMcZQ"
+        },
+        "spotify": {
+          "id": "2TpxZ7JUBn3uw46aR7qd6V"
+        }
+      }
+    },
+    {
+      "id": "USRC12600006",
+      "artist": "@",
+      "name": "Autosmile",
+      "list_count": 2,
+      "genres": "Indie Folk",
+      "sources": [
+        {
+          "name": "Stereogum",
+          "rank": 8
+        },
+        {
+          "name": "Consequence",
+          "rank": 8
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "OPf0YbXqDm0"
+        },
+        "spotify": {
+          "id": "11dFghVXANMlKmJXsNCbNl"
+        }
+      }
+    },
+    {
+      "id": "USRC12600007",
+      "artist": "Zebra Mirrors",
+      "name": "Parallel Tie",
+      "list_count": 2,
+      "genres": "Post-Rock",
+      "sources": [
+        {
+          "name": "HNHH",
+          "rank": 8
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 8
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "RgKAFK5djSk"
+        }
+      }
+    },
+    {
+      "id": "USRC12600008",
+      "artist": "Lab <script>window.__xss=1</script> & \"Quotes\", Inc.",
+      "name": "Signal <b>Check</b>",
+      "list_count": 1,
+      "genres": "Electro",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 9,
+          "quote": "Sharp <img src=x onerror=alert(1)> synthesis."
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "CevxZvSJLk8"
+        }
+      }
+    },
+    {
+      "id": "USRC12600009",
+      "artist": "Artist 09",
+      "name": "Track 09",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 14
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000009"
+        },
+        "spotify": {
+          "id": "spid000000000000000009"
+        }
+      }
+    },
+    {
+      "id": "USRC12600010",
+      "artist": "Artist 10",
+      "name": "Track 10",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 15
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000010"
+        },
+        "spotify": {
+          "id": "spid000000000000000010"
+        }
+      }
+    },
+    {
+      "id": "USRC12600011",
+      "artist": "Artist 11",
+      "name": "Track 11",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 16
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000011"
+        },
+        "spotify": {
+          "id": "spid000000000000000011"
+        }
+      }
+    },
+    {
+      "id": "USRC12600012",
+      "artist": "Artist 12",
+      "name": "Track 12",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 17
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000012"
+        },
+        "spotify": {
+          "id": "spid000000000000000012"
+        }
+      }
+    },
+    {
+      "id": "USRC12600013",
+      "artist": "Artist 13",
+      "name": "Track 13",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 18
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000013"
+        },
+        "spotify": {
+          "id": "spid000000000000000013"
+        }
+      }
+    },
+    {
+      "id": "USRC12600014",
+      "artist": "Artist 14",
+      "name": "Track 14",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 19
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000014"
+        },
+        "spotify": {
+          "id": "spid000000000000000014"
+        }
+      }
+    },
+    {
+      "id": "USRC12600015",
+      "artist": "Artist 15",
+      "name": "Track 15",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 20
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000015"
+        },
+        "spotify": {
+          "id": "spid000000000000000015"
+        }
+      }
+    },
+    {
+      "id": "USRC12600016",
+      "artist": "Artist 16",
+      "name": "Track 16",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 21
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000016"
+        },
+        "spotify": {
+          "id": "spid000000000000000016"
+        }
+      }
+    },
+    {
+      "id": "USRC12600017",
+      "artist": "Artist 17",
+      "name": "Track 17",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 22
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000017"
+        },
+        "spotify": {
+          "id": "spid000000000000000017"
+        }
+      }
+    },
+    {
+      "id": "USRC12600018",
+      "artist": "Artist 18",
+      "name": "Track 18",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 23
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000018"
+        },
+        "spotify": {
+          "id": "spid000000000000000018"
+        }
+      }
+    },
+    {
+      "id": "USRC12600019",
+      "artist": "Artist 19",
+      "name": "Track 19",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 24
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000019"
+        },
+        "spotify": {
+          "id": "spid000000000000000019"
+        }
+      }
+    },
+    {
+      "id": "USRC12600020",
+      "artist": "Artist 20",
+      "name": "Track 20",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 25
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000020"
+        },
+        "spotify": {
+          "id": "spid000000000000000020"
+        }
+      }
+    },
+    {
+      "id": "USRC12600021",
+      "artist": "Artist 21",
+      "name": "Track 21",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 26
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000021"
+        },
+        "spotify": {
+          "id": "spid000000000000000021"
+        }
+      }
+    },
+    {
+      "id": "USRC12600022",
+      "artist": "Artist 22",
+      "name": "Track 22",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 27
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000022"
+        },
+        "spotify": {
+          "id": "spid000000000000000022"
+        }
+      }
+    },
+    {
+      "id": "USRC12600023",
+      "artist": "Artist 23",
+      "name": "Track 23",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 28
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000023"
+        },
+        "spotify": {
+          "id": "spid000000000000000023"
+        }
+      }
+    },
+    {
+      "id": "USRC12600024",
+      "artist": "Artist 24",
+      "name": "Track 24",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 29
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000024"
+        },
+        "spotify": {
+          "id": "spid000000000000000024"
+        }
+      }
+    },
+    {
+      "id": "USRC12600025",
+      "artist": "Artist 25",
+      "name": "Track 25",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 30
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000025"
+        },
+        "spotify": {
+          "id": "spid000000000000000025"
+        }
+      }
+    },
+    {
+      "id": "USRC12600026",
+      "artist": "Artist 26",
+      "name": "Track 26",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 31
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000026"
+        },
+        "spotify": {
+          "id": "spid000000000000000026"
+        }
+      }
+    },
+    {
+      "id": "USRC12600027",
+      "artist": "Artist 27",
+      "name": "Track 27",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 32
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000027"
+        },
+        "spotify": {
+          "id": "spid000000000000000027"
+        }
+      }
+    },
+    {
+      "id": "USRC12600028",
+      "artist": "Artist 28",
+      "name": "Track 28",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 33
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000028"
+        },
+        "spotify": {
+          "id": "spid000000000000000028"
+        }
+      }
+    },
+    {
+      "id": "USRC12600029",
+      "artist": "Artist 29",
+      "name": "Track 29",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 34
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000029"
+        },
+        "spotify": {
+          "id": "spid000000000000000029"
+        }
+      }
+    },
+    {
+      "id": "USRC12600030",
+      "artist": "Artist 30",
+      "name": "Track 30",
+      "list_count": 1,
+      "genres": "Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 35
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "vid00000030"
+        },
+        "spotify": {
+          "id": "spid000000000000000030"
+        }
+      }
+    }
+  ]
+}

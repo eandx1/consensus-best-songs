@@ -5,10 +5,14 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
-  unit-tests:
+  test:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001
     env:
       MPLCONFIGDIR: /tmp/matplotlib
 
@@ -28,6 +32,17 @@ jobs:
         working-directory: python
         run: uv sync --locked
 
-      - name: Run unit tests
+      # Browsers are pre-installed in the pinned Playwright container
+      - name: Run unit, Playwright E2E, accessibility, and visual tests
         working-directory: python
-        run: uv run pytest tests/unit -v --tb=short
+        run: uv run pytest -v --tb=short --run-visual
+
+      - name: Upload visual snapshots and diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-snapshots
+          path: |
+            python/tests/e2e/snapshots/
+            python/tests/e2e/snapshot_tests_failures/
+          if-no-files-found: ignore
