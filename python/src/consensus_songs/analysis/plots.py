@@ -750,7 +750,7 @@ def plot_publication_taste_3d_views(
         color="#334155",
     )
     ax3d.set_zlabel(
-        f"Dim 3 ({v3:.1f}%): Club / Avant-Pop & Rap  <--->  Country / Roots & NPR",
+        f"Dim 3 ({v3:.1f}%): Avant-Pop & Hyperpop  <--->  Roots, Country & Band Rock",
         fontsize=9.4,
         labelpad=10,
         color="#334155",
@@ -882,8 +882,8 @@ def write_interactive_taste_space_3d_html(
             "key": "dim3",
             "index": 2,
             "pct": round(var_explained_nd[2] * 100.0, 1) if len(var_explained_nd) > 2 else 0.0,
-            "label": "Dim 3: Club/Avant-Pop & Rap <-> Country/Roots & NPR",
-            "short": "Dim 3 (Club/Rap <-> Roots/Country)",
+            "label": "Dim 3: Avant-Pop & Hyperpop <-> Roots, Country & Band Rock",
+            "short": "Dim 3 (Avant-Pop <-> Roots/Country)",
         },
         {
             "key": "dim4",
