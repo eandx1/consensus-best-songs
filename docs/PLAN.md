@@ -77,6 +77,7 @@ consensus-best-songs/
 │   │   │   ├── apple_music.py    # Apple Music ISRC + fallback search
 │   │   │   ├── genres.py         # Cross-platform Spotify + Apple Music genre normalization
 │   │   │   ├── media.py          # Stage 3 multi-platform hydration orchestrator & audits
+│   │   │   ├── playlists.py      # Official publication playlist discovery, caching, & read-only match audit
 │   │   │   ├── systemone.py      # TypeSafe Jev (/v1/systemone) multi-candidate verifier client
 │   │   │   └── verifier.py       # RapidFuzzMatchVerifier & MatchVerifier protocol
 │   │   ├── quotes.py             # Pluggable LLM quote extractor (Claude Haiku 5.5) + '...' verifier

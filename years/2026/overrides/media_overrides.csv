@@ -1,6 +1,6 @@
 canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,bandcamp_url,soundcloud_url,other_url,genres_override,notes
 GBRKQ2603263,aLex vs aLex,venus & romeo,,,19Fcs4gCfPs,https://alexvsalex.bandcamp.com/track/venus-romeo-2,,,,
-GBBKS2600038,Arca,Finisher,https://music.apple.com/us/album/finisher/6771049554?i=6771049790,,,https://arca1000000.bandcamp.com/track/finisher,,,,I think some slight track misalignment on one of the services but it's the same song.
+GBBKS2600038,Arca,Finisher,https://music.apple.com/us/album/finisher/6771049554?i=6771049790,,Z6WZryVTPpA,https://arca1000000.bandcamp.com/track/finisher,,,,I think some slight track misalignment on one of the services but it's the same song. Official music video recovered from Resident Advisor YouTube playlist.
 USUG12607743,AUDREY NUNA & VALORANT,superHuman,,,BUlfV_cymn4,,,,,
 ZZA0Z2601215,Billboard Style,Billboard Style,,,yHh_Hd02G34,https://billboardstyle.bandcamp.com/track/billboard-style,,,,
 USREI2600003,Billy Strings,"If You’re Going to Be Dumb, You Gotta Be Tough",,Cq-LlC51qbU,,,,,,
@@ -10,6 +10,7 @@ GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,https://burial.bandcamp.com/track/s
 DEF272638307,Donato Dozzy,Ryoma - Lò Song,,,12WlQlh89bY,https://donaotodozzy.bandcamp.com/track/ryoma-l-song,,,,
 FR9W12611839,Eliana Glass,On the Way Down (E at Home Version),,hh2MEduQeSc,,https://elianaglass.bandcamp.com/track/on-the-way-down-2,,,,replacement_url has the E at Home album version
 US38Y2546738,EsDeeKid,4 Raws,,,none,,,,,"This seems like a lyric video by ""HipHopLyrics"" which is not the label. It _is_ the right song but I'm a bit hesitant to link to a likely transient upload like this. The other video available is the remix with Timothée Chalamet. Since the review wanted the original, let's blocklist the youtube_video version and fall back to the youtube music version which is the same as the spotify one."
+OTHER:https://doo-solution.bandcamp.com/track/simmer,Excalibur and DJ Spence,Simmer,,,eI1OGz9KqAg,,,,,Official Doo M Solution Oriented label channel upload recovered from Resident Advisor YouTube playlist.
 QZZ4J2600026,fakemink,Blow The Speaker .,,,hSl6aOjbOA8,,,,,Official music video clip (DhiZ02PDwds is full audio over a still image; YTM audio is PYBJ5Pw77DQ).
 CH7812672343,Fatt Smaxk & Playboi Carti,Smaxk Or Die (feat. Playboi Carti),,,W3fAdzPjv-g,,,,,
 US2U62640805,feeble little horse,Dior,,,none,,,,,David Dean Burkhart upload is a fan/curator upload; official YTM Art Track eqw_qj0vtd0 is already in youtube_music_id.
@@ -23,6 +24,7 @@ QMDA62693121,Harmony Index,Keep On Calling,,,hRbxsXe8ZRs,,,,,
 USUG12608957,"IDK, Eminem, & J Dilla",WELCOME (feat. Eminem),,,zT104EktdOc,,,,,
 QZPLR2699326,Jenny Sparks & Cash Kende,Forbes Rich List,,,iNIl2FAFDkc,,,,,
 QM24S2602451,Jesse Welles,Masks Off,,,XCCWjgWCI4g,,,,,
+CBAUX2623201,"Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen",Shattered (feat. Helena Deland & Ross Meen),,,ADSLLY_Zy-0,,,,,Official music video recovered from Resident Advisor YouTube playlist (billed under Patrick Holland's Project Pablo alias).
 USAT22606566,"Justice, King Gizzard & The Lizard Wizard, SZA, & Tame Impala",Flower In A Hurricane,https://music.apple.com/us/album/flower-in-a-hurricane/6812476961?i=6812477273,,,,,,,
 GBBKS2500570,KAVARI,IRON VEINS,none,,,https://kavarimusic.bandcamp.com/track/iron-veins,https://soundcloud.com/kavarimusic/iron-veins,,,"Blocklisted Apple Music version (audio differs from Spotify, Bandcamp, and SoundCloud; likely a bad upload by the label)."
 QZZ7X2611890,kllhhr,skin,,,cm8-lW25-e4,,,,,
@@ -43,6 +45,8 @@ QT6E72691986,Pz',Dis Ain't Right,,,eSYVqFXO_II,,,,,
 USAT22603604,Ravyn Lenae,Wish You Well,https://music.apple.com/us/album/wish-you-well/6771922622?i=6771922639,,,,,,,
 OTHER:https://iliantape.bandcamp.com/album/itx042-bass-is-the-space,re:ni & BiggaBush,Bass Is the Space,https://music.apple.com/us/album/bass-is-the-space/1877078511?i=1877078633,,,,,,,
 FR59R2694465,Ruth Garbus,I Think I'm Ready Now,,,2UoursdOrSU,,,,,
+NL8RL2615517,Samath,Don't,,,W_Abl2ZmsCg,,,,,Official Flexout Audio label channel upload recovered from Resident Advisor YouTube playlist.
+DEG932506250,Shackleton,The Unbeliever's Pulse,,,4wh-uaPVjnM,,,,,Official AD 93 label channel upload recovered from Resident Advisor YouTube playlist.
 USUG12508560,SIENNA SPIRO,Die On This Hill,,,5RNy_1odv20,,,,,Looks like the channel (Lyrical Lemonade) is official/label-commissioned.
 GBARL2600783,Silva Bumpa,On 2nite - Extended Mix,,,nyoMG4A9-No,,,,,
 USK112631402,Slippers,Wants For Everyone,,,KbECFrGIiHk,,,,,krecs is K Records' channel.
@@ -50,6 +54,8 @@ QZK6N2627920,Station Model Violence,Heat,,none,,,,,,Treble praises the 8:18 debu
 USQX92600464,Tame Impala & JENNIE,Dracula (with JENNIE),,,0UPDBODtxzw,,,,,Official lyric video; no regular music video exists.
 USA2P2677394,Thakzin,Antelope,,,lWGW7-hzvS4,,,,,Label channel
 CBEFB2600840,The Twins & RADA,holding on,,,D8o1zCLQMWU,,,,,
+CA0RZ2500320,Tiga,I AM YOUR DETROIT SUNRISE,,,i_Ltx4374S8,,,,,Official music video recovered from Resident Advisor YouTube playlist.
+OTHER:https://outofyourheadrecords.bandcamp.com/album/dance-skip-hop,Tomeka Reid Quartet,dance! skip! hop!,https://music.apple.com/us/album/dance-skip-hop-feat-jason-roebke-mary-halvorson-tomas/1867539522?i=1867539529,,,,,,,Recovered from Pitchfork Apple Music playlist (billed under Tomeka Reid solo with Quartet members featured).
 USK112631701,Tracey Nelson,Hercules,,,i4hOJPsBKLk,,,,,
 JPZ922602463,Trooper Salute,よだか,,,c2Ns7W1uAy0,,,,,
 FRX282576862,Way Dynamic,People Settle Down,,,dd3SFGhWJ3I,,,,,
