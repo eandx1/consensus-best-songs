@@ -107,6 +107,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
 │   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
 │   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
+│   │   ├── [v1.1]     Weight Preset Chips ("Lenses": Balanced, Major Critics, Pop & Mainstream, Indie / Esoteric)
 │   │   ├── [UPGRADE]  Shadow Ranks (1.0–100.0 for EVERY source with `shadow_rank` defined in `config.sources`—including hybrid `type: "ranked"` sources like The Guardian that carry a `shadow_rank` for bundled unnumbered picks, not just `type: "unranked"`)
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)

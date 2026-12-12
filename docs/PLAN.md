@@ -227,7 +227,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
 - **Deferred to v1.1**:
   - **2025 Backfill** (`/2025/data.json`, link-rot refresh via `check-links`, `bestsongs2025.com` redirects, and activating the **Year Selector in the hamburger menu**).
   - **Artist Multi-Track Options**: Evaluate **"One Song Per Artist" filter** vs. **"Artist Acclaim Boost"**.
-  - **Curated Preset Chips** & **`Rank Cutoff` filter** discussion.
+  - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter**: One-click category weight presets in the Tune UI to compare viewpoints like *Balanced (Default)*, *Major Critics*, *Pop & Mainstream*, and *Indie / Esoteric* without adjusting 28+ individual sliders, alongside revisiting `Rank Cutoff`.
   - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
 
