@@ -234,19 +234,30 @@ def plot_publication_taste_map_2d(
             expand=(1.15, 1.25),
         )
 
+    total_2d_pct = (var_explained[0] + var_explained[1]) * 100.0
     ax.set_title(
-        "2026 Publication Taste Map (Closer = More Shared Songs & Artists)",
-        pad=14,
+        "2026 Publication Taste Map (2D MDS Projection of Song & Artist Overlap)\n",
+        pad=16,
         fontsize=13.5,
         color="#0f172a",
     )
+    ax.text(
+        0.5,
+        1.015,
+        f"Captures {total_2d_pct:.1f}% of 28-way taste distances; separate niche spokes (e.g. Country vs. Club) split in higher dims — gray lines link each list's closest neighbor.",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=8.6,
+        color="#475569",
+    )
     ax.set_xlabel(
-        f"Dimension 1 ({var_explained[0] * 100:.1f}% variance): Indie / Underground  <--->  Pop & Mainstream Hits",
+        f"Dimension 1 ({var_explained[0] * 100:.1f}% variance): Indie & Alternative Critics  <--->  Pop, Rap & Mainstream Crossover",
         fontsize=10,
         color="#334155",
     )
     ax.set_ylabel(
-        f"Dimension 2 ({var_explained[1] * 100:.1f}% variance): Rock / Guitar / Country  <--->  Club / Electronic / Global",
+        f"Dimension 2 ({var_explained[1] * 100:.1f}% variance): Shared Consensus Core (High Overlap)  <--->  High-Exclusivity Niche Lists",
         fontsize=10,
         color="#334155",
     )

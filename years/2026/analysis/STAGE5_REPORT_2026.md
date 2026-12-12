@@ -39,6 +39,12 @@ Comparing a 10-song list (*Vulture*, *AP*, *EW*) against a 200-song list (*Conse
 2. **Short-list overlap rate**: What percentage of the *shorter* list's songs also show up on the other list?
 3. **Artist overlap**: Even when two critics pick different tracks off the same album (for example, Charli xcx has **7** different songs cited across 2026 lists, and Olivia Rodrigo, Phoebe Bridgers, Drake, Sophia Stel, and underscores each have **6**!), do the two publications champion the same artists?
 
+### How to Read the 2D Taste Map Axes
+To draw [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg), we ran Classical Multidimensional Scaling (MDS—the distance-table equivalent of PCA) directly on the `28 × 28` overlap distances (`1 - similarity`), without feeding in any genre tags:
+- **It's a multi-dimensional hub-and-wheel squashed onto 2D**: The first two dimensions capture **`20.5%`** (`10.9% + 9.6%`) of the full 28-way distance geometry (`Dim 3 = 7.6%`, `Dim 4 = 6.3%`, `Dim 5 = 5.5%`), because niche lists radiate outward from the shared pop/indie center along **separate perpendicular spokes** (country along one spoke, club/techno along a second, underground rap along a third).
+- **Horizontal Axis (`Dimension 1`, `10.9%`)**: Cleanly separates **Indie & Alternative Critics** on the left (*Treble*, *Paste*, *Rough Trade*, *Exclaim!*, *Consequence*, *Pitchfork*, *Stereogum*) from **Pop, Rap & Mainstream Crossover** on the right (*Complex*, *LA Times*, *USA Today*, *AP*, *Billboard Staff*, *Rolling Stone*).
+- **Vertical Axis (`Dimension 2`, `9.6%`)**: Correlates strongly (`r = -0.84`) with how much a publication overlaps with the rest of the field—separating the **Shared Consensus Core** at the bottom (*The Guardian*, *Slant*, *Consequence*, *EW*, *Billboard Staff*) from **High-Exclusivity Niche Spokes** at the top (*Gorilla vs. Bear*, *Resident Advisor*, *Holler*, *Crack*, *Rough Trade*). Notice the subtle gray nearest-neighbor lines: even though *Holler* (country) and *Resident Advisor* (club) both sit near the top because both have `>84%` 1-list exclusivity, no neighbor line connects them—they split apart in Dimension 3!
+
 ### What the Data Shows
 Here are the strongest publication-to-publication overlaps in 2026:
 

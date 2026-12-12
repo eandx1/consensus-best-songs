@@ -186,7 +186,10 @@ def compute_publication_taste_coords(
     """Project publications into a 2D classical MDS (Principal Coordinates) taste map.
 
     Returns ``(coords_df, (var_explained_dim1, var_explained_dim2))`` with deterministic axis
-    orientation (Mainstream oriented right on Dim 1; Specialists oriented up on Dim 2).
+    orientation:
+    - Dim 1 (X): Mainstream centroid oriented right (Indie/Alt left <-> Pop/Mainstream right).
+    - Dim 2 (Y): Oriented by negative peer-overlap centrality so the high-overlap Shared Consensus
+      Core sits at the bottom and High-Exclusivity Niche Spokes sit toward the top.
     """
     sim = matrices.blended_taste_similarity.to_numpy(dtype=np.float64)
     n = sim.shape[0]
@@ -217,15 +220,27 @@ def compute_publication_taste_coords(
         var_exp = (lam1 / pos_sum, lam2 / pos_sum)
 
     clusters = [payload.config.sources[k].cluster for k in matrices.source_keys]
+    mean_peer_sim = (
+        (sim.sum(axis=1) - 1.0) / float(max(1, n - 1))
+        if n > 1
+        else np.zeros(n, dtype=np.float64)
+    )
 
-    # Deterministic orientation: Mainstream centroid positive on X; Specialists centroid positive on Y
+    # Deterministic X orientation: Mainstream centroid positive on X
     main_idx = [i for i, c in enumerate(clusters) if c == "Mainstream"]
     if main_idx and float(np.mean(coords[main_idx, 0])) < 0.0:
         coords[:, 0] *= -1.0
 
-    spec_idx = [i for i, c in enumerate(clusters) if c == "Specialists"]
-    if spec_idx and float(np.mean(coords[spec_idx, 1])) < 0.0:
+    # Deterministic Y orientation: High peer overlap (Consensus Core) negative/bottom on Y,
+    # Low peer overlap (High-Exclusivity Niche Spokes) positive/top on Y.
+    centered_peer = mean_peer_sim - float(np.mean(mean_peer_sim))
+    dot_y = float(np.dot(coords[:, 1], centered_peer))
+    if dot_y > 1e-12:
         coords[:, 1] *= -1.0
+    elif abs(dot_y) <= 1e-12:
+        spec_idx = [i for i, c in enumerate(clusters) if c == "Specialists"]
+        if spec_idx and float(np.mean(coords[spec_idx, 1])) < 0.0:
+            coords[:, 1] *= -1.0
 
     rows: list[dict[str, Any]] = []
     for i, k in enumerate(matrices.source_keys):
@@ -244,6 +259,7 @@ def compute_publication_taste_coords(
                 "weight": cfg.weight,
                 "taste_x": float(coords[i, 0]),
                 "taste_y": float(coords[i, 1]),
+                "mean_peer_similarity": float(mean_peer_sim[i]),
                 "nearest_neighbor": matrices.source_keys[best_j],
                 "nearest_similarity": float(sims[best_j]),
             }
