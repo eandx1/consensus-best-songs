@@ -21,8 +21,8 @@ This document lays out the concrete plan for the 2026 edition—built from the g
    - Keep **100% of scraped list items uncapped** (including 200-song lists).
    - Drop **all four** 2025 boost families (`Podium #1/#2/#3`, `Provocation Boost`, `Cluster Boost`, and `Consensus Boost`).
    - Unify `Consensus` and `Conviction` modes into a **single continuous Ranking Curve slider** (`Broad Consensus ↔ Peak #1 Conviction`, with preset snap-marks for both philosophies).
-5. **Calibrated entity verification & link-rot auditing**: Pair RapidFuzz heuristics with **TypeSafe Jev** (`/v1/systemone`, selected after benchmarking against local `Kev-4B`—see [`VERIFIER_EXPERIMENT_2026.md`](VERIFIER_EXPERIMENT_2026.md)) across Spotify, Apple Music, YouTube Music, and Official YouTube Video matching, plus a standalone `check-links` CLI auditor.
-6. **Vanilla Modern CSS + Minimized Live-Tuning Bar**: Replace Pico CSS with clean, zero-build semantic CSS (`@layer`, CSS Grid, custom properties) unlocking distinct visual skins, a compact row view, and a **minimized sticky live-tuning bar** so users can drag the Ranking Curve slider and watch songs re-order in real time (even on mobile).
+5. **Calibrated entity verification**: Pair RapidFuzz heuristics with **TypeSafe Jev** (`/v1/systemone`, selected after benchmarking against local `Kev-4B`—see [`VERIFIER_EXPERIMENT_2026.md`](VERIFIER_EXPERIMENT_2026.md)) across Spotify, Apple Music, YouTube Music, and Official YouTube Video matching, plus an automated publication-playlist cross-check audit (`playlists.py`).
+6. **Vanilla Modern CSS + Minimized Live-Tuning Bar**: Replace Pico CSS with clean, zero-build semantic CSS (`@layer`, CSS Grid, custom properties) shipping a clean, high-readability dark mode skin in v1.0 (structured with custom properties so multi-skin support drops in cleanly in v1.1), a compact row view, and a **minimized sticky live-tuning bar** so users can drag the Ranking Curve slider and watch songs re-order in real time (even on mobile).
 
 ---
 
@@ -46,7 +46,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 consensus-best-songs/
 ├── .github/workflows/
 │   ├── test.yml                  # Python unit tests + Playwright E2E/visual (Python 3.13)
-│   ├── validate-data.yml         # Validates site/data/*/data.json against Pydantic schema
+│   ├── lint-json.yml             # Validates site/data/years.json & site/data/*/data.json against Pydantic schema
 │   └── claude-code-review.yml    # Automated PR review targeting main
 ├── docs/
 │   ├── PLAN.md                   # This plan
@@ -81,7 +81,7 @@ consensus-best-songs/
 │   │   │   ├── systemone.py      # TypeSafe Jev (/v1/systemone) multi-candidate verifier client
 │   │   │   └── verifier.py       # RapidFuzzMatchVerifier & MatchVerifier protocol
 │   │   ├── quotes.py             # Pluggable LLM quote extractor (Claude Haiku 5.5) + '...' verifier
-│   │   ├── link_checker.py       # CLI/script to audit broken, drifted, or unembeddable media links
+│   │   ├── link_checker.py       # [v1.2] CLI/script to audit broken, drifted, or unembeddable media links (primarily for 2025 backfill)
 │   │   └── analysis/
 │   │       ├── overlap.py        # Song/artist overlap matrices & empirical source clustering
 │   │       ├── sensitivity.py    # Monte Carlo split-half calibration & curve stability
@@ -184,53 +184,58 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 - Benchmarked **Gemini 4 Hydrogen** (`thinking_level="low"` & `"medium"`) against **Claude Haiku 5.5** (`effort="medium"` & `"high"`) on a 40-blurb stratified 2026 sample (multi-song *Guardian*/*USA Today* paragraphs, *LA Times* micro-blurbs, >1,800-char essays, BS4 inline-tag punctuation, and non-descriptive blurbs); see [`QUOTE_EXPERIMENT_2026.md`](QUOTE_EXPERIMENT_2026.md).
 - Standardized on **`claude-haiku-5-5` (`max_tokens=4096`, `effort="high"`)** (`100%` first-try substring verification across all `1,285` review blurbs for `$0.59` total), backed by forward-order `verify_quote` normalization and content-addressed disk caching.
 
-### 3. Standalone Link-Health & Embeddability Script (`uv run check-links --year 2026`)
-- **Spotify**: Batch `sp.tracks(ids)` (chunks of 50) to catch removed/relinked IDs or metadata drift.
-- **YouTube Video & YouTube Music**: Batch YouTube Data API v3 `videos.list` (chunks of 50, ~20 quota units total) checking `status.uploadStatus`, **`status.embeddable`**, and region blocks.
-  - *Directly informs the "Play Through the List" prototype*: tells us upfront what percentage of matched Official Videos vs. YTM "Topic" Art Tracks allow external `<iframe>` playback.
-- **Apple Music, Bandcamp, & SoundCloud**: Polite async HTTP check + `<title>`/JSON-LD check for `404`s.
+### 3. Standalone Link-Health & Embeddability Script (`uv run check-links` — *Deferred to v1.2*)
+- Primarily intended for auditing the backfilled **2025** dataset and long-term link rot (Stage 3 already checks YouTube `playableInEmbed` + oEmbed status during 2026 hydration, confirming `98.2%` of 2026 songs carry an embeddable YouTube ID):
+  - **Spotify**: Batch `sp.tracks(ids)` (chunks of 50) to catch removed/relinked IDs or metadata drift.
+  - **YouTube Video & YouTube Music**: Batch `videos.list` / `get_song` checking `status.uploadStatus`, `status.embeddable`, and region blocks.
+  - **Apple Music, Bandcamp, & SoundCloud**: Polite async HTTP check + `<title>`/JSON-LD check for `404`s.
 
-### 4. Spotify OAuth Playlist Creation Feasibility Check
-- Verify on your Spotify Developer Dashboard how the updated 2026 policies apply to your app:
-  - `POST /v1/me/playlists` with PKCE OAuth works cleanly for authenticated users, **provided** the app isn't restricted by Spotify's **Personal tier 5-user allowlist cap** (which returns `403 Forbidden` for non-allowlisted public visitors unless the app has grandfathered quota or **Business tier** approval).
-  - Test with a second non-owner Spotify account early; if Personal-tier allowlisting blocks public users, lean on YouTube exports, CSV/URI copy, and testing the in-page continuous player.
+### 4. Spotify OAuth Playlist Creation (*Deferred to v1.2*)
+- Verify on your Spotify Developer Dashboard how the updated policies apply to your app before building PKCE OAuth `POST /v1/me/playlists` (checking whether Spotify's Personal-tier 5-user allowlist cap blocks non-allowlisted public visitors). For v1.0, lean on **Listen on YouTube** and **CSV download + Soundiiz / TuneMyMusic** handoff.
 
 ---
 
 ## 6. Frontend Stack, Live-Tuning UX, & Visual Skins
 
 ### Vanilla Semantic HTML + Modern CSS (Zero Build Step)
-- Drop Pico CSS and use **Vanilla Semantic CSS** structured with `@layer reset, base, layout, components, skins;` + CSS Grid + native `<dialog>` + CSS custom properties.
-- Zero bundler/CLI build step, clean readable HTML classes in `app.js`, and complete layout freedom so skins can vary spacing density, borders, typography, and card geometry—not just colors.
+- Drop Pico CSS and use **Vanilla Semantic CSS** structured with `@layer reset, base, layout, components, skins;` + CSS Grid + native `<dialog>` + CSS custom properties (`[data-skin="..."]`).
+- Zero bundler/CLI build step, clean readable HTML classes in `app.js`, and complete token separation (`--bg`, `--surface`, `--border`, `--text`, `--font-sans`, `--font-mono`, spacing/radius tokens) so **v1.0 ships one focused, highly readable Dark Mode skin** while keeping the stylesheet architecture ready to add structurally distinct skins in **v1.1** without HTML/JS rework.
 
 ### Minimized Live-Tuning Bar (Real-Time Curve Exploration on Desktop & Mobile)
 Because the core ranking algorithm now boils down to **one Ranking Curve slider**, we can let users see the curve's effect on the list live without a full-screen modal covering the songs:
 - **Sticky / Floating Mini-Tune Bar (~52px tall)**:
-  - Minimizing the Tune panel docks a compact bar at the bottom (or top) of the viewport containing:
-    `[Consensus ━━●━━ Conviction]` + live rank-ratio pill + `[Expand Tune ⤢]`.
-  - **Mobile-friendly pairing with Compact Row View**: When live-tuning (or via a header `Cards / Compact` toggle), collapsing video embeds into sleek ~44px rows (`#Rank`, `Δ rank-shift pill` like `▲ +4`, `Title — Artist`, `List Count / Score`) fits **10–12 songs simultaneously on a phone screen** above the 52px slider bar—so dragging with your thumb visibly shuffles songs in real time.
+  - Minimizing the Tune panel docks a compact bar at the bottom of the viewport containing:
+    `[Consensus ━━●━━ Conviction]` + live rank-ratio readout + `[Reset]` + `[Expand Tune ⤢]`.
+  - **Mobile-friendly pairing with Compact Row View**: Via a header `Cards / Compact` toggle, collapsing video embeds into sleek ~44px rows (`#Rank`, `Title — Artist`, `Sources / Score`, quick expand/details actions) fits **10–12 songs simultaneously on a phone screen** above the 52px slider bar—so dragging with your thumb visibly reorders songs in real time. *(Live `▲ +N / ▼ -N` rank-delta pills comparing against default Consensus are deferred to v1.1.)*
 
-### Tone, Copy, & Skin Ideas
-- **Direct editorial/engineering voice**: Strip LLM filler phrases and decorative heading emojis; use crisp inline SVGs and clean typographic badges (`UNRANKED · 13.0`, direct `#anchor` links on publication pills).
-- **Candidate Skins** (pick 3–5 for v1.0):
-  1. **Studio Dark *(Default)***: High-craft obsidian/slate dark UI, tabular numerals, hairline borders.
-  2. **Editorial Zine / Print *(Light)***: Warm newsprint (`#f6f3ec`), high-contrast serif headlines, 1px ink rules.
-  3. **Tactile Brutalist / Record Sleeve**: Raw grid rules, hard offset shadows, bold grotesque + monospace metadata.
-  4. **Hi-Fi Industrial *(Light/Metallic)***: Dieter Rams / Teenage Engineering matte aluminum, recessed slider trackwells, international orange accents.
-  5. **Retro Keeper**: Carry over one polished favorite from 2025 (*Studio 808* or *Deep-Space CRT*).
+### Tone, Copy, & Skin Plan
+- **Direct editorial/engineering voice**: Strip LLM filler phrases and decorative heading emojis; use crisp inline SVGs and clean typographic badges (`UNRANKED · 25.5`, direct `#anchor` links on review links).
+- **v1.0 Default Skin — Studio Dark (`[data-skin="dark"]`)**:
+  - Simple, high-contrast, ultra-readable dark mode inspired by clean developer/editorial interfaces (obsidian/charcoal surfaces, calm slate hairlines, crisp off-white typography, tabular numerals for ranks and scores, accessible contrast ratios passing `axe` WCAG AA).
+- **v1.1 Multi-Skin Expansion Candidates**:
+  1. **Editorial Zine / Print *(Light)***: Warm newsprint (`#f6f3ec`), high-contrast serif headlines, 1px ink rules.
+  2. **Tactile Brutalist / Record Sleeve**: Raw grid rules, hard offset shadows, bold grotesque + monospace metadata.
+  3. **Hi-Fi Industrial *(Light/Metallic)***: Dieter Rams / Teenage Engineering matte aluminum, recessed slider trackwells, international orange accents.
+  4. **Retro Keeper**: Carry over one polished favorite from 2025 (*Studio 808* or *Deep-Space CRT*).
 
-### v1.0 Feature Scope vs. v1.1 Roadmap
+### v1.0 Feature Scope vs. v1.1 & v1.2 Roadmap
 - **In v1.0 (2026 Launch)**:
-  - Multi-year repo layout + `/2026/` routing + `site/data/2026/data.json`.
-  - Uncapped lists, single Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter.
-  - Rich BS4 extraction (embedded media cross-checks + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
-  - Stylized main-page title + Minimized Live-Tuning Bar + Compact vs. Expanded view toggle + instant search/genre/publication tag filtering.
-  - Prototype checks on **Spotify OAuth playlist creation** (developer tier check) and **In-Page "Play Through the List" player** (after checking `status.embeddable` rates across Official Videos vs. YTM audio tracks).
+  - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
+  - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
+  - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
+  - Clean, high-readability **Dark Mode skin** (built on skin-ready CSS `@layer` + custom properties), **Expanded Cards $\leftrightarrow$ Compact Rows** view toggle, **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + visual tests in CI.
 - **Deferred to v1.1**:
-  - **2025 Backfill** (`/2025/data.json`, link-rot refresh via `check-links`, `bestsongs2025.com` redirects, and activating the **Year Selector in the hamburger menu**).
-  - **Artist Multi-Track Options**: Evaluate **"One Song Per Artist" filter** vs. **"Artist Acclaim Boost"**.
-  - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter**: One-click category weight presets in the Tune UI to compare viewpoints like *Balanced (Default)*, *Major Critics*, *Pop & Mainstream*, and *Indie / Esoteric* without adjusting 28+ individual sliders, alongside revisiting `Rank Cutoff`.
+  - **Multi-Skin Support & Skin Selector** (adding light/editorial/retro skins and the hamburger menu Skin dropdown + `?skin=...` URL param).
+  - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
+  - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
+  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default `t = 30` Consensus while tuning).
+  - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter** (*Balanced*, *Major Critics*, *Pop & Mainstream*, *Indie / Esoteric*).
+  - **Artist Multi-Track Options** (**"One Song Per Artist" filter** vs. **"Artist Acclaim Boost"**).
+  - **2025 Backfill** (`/2025/`, `site/data/2025/data.json`, `bestsongs2025.com` redirects, and activating the **Year Selector in the hamburger menu**).
   - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+- **Deferred to v1.2**:
+  - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
+  - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
 
 ---
