@@ -31,7 +31,9 @@ This report explains what we found after building the 2026 ranking engine, expor
 
 ### Visuals
 - [`01_publication_similarity_clustermap.svg`](01_publication_similarity_clustermap.svg) — *28×28 grid sorted automatically by shared songs and shared artists (not pre-sorted by our groups), with label colors showing our 4 groups.*
-- [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg) — *2D "Taste Map" where publications that pick the same songs and artists sit close together.*
+- [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg) — *2D "Taste Map" (`Dim 1 × Dim 2`, `20.5%` variance) where publications that pick the same songs and artists sit close together.*
+- [`06_publication_taste_3d_views.svg`](06_publication_taste_3d_views.svg) — *Static 3D Drop-Pin + Side Elevation (`Dim 1 × Dim 3`, `28.1%` 3D variance) splitting niche spokes like Country vs. Club apart.*
+- [`06_publication_taste_space_3d.html`](06_publication_taste_space_3d.html) — *Interactive rotatable 3D+ browser viewer (`Dim 1..5` axis switcher + hover/click top-5 peer inspector).*
 
 ### How We Measured "Taste Similarity" Fairly Across Different List Sizes
 Comparing a 10-song list (*Vulture*, *AP*, *EW*) against a 200-song list (*Consequence*) can be tricky if you divide by their combined total (`10 + 200`), which artificially makes short lists look dissimilar from everyone. Instead, we measured:

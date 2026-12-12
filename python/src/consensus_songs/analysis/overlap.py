@@ -179,6 +179,106 @@ def compute_overlap_matrices(
     )
 
 
+def compute_publication_taste_coords_nd(
+    payload: DataJson,
+    matrices: OverlapMatrices,
+    *,
+    n_dims: int = 5,
+) -> tuple[pd.DataFrame, tuple[float, ...]]:
+    """Project publications into an ``n_dims``-dimensional classical MDS taste space.
+
+    Returns ``(coords_df, var_explained_tuple)`` with deterministic axis orientation:
+    - ``dim1`` (``taste_x``): Mainstream centroid oriented positive (Indie/Alt <-> Pop/Mainstream).
+    - ``dim2`` (``taste_y``): Oriented by negative peer-overlap centrality (Consensus Core <-> Niche Spokes).
+    - ``dim3`` (``taste_z``): Oriented so Country/Roots/Americana (or highest-variance positive pole)
+      sits positive while Urban/Club/Electronic sits negative.
+    """
+    sim = matrices.blended_taste_similarity.to_numpy(dtype=np.float64)
+    n = sim.shape[0]
+    k_dims = max(2, int(n_dims))
+    dist = np.clip(1.0 - sim, 0.0, 1.0)
+    np.fill_diagonal(dist, 0.0)
+
+    coords = np.zeros((n, k_dims), dtype=np.float64)
+    var_list = [0.0] * k_dims
+
+    if n < 3:
+        var_list[0] = 1.0
+    else:
+        d2 = dist ** 2
+        j_mat = np.eye(n) - np.ones((n, n)) / float(n)
+        b_mat = -0.5 * (j_mat @ d2 @ j_mat)
+        eigvals, eigvecs = np.linalg.eigh(b_mat)
+        order = np.argsort(eigvals)[::-1]
+        eigvals = eigvals[order]
+        eigvecs = eigvecs[:, order]
+
+        pos_sum = float(np.sum(np.maximum(eigvals, 0.0))) or 1.0
+        for d in range(min(k_dims, n)):
+            lam = max(float(eigvals[d]), 0.0)
+            coords[:, d] = eigvecs[:, d] * np.sqrt(lam)
+            var_list[d] = lam / pos_sum
+
+    clusters = [payload.config.sources[k].cluster for k in matrices.source_keys]
+    mean_peer_sim = (
+        (sim.sum(axis=1) - 1.0) / float(max(1, n - 1))
+        if n > 1
+        else np.zeros(n, dtype=np.float64)
+    )
+
+    # Dim 1 (X): Mainstream centroid positive
+    main_idx = [i for i, c in enumerate(clusters) if c == "Mainstream"]
+    if main_idx and float(np.mean(coords[main_idx, 0])) < 0.0:
+        coords[:, 0] *= -1.0
+
+    # Dim 2 (Y): High peer overlap negative (bottom), High-exclusivity niche spokes positive (top)
+    centered_peer = mean_peer_sim - float(np.mean(mean_peer_sim))
+    dot_y = float(np.dot(coords[:, 1], centered_peer))
+    if dot_y > 1e-12:
+        coords[:, 1] *= -1.0
+    elif abs(dot_y) <= 1e-12:
+        spec_idx = [i for i, c in enumerate(clusters) if c == "Specialists"]
+        if spec_idx and float(np.mean(coords[spec_idx, 1])) < 0.0:
+            coords[:, 1] *= -1.0
+
+    # Dim 3+ deterministic sign: anchor max-abs coordinate positive (or Holler/NPR positive on Dim 3 if present)
+    for d in range(2, k_dims):
+        if d == 2 and "Holler" in matrices.source_keys:
+            h_idx = matrices.source_keys.index("Holler")
+            if coords[h_idx, d] < 0.0:
+                coords[:, d] *= -1.0
+        else:
+            max_i = int(np.argmax(np.abs(coords[:, d])))
+            if coords[max_i, d] < 0.0:
+                coords[:, d] *= -1.0
+
+    rows: list[dict[str, Any]] = []
+    for i, k in enumerate(matrices.source_keys):
+        cfg = payload.config.sources[k]
+        sims = sim[i].copy()
+        sims[i] = -1.0
+        best_j = int(np.argmax(sims))
+        row: dict[str, Any] = {
+            "source_key": k,
+            "full_name": cfg.full_name or k,
+            "cluster": cfg.cluster,
+            "type": cfg.type,
+            "song_count": cfg.song_count,
+            "weight": cfg.weight,
+            "taste_x": float(coords[i, 0]),
+            "taste_y": float(coords[i, 1]),
+            "taste_z": float(coords[i, 2]) if k_dims >= 3 else 0.0,
+            "mean_peer_similarity": float(mean_peer_sim[i]),
+            "nearest_neighbor": matrices.source_keys[best_j],
+            "nearest_similarity": float(sims[best_j]),
+        }
+        for d in range(k_dims):
+            row[f"dim{d + 1}"] = float(coords[i, d])
+        rows.append(row)
+
+    return pd.DataFrame(rows), tuple(var_list)
+
+
 def compute_publication_taste_coords(
     payload: DataJson,
     matrices: OverlapMatrices,
@@ -191,80 +291,8 @@ def compute_publication_taste_coords(
     - Dim 2 (Y): Oriented by negative peer-overlap centrality so the high-overlap Shared Consensus
       Core sits at the bottom and High-Exclusivity Niche Spokes sit toward the top.
     """
-    sim = matrices.blended_taste_similarity.to_numpy(dtype=np.float64)
-    n = sim.shape[0]
-    dist = np.clip(1.0 - sim, 0.0, 1.0)
-    np.fill_diagonal(dist, 0.0)
-
-    if n < 3:
-        coords = np.zeros((n, 2), dtype=np.float64)
-        var_exp = (1.0, 0.0)
-    else:
-        d2 = dist ** 2
-        j_mat = np.eye(n) - np.ones((n, n)) / float(n)
-        b_mat = -0.5 * (j_mat @ d2 @ j_mat)
-        eigvals, eigvecs = np.linalg.eigh(b_mat)
-        order = np.argsort(eigvals)[::-1]
-        eigvals = eigvals[order]
-        eigvecs = eigvecs[:, order]
-
-        pos_sum = float(np.sum(np.maximum(eigvals, 0.0))) or 1.0
-        lam1 = max(float(eigvals[0]), 0.0)
-        lam2 = max(float(eigvals[1]), 0.0)
-        coords = np.column_stack(
-            [
-                eigvecs[:, 0] * np.sqrt(lam1),
-                eigvecs[:, 1] * np.sqrt(lam2),
-            ]
-        )
-        var_exp = (lam1 / pos_sum, lam2 / pos_sum)
-
-    clusters = [payload.config.sources[k].cluster for k in matrices.source_keys]
-    mean_peer_sim = (
-        (sim.sum(axis=1) - 1.0) / float(max(1, n - 1))
-        if n > 1
-        else np.zeros(n, dtype=np.float64)
-    )
-
-    # Deterministic X orientation: Mainstream centroid positive on X
-    main_idx = [i for i, c in enumerate(clusters) if c == "Mainstream"]
-    if main_idx and float(np.mean(coords[main_idx, 0])) < 0.0:
-        coords[:, 0] *= -1.0
-
-    # Deterministic Y orientation: High peer overlap (Consensus Core) negative/bottom on Y,
-    # Low peer overlap (High-Exclusivity Niche Spokes) positive/top on Y.
-    centered_peer = mean_peer_sim - float(np.mean(mean_peer_sim))
-    dot_y = float(np.dot(coords[:, 1], centered_peer))
-    if dot_y > 1e-12:
-        coords[:, 1] *= -1.0
-    elif abs(dot_y) <= 1e-12:
-        spec_idx = [i for i, c in enumerate(clusters) if c == "Specialists"]
-        if spec_idx and float(np.mean(coords[spec_idx, 1])) < 0.0:
-            coords[:, 1] *= -1.0
-
-    rows: list[dict[str, Any]] = []
-    for i, k in enumerate(matrices.source_keys):
-        cfg = payload.config.sources[k]
-        # Closest neighbor
-        sims = sim[i].copy()
-        sims[i] = -1.0
-        best_j = int(np.argmax(sims))
-        rows.append(
-            {
-                "source_key": k,
-                "full_name": cfg.full_name or k,
-                "cluster": cfg.cluster,
-                "type": cfg.type,
-                "song_count": cfg.song_count,
-                "weight": cfg.weight,
-                "taste_x": float(coords[i, 0]),
-                "taste_y": float(coords[i, 1]),
-                "mean_peer_similarity": float(mean_peer_sim[i]),
-                "nearest_neighbor": matrices.source_keys[best_j],
-                "nearest_similarity": float(sims[best_j]),
-            }
-        )
-    return pd.DataFrame(rows), var_exp
+    coords_df, var_nd = compute_publication_taste_coords_nd(payload, matrices, n_dims=5)
+    return coords_df, (var_nd[0], var_nd[1])
 
 
 def audit_editorial_clusters(

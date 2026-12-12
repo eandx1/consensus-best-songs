@@ -6,9 +6,14 @@ from consensus_songs.analysis.overlap import (
     compute_cluster_power_summary,
     compute_overlap_matrices,
     compute_publication_taste_coords,
+    compute_publication_taste_coords_nd,
     compute_source_power_scorecard,
 )
-from consensus_songs.analysis.plots import generate_all_stage5_plots
+from consensus_songs.analysis.plots import (
+    generate_all_stage5_plots,
+    plot_publication_taste_3d_views,
+    write_interactive_taste_space_3d_html,
+)
 from consensus_songs.analysis.sensitivity import (
     compare_consensus_vs_conviction,
     evaluate_curve_split_half,
@@ -23,9 +28,12 @@ __all__ = [
     "compute_cluster_power_summary",
     "compute_overlap_matrices",
     "compute_publication_taste_coords",
+    "compute_publication_taste_coords_nd",
     "compute_source_power_scorecard",
     "evaluate_curve_split_half",
     "generate_all_stage5_plots",
+    "plot_publication_taste_3d_views",
     "rbo_at_k",
     "simulate_weight_scenario",
+    "write_interactive_taste_space_3d_html",
 ]

@@ -11,11 +11,14 @@ from consensus_songs.analysis import (
     compute_cluster_power_summary,
     compute_overlap_matrices,
     compute_publication_taste_coords,
+    compute_publication_taste_coords_nd,
     compute_source_power_scorecard,
     evaluate_curve_split_half,
     generate_all_stage5_plots,
+    plot_publication_taste_3d_views,
     rbo_at_k,
     simulate_weight_scenario,
+    write_interactive_taste_space_3d_html,
 )
 from consensus_songs.schema import (
     AppConfig,
@@ -183,3 +186,22 @@ def test_overlap_matrices_cluster_audit_and_power_scorecard(tmp_path: Path) -> N
     for p in svg_paths.values():
         assert p.exists()
         assert "<svg" in p.read_text(encoding="utf-8")
+
+    coords_nd, var_nd = compute_publication_taste_coords_nd(payload, matrices, n_dims=5)
+    assert "taste_z" in coords_nd.columns
+    assert len(var_nd) == 5
+
+    svg_3d = plot_publication_taste_3d_views(coords_nd, var_nd, tmp_path / "taste_3d.svg")
+    assert svg_3d.exists()
+    assert "<svg" in svg_3d.read_text(encoding="utf-8")
+
+    html_3d = write_interactive_taste_space_3d_html(
+        payload=payload,
+        matrices=matrices,
+        coords_df=coords_nd,
+        var_explained_nd=var_nd,
+        output_path=tmp_path / "taste_3d.html",
+    )
+    assert html_3d.exists()
+    assert "Publication Taste Space" in html_3d.read_text(encoding="utf-8")
+
