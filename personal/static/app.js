@@ -2,6 +2,13 @@
  * Personal Song Ranker — 3-Tab Listening Inbox, Compare Arena, & My Ranking UI
  */
 
+// YouTube blocks major-label music video embeds on raw IP literal origins (`127.0.0.1`),
+// requiring `localhost` or a domain name. Redirect transparently if opened via `127.0.0.1`.
+if (window.location.hostname === "127.0.0.1") {
+  const targetUrl = `${window.location.protocol}//localhost:${window.location.port}${window.location.pathname}${window.location.search}${window.location.hash}`;
+  window.location.replace(targetUrl);
+}
+
 const SPRINT_LENGTH = 15;
 
 const APP = {
@@ -127,12 +134,19 @@ function buildPlayerHtml(song, frameId) {
       : "";
   const origin = encodeURIComponent(window.location.origin);
   const src = `https://www.youtube.com/embed/${encodeURIComponent(vid)}?enablejsapi=1&controls=1&rel=0&origin=${origin}${startParam}`;
+  const fallbackMusicId =
+    song?.media?.youtube?.video_id &&
+    song?.media?.youtube?.music_id &&
+    song.media.youtube.music_id !== vid
+      ? song.media.youtube.music_id
+      : "";
 
   return `
     <div class="player-frame-wrap">
       <iframe
         id="${escapeHtml(frameId)}"
         src="${escapeHtml(src)}"
+        ${fallbackMusicId ? `data-fallback-vid="${escapeHtml(fallbackMusicId)}"` : ""}
         title="${escapeHtml(song.artist)} — ${escapeHtml(song.name)}"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
@@ -176,6 +190,15 @@ window.addEventListener("message", (event) => {
     const msg = JSON.parse(event.data);
     const frameId = msg.id;
     if (!frameId || !(frameId in APP.playerTimes)) return;
+    if (msg.event === "onError" && (msg.info === 101 || msg.info === 150 || msg.info === 153)) {
+      // Auto-fallback to YouTube Music audio track if the official video blocks embedding
+      const iframe = document.getElementById(frameId);
+      const fallbackId = iframe?.dataset?.fallbackVid;
+      if (iframe && fallbackId && !iframe.src.includes(fallbackId)) {
+        iframe.src = iframe.src.replace(/\/embed\/[^?]+/, `/embed/${encodeURIComponent(fallbackId)}`);
+      }
+      return;
+    }
     if (msg.event === "infoDelivery" && msg.info) {
       if (typeof msg.info.currentTime === "number") {
         APP.playerTimes[frameId] = Math.floor(msg.info.currentTime);

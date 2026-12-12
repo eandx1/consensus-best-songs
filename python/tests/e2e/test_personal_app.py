@@ -37,7 +37,7 @@ def personal_server_url(tmp_path: Path) -> Iterator[str]:
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{port}"
+        yield f"http://localhost:{port}"
     finally:
         httpd.shutdown()
         httpd.server_close()

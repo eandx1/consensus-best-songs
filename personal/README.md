@@ -8,7 +8,7 @@ Zero-build local web app for tracking your listening progress across `site/data/
 uv run --directory python python ../personal/server.py --year 2026 --port 8765 --open
 ```
 
-Then visit `http://127.0.0.1:8765/`.
+Then visit `http://localhost:8765/` (note: use `localhost` rather than `127.0.0.1`, as YouTube blocks major-label music video embeds on raw IP origins; the app redirects `127.0.0.1` → `localhost` automatically).
 
 - **Catalog source of truth**: Reads `site/data/2026/data.json` live (click **Sync data.json** in the header anytime new December lists or media overrides are added; upgraded fallback song IDs are healed automatically).
 - **Local state**: Stored in `personal/data/2026.sqlite` (gitignored), with 1-click **Backup JSON** snapshots written to `personal/data/backups/`, plus Soundiiz/TuneMyMusic **CSV** and **Markdown** exports.

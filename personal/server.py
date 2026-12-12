@@ -303,7 +303,8 @@ def main() -> None:
 
     httpd, store = create_app_server(year=args.year, host=args.host, port=args.port)
     actual_port = httpd.server_address[1]
-    url = f"http://{args.host}:{actual_port}/"
+    display_host = "localhost" if args.host in ("127.0.0.1", "localhost") else args.host
+    url = f"http://{display_host}:{actual_port}/"
     print(f"Personal Song Ranker ({args.year})")
     print(f"  Catalog : {store.data_json_path} ({len(store.songs_by_id)} songs)")
     print(f"  Database: {store.db_path}")
