@@ -173,6 +173,7 @@ class SongMedia(BaseModel):
     youtube: YouTubeMedia | None = None
     apple: UrlMedia | None = None
     bandcamp: UrlMedia | None = None
+    soundcloud: UrlMedia | None = None
     other: UrlMedia | None = None
 
 

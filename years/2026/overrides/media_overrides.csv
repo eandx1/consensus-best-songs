@@ -1,0 +1,53 @@
+canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,bandcamp_url,soundcloud_url,other_url,genres_override,notes
+GBRKQ2603263,aLex vs aLex,venus & romeo,,,19Fcs4gCfPs,https://alexvsalex.bandcamp.com/track/venus-romeo-2,,,,
+GBBKS2600038,Arca,Finisher,https://music.apple.com/us/album/finisher/6771049554?i=6771049790,,,https://arca1000000.bandcamp.com/track/finisher,,,,I think some slight track misalignment on one of the services but it's the same song.
+USUG12607743,AUDREY NUNA & VALORANT,superHuman,,,BUlfV_cymn4,,,,,
+ZZA0Z2601215,Billboard Style,Billboard Style,,,yHh_Hd02G34,https://billboardstyle.bandcamp.com/track/billboard-style,,,,
+USREI2600003,Billy Strings,"If You’re Going to Be Dumb, You Gotta Be Tough",,Cq-LlC51qbU,,,,,,
+QZK6Q2681570,Brat Star,Margot Tenenbaum,,,PtshO0nZ6YE,https://bratstar.bandcamp.com/track/margot-tenenbaum,,,,
+USSM12600334,Bruce Springsteen,Streets of Minneapolis,,Z-AvSY1Nw0I,,,,,,
+GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,https://burial.bandcamp.com/track/shy-occult,,,,Looks like the channel (Hyperdub) is the label's.
+DEF272638307,Donato Dozzy,Ryoma - Lò Song,,,12WlQlh89bY,https://donaotodozzy.bandcamp.com/track/ryoma-l-song,,,,
+FR9W12611839,Eliana Glass,On the Way Down (E at Home Version),,hh2MEduQeSc,,https://elianaglass.bandcamp.com/track/on-the-way-down-2,,,,replacement_url has the E at Home album version
+US38Y2546738,EsDeeKid,4 Raws,,,none,,,,,"This seems like a lyric video by ""HipHopLyrics"" which is not the label. It _is_ the right song but I'm a bit hesitant to link to a likely transient upload like this. The other video available is the remix with Timothée Chalamet. Since the review wanted the original, let's blocklist the youtube_video version and fall back to the youtube music version which is the same as the spotify one."
+US2U62640805,feeble little horse,Dior,,,none,,,,,David Dean Burkhart upload is a fan/curator upload; official YTM Art Track eqw_qj0vtd0 is already in youtube_music_id.
+DEF272638605,Fireground,Fixed In Flux,,,hTkIubzfl7E,,,,,
+GBBKS2600145,Fontaines D.C.,Mimesis,https://music.apple.com/us/album/mimesis/6792085051?i=6792085060,,,,,,,
+GBAHS2501741,Fred again.. & Jamie T,Lights Burn Dimmer,,,uc5NSUrnF70,,,,,
+GBMYF2500104,GENA,Douwannabwitastar!?,https://music.apple.com/us/album/douwannabwithastar/1860331452?i=1860332254,,,,,,,Apple Music spells title Douwannabwithastar (with an h).
+GBCVZ2600020,Gilla Band,Placeholder,https://music.apple.com/us/album/placeholder/6778540217?i=6778540485,,,,,,,
+QMDA62693127,Harmony Index,Easy Way Out,,,zzoDdvJAUNw,,,,,
+QMDA62693121,Harmony Index,Keep On Calling,,,hRbxsXe8ZRs,,,,,
+USUG12608957,"IDK, Eminem, & J Dilla",WELCOME (feat. Eminem),,,zT104EktdOc,,,,,
+QZPLR2699326,Jenny Sparks & Cash Kende,Forbes Rich List,,,iNIl2FAFDkc,,,,,
+QM24S2602451,Jesse Welles,Masks Off,,,XCCWjgWCI4g,,,,,
+USAT22606566,"Justice, King Gizzard & The Lizard Wizard, SZA, & Tame Impala",Flower In A Hurricane,https://music.apple.com/us/album/flower-in-a-hurricane/6812476961?i=6812477273,,,,,,,
+GBBKS2500570,KAVARI,IRON VEINS,none,,,https://kavarimusic.bandcamp.com/track/iron-veins,https://soundcloud.com/kavarimusic/iron-veins,,,"Blocklisted Apple Music version (audio differs from Spotify, Bandcamp, and SoundCloud; likely a bad upload by the label)."
+QZZ7X2611890,kllhhr,skin,,,cm8-lW25-e4,,,,,
+USA2B2604090,Krill,Dominate,,,fbjUs-W27Lo,,,,,
+QZJ842607941,ksuuvi & elibanss,shake n bake ft. elibanss,,,xVi47b7T8ok,,,,,
+USMRG2689707,Lambchop,The New World Wave,,mxQQh3r3Oqs,,https://lambchop.bandcamp.com/track/the-new-world-wave,,,,"We want the original, same as spotify. See replacement_url."
+USA2P2566624,Lykke Li,Lucky Again,,,xlqFAN0oTsw,,,,,Looks like the channel is the label's.
+QZZ8B2595172,Madra Salach,The Man Who Seeks Pleasure - Live from Ailfionn Studios,https://music.apple.com/us/album/the-man-who-seeks-pleasure/1854407725?i=1854407743,,,,,,,"Strong album match despite the missing ""Live from ..."" text."
+US5NR2637309,"Mandy, Indiana",Cursive,,,BUn7Cu74pWI,,,,,Candidate is a live BBC Music performance.
+QZNWS2668097,meat computer,leave this world behind,,,ArhFXTgDK0o,,,,,
+DGA082516748,mildred,Fenceline,,,89-it4BSiSQ,,,,,Label channel
+UK6822517306,Myer U Clark,Make A Bet,,,Xnunls7PYk4,,,,,
+GBUM72602221,Nia Archives & Jorja Smith,Get Me Down (feat. Jorja Smith),,FG2sjssadhI,,,,,,Confirmed Nia Archives - Get Me Down (feat. Jorja Smith) on YouTube Music.
+USSM12602940,Nino Paid & LAZER DIM 700,Cup Full of Pain (feat. LAZER DIM 700),,,fcc1fS8JIz8,,,,,
+NL2NY2600104,Palmbomen II,Poliestireno (feat. Naiara Trivino),,HWUNTN8kJ20,,,,,,
+QM7282646383,Perennial,Ready! Steady! Go!,,,iaplJcZzsT4,,,,,
+USAT22603604,Ravyn Lenae,Wish You Well,https://music.apple.com/us/album/wish-you-well/6771922622?i=6771922639,,,,,,,
+OTHER:https://iliantape.bandcamp.com/album/itx042-bass-is-the-space,re:ni & BiggaBush,Bass Is the Space,https://music.apple.com/us/album/bass-is-the-space/1877078511?i=1877078633,,,,,,,
+FR59R2694465,Ruth Garbus,I Think I'm Ready Now,,,2UoursdOrSU,,,,,
+USUG12508560,SIENNA SPIRO,Die On This Hill,,,5RNy_1odv20,,,,,Looks like the channel (Lyrical Lemonade) is official/label-commissioned.
+GBARL2600783,Silva Bumpa,On 2nite - Extended Mix,,,nyoMG4A9-No,,,,,
+USK112631402,Slippers,Wants For Everyone,,,KbECFrGIiHk,,,,,krecs is K Records' channel.
+QZK6N2627920,Station Model Violence,Heat,,none,,,,,,Treble praises the 8:18 debut-album version over the 4:55 single edit; album version is not on YouTube Music.
+USQX92600464,Tame Impala & JENNIE,Dracula (with JENNIE),,,0UPDBODtxzw,,,,,Official lyric video; no regular music video exists.
+USA2P2677394,Thakzin,Antelope,,,lWGW7-hzvS4,,,,,Label channel
+CBEFB2600840,The Twins & RADA,holding on,,,D8o1zCLQMWU,,,,,
+USK112631701,Tracey Nelson,Hercules,,,i4hOJPsBKLk,,,,,
+JPZ922602463,Trooper Salute,よだか,,,c2Ns7W1uAy0,,,,,
+FRX282576862,Way Dynamic,People Settle Down,,,dd3SFGhWJ3I,,,,,
+USA2P2665990,Worldpeace DMT,Ivy,,,_DSYUH6qB1I,,,,,

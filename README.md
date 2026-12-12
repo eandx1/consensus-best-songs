@@ -12,7 +12,7 @@ Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://gi
   - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s};\, t)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
 - **Reusable Python library & test suite (`python/`)**:
   - Managed with `uv` (Python 3.13+).
-  - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
+  - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music, Bandcamp, SoundCloud), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
   - Unit tests + Playwright browser & visual regression tests.
 - **Year-isolated inputs, parsers, and stage checkpoints (`years/<year>/`)**:
   - Per-year BeautifulSoup parsers (`years/2026/parsers/`) tailored to that year's publication markup, extracting rank, artist, title, review text, embedded media links, and per-song review `#anchor` links.
@@ -46,6 +46,11 @@ consensus-best-songs/
 - **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
 - **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
 - **[2025 Ranking Engine Review](docs/RANKING_REVIEW_2025.md)** — Mathematical review of the 2025 ranking engine and boost interactions.
+
+## TODOs
+
+- [ ] **Revisit songs missing genres**: Review the 14 non-Spotify / non-Apple Music tracks with empty `genres` (`audits["missing_genres"]` in `years/2026/notebooks/03_media_hydration.ipynb` / blank `genres` in `years/2026/checkpoints/03_media.csv`) and decide whether to assign `genres_override` values in `years/2026/overrides/media_overrides.csv`.
+- [ ] **Backfill additional Bandcamp links**: Find and add more `bandcamp_url` entries in `years/2026/overrides/media_overrides.csv` for independent/electronic releases where publications didn't embed a Bandcamp player.
 
 ## License
 

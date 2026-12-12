@@ -1,5 +1,29 @@
 """Entity resolution, platform matching, and calibrated match verification."""
 
+from .apple_music import (
+    AppleMusicCandidate,
+    AppleMusicClient,
+    AppleMusicResolution,
+    extract_apple_music_track_id,
+    hydrate_apple_music_for_songs,
+    to_geo_apple_music_url,
+)
+from .cache import JsonDiskCache
+from .genres import (
+    fetch_spotify_artist_genres_batch,
+    fetch_spotify_track_durations_batch,
+    fix_genre_casing,
+    format_apple_music_genres,
+    format_spotify_genres,
+    select_display_genres,
+)
+from .media import (
+    MEDIA_OVERRIDES_COLUMNS,
+    aggregate_canonical_songs_for_stage3,
+    audit_media_hydration,
+    hydrate_stage3_media,
+    load_stage3_overrides,
+)
 from .spotify import (
     CanonicalResolution,
     SpotifyCache,
@@ -24,9 +48,23 @@ from .verifier import (
     TrackCandidate,
     VerificationResult,
 )
+from .youtube import (
+    ThreadSafeYTMusicFetcher,
+    YouTubeCandidate,
+    YouTubeSongResolution,
+    YouTubeVideoResolution,
+    hydrate_youtube_for_songs,
+    score_yt_video_candidate,
+    score_ytm_song_candidate,
+)
 
 __all__ = [
+    "AppleMusicCandidate",
+    "AppleMusicClient",
+    "AppleMusicResolution",
     "CanonicalResolution",
+    "JsonDiskCache",
+    "MEDIA_OVERRIDES_COLUMNS",
     "MatchQuery",
     "MatchVerifier",
     "RapidFuzzMatchVerifier",
@@ -34,14 +72,34 @@ __all__ = [
     "SystemOneCache",
     "SystemOneClient",
     "SystemOneDecision",
+    "ThreadSafeYTMusicFetcher",
     "TrackCandidate",
     "VerificationResult",
+    "YouTubeCandidate",
+    "YouTubeSongResolution",
+    "YouTubeVideoResolution",
+    "aggregate_canonical_songs_for_stage3",
     "audit_canonical_dataframe",
+    "audit_media_hydration",
     "canonicalize_entries",
     "create_clean_spotify_query",
+    "extract_apple_music_track_id",
+    "fetch_spotify_artist_genres_batch",
+    "fetch_spotify_track_durations_batch",
+    "fix_genre_casing",
+    "format_apple_music_genres",
+    "format_spotify_genres",
+    "hydrate_apple_music_for_songs",
+    "hydrate_stage3_media",
+    "hydrate_youtube_for_songs",
+    "load_stage3_overrides",
     "make_canonical_artist_from_spotify_item",
     "make_minimal_artist_key",
     "make_minimal_title_key",
     "oxford_comma_join",
     "resolutions_to_dataframe",
+    "score_yt_video_candidate",
+    "score_ytm_song_candidate",
+    "select_display_genres",
+    "to_geo_apple_music_url",
 ]
