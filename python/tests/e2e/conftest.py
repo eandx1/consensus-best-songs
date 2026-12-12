@@ -19,28 +19,6 @@ TEST_DATA_2026_PATH = Path(__file__).resolve().parent / "testdata" / "test_data_
 _YEAR_PATH_RE = re.compile(r"^/\d{4}/?$")
 
 
-def pytest_addoption(parser: pytest.Parser) -> None:
-    parser.addoption(
-        "--run-visual",
-        action="store_true",
-        default=False,
-        help="Run visual regression tests (requires Linux Playwright Docker container)",
-    )
-
-
-def pytest_collection_modifyitems(
-    config: pytest.Config, items: list[pytest.Item]
-) -> None:
-    if config.getoption("--run-visual"):
-        return
-    skip_visual = pytest.mark.skip(
-        reason="Visual regression tests skipped (pass --run-visual inside Docker)"
-    )
-    for item in items:
-        if "visual" in item.keywords:
-            item.add_marker(skip_visual)
-
-
 class SiteRequestHandler(SimpleHTTPRequestHandler):
     """Static handler serving `site/` with Vercel-matching `/` redirect and `/<year>/` rewrites."""
 

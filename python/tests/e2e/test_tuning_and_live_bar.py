@@ -22,12 +22,22 @@ def test_tune_modal_layout_single_scrollbar_and_single_column_weights(
             const art = dlg.querySelector('article');
             const grid = dlg.querySelector('.source-sliders-grid');
             const firstRow = grid.querySelector('.slider-row');
+            const footer = dlg.querySelector('footer.modal-controls');
+            const footerStyle = getComputedStyle(footer);
+            const footerInnerWidth =
+                footer.getBoundingClientRect().width -
+                parseFloat(footerStyle.paddingLeft) -
+                parseFloat(footerStyle.paddingRight);
+            const resetBtn = document.getElementById('reset-defaults');
             return {
                 bodyOverflow: getComputedStyle(document.body).overflow,
                 dlgOverflow: getComputedStyle(dlg).overflow,
                 artOverflowY: getComputedStyle(art).overflowY,
                 gridDirection: getComputedStyle(grid).flexDirection,
                 rowWidthRatio: firstRow.getBoundingClientRect().width / grid.getBoundingClientRect().width,
+                footerDirection: footerStyle.flexDirection,
+                footerBtnWidthRatio: resetBtn.getBoundingClientRect().width / footerInnerWidth,
+                footerBtnRadius: getComputedStyle(resetBtn).borderRadius,
             };
         }"""
     )
@@ -36,6 +46,9 @@ def test_tune_modal_layout_single_scrollbar_and_single_column_weights(
     assert layout["artOverflowY"] == "auto"
     assert layout["gridDirection"] == "column"
     assert layout["rowWidthRatio"] > 0.95
+    assert layout["footerDirection"] == "column"
+    assert layout["footerBtnWidthRatio"] > 0.99
+    assert layout["footerBtnRadius"] == "4px"
 
     # Both unranked (Rough Trade, AP) and hybrid ranked (Guardian) receive Shadow Rank sliders
     assert synthetic_page.locator("#setting-source_shadow-guardian").count() == 1
