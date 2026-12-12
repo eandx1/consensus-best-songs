@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
@@ -32,6 +33,7 @@ from consensus_songs.schema import (
     SpotifyMedia,
     UrlMedia,
     YouTubeMedia,
+    validate_site_data_dir,
 )
 
 
@@ -202,3 +204,36 @@ def test_parsed_entry_and_data_json_validation() -> None:
     assert payload.songs[0].media.bandcamp is not None
     assert payload.songs[0].media.soundcloud is not None
     assert payload.songs[0].media.other is not None
+
+    # Unknown source in citation is rejected
+    with pytest.raises(ValueError, match="unknown source"):
+        DataJson(
+            year=2026,
+            config=payload.config,
+            songs=[
+                Song(
+                    id="S1",
+                    artist="A",
+                    name="B",
+                    list_count=1,
+                    sources=[SourceCitation(name="NonExistent", rank=1)],
+                )
+            ],
+        )
+
+
+def test_validate_site_data_dir_validates_repo_and_catches_errors(tmp_path: Path) -> None:
+    repo_site = Path(__file__).resolve().parents[3] / "site"
+    validated = validate_site_data_dir(repo_site)
+    assert 2026 in validated
+    assert len(validated[2026].songs) > 0
+
+    # Test missing default entry in years.json
+    bad_site = tmp_path / "site"
+    (bad_site / "data").mkdir(parents=True)
+    (bad_site / "data" / "years.json").write_text(
+        '[{"year": 2026, "label": "2026", "default": false, "data_path": "/data/2026/data.json"}]',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="default=true"):
+        validate_site_data_dir(bad_site)
