@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
-from typing import Mapping
+from typing import Any, Mapping
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-consensus-songs")
 
@@ -234,19 +235,30 @@ def plot_publication_taste_map_2d(
             expand=(1.15, 1.25),
         )
 
+    total_2d_pct = (var_explained[0] + var_explained[1]) * 100.0
     ax.set_title(
-        "2026 Publication Taste Map (Closer = More Shared Songs & Artists)",
-        pad=14,
+        "2026 Publication Taste Map (2D MDS Projection of Song & Artist Overlap)\n",
+        pad=16,
         fontsize=13.5,
         color="#0f172a",
     )
+    ax.text(
+        0.5,
+        1.015,
+        f"Captures {total_2d_pct:.1f}% of 28-way taste distances; separate niche spokes (e.g. Country vs. Club) split in higher dims — gray lines link each list's closest neighbor.",
+        transform=ax.transAxes,
+        ha="center",
+        va="bottom",
+        fontsize=8.6,
+        color="#475569",
+    )
     ax.set_xlabel(
-        f"Dimension 1 ({var_explained[0] * 100:.1f}% variance): Indie / Underground  <--->  Pop & Mainstream Hits",
+        f"Dimension 1 ({var_explained[0] * 100:.1f}% variance): Indie & Alternative Critics  <--->  Pop, Rap & Mainstream Crossover",
         fontsize=10,
         color="#334155",
     )
     ax.set_ylabel(
-        f"Dimension 2 ({var_explained[1] * 100:.1f}% variance): Rock / Guitar / Country  <--->  Club / Electronic / Global",
+        f"Dimension 2 ({var_explained[1] * 100:.1f}% variance): Shared Consensus Core (High Overlap)  <--->  High-Exclusivity Niche Lists",
         fontsize=10,
         color="#334155",
     )
@@ -660,3 +672,788 @@ def generate_all_stage5_plots(
             comparison_df, output_dir / "05_consensus_vs_conviction_movers.svg"
         ),
     }
+
+
+def plot_publication_taste_3d_views(
+    coords_df: pd.DataFrame,
+    var_explained_nd: tuple[float, ...],
+    output_path: Path,
+) -> Path:
+    """Render single-panel 3D drop-pin taste-space SVG with non-overlapping 2D-projected labels."""
+    from mpl_toolkits.mplot3d import proj3d
+
+    _apply_clean_rc()
+    v1 = var_explained_nd[0] * 100.0 if len(var_explained_nd) > 0 else 0.0
+    v2 = var_explained_nd[1] * 100.0 if len(var_explained_nd) > 1 else 0.0
+    v3 = var_explained_nd[2] * 100.0 if len(var_explained_nd) > 2 else 0.0
+    tot_3d = v1 + v2 + v3
+
+    fig = plt.figure(figsize=(12.2, 9.8))
+    ax3d = fig.add_subplot(111, projection="3d")
+    fig.subplots_adjust(left=0.04, right=0.90, bottom=0.06, top=0.91)
+
+    x_vals = coords_df["taste_x"].to_numpy(dtype=np.float64)
+    y_vals = coords_df["taste_y"].to_numpy(dtype=np.float64)
+    z_vals = (
+        coords_df["taste_z"].to_numpy(dtype=np.float64)
+        if "taste_z" in coords_df
+        else np.zeros(len(coords_df), dtype=np.float64)
+    )
+    z_floor = (float(np.min(z_vals)) - 0.08) if len(z_vals) > 0 else -0.35
+    z_ceil = max(0.40, float(np.max(z_vals)) + 0.08) if len(z_vals) > 0 else 0.40
+
+    # Drop-pin stems + floor shadow dots
+    for row in coords_df.to_dict(orient="records"):
+        x = float(row["taste_x"])
+        y = float(row["taste_y"])
+        z = float(row.get("taste_z", 0.0))
+        c = CLUSTER_COLORS.get(str(row["cluster"]), FALLBACK_COLOR)
+        ax3d.plot([x, x], [y, y], [z_floor, z], color=c, alpha=0.38, linewidth=1.15)
+        ax3d.scatter([x], [y], [z_floor], s=16, c=c, alpha=0.28, edgecolors="none")
+
+    for cname, grp in coords_df.groupby("cluster", sort=False):
+        color = CLUSTER_COLORS.get(str(cname), FALLBACK_COLOR)
+        sizes = 52.0 + grp["song_count"].to_numpy(dtype=np.float64) * 2.1
+        gz = grp["taste_z"] if "taste_z" in grp else np.zeros(len(grp))
+        ax3d.scatter(
+            grp["taste_x"],
+            grp["taste_y"],
+            gz,
+            s=sizes,
+            c=color,
+            alpha=0.90,
+            edgecolors="#ffffff",
+            linewidths=1.2,
+            depthshade=True,
+            label=str(cname),
+        )
+
+    x_pad = 0.06
+    y_pad = 0.06
+    if len(x_vals) > 0:
+        ax3d.set_xlim(float(np.min(x_vals)) - x_pad, float(np.max(x_vals)) + x_pad)
+        ax3d.set_ylim(float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad)
+    ax3d.set_zlim(z_floor, z_ceil)
+    ax3d.set_box_aspect((1.15, 1.05, 0.88))
+    ax3d.view_init(elev=22, azim=-55)
+
+    ax3d.set_xlabel(
+        f"Dim 1 ({v1:.1f}%): Indie & Alt  <--->  Pop, Rap & Mainstream",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
+    ax3d.set_ylabel(
+        f"Dim 2 ({v2:.1f}%): Shared Core  <--->  Niche Lists",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
+    ax3d.set_zlabel(
+        f"Dim 3 ({v3:.1f}%): Club / Avant-Pop & Rap  <--->  Country / Roots & NPR",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
+    ax3d.xaxis.pane.set_facecolor((0.97, 0.98, 0.99, 1.0))
+    ax3d.yaxis.pane.set_facecolor((0.97, 0.98, 0.99, 1.0))
+    ax3d.zaxis.pane.set_facecolor((0.94, 0.96, 0.98, 1.0))
+    ax3d.tick_params(axis="both", which="major", labelsize=8.0, pad=3)
+
+    # Project 3D bubble coordinates onto a matching transparent 2D overlay so adjustText can
+    # cleanly separate all 28 publication labels with zero text collisions!
+    fig.canvas.draw()
+    proj_mat = ax3d.get_proj()
+    x2d_raw, y2d_raw, _ = proj3d.proj_transform(x_vals, y_vals, z_vals, proj_mat)
+
+    ax_overlay = fig.add_axes(ax3d.get_position(), frameon=False)
+    ax_overlay.set_xlim(0.0, 1.0)
+    ax_overlay.set_ylim(0.0, 1.0)
+    ax_overlay.set_xticks([])
+    ax_overlay.set_yticks([])
+
+    if len(x_vals) > 0:
+        disp_pts = ax3d.transData.transform(np.column_stack([x2d_raw, y2d_raw]))
+        ov_pts = ax_overlay.transData.inverted().transform(disp_pts)
+        x2d = ov_pts[:, 0]
+        y2d = ov_pts[:, 1]
+    else:
+        x2d = np.array([], dtype=np.float64)
+        y2d = np.array([], dtype=np.float64)
+
+    # Invisible anchor points for adjustText repulsion
+    ax_overlay.scatter(x2d, y2d, s=60, alpha=0.0)
+    texts = []
+    for idx, row in enumerate(coords_df.to_dict(orient="records")):
+        color = CLUSTER_COLORS.get(str(row["cluster"]), "#0f172a")
+        t = ax_overlay.text(
+            float(x2d[idx]),
+            float(y2d[idx]),
+            str(row["source_key"]),
+            fontsize=8.6,
+            fontweight="bold",
+            color=color,
+            bbox={"boxstyle": "round,pad=0.14", "facecolor": "#ffffff", "edgecolor": "none", "alpha": 0.72},
+        )
+        texts.append(t)
+
+    if len(texts) > 1:
+        adjust_text(
+            texts,
+            x=x2d,
+            y=y2d,
+            ax=ax_overlay,
+            arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.65, "alpha": 0.8},
+            expand=(1.18, 1.30),
+        )
+
+    ax3d.legend(
+        title="Editorial Group (bubble size = list length; stems drop to floor grid)",
+        loc="upper left",
+        bbox_to_anchor=(0.01, 0.98),
+        frameon=True,
+        facecolor="#ffffff",
+        edgecolor="#cbd5e1",
+        fontsize=8.8,
+        title_fontsize=8.8,
+    )
+
+    fig.suptitle(
+        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of 28-Way Overlap)",
+        fontsize=13.6,
+        fontweight="bold",
+        y=0.965,
+        color="#0f172a",
+    )
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fmt = output_path.suffix.lstrip(".").lower() or "svg"
+    fig.savefig(output_path, format=fmt, dpi=160, bbox_inches="tight", pad_inches=0.32)
+    plt.close(fig)
+    return output_path
+
+
+def write_interactive_taste_space_3d_html(
+    *,
+    payload: DataJson,
+    matrices: OverlapMatrices,
+    coords_df: pd.DataFrame,
+    var_explained_nd: tuple[float, ...],
+    output_path: Path,
+) -> Path:
+    """Write a self-contained, zero-dependency interactive 3D HTML viewer for publication taste space."""
+    # Precompute shared song examples and top-5 empirical peers per source
+    songs_by_source: dict[str, dict[str, tuple[str, float]]] = {k: {} for k in matrices.source_keys}
+    excl_by_source: dict[str, int] = {k: 0 for k in matrices.source_keys}
+    for song in payload.songs:
+        if song.list_count == 1 and song.sources:
+            only_s = song.sources[0].name
+            if only_s in excl_by_source:
+                excl_by_source[only_s] += 1
+        label = f"{song.artist} — {song.name}"
+        for cit in song.sources:
+            if cit.name in songs_by_source:
+                cfg = payload.config.sources[cit.name]
+                eff_r = float(cfg.shadow_rank) if cit.uses_shadow_rank else float(cit.rank or 1)
+                songs_by_source[cit.name][song.id] = (label, eff_r)
+
+    sim_df = matrices.blended_taste_similarity
+    shared_df = matrices.song_shared_counts
+    song_ov_df = matrices.song_overlap_coeff
+    artist_ov_df = matrices.artist_overlap_coeff
+
+    n_dims = min(5, len(var_explained_nd))
+    dim_meta = [
+        {
+            "key": "dim1",
+            "index": 0,
+            "pct": round(var_explained_nd[0] * 100.0, 1) if len(var_explained_nd) > 0 else 0.0,
+            "label": "Dim 1: Indie/Alt <-> Pop, Rap & Mainstream",
+            "short": "Dim 1 (Indie <-> Mainstream)",
+        },
+        {
+            "key": "dim2",
+            "index": 1,
+            "pct": round(var_explained_nd[1] * 100.0, 1) if len(var_explained_nd) > 1 else 0.0,
+            "label": "Dim 2: Consensus Core <-> High-Exclusivity Niche",
+            "short": "Dim 2 (Core <-> Niche)",
+        },
+        {
+            "key": "dim3",
+            "index": 2,
+            "pct": round(var_explained_nd[2] * 100.0, 1) if len(var_explained_nd) > 2 else 0.0,
+            "label": "Dim 3: Club/Avant-Pop & Rap <-> Country/Roots & NPR",
+            "short": "Dim 3 (Club/Rap <-> Roots/Country)",
+        },
+        {
+            "key": "dim4",
+            "index": 3,
+            "pct": round(var_explained_nd[3] * 100.0, 1) if len(var_explained_nd) > 3 else 0.0,
+            "label": "Dim 4: Rap/Indie Crossover <-> Pure Pop & Hyperpop",
+            "short": "Dim 4 (Rap/Rock <-> Pure Pop)",
+        },
+        {
+            "key": "dim5",
+            "index": 4,
+            "pct": round(var_explained_nd[4] * 100.0, 1) if len(var_explained_nd) > 4 else 0.0,
+            "label": "Dim 5: Higher-Order Specialist Residual",
+            "short": "Dim 5 (Residual Spoke)",
+        },
+    ][:n_dims]
+
+    nodes_data: list[dict[str, Any]] = []
+    for row in coords_df.to_dict(orient="records"):
+        sk = str(row["source_key"])
+        cfg = payload.config.sources[sk]
+        dims = [float(row.get(f"dim{d + 1}", 0.0)) for d in range(n_dims)]
+
+        # Top 5 neighbors with shared song examples
+        peer_series = sim_df.loc[sk].drop(index=sk).sort_values(ascending=False).head(5)
+        neighbors: list[dict[str, Any]] = []
+        my_songs = songs_by_source[sk]
+        for nbr, sval in peer_series.items():
+            nbr_key = str(nbr)
+            their_songs = songs_by_source[nbr_key]
+            common_ids = sorted(
+                set(my_songs) & set(their_songs),
+                key=lambda sid: my_songs[sid][1] + their_songs[sid][1],
+            )
+            examples = [my_songs[sid][0] for sid in common_ids[:4]]
+            neighbors.append(
+                {
+                    "key": nbr_key,
+                    "cluster": payload.config.sources[nbr_key].cluster,
+                    "similarity": round(float(sval), 3),
+                    "shared_songs": int(shared_df.loc[sk, nbr_key]),
+                    "song_overlap_pct": round(float(song_ov_df.loc[sk, nbr_key]) * 100.0, 0),
+                    "artist_overlap_pct": round(float(artist_ov_df.loc[sk, nbr_key]) * 100.0, 0),
+                    "examples": examples,
+                }
+            )
+
+        nodes_data.append(
+            {
+                "key": sk,
+                "full_name": cfg.full_name or sk,
+                "cluster": cfg.cluster,
+                "color": CLUSTER_COLORS.get(cfg.cluster, FALLBACK_COLOR),
+                "type": cfg.type,
+                "song_count": cfg.song_count,
+                "weight": cfg.weight,
+                "exclusivity_pct": round(100.0 * excl_by_source[sk] / max(1, cfg.song_count), 1),
+                "mean_peer_sim": round(float(row.get("mean_peer_similarity", 0.0)), 3),
+                "dims": dims,
+                "neighbors": neighbors,
+            }
+        )
+
+    embedded_json = json.dumps(
+        {
+            "year": payload.year,
+            "dims": dim_meta,
+            "clusters": CLUSTER_COLORS,
+            "nodes": nodes_data,
+        },
+        ensure_ascii=False,
+    ).replace("</", "<\\/")
+
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{payload.year} Publication Taste Space (Interactive 3D MDS)</title>
+  <style>
+    :root {{
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      height: 100vh;
+      overflow: hidden;
+    }}
+    @media (max-width: 900px) {{
+      body {{ grid-template-columns: 1fr; grid-template-rows: 62vh 38vh; }}
+    }}
+    #stage-wrap {{
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }}
+    canvas {{
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }}
+    canvas:active {{ cursor: grabbing; }}
+    .toolbar {{
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }}
+    .toolbar label {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+    }}
+    select, button {{
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }}
+    button:hover, select:hover {{ border-color: var(--accent); }}
+    button.active {{ background: #0284c7; border-color: #38bdf8; }}
+    .legend {{
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }}
+    .legend-item {{ display: inline-flex; align-items: center; gap: 6px; }}
+    .dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; }}
+    aside {{
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }}
+    h1 {{ font-size: 16px; margin: 0; line-height: 1.3; }}
+    .sub {{ font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }}
+    .card {{
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }}
+    .badge {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }}
+    .stat-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }}
+    .stat-box {{
+      background: rgba(30, 41, 59, 0.7);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }}
+    .stat-box span {{ display: block; font-size: 10.5px; color: var(--muted); }}
+    .nbr-list {{ display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }}
+    .nbr-item {{
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 12px;
+    }}
+    .nbr-head {{ display: flex; justify-content: space-between; font-weight: 600; }}
+    .nbr-meta {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
+    .nbr-songs {{ font-size: 11px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }}
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="toolbar">
+      <label>X <select id="sel-x"></select></label>
+      <label>Y <select id="sel-y"></select></label>
+      <label>Z <select id="sel-z"></select></label>
+      <button id="btn-iso">3D Iso</button>
+      <button id="btn-xy">Top (X×Y)</button>
+      <button id="btn-xz">Front (X×Z)</button>
+      <button id="btn-yz">Side (Y×Z)</button>
+      <button id="btn-spin">Auto-Spin</button>
+      <button id="btn-pins" class="active">Drop-Pins</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside>
+    <div>
+      <h1>{payload.year} Publication Taste Space (3D+)</h1>
+      <p class="sub" id="var-readout"></p>
+      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Hover or click any bubble to lock and inspect its true 28-D closest peers (with zero pass-through clutter).</p>
+    </div>
+    <div id="inspector" class="card"></div>
+  </aside>
+
+  <script>
+    const DATA = {embedded_json};
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let axisX = 0, axisY = 1, axisZ = 2;
+    let yaw = -0.68, pitch = 0.36, zoom = 1.0;
+    let showPins = true, autoSpin = false;
+    let hoveredNode = null, lockedNode = null;
+    let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+    let projectedNodes = [];
+
+    function escapeHtml(str) {{
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }}
+
+    function initControls() {{
+      const sels = [
+        [document.getElementById("sel-x"), 0],
+        [document.getElementById("sel-y"), 1],
+        [document.getElementById("sel-z"), 2],
+      ];
+      sels.forEach(([sel, defIdx]) => {{
+        DATA.dims.forEach((d, idx) => {{
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${{d.short}} [${{d.pct}}%]`;
+          if (idx === defIdx) opt.selected = true;
+          sel.appendChild(opt);
+        }});
+      }});
+      document.getElementById("sel-x").addEventListener("change", (e) => {{ axisX = +e.target.value; updateVarReadout(); }});
+      document.getElementById("sel-y").addEventListener("change", (e) => {{ axisY = +e.target.value; updateVarReadout(); }});
+      document.getElementById("sel-z").addEventListener("change", (e) => {{ axisZ = +e.target.value; updateVarReadout(); }});
+
+      document.getElementById("btn-iso").addEventListener("click", () => {{ yaw = -0.68; pitch = 0.36; }});
+      document.getElementById("btn-xy").addEventListener("click", () => {{ yaw = 0.0; pitch = 1.55; }});
+      document.getElementById("btn-xz").addEventListener("click", () => {{ yaw = 0.0; pitch = 0.0; }});
+      document.getElementById("btn-yz").addEventListener("click", () => {{ yaw = -1.5708; pitch = 0.0; }});
+      const btnSpin = document.getElementById("btn-spin");
+      btnSpin.addEventListener("click", () => {{
+        autoSpin = !autoSpin;
+        btnSpin.classList.toggle("active", autoSpin);
+      }});
+      const btnPins = document.getElementById("btn-pins");
+      btnPins.addEventListener("click", () => {{
+        showPins = !showPins;
+        btnPins.classList.toggle("active", showPins);
+      }});
+
+      const leg = document.getElementById("legend");
+      Object.entries(DATA.clusters).forEach(([cname, color]) => {{
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        item.innerHTML = `<span class="dot" style="background:${{escapeHtml(color)}}"></span>${{escapeHtml(cname)}}`;
+        leg.appendChild(item);
+      }});
+
+      updateVarReadout();
+      renderInspector(DATA.nodes.find((n) => n.key === "Guardian") || DATA.nodes[0], false);
+    }}
+
+    function updateVarReadout() {{
+      const used = new Set([axisX, axisY, axisZ]);
+      let sum = 0;
+      used.forEach((i) => {{ if (DATA.dims[i]) sum += DATA.dims[i].pct; }});
+      document.getElementById("var-readout").textContent =
+        `Active 3D axes capture ${{sum.toFixed(1)}}% of all 28-way pairwise taste distances.`;
+    }}
+
+    function projectPoint(x, y, z, cx, cy, scale) {{
+      // Rotate around vertical axis (Z is vertical up in world space; X right; Y depth)
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const rx = x * cosY - y * sinY;
+      const ry = x * sinY + y * cosY;
+      const rz = z;
+
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const py = ry * cosP - rz * sinP;
+      const pz = ry * sinP + rz * cosP;
+
+      const camDist = 1.65;
+      const persp = camDist / Math.max(0.35, camDist + py * 0.75);
+      return {{
+        sx: cx + rx * scale * persp,
+        sy: cy - pz * scale * persp,
+        depth: py,
+        persp,
+      }};
+    }}
+
+    function resize() {{
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }}
+    window.addEventListener("resize", resize);
+
+    function renderInspector(node, isLocked) {{
+      const box = document.getElementById("inspector");
+      if (!node) return;
+      const nbrHtml = node.neighbors.map((nb, idx) => {{
+        const ex = nb.examples.length
+          ? `<div class="nbr-songs">Shared: ${{nb.examples.map(escapeHtml).join(" · ")}}</div>`
+          : "";
+        return `
+          <div class="nbr-item">
+            <div class="nbr-head">
+              <span>#${{idx + 1}} ${{escapeHtml(nb.key)}} <small style="color:#94a3b8;font-weight:400;">(${{escapeHtml(nb.cluster)}})</small></span>
+              <span style="color:#38bdf8;">${{(nb.similarity * 100).toFixed(0)}}% sim</span>
+            </div>
+            <div class="nbr-meta">${{nb.shared_songs}} shared songs (${{nb.song_overlap_pct}}% song overlap · ${{nb.artist_overlap_pct}}% artist overlap)</div>
+            ${{ex}}
+          </div>
+        `;
+      }}).join("");
+
+      box.innerHTML = `
+        <span class="badge" style="background:${{escapeHtml(node.color)}}">${{escapeHtml(node.cluster)}}</span>
+        ${{isLocked ? '<span style="float:right;font-size:11px;color:#38bdf8;">Locked (click empty space to unlock)</span>' : ""}}
+        <h2 style="margin:2px 0 0;font-size:17px;">${{escapeHtml(node.full_name)}}</h2>
+        <div class="stat-grid">
+          <div class="stat-box"><span>List Size & Type</span><strong>${{node.song_count}} (${{escapeHtml(node.type)}})</strong></div>
+          <div class="stat-box"><span>Default Weight</span><strong>${{node.weight}}</strong></div>
+          <div class="stat-box"><span>1-List Unique Songs</span><strong>${{node.exclusivity_pct}}%</strong></div>
+          <div class="stat-box"><span>Mean Peer Similarity</span><strong>${{(node.mean_peer_sim * 100).toFixed(1)}}%</strong></div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;font-weight:600;color:#e2e8f0;">Top 5 Closest Peers (Full 28-D Space):</div>
+        <div class="nbr-list">${{nbrHtml}}</div>
+      `;
+    }}
+
+    function drawFrame() {{
+      if (autoSpin && !isDragging) yaw += 0.0045;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.53;
+      const scale = Math.min(w, h) * 0.78 * zoom;
+      const floorZ = -0.38;
+
+      // Floor grid & 3D axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = -0.4; g <= 0.401; g += 0.2) {{
+        const p1 = projectPoint(g, -0.4, floorZ, cx, cy, scale);
+        const p2 = projectPoint(g, 0.4, floorZ, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+
+        const q1 = projectPoint(-0.4, g, floorZ, cx, cy, scale);
+        const q2 = projectPoint(0.4, g, floorZ, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(q1.sx, q1.sy); ctx.lineTo(q2.sx, q2.sy); ctx.stroke();
+      }}
+
+      const axes = [
+        [[-0.44, 0, 0], [0.44, 0, 0], DATA.dims[axisX]?.short || "X", "#94a3b8"],
+        [[0, -0.44, 0], [0, 0.44, 0], DATA.dims[axisY]?.short || "Y", "#94a3b8"],
+        [[0, 0, floorZ], [0, 0, 0.44], DATA.dims[axisZ]?.short || "Z", "#38bdf8"],
+      ];
+      axes.forEach(([a, b, lbl, col]) => {{
+        const pa = projectPoint(a[0], a[1], a[2], cx, cy, scale);
+        const pb = projectPoint(b[0], b[1], b[2], cx, cy, scale);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.font = "600 11px -apple-system, sans-serif";
+        ctx.fillText(lbl, pb.sx + 6, pb.sy + 4);
+      }});
+
+      const activeNode = lockedNode || hoveredNode;
+      const activeNeighborMap = new Map();
+      if (activeNode) {{
+        activeNode.neighbors.forEach((nb, idx) => activeNeighborMap.set(nb.key, {{ ...nb, rank: idx + 1 }}));
+      }}
+
+      const items = DATA.nodes.map((node) => {{
+        const x = node.dims[axisX] || 0;
+        const y = node.dims[axisY] || 0;
+        const z = node.dims[axisZ] || 0;
+        const p = projectPoint(x, y, z, cx, cy, scale);
+        const pf = projectPoint(x, y, floorZ, cx, cy, scale);
+        const baseR = 5.5 + Math.sqrt(node.song_count) * 0.95;
+        return {{ node, x, y, z, p, pf, r: baseR * p.persp }};
+      }});
+
+      // Drop-pins first
+      if (showPins) {{
+        items.forEach((it) => {{
+          const dimmed = activeNode && it.node.key !== activeNode.key && !activeNeighborMap.has(it.node.key);
+          ctx.strokeStyle = it.node.color;
+          ctx.globalAlpha = dimmed ? 0.10 : 0.35;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(it.pf.sx, it.pf.sy);
+          ctx.lineTo(it.p.sx, it.p.sy);
+          ctx.stroke();
+          ctx.fillStyle = it.node.color;
+          ctx.beginPath();
+          ctx.arc(it.pf.sx, it.pf.sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }});
+        ctx.globalAlpha = 1.0;
+      }}
+
+      // Curved neighbor arcs for active hovered/locked node
+      if (activeNode) {{
+        const srcIt = items.find((it) => it.node.key === activeNode.key);
+        if (srcIt) {{
+          activeNode.neighbors.forEach((nb, idx) => {{
+            const dstIt = items.find((it) => it.node.key === nb.key);
+            if (!dstIt) return;
+            const mx = (srcIt.p.sx + dstIt.p.sx) * 0.5;
+            const my = (srcIt.p.sy + dstIt.p.sy) * 0.5 - 24 - idx * 4;
+            ctx.strokeStyle = idx === 0 ? "#38bdf8" : "rgba(56, 189, 248, 0.62)";
+            ctx.lineWidth = idx === 0 ? 2.6 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(srcIt.p.sx, srcIt.p.sy);
+            ctx.quadraticCurveTo(mx, my, dstIt.p.sx, dstIt.p.sy);
+            ctx.stroke();
+
+            // Similarity pill at arc midpoint
+            const lx = 0.25 * srcIt.p.sx + 0.5 * mx + 0.25 * dstIt.p.sx;
+            const ly = 0.25 * srcIt.p.sy + 0.5 * my + 0.25 * dstIt.p.sy;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+            ctx.fillRect(lx - 18, ly - 8, 36, 15);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "600 10px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`${{(nb.similarity * 100).toFixed(0)}}%`, lx, ly + 3);
+            ctx.textAlign = "left";
+          }});
+        }}
+      }}
+
+      // Sort back-to-front by camera depth
+      items.sort((a, b) => b.p.depth - a.p.depth);
+      projectedNodes = items;
+
+      items.forEach((it) => {{
+        const isSelf = activeNode && it.node.key === activeNode.key;
+        const isNbr = activeNeighborMap.has(it.node.key);
+        const dimmed = activeNode && !isSelf && !isNbr;
+
+        ctx.globalAlpha = dimmed ? 0.22 : 0.94;
+        ctx.fillStyle = it.node.color;
+        ctx.beginPath();
+        ctx.arc(it.p.sx, it.p.sy, isSelf ? it.r * 1.22 : it.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelf ? 2.6 : isNbr ? 2.0 : 1.1;
+        ctx.strokeStyle = isSelf ? "#ffffff" : isNbr ? "#38bdf8" : "rgba(255,255,255,0.75)";
+        ctx.stroke();
+
+        ctx.globalAlpha = dimmed ? 0.28 : 1.0;
+        ctx.font = `${{isSelf || isNbr ? "700" : "600"}} ${{isSelf ? 12.5 : 11}}px -apple-system, sans-serif`;
+        ctx.fillStyle = isSelf ? "#ffffff" : "#e2e8f0";
+        ctx.fillText(it.node.key, it.p.sx + it.r + 5, it.p.sy + 4);
+      }});
+      ctx.globalAlpha = 1.0;
+
+      requestAnimationFrame(drawFrame);
+    }}
+
+    function hitTest(clientX, clientY) {{
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left, my = clientY - rect.top;
+      // Check front-to-back
+      for (let i = projectedNodes.length - 1; i >= 0; i--) {{
+        const it = projectedNodes[i];
+        const dx = mx - it.p.sx, dy = my - it.p.sy;
+        if (dx * dx + dy * dy <= (it.r + 5) * (it.r + 5)) return it.node;
+      }}
+      return null;
+    }}
+
+    canvas.addEventListener("pointerdown", (e) => {{
+      isDragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    }});
+
+    canvas.addEventListener("pointermove", (e) => {{
+      if (isDragging) {{
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        yaw += dx * 0.0075;
+        pitch = Math.max(-1.55, Math.min(1.55, pitch + dy * 0.0075));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }}
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit !== hoveredNode) {{
+        hoveredNode = hit;
+        canvas.style.cursor = hit ? "pointer" : "grab";
+        if (!lockedNode && hit) renderInspector(hit, false);
+      }}
+    }});
+
+    canvas.addEventListener("pointerup", (e) => {{
+      isDragging = false;
+      if (!dragMoved) {{
+        const hit = hitTest(e.clientX, e.clientY);
+        lockedNode = (hit && lockedNode === hit) ? null : hit;
+        if (lockedNode) renderInspector(lockedNode, true);
+        else if (hoveredNode) renderInspector(hoveredNode, false);
+      }}
+    }});
+
+    canvas.addEventListener("wheel", (e) => {{
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    }}, {{ passive: false }});
+
+    resize();
+    initControls();
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
+"""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(html, encoding="utf-8")
+    return output_path
+

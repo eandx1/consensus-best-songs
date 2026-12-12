@@ -31,13 +31,21 @@ This report explains what we found after building the 2026 ranking engine, expor
 
 ### Visuals
 - [`01_publication_similarity_clustermap.svg`](01_publication_similarity_clustermap.svg) — *28×28 grid sorted automatically by shared songs and shared artists (not pre-sorted by our groups), with label colors showing our 4 groups.*
-- [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg) — *2D "Taste Map" where publications that pick the same songs and artists sit close together.*
+- [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg) — *2D "Taste Map" (`Dim 1 × Dim 2`, `20.5%` variance) where publications that pick the same songs and artists sit close together.*
+- [`06_publication_taste_3d_views.svg`](06_publication_taste_3d_views.svg) — *Static 3D Drop-Pin view (`Dim 1 × Dim 2 × Dim 3`, `28.1%` 3D variance) splitting niche spokes like Country vs. Club apart.*
+- [`06_publication_taste_space_3d.html`](06_publication_taste_space_3d.html) — *Interactive rotatable 3D+ browser viewer (`Dim 1..5` axis switcher + hover/click top-5 peer inspector).*
 
 ### How We Measured "Taste Similarity" Fairly Across Different List Sizes
 Comparing a 10-song list (*Vulture*, *AP*, *EW*) against a 200-song list (*Consequence*) can be tricky if you divide by their combined total (`10 + 200`), which artificially makes short lists look dissimilar from everyone. Instead, we measured:
 1. **Top-weighted song overlap**: Do two lists champion the same songs near the top of their rankings?
 2. **Short-list overlap rate**: What percentage of the *shorter* list's songs also show up on the other list?
 3. **Artist overlap**: Even when two critics pick different tracks off the same album (for example, Charli xcx has **7** different songs cited across 2026 lists, and Olivia Rodrigo, Phoebe Bridgers, Drake, Sophia Stel, and underscores each have **6**!), do the two publications champion the same artists?
+
+### How to Read the 2D Taste Map Axes
+To draw [`02_publication_taste_map_2d.svg`](02_publication_taste_map_2d.svg), we ran Classical Multidimensional Scaling (MDS—the distance-table equivalent of PCA) directly on the `28 × 28` overlap distances (`1 - similarity`), without feeding in any genre tags:
+- **It's a multi-dimensional hub-and-wheel squashed onto 2D**: The first two dimensions capture **`20.5%`** (`10.9% + 9.6%`) of the full 28-way distance geometry (`Dim 3 = 7.6%`, `Dim 4 = 6.3%`, `Dim 5 = 5.5%`), because niche lists radiate outward from the shared pop/indie center along **separate perpendicular spokes** (country along one spoke, club/techno along a second, underground rap along a third).
+- **Horizontal Axis (`Dimension 1`, `10.9%`)**: Cleanly separates **Indie & Alternative Critics** on the left (*Treble*, *Paste*, *Rough Trade*, *Exclaim!*, *Consequence*, *Pitchfork*, *Stereogum*) from **Pop, Rap & Mainstream Crossover** on the right (*Complex*, *LA Times*, *USA Today*, *AP*, *Billboard Staff*, *Rolling Stone*).
+- **Vertical Axis (`Dimension 2`, `9.6%`)**: Correlates strongly (`r = -0.84`) with how much a publication overlaps with the rest of the field—separating the **Shared Consensus Core** at the bottom (*The Guardian*, *Slant*, *Consequence*, *EW*, *Billboard Staff*) from **High-Exclusivity Niche Spokes** at the top (*Gorilla vs. Bear*, *Resident Advisor*, *Holler*, *Crack*, *Rough Trade*). Notice the subtle gray nearest-neighbor lines: even though *Holler* (country) and *Resident Advisor* (club) both sit near the top because both have `>84%` 1-list exclusivity, no neighbor line connects them—they split apart in Dimension 3!
 
 ### What the Data Shows
 Here are the strongest publication-to-publication overlaps in 2026:
