@@ -12,7 +12,7 @@ Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://gi
   - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s};\, t)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
 - **Reusable Python library & test suite (`python/`)**:
   - Managed with `uv` (Python 3.13+).
-  - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
+  - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music, Bandcamp, SoundCloud), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
   - Unit tests + Playwright browser & visual regression tests.
 - **Year-isolated inputs, parsers, and stage checkpoints (`years/<year>/`)**:
   - Per-year BeautifulSoup parsers (`years/2026/parsers/`) tailored to that year's publication markup, extracting rank, artist, title, review text, embedded media links, and per-song review `#anchor` links.

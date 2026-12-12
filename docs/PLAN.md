@@ -177,7 +177,7 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 - **Spotify**: Batch `sp.tracks(ids)` (chunks of 50) to catch removed/relinked IDs or metadata drift.
 - **YouTube Video & YouTube Music**: Batch YouTube Data API v3 `videos.list` (chunks of 50, ~20 quota units total) checking `status.uploadStatus`, **`status.embeddable`**, and region blocks.
   - *Directly informs the "Play Through the List" prototype*: tells us upfront what percentage of matched Official Videos vs. YTM "Topic" Art Tracks allow external `<iframe>` playback.
-- **Apple Music & Bandcamp**: Polite async HTTP check + `<title>`/JSON-LD check for `404`s.
+- **Apple Music, Bandcamp, & SoundCloud**: Polite async HTTP check + `<title>`/JSON-LD check for `404`s.
 
 ### 4. Spotify OAuth Playlist Creation Feasibility Check
 - Verify on your Spotify Developer Dashboard how the updated 2026 policies apply to your app:

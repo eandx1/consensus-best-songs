@@ -236,9 +236,10 @@ def test_overrides_precedence_and_stage3_orchestrator(tmp_path: Path) -> None:
     media_csv = tmp_path / "media_overrides.csv"
     media_csv.write_text(
         "canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,"
-        "bandcamp_url,other_url,genres_override,notes\n"
+        "bandcamp_url,soundcloud_url,other_url,genres_override,notes\n"
         "non_spotify::massive_attack::boots_on_the_ground,Massive Attack & Tom Waits,Boots on the Ground,"
-        ",,,,\"\",Trip-Hop,Add Trip-Hop genre\n",
+        ",,,https://massiveattack.bandcamp.com/track/boots-on-the-ground,"
+        "https://soundcloud.com/massiveattack/boots-on-the-ground,https://example.com/vinyl,Trip-Hop,Add BC + SC + Trip-Hop\n",
         encoding="utf-8",
     )
 
@@ -251,6 +252,9 @@ def test_overrides_precedence_and_stage3_orchestrator(tmp_path: Path) -> None:
     assert ov[cid]["apple_music_url"] == "https://music.apple.com/us/album/boots/1800001?i=1800002"
     assert ov[cid]["youtube_video_id"] == "L-57FrioeuE"
     assert ov[cid]["youtube_music_id"] == "kVTVWRaAImM"
+    assert ov[cid]["bandcamp_url"] == "https://massiveattack.bandcamp.com/track/boots-on-the-ground"
+    assert ov[cid]["soundcloud_url"] == "https://soundcloud.com/massiveattack/boots-on-the-ground"
+    assert ov[cid]["other_url"] == "https://example.com/vinyl"
     assert ov[cid]["genres_override"] == "Trip-Hop"
 
     media_df, review_df, _ = hydrate_stage3_media(
@@ -267,10 +271,14 @@ def test_overrides_precedence_and_stage3_orchestrator(tmp_path: Path) -> None:
     assert row["apple_music_url"] == "https://geo.music.apple.com/us/album/boots/1800001?i=1800002"
     assert row["youtube_video_id"] == "L-57FrioeuE"
     assert row["youtube_music_id"] == "kVTVWRaAImM"
+    assert row["bandcamp_url"] == "https://massiveattack.bandcamp.com/track/boots-on-the-ground"
+    assert row["soundcloud_url"] == "https://soundcloud.com/massiveattack/boots-on-the-ground"
+    assert row["other_url"] == "https://example.com/vinyl"
     assert row["genres"] == "Trip-Hop"
 
     audits = audit_media_hydration(media_df)
     assert audits["orphan_songs"].empty
+    assert "soundcloud" in audits["coverage_summary"].columns
     assert len(audits["coverage_summary"]) == 4
 
 

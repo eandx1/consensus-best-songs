@@ -96,7 +96,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [KEEP] Lazy <lite-youtube> preview (Expanded mode) / inline play trigger (Compact mode)
 │   │   ├── [UPGRADE] Clickable Genre pills & Publication pills (click to filter, or open Reviews; check per-citation `citation.uses_shadow_rank` rather than `source.shadow_rank !== undefined` so hybrid sources render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
-│   │   └── [KEEP] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, Other)
+│   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
 │   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search") & Load-error state ("Refresh Page")
 │   └── [KEEP]    Floating "Back to Top" button (#fixed-btt after scrolling > 800px; shifts cleanly above mini-bar)
@@ -119,7 +119,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   └── [SIMPLIFY] Purely additive breakdown: Normalized Score (0–1), Total Score, List Count, and
 │   │                  Source Contributions table (weight × curve(rank) = +X.XX)
 │   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
-│   ├── 5. Download Playlist Modal -> [KEEP] (with "tuned" badge, Top 25..All, ISRC check, CSV + Soundiiz/TuneMyMusic)
+│   ├── 5. Download Playlist Modal -> [UPGRADE] (with "tuned" badge, Top 25..All, ISRC check, CSV columns including first-tier `bandcamp_url` & `soundcloud_url` alongside `spotify_id`, `youtube_id`, `youtube_music_id`, `apple_music_url`, `other_url` + Soundiiz/TuneMyMusic)
 │   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
 │
 └── Under-the-Hood Polish

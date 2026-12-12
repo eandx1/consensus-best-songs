@@ -12,7 +12,11 @@ from urllib.parse import urlparse
 import pandas as pd
 import spotipy
 
-from consensus_songs.html_utils import extract_apple_music_url, extract_youtube_video_id
+from consensus_songs.html_utils import (
+    extract_apple_music_url,
+    extract_soundcloud_url,
+    extract_youtube_video_id,
+)
 
 from .apple_music import (
     AppleMusicClient,
@@ -39,6 +43,7 @@ MEDIA_OVERRIDES_COLUMNS: tuple[str, ...] = (
     "youtube_music_id",
     "youtube_video_id",
     "bandcamp_url",
+    "soundcloud_url",
     "other_url",
     "genres_override",
     "notes",
@@ -94,6 +99,14 @@ def load_stage3_overrides(
                     extracted_m = extract_youtube_video_id(yt_mid) or yt_mid
                     slot.setdefault("youtube_music_id", extracted_m)
 
+                bc_col = _clean_cell(rec.get("bandcamp_url"))
+                if bc_col:
+                    slot.setdefault("bandcamp_url", bc_col)
+
+                sc_col = _clean_cell(rec.get("soundcloud_url"))
+                if sc_col:
+                    slot.setdefault("soundcloud_url", extract_soundcloud_url(sc_col) or sc_col)
+
                 other = _clean_cell(rec.get("other_url"))
                 if other:
                     host = (urlparse(other).hostname or "").casefold()
@@ -102,6 +115,9 @@ def load_stage3_overrides(
                         slot.setdefault("apple_music_url", norm_am)
                     elif "bandcamp.com" in host:
                         slot.setdefault("bandcamp_url", other)
+                    elif "soundcloud.com" in host:
+                        norm_sc = extract_soundcloud_url(other) or other
+                        slot.setdefault("soundcloud_url", norm_sc)
                     else:
                         slot.setdefault("other_url", other)
 
@@ -118,6 +134,7 @@ def load_stage3_overrides(
                     "youtube_music_id",
                     "youtube_video_id",
                     "bandcamp_url",
+                    "soundcloud_url",
                     "other_url",
                     "genres_override",
                     "notes",
@@ -126,12 +143,29 @@ def load_stage3_overrides(
                     if val is not None:
                         if col in ("youtube_music_id", "youtube_video_id") and val.casefold() != "none":
                             val = extract_youtube_video_id(val) or val
+                        elif col == "soundcloud_url" and val.casefold() != "none":
+                            val = extract_soundcloud_url(val) or val
                         slot[col] = val
 
     return by_cid
 
 
-def _resolve_bandcamp_and_other_urls(
+def _verify_url_slug(url: str, *, artist: str, title: str) -> str:
+    """Check whether a Bandcamp or SoundCloud URL slug shares tokens with `artist` or `title`."""
+    title_tokens = {
+        t for t in re.sub(r"[^a-z0-9\s]", " ", title.casefold()).split() if len(t) >= 2
+    }
+    artist_tokens = {
+        t for t in re.sub(r"[^a-z0-9\s]", " ", artist.casefold()).split() if len(t) >= 2
+    }
+    slug_text = re.sub(r"[^a-z0-9\s]", " ", url.casefold())
+    slug_tokens = set(slug_text.split())
+    if not title_tokens or (title_tokens & slug_tokens) or (artist_tokens & slug_tokens):
+        return "scraped_verified"
+    return f"scraped_slug_unverified({url})"
+
+
+def _resolve_bandcamp_soundcloud_and_other_urls(
     *,
     artist: str,
     title: str,
@@ -139,9 +173,10 @@ def _resolve_bandcamp_and_other_urls(
     scraped_soundcloud_urls: list[str],
     scraped_other_urls: list[str],
     override_bandcamp_url: str | None,
+    override_soundcloud_url: str | None,
     override_other_url: str | None,
-) -> tuple[str | None, str | None, str | None]:
-    """Select and sanity-check `bandcamp_url` and `other_url`, returning `(bandcamp_url, other_url, bandcamp_check)`."""
+) -> tuple[str | None, str | None, str | None, str | None, str | None]:
+    """Resolve `bandcamp_url`, `soundcloud_url`, and catch-all `other_url` independently."""
     bandcamp_url: str | None = None
     bandcamp_check: str | None = None
 
@@ -156,32 +191,33 @@ def _resolve_bandcamp_and_other_urls(
         # Prefer `/track/` URLs over `/album/` URLs
         track_urls = [u for u in scraped_bandcamp_urls if "/track/" in u]
         chosen_bc = track_urls[0] if track_urls else scraped_bandcamp_urls[0]
-        # Slug token sanity check against artist + title
-        title_tokens = {
-            t for t in re.sub(r"[^a-z0-9\s]", " ", title.casefold()).split() if len(t) >= 2
-        }
-        artist_tokens = {
-            t for t in re.sub(r"[^a-z0-9\s]", " ", artist.casefold()).split() if len(t) >= 2
-        }
-        slug_text = re.sub(r"[^a-z0-9\s]", " ", chosen_bc.casefold())
-        slug_tokens = set(slug_text.split())
-        if not title_tokens or (title_tokens & slug_tokens) or (artist_tokens & slug_tokens):
-            bandcamp_url = chosen_bc
-            bandcamp_check = "scraped_verified"
+        bandcamp_url = chosen_bc
+        bandcamp_check = _verify_url_slug(chosen_bc, artist=artist, title=title)
+
+    soundcloud_url: str | None = None
+    soundcloud_check: str | None = None
+
+    if override_soundcloud_url:
+        if override_soundcloud_url.casefold() == "none":
+            soundcloud_url = None
+            soundcloud_check = "override_none"
         else:
-            bandcamp_url = chosen_bc
-            bandcamp_check = f"scraped_slug_unverified({chosen_bc})"
+            soundcloud_url = extract_soundcloud_url(override_soundcloud_url) or override_soundcloud_url
+            soundcloud_check = "override_url"
+    elif scraped_soundcloud_urls:
+        raw_sc = scraped_soundcloud_urls[0]
+        chosen_sc = extract_soundcloud_url(raw_sc) or raw_sc
+        soundcloud_url = chosen_sc
+        soundcloud_check = _verify_url_slug(chosen_sc, artist=artist, title=title)
 
     other_url: str | None = None
     if override_other_url:
         if override_other_url.casefold() != "none":
             other_url = override_other_url
-    elif scraped_soundcloud_urls:
-        other_url = scraped_soundcloud_urls[0]
     elif scraped_other_urls:
         other_url = scraped_other_urls[0]
 
-    return bandcamp_url, other_url, bandcamp_check
+    return bandcamp_url, soundcloud_url, other_url, bandcamp_check, soundcloud_check
 
 
 def aggregate_canonical_songs_for_stage3(
@@ -244,6 +280,7 @@ def aggregate_canonical_songs_for_stage3(
                 "override_youtube_music_id": ov.get("youtube_music_id"),
                 "override_youtube_video_id": ov.get("youtube_video_id"),
                 "override_bandcamp_url": ov.get("bandcamp_url"),
+                "override_soundcloud_url": ov.get("soundcloud_url"),
                 "override_other_url": ov.get("other_url"),
                 "override_genres": ov.get("genres_override"),
             }
@@ -370,13 +407,14 @@ def hydrate_stage3_media(
         ytm = ytm_res_map[cid]
         ytv = ytv_res_map[cid]
 
-        bc_url, oth_url, bc_check = _resolve_bandcamp_and_other_urls(
+        bc_url, sc_url, oth_url, bc_check, sc_check = _resolve_bandcamp_soundcloud_and_other_urls(
             artist=s["canonical_artist"],
             title=s["canonical_title"],
             scraped_bandcamp_urls=s["scraped_bandcamp_urls"],
             scraped_soundcloud_urls=s["scraped_soundcloud_urls"],
             scraped_other_urls=s["scraped_other_urls"],
             override_bandcamp_url=s.get("override_bandcamp_url"),
+            override_soundcloud_url=s.get("override_soundcloud_url"),
             override_other_url=s.get("override_other_url"),
         )
 
@@ -448,6 +486,8 @@ def hydrate_stage3_media(
                 "ytv_notes": ytv.notes,
                 "bandcamp_url": bc_url,
                 "bandcamp_check": bc_check,
+                "soundcloud_url": sc_url,
+                "soundcloud_check": sc_check,
                 "other_url": oth_url,
                 "genres": display_genres,
                 "spotify_artist0_genres": sp_genres_str,
@@ -455,13 +495,14 @@ def hydrate_stage3_media(
                 "scraped_apple_urls_raw": " | ".join(s["scraped_apple_music_urls"]) or None,
                 "scraped_youtube_ids_raw": " | ".join(s["scraped_youtube_ids"]) or None,
                 "scraped_bandcamp_urls_raw": " | ".join(s["scraped_bandcamp_urls"]) or None,
+                "scraped_soundcloud_urls_raw": " | ".join(s["scraped_soundcloud_urls"]) or None,
             }
         )
 
         spotify_url = (
             f"https://open.spotify.com/track/{s['spotify_id']}" if s.get("spotify_id") else ""
         )
-        combined_other_url = " | ".join(u for u in (bc_url, oth_url) if u)
+        combined_other_url = " | ".join(u for u in (bc_url, sc_url, oth_url) if u)
 
         if am.status == "review":
             review_rows.append(
@@ -582,6 +623,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         has_ytv = int(sub["youtube_video_id"].notna().sum())
         has_any_yt = int((sub["youtube_music_id"].notna() | sub["youtube_video_id"].notna()).sum())
         has_bc = int(sub["bandcamp_url"].notna().sum())
+        has_sc = int(sub["soundcloud_url"].notna().sum())
         has_oth = int(sub["other_url"].notna().sum())
         has_genre = int(sub["genres"].notna().sum())
         has_any_media = int(
@@ -591,6 +633,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
                 | sub["youtube_music_id"].notna()
                 | sub["youtube_video_id"].notna()
                 | sub["bandcamp_url"].notna()
+                | sub["soundcloud_url"].notna()
                 | sub["other_url"].notna()
             ).sum()
         )
@@ -603,6 +646,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
             "yt_official_video": f"{has_ytv} ({100 * has_ytv / n:.1f}%)",
             "any_youtube_embed": f"{has_any_yt} ({100 * has_any_yt / n:.1f}%)",
             "bandcamp": f"{has_bc} ({100 * has_bc / n:.1f}%)",
+            "soundcloud": f"{has_sc} ({100 * has_sc / n:.1f}%)",
             "other_url": f"{has_oth} ({100 * has_oth / n:.1f}%)",
             "genres": f"{has_genre} ({100 * has_genre / n:.1f}%)",
             "any_playable_media": f"{has_any_media} ({100 * has_any_media / n:.1f}%)",
@@ -623,6 +667,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         & df["youtube_music_id"].isna()
         & df["youtube_video_id"].isna()
         & df["bandcamp_url"].isna()
+        & df["soundcloud_url"].isna()
         & df["other_url"].isna()
     ][
         [
@@ -708,7 +753,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     ].reset_index(drop=True)
 
     scraped_summary_rows: list[dict[str, Any]] = []
-    for col in ("scraped_apple_check", "scraped_yt_check", "bandcamp_check"):
+    for col in ("scraped_apple_check", "scraped_yt_check", "bandcamp_check", "soundcloud_check"):
         if col in df.columns:
             vc = df[col].dropna().apply(lambda x: str(x).split("(", 1)[0]).value_counts()
             for bucket, cnt in vc.items():
@@ -723,6 +768,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
             "list_count",
             "citing_sources",
             "bandcamp_url",
+            "soundcloud_url",
             "other_url",
             "youtube_video_id",
         ]

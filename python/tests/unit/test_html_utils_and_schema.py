@@ -25,7 +25,13 @@ from consensus_songs.schema import (
     DataJson,
     ParsedEntry,
     RankingConfig,
+    Song,
+    SongMedia,
+    SourceCitation,
     SourceConfig,
+    SpotifyMedia,
+    UrlMedia,
+    YouTubeMedia,
 )
 
 
@@ -173,6 +179,26 @@ def test_parsed_entry_and_data_json_validation() -> None:
                 )
             },
         ),
-        songs=[],
+        songs=[
+            Song(
+                id="GBBKS2500570",
+                artist="KAVARI",
+                name="IRON VEINS",
+                list_count=1,
+                genres="Electronic",
+                sources=[SourceCitation(name="AP", uses_shadow_rank=True)],
+                media=SongMedia(
+                    spotify=SpotifyMedia(id="1QrbZhFYlViXd60g130vw1"),
+                    youtube=YouTubeMedia(video_id="Xh0GyxWgKPs", music_id="7BUI9S6PEiI"),
+                    apple=UrlMedia(url="https://geo.music.apple.com/us/album/iron-veins/1?i=2"),
+                    bandcamp=UrlMedia(url="https://kavarimusic.bandcamp.com/track/iron-veins"),
+                    soundcloud=UrlMedia(url="https://soundcloud.com/kavarimusic/iron-veins"),
+                    other=UrlMedia(url="https://example.com/vinyl"),
+                ),
+            )
+        ],
     )
     assert payload.year == 2026
+    assert payload.songs[0].media.bandcamp is not None
+    assert payload.songs[0].media.soundcloud is not None
+    assert payload.songs[0].media.other is not None

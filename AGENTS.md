@@ -135,11 +135,12 @@ root (object)
         │       ├── quote (string, optional: verified substring excerpt)
         │       └── review_url (string, optional: per-song #anchor or sub-page URL; falls back to source.url)
         └── media (object)
-            ├── spotify (object, optional)   -> { id: string }
-            ├── youtube (object, optional)   -> { video_id?: string, music_id?: string }
-            ├── apple (object, optional)     -> { url: string }
-            ├── bandcamp (object, optional)  -> { url: string }
-            └── other (object, optional)     -> { url: string }
+            ├── spotify (object, optional)    -> { id: string }
+            ├── youtube (object, optional)    -> { video_id?: string, music_id?: string }
+            ├── apple (object, optional)      -> { url: string }
+            ├── bandcamp (object, optional)   -> { url: string }
+            ├── soundcloud (object, optional) -> { url: string }
+            └── other (object, optional)      -> { url: string }
 ```
 
 ### 2. Per-Year BS4 Parser Output (`ParsedEntry` -> `01_parsed`)
