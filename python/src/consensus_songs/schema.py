@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import json
+from pathlib import Path
+import sys
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 ScrapedMediaKey = Literal[
     "spotify",
@@ -200,3 +204,150 @@ class DataJson(BaseModel):
     year: int = Field(ge=2000, le=2100)
     config: AppConfig
     songs: list[Song]
+
+    @model_validator(mode="after")
+    def _check_cross_referential_integrity(self) -> DataJson:
+        seen_ids: set[str] = set()
+        actual_counts: Counter[str] = Counter()
+
+        for song in self.songs:
+            if song.id in seen_ids:
+                raise ValueError(f"Duplicate song id {song.id!r} in DataJson")
+            seen_ids.add(song.id)
+
+            if song.list_count != len(song.sources):
+                raise ValueError(
+                    f"Song {song.id!r} has list_count={song.list_count} != len(sources)={len(song.sources)}"
+                )
+
+            seen_song_sources: set[str] = set()
+            for cit in song.sources:
+                if cit.name not in self.config.sources:
+                    raise ValueError(
+                        f"Song {song.id!r} references unknown source {cit.name!r}"
+                    )
+                if cit.name in seen_song_sources:
+                    raise ValueError(
+                        f"Song {song.id!r} has duplicate citation from source {cit.name!r}"
+                    )
+                seen_song_sources.add(cit.name)
+
+                src_cfg = self.config.sources[cit.name]
+                if cit.uses_shadow_rank and src_cfg.shadow_rank is None:
+                    raise ValueError(
+                        f"Song {song.id!r} uses_shadow_rank on {cit.name!r}, which defines no shadow_rank"
+                    )
+                actual_counts[cit.name] += 1
+
+        return self
+
+
+class YearManifestEntry(BaseModel):
+    """Entry in site/data/years.json indexing an available year payload."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    year: int = Field(ge=2000, le=2100)
+    label: str
+    default: bool = False
+    data_path: str
+
+    @field_validator("label", "data_path")
+    @classmethod
+    def _validate_non_empty(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field must not be empty")
+        return cleaned
+
+
+_YEARS_MANIFEST_ADAPTER = TypeAdapter(list[YearManifestEntry])
+
+
+def validate_site_data_dir(site_dir: Path) -> dict[int, DataJson]:
+    """Validate ``site/data/years.json`` and every ``site/data/*/data.json`` payload on disk."""
+    data_dir = site_dir / "data"
+    manifest_path = data_dir / "years.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing years manifest: {manifest_path}")
+
+    entries = _YEARS_MANIFEST_ADAPTER.validate_json(manifest_path.read_bytes())
+    if not entries:
+        raise ValueError(f"{manifest_path} must list at least one year")
+
+    default_entries = [e for e in entries if e.default]
+    if len(default_entries) != 1:
+        raise ValueError(
+            f"{manifest_path} must have exactly one default=true entry; found {len(default_entries)}"
+        )
+
+    seen_years: set[int] = set()
+    manifest_files: set[Path] = set()
+    validated: dict[int, DataJson] = {}
+
+    for entry in entries:
+        if entry.year in seen_years:
+            raise ValueError(f"Duplicate year {entry.year} in {manifest_path}")
+        seen_years.add(entry.year)
+
+        rel_path = entry.data_path.lstrip("/")
+        payload_path = (site_dir / rel_path).resolve()
+        if not payload_path.is_file():
+            raise FileNotFoundError(
+                f"years.json entry for {entry.year} points to missing file: {payload_path}"
+            )
+        manifest_files.add(payload_path)
+
+        # Verify strict JSON syntax (rejecting NaN/Infinity) before Pydantic validation
+        json.loads(
+            payload_path.read_text(encoding="utf-8"),
+            parse_constant=lambda c: (_ for _ in ()).throw(
+                ValueError(f"Invalid JSON constant {c!r} in {payload_path}")
+            ),
+        )
+        payload = DataJson.model_validate_json(payload_path.read_bytes())
+        if payload.year != entry.year:
+            raise ValueError(
+                f"{payload_path} declares year={payload.year}, expected {entry.year} from years.json"
+            )
+
+        actual_counts: Counter[str] = Counter(
+            cit.name for song in payload.songs for cit in song.sources
+        )
+        for src_key, src_cfg in payload.config.sources.items():
+            if actual_counts[src_key] != src_cfg.song_count:
+                raise ValueError(
+                    f"{payload_path} source {src_key!r} declares song_count={src_cfg.song_count}, "
+                    f"found {actual_counts[src_key]} citations across songs"
+                )
+
+        validated[entry.year] = payload
+
+    on_disk_files = {p.resolve() for p in data_dir.glob("*/data.json")}
+    unindexed = on_disk_files - manifest_files
+    if unindexed:
+        names = ", ".join(str(p.relative_to(site_dir)) for p in sorted(unindexed))
+        raise ValueError(f"Found data.json file(s) not indexed in years.json: {names}")
+
+    return validated
+
+
+def _cli_main(argv: list[str] | None = None) -> int:
+    args = argv if argv is not None else sys.argv[1:]
+    site_dir = (
+        Path(args[0]).resolve()
+        if args
+        else Path(__file__).resolve().parents[3] / "site"
+    )
+    validated = validate_site_data_dir(site_dir)
+    for year, payload in sorted(validated.items()):
+        print(
+            f"Validated {year}/data.json: {len(payload.songs):,} songs, "
+            f"{len(payload.config.sources)} sources, "
+            f"{len(payload.config.clusters)} clusters"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli_main())
