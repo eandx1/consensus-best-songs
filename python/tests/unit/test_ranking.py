@@ -135,17 +135,26 @@ def test_curve_weight_anchor_benchmarks() -> None:
             rel_tol=1e-12,
         )
 
-    # t = 75 (Conviction): K = 0, P = 0.55 -> r ** -0.55 (exact 2025 Conviction)
+    # t = 60 (Mild Conviction anchor): K = 0, P = 0.55 -> r ** -0.55
     for r in (2.0, 5.5, 10.0, 15.5, 50.0, 200.0):
         assert math.isclose(
-            curve_weight(r, CONVICTION_CURVE_POSITION),
+            curve_weight(r, 60.0),
             math.pow(r, -0.55),
             rel_tol=1e-12,
         )
 
-    # t = 100 (Extreme #1 Passion): K = 0, P = 1.0 -> 1 / r
+    # t = 75 (Conviction snap mark): u = 15/40 = 0.375 -> P = 0.55 + 0.35*0.375 + 0.95*0.375^2 = 0.81484375
+    expected_p75 = 0.55 + 0.35 * 0.375 + 0.95 * (0.375 * 0.375)
+    for r in (2.0, 5.5, 10.0, 15.5, 50.0, 200.0):
+        assert math.isclose(
+            curve_weight(r, CONVICTION_CURVE_POSITION),
+            math.pow(r, -expected_p75),
+            rel_tol=1e-12,
+        )
+
+    # t = 100 (Pure #1 Obsession): K = 0, P = 1.85 -> r ** -1.85
     for r in (2.0, 10.0, 25.0, 50.0, 200.0):
-        assert math.isclose(curve_weight(r, 100.0), 1.0 / r, rel_tol=1e-12)
+        assert math.isclose(curve_weight(r, 100.0), math.pow(r, -1.85), rel_tol=1e-12)
 
 
 def test_curve_weight_strict_monotonicity_in_rank_and_curve_position() -> None:

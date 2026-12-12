@@ -84,7 +84,7 @@ consensus-best-songs/
    - Each song's score is strictly the weighted sum of its per-list curve values:
      $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, t)$$
    - **No global boost multipliers** (Podium `#1/#2/#3`, Provocation, Cluster, and Consensus boosts were intentionally retired for 2026).
-   - A single continuous `curve_position` parameter $t \in [0, 100]$ interpolates smoothly from broad consensus (flat top shoulder) through the **Consensus** (`t = 30`, matching 2025 `K = 20`) and **Conviction** (`t = 75`, matching 2025 `P = 0.55`) benchmarks up to steep `#1` passion (`t = 100`), normalized so $W(1;\, t) = 1.0$.
+   - A single continuous `curve_position` parameter $t \in [0, 100]$ interpolates smoothly from broad consensus (`t = 0`, `K = 50`) through the **Consensus** (`t = 30`, matching 2025 `K = 20`) and **Conviction** (`t = 75`, `P ≈ 0.815`) snap marks, accelerating quadratically from `t = 60` (`P = 0.55`) up to steep `#1` passion at `t = 100` (`P = 1.85`), normalized so $W(1;\, t) = 1.0$.
    - Unranked lists use a configurable midpoint **Shadow Rank** $\bar{r} = (1 + N) / 2$. Hybrid ranked lists that bundle additional unnumbered picks into a single artist slot (e.g. *The Guardian* 2026, default `15.5`) may also define a source-level `shadow_rank` applied only to citations with `uses_shadow_rank: true` (and must receive a Shadow Rank slider + URL sync whenever `shadow_rank` is defined).
    - Setting a source's `weight` to `0` must completely zero out its score contribution and exclude songs whose remaining active contributions are all zero.
    - Do **not** cap scraped list lengths (e.g., 200-song lists stay intact).
