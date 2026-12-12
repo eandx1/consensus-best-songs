@@ -273,13 +273,13 @@ SOURCES: dict[str, dict[str, object]] = {
     },
     "Slant": {
         "suffix": "_slant",
-        "weight": 0.9,
+        "weight": 0.7,
         "cluster": "Tastemakers",
         "expected_count": 50,
     },
     "Stereogum": {
         "suffix": "_stereogum",
-        "weight": 0.7,
+        "weight": 0.8,
         "cluster": "Tastemakers",
         "expected_count": 50,
     },
@@ -312,7 +312,7 @@ SOURCES: dict[str, dict[str, object]] = {
     },
     "Holler": {
         "suffix": "_holler",
-        "weight": 0.7,
+        "weight": 0.8,
         "cluster": "Specialists",
         "expected_count": 25,
     },
