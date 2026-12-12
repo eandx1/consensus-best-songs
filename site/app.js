@@ -1,0 +1,1862 @@
+/**
+ * Consensus Best Songs — Client-Side Ranking Engine, URL State Sync, & UI
+ *
+ * Maintains strict 1:1 scoring, filtering, normalization, and tie-breaking
+ * parity with `python/src/consensus_songs/ranking.py`.
+ */
+
+const CONFIG_BOUNDS = {
+  ranking: {
+    curve_position: { min: 0.0, max: 100.0, step: 1.0 },
+    min_sources: { min: 1, max: 10, step: 1 },
+  },
+  source_weight: { min: 0.0, max: 1.5, step: 0.01 },
+  shadow_rank: { min: 1.0, max: 100.0, step: 0.1 },
+};
+
+const CONSENSUS_SNAP = 30;
+const CONVICTION_SNAP = 75;
+const INITIAL_DISPLAY_LIMIT = 25;
+const TOLERANCE = 1e-4;
+
+const CLUSTER_ORDER = [
+  "Critical Authority",
+  "Tastemakers",
+  "Specialists",
+  "Mainstream",
+];
+
+let APP_DATA = null;
+
+const STATE = {
+  config: null,
+  songs: [],
+  totalSongs: 0,
+  displayLimit: INITIAL_DISPLAY_LIMIT,
+  youtube: { count: 50, preference: "videos" },
+  download: { count: 100, downloaded: false },
+  liveBarOpen: false,
+};
+
+const UI = {
+  siteTitle: document.getElementById("site-title"),
+  songList: document.getElementById("song-list"),
+  loadMoreBtn: document.getElementById("load-more"),
+  openTuneBtn: document.getElementById("open-tune"),
+  openTuneLabel: document.getElementById("open-tune-label"),
+  hamburgerBtn: document.getElementById("hamburger-btn"),
+  hamburgerMenu: document.getElementById("hamburger-menu"),
+  tuneModal: document.getElementById("modal-tune"),
+  tuneContent: document.getElementById("tune-content"),
+  statsModal: document.getElementById("modal-stats"),
+  statsSubtitle: document.getElementById("stats-song-subtitle"),
+  statsContent: document.getElementById("stats-content"),
+  reviewsModal: document.getElementById("modal-reviews"),
+  reviewsContent: document.getElementById("reviews-content"),
+  youtubeModal: document.getElementById("modal-youtube"),
+  youtubeSubtitle: document.getElementById("youtube-subtitle"),
+  youtubeContent: document.getElementById("youtube-content"),
+  youtubeFooter: document.getElementById("youtube-footer"),
+  downloadModal: document.getElementById("modal-download"),
+  downloadSubtitle: document.getElementById("download-subtitle"),
+  downloadContent: document.getElementById("download-content"),
+  downloadFooter: document.getElementById("download-footer"),
+  aboutModal: document.getElementById("modal-about"),
+  liveBar: document.getElementById("live-tune-bar"),
+  liveSlider: document.getElementById("live-curve-slider"),
+  liveVal: document.getElementById("live-curve-val"),
+  liveSummary: document.getElementById("live-curve-summary"),
+  liveResetBtn: document.getElementById("live-tune-reset"),
+  fixedBtt: document.getElementById("fixed-btt"),
+};
+
+// ============================================================================
+// Utilities & Security Helpers
+// ============================================================================
+
+function clamp(val, min, max) {
+  if (Number.isNaN(val)) return min;
+  return Math.min(max, Math.max(min, val));
+}
+
+function jsRound(val) {
+  return Math.floor(val + 0.5);
+}
+
+function codepointCmp(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function debounce(fn, delayMs) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delayMs);
+  };
+}
+
+function escapeHtml(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function safeExternalUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return "";
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch {
+    return "";
+  }
+  return "";
+}
+
+function escapeCSVField(field) {
+  if (field === null || field === undefined) return "";
+  const str = String(field);
+  if (
+    str.includes(",") ||
+    str.includes('"') ||
+    str.includes("\n") ||
+    str.includes("\r")
+  ) {
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
+function toSourceSlug(srcKey) {
+  return String(srcKey)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
+function hasShadowRank(srcCfg) {
+  return (
+    srcCfg !== null &&
+    srcCfg !== undefined &&
+    typeof srcCfg.shadow_rank === "number" &&
+    !Number.isNaN(srcCfg.shadow_rank)
+  );
+}
+
+function formatCurveNumber(val) {
+  const roundedInt = Math.round(val);
+  if (Math.abs(val - roundedInt) < 1e-4) return String(roundedInt);
+  return Number(val.toFixed(1)).toString();
+}
+
+function cloneConfig(cfg) {
+  return JSON.parse(JSON.stringify(cfg));
+}
+
+// ============================================================================
+// Ranking Engine (Strict 1:1 Parity with consensus_songs.ranking)
+// ============================================================================
+
+const RankingEngine = {
+  jsRound,
+
+  curveWeight(rank, curvePosition = CONSENSUS_SNAP) {
+    const r = Math.max(1.0, Number(rank));
+    if (r === 1.0) return 1.0;
+
+    const t = clamp(Number(curvePosition), 0.0, 100.0);
+    if (t <= 30.0) {
+      const k = 50.0 - t;
+      return (1.0 + k) / (r + k);
+    }
+    if (t <= 60.0) {
+      const alpha = (t - 30.0) / 30.0;
+      const wConsensus = 21.0 / (r + 20.0);
+      const wMildConv = Math.pow(r, -0.55);
+      return Math.pow(wConsensus, 1.0 - alpha) * Math.pow(wMildConv, alpha);
+    }
+
+    const u = (t - 60.0) / 40.0;
+    const p = 0.55 + 0.35 * u + 0.95 * (u * u);
+    return Math.pow(r, -p);
+  },
+
+  describeCurve(curvePosition) {
+    const t = clamp(Number(curvePosition), 0.0, 100.0);
+    const w2 = this.curveWeight(2, t);
+    const w10 = this.curveWeight(10, t);
+    const w50 = this.curveWeight(50, t);
+    let label = "Balanced Blend";
+    if (t <= 10) label = "Ultra-Broad Consensus";
+    else if (Math.abs(t - CONSENSUS_SNAP) <= 2) label = "Consensus";
+    else if (t < 45) label = "Broad Consensus";
+    else if (t <= 62) label = "Mild Conviction";
+    else if (Math.abs(t - CONVICTION_SNAP) <= 3) label = "Conviction";
+    else if (t < 90) label = "High Conviction";
+    else label = "Pure #1 Obsession";
+
+    return {
+      t,
+      label,
+      pct2: Math.round(w2 * 100),
+      pct10: Math.round(w10 * 100),
+      pct50: Math.round(w50 * 100),
+    };
+  },
+
+  compute(songs, config) {
+    if (!Array.isArray(songs) || !config || !config.sources) return [];
+
+    const t = clamp(
+      Number(config.ranking?.curve_position ?? CONSENSUS_SNAP),
+      CONFIG_BOUNDS.ranking.curve_position.min,
+      CONFIG_BOUNDS.ranking.curve_position.max,
+    );
+    const minSrc = Math.round(
+      clamp(
+        Number(config.ranking?.min_sources ?? 1),
+        CONFIG_BOUNDS.ranking.min_sources.min,
+        CONFIG_BOUNDS.ranking.min_sources.max,
+      ),
+    );
+
+    const effectiveWeights = {};
+    const effectiveShadows = {};
+    for (const [srcKey, srcCfg] of Object.entries(config.sources)) {
+      effectiveWeights[srcKey] = clamp(
+        Number(srcCfg.weight ?? 0),
+        CONFIG_BOUNDS.source_weight.min,
+        CONFIG_BOUNDS.source_weight.max,
+      );
+      effectiveShadows[srcKey] = hasShadowRank(srcCfg)
+        ? clamp(
+            Number(srcCfg.shadow_rank),
+            CONFIG_BOUNDS.shadow_rank.min,
+            CONFIG_BOUNDS.shadow_rank.max,
+          )
+        : null;
+    }
+
+    const eligible = [];
+
+    for (const song of songs) {
+      let rawScore = 0.0;
+      let activeCount = 0;
+      let minRank = Infinity;
+      const details = [];
+
+      for (const citation of song.sources || []) {
+        const srcCfg = config.sources[citation.name];
+        if (!srcCfg) continue;
+
+        const usesShadow = Boolean(citation.uses_shadow_rank);
+        const effRank = usesShadow
+          ? Number(effectiveShadows[citation.name])
+          : Number(citation.rank);
+        if (!Number.isFinite(effRank) || effRank <= 0) continue;
+
+        const weight = effectiveWeights[citation.name];
+        const fullName = srcCfg.full_name || citation.name;
+
+        if (weight <= 0.0) {
+          details.push({
+            name: citation.name,
+            full_name: fullName,
+            cluster: srcCfg.cluster,
+            rank: effRank,
+            uses_shadow_rank: usesShadow,
+            weight: 0.0,
+            decay_value: 0.0,
+            contribution: 0.0,
+            filtered: true,
+          });
+          continue;
+        }
+
+        activeCount += 1;
+        if (effRank < minRank) minRank = effRank;
+
+        const decayVal = this.curveWeight(effRank, t);
+        const contrib = weight * decayVal;
+        rawScore += contrib;
+
+        details.push({
+          name: citation.name,
+          full_name: fullName,
+          cluster: srcCfg.cluster,
+          rank: effRank,
+          uses_shadow_rank: usesShadow,
+          weight,
+          decay_value: decayVal,
+          contribution: contrib,
+          filtered: false,
+        });
+      }
+
+      if (activeCount < minSrc || activeCount === 0 || rawScore <= 0.0) {
+        continue;
+      }
+
+      details.sort((a, b) => {
+        if (b.contribution !== a.contribution) {
+          return b.contribution - a.contribution;
+        }
+        if (a.rank !== b.rank) {
+          return a.rank - b.rank;
+        }
+        return codepointCmp(a.name, b.name);
+      });
+
+      eligible.push({
+        song,
+        rawScore,
+        activeListCount: activeCount,
+        totalListCount: song.list_count,
+        minRank,
+        sourceDetails: details,
+      });
+    }
+
+    if (eligible.length === 0) return [];
+
+    let maxRawScore = 0.0;
+    for (const item of eligible) {
+      if (item.rawScore > maxRawScore) maxRawScore = item.rawScore;
+    }
+    if (maxRawScore <= 0.0) maxRawScore = 1.0;
+
+    for (const item of eligible) {
+      item.normalizedScore = item.rawScore / maxRawScore;
+    }
+
+    eligible.sort((a, b) => {
+      const scoreDiff =
+        jsRound(b.normalizedScore * 1e8) - jsRound(a.normalizedScore * 1e8);
+      if (scoreDiff !== 0) return scoreDiff;
+
+      const countDiff = b.activeListCount - a.activeListCount;
+      if (countDiff !== 0) return countDiff;
+
+      const rankDiff =
+        jsRound(a.minRank * 100.0) - jsRound(b.minRank * 100.0);
+      if (rankDiff !== 0) return rankDiff;
+
+      const nameCmp = codepointCmp(
+        a.song.name.toLowerCase(),
+        b.song.name.toLowerCase(),
+      );
+      if (nameCmp !== 0) return nameCmp;
+
+      const artistCmp = codepointCmp(
+        a.song.artist.toLowerCase(),
+        b.song.artist.toLowerCase(),
+      );
+      if (artistCmp !== 0) return artistCmp;
+
+      return codepointCmp(a.song.id, b.song.id);
+    });
+
+    return eligible.map((item, idx) => ({
+      ...item.song,
+      rank: idx + 1,
+      rawScore: item.rawScore,
+      normalizedScore: item.normalizedScore,
+      activeListCount: item.activeListCount,
+      totalListCount: item.totalListCount,
+      minRank: item.minRank,
+      sourceDetails: item.sourceDetails,
+    }));
+  },
+};
+
+window.RankingEngine = RankingEngine;
+
+// ============================================================================
+// URL State Sync & Customization Detection
+// ============================================================================
+
+function isRankingCustomized(config = STATE.config) {
+  if (!APP_DATA || !config) return false;
+  const defaults = APP_DATA.config;
+
+  if (
+    Math.abs(
+      config.ranking.curve_position - defaults.ranking.curve_position,
+    ) > TOLERANCE
+  ) {
+    return true;
+  }
+
+  if (config.ranking.min_sources !== defaults.ranking.min_sources) {
+    return true;
+  }
+
+  for (const [srcKey, currentSrc] of Object.entries(config.sources)) {
+    const defaultSrc = defaults.sources[srcKey];
+    if (!defaultSrc) continue;
+
+    if (Math.abs(currentSrc.weight - defaultSrc.weight) > TOLERANCE) {
+      return true;
+    }
+
+    if (
+      hasShadowRank(defaultSrc) &&
+      Math.abs(currentSrc.shadow_rank - defaultSrc.shadow_rank) > TOLERANCE
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+function syncStateFromURL(defaultConfig, totalSongCount) {
+  const config = cloneConfig(defaultConfig);
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.has("n")) {
+    const rawN = params.get("n").trim().toLowerCase();
+    if (rawN === "all") {
+      STATE.displayLimit = totalSongCount;
+    } else {
+      const parsedN = parseInt(rawN, 10);
+      if (Number.isFinite(parsedN) && parsedN > 0) {
+        STATE.displayLimit = Math.min(totalSongCount, parsedN);
+      }
+    }
+  } else {
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+  }
+
+  if (params.has("curve")) {
+    const val = parseFloat(params.get("curve"));
+    if (Number.isFinite(val)) {
+      config.ranking.curve_position = clamp(
+        val,
+        CONFIG_BOUNDS.ranking.curve_position.min,
+        CONFIG_BOUNDS.ranking.curve_position.max,
+      );
+    }
+  }
+
+  if (params.has("min_sources")) {
+    const val = parseInt(params.get("min_sources"), 10);
+    if (Number.isFinite(val)) {
+      config.ranking.min_sources = Math.round(
+        clamp(
+          val,
+          CONFIG_BOUNDS.ranking.min_sources.min,
+          CONFIG_BOUNDS.ranking.min_sources.max,
+        ),
+      );
+    }
+  }
+
+  for (const [srcKey, srcCfg] of Object.entries(config.sources)) {
+    const slug = toSourceSlug(srcKey);
+    const weightKey = `w_${slug}`;
+    const shadowKey = `sr_${slug}`;
+
+    if (params.has(weightKey)) {
+      const val = parseFloat(params.get(weightKey));
+      if (Number.isFinite(val)) {
+        srcCfg.weight = Number(
+          clamp(
+            val,
+            CONFIG_BOUNDS.source_weight.min,
+            CONFIG_BOUNDS.source_weight.max,
+          ).toFixed(2),
+        );
+      }
+    }
+
+    if (hasShadowRank(srcCfg) && params.has(shadowKey)) {
+      const val = parseFloat(params.get(shadowKey));
+      if (Number.isFinite(val)) {
+        srcCfg.shadow_rank = Number(
+          clamp(
+            val,
+            CONFIG_BOUNDS.shadow_rank.min,
+            CONFIG_BOUNDS.shadow_rank.max,
+          ).toFixed(1),
+        );
+      }
+    }
+  }
+
+  return config;
+}
+
+function updateURL(config = STATE.config) {
+  if (!APP_DATA || !config) return;
+  const defaults = APP_DATA.config;
+  const params = new URLSearchParams();
+
+  if (STATE.displayLimit !== INITIAL_DISPLAY_LIMIT) {
+    if (STATE.displayLimit >= APP_DATA.songs.length) {
+      params.set("n", "all");
+    } else {
+      params.set("n", String(STATE.displayLimit));
+    }
+  }
+
+  if (
+    Math.abs(
+      config.ranking.curve_position - defaults.ranking.curve_position,
+    ) > TOLERANCE
+  ) {
+    params.set("curve", formatCurveNumber(config.ranking.curve_position));
+  }
+
+  if (config.ranking.min_sources !== defaults.ranking.min_sources) {
+    params.set("min_sources", String(config.ranking.min_sources));
+  }
+
+  for (const [srcKey, srcCfg] of Object.entries(config.sources)) {
+    const defaultSrc = defaults.sources[srcKey];
+    if (!defaultSrc) continue;
+    const slug = toSourceSlug(srcKey);
+
+    if (Math.abs(srcCfg.weight - defaultSrc.weight) > TOLERANCE) {
+      params.set(`w_${slug}`, srcCfg.weight.toFixed(2));
+    }
+
+    if (
+      hasShadowRank(defaultSrc) &&
+      Math.abs(srcCfg.shadow_rank - defaultSrc.shadow_rank) > TOLERANCE
+    ) {
+      params.set(`sr_${slug}`, Number(srcCfg.shadow_rank.toFixed(1)).toString());
+    }
+  }
+
+  const qs = params.toString();
+  const newUrl = qs
+    ? `${window.location.pathname}?${qs}`
+    : window.location.pathname;
+  window.history.replaceState({}, "", newUrl);
+}
+
+const debouncedUpdateURL = debounce(() => updateURL(STATE.config), 140);
+
+// ============================================================================
+// Data Fetching & Year Routing
+// ============================================================================
+
+async function fetchYearPayload() {
+  const pathMatch = window.location.pathname.match(/^\/(\d{4})(?:\/|$)/);
+  if (pathMatch) {
+    const year = pathMatch[1];
+    const resp = await fetch(`/data/${year}/data.json`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${year}`);
+    return resp.json();
+  }
+
+  const manifestResp = await fetch("/data/years.json");
+  if (!manifestResp.ok) {
+    throw new Error(`HTTP ${manifestResp.status} loading years.json`);
+  }
+  const manifest = await manifestResp.json();
+  const activeEntry =
+    manifest.find((e) => e.default) || manifest[0];
+  if (!activeEntry || !activeEntry.data_path) {
+    throw new Error("No default year configured in years.json");
+  }
+
+  const dataResp = await fetch(activeEntry.data_path);
+  if (!dataResp.ok) {
+    throw new Error(`HTTP ${dataResp.status} loading ${activeEntry.data_path}`);
+  }
+  return dataResp.json();
+}
+
+// ============================================================================
+// Main Song Card List & Live State Rendering
+// ============================================================================
+
+function formatCardCitation(citation) {
+  const srcCfg = STATE.config.sources[citation.name];
+  if (!srcCfg) return "";
+
+  const usesShadow = Boolean(citation.uses_shadow_rank);
+  const label = escapeHtml(citation.name);
+  if (!usesShadow) {
+    return `<span>${label}#${citation.rank}</span>`;
+  }
+  if (srcCfg.type === "unranked") {
+    return `<span>${label} (Top ${srcCfg.song_count})</span>`;
+  }
+  return `<span>${label} (Unranked)</span>`;
+}
+
+function buildListenLinksHtml(media) {
+  if (!media) return "";
+  const items = [];
+
+  if (media.youtube?.video_id) {
+    const url = safeExternalUrl(
+      `https://www.youtube.com/watch?v=${encodeURIComponent(media.youtube.video_id)}`,
+    );
+    if (url) {
+      items.push(
+        `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-youtube"></use></svg>YouTube</a></li>`,
+      );
+    }
+  }
+
+  if (media.youtube?.music_id) {
+    const url = safeExternalUrl(
+      `https://music.youtube.com/watch?v=${encodeURIComponent(media.youtube.music_id)}`,
+    );
+    if (url) {
+      items.push(
+        `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-ytmusic"></use></svg>YTM</a></li>`,
+      );
+    }
+  }
+
+  if (media.spotify?.id) {
+    const url = safeExternalUrl(
+      `https://open.spotify.com/track/${encodeURIComponent(media.spotify.id)}`,
+    );
+    if (url) {
+      items.push(
+        `<li><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-spotify"></use></svg>Spotify</a></li>`,
+      );
+    }
+  }
+
+  const appleUrl = safeExternalUrl(media.apple?.url);
+  if (appleUrl) {
+    items.push(
+      `<li><a href="${escapeHtml(appleUrl)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-apple"></use></svg>Apple</a></li>`,
+    );
+  }
+
+  const bandcampUrl = safeExternalUrl(media.bandcamp?.url);
+  if (bandcampUrl) {
+    items.push(
+      `<li><a href="${escapeHtml(bandcampUrl)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-bandcamp"></use></svg>Bandcamp</a></li>`,
+    );
+  }
+
+  const soundcloudUrl = safeExternalUrl(media.soundcloud?.url);
+  if (soundcloudUrl) {
+    items.push(
+      `<li><a href="${escapeHtml(soundcloudUrl)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-soundcloud"></use></svg>SoundCloud</a></li>`,
+    );
+  }
+
+  const otherUrl = safeExternalUrl(media.other?.url);
+  if (otherUrl) {
+    items.push(
+      `<li><a href="${escapeHtml(otherUrl)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#icon-external"></use></svg>Other</a></li>`,
+    );
+  }
+
+  if (items.length === 0) return "";
+  return `<nav class="listen-nav" aria-label="Listen links"><ul>${items.join("")}</ul></nav>`;
+}
+
+function updateTuneIndicators() {
+  const customized = isRankingCustomized();
+
+  if (UI.openTuneBtn && UI.openTuneLabel) {
+    UI.openTuneBtn.classList.toggle("tuned", customized);
+    UI.openTuneLabel.textContent = customized ? "Tuned" : "Tune";
+  }
+
+  const modalHeading = document.getElementById("tune-modal-heading");
+  const modalTitleText = document.getElementById("tune-modal-title-text");
+  if (modalHeading && modalTitleText) {
+    modalHeading.classList.toggle("tuned", customized);
+    modalTitleText.textContent = customized ? "Tuned Ranking" : "Tune Ranking";
+  }
+
+  syncLiveTuneBarUI(customized);
+}
+
+function syncLiveTuneBarUI(customized = isRankingCustomized()) {
+  if (!STATE.config) return;
+  const curveVal = STATE.config.ranking.curve_position;
+  const info = RankingEngine.describeCurve(curveVal);
+
+  if (UI.liveSlider) UI.liveSlider.value = String(curveVal);
+  if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
+  if (UI.liveSummary) {
+    UI.liveSummary.textContent = `#2 = ${info.pct2}% · #10 = ${info.pct10}% of #1`;
+  }
+  if (UI.liveResetBtn) {
+    UI.liveResetBtn.hidden = !customized;
+  }
+
+  if (UI.liveBar) {
+    UI.liveBar.querySelectorAll("[data-action='snap-curve']").forEach((btn) => {
+      const target = parseFloat(btn.dataset.curve);
+      const active = Math.abs(curveVal - target) < 0.5;
+      btn.classList.toggle("secondary", !active);
+    });
+  }
+}
+
+function updateLoadMoreButton() {
+  if (!UI.loadMoreBtn) return;
+  const remaining = STATE.songs.length - STATE.displayLimit;
+  if (remaining <= 0) {
+    UI.loadMoreBtn.hidden = true;
+    return;
+  }
+
+  UI.loadMoreBtn.hidden = false;
+  let nextStep = 75;
+  if (STATE.displayLimit === 100) nextStep = 100;
+  else if (STATE.displayLimit === 200) nextStep = 300;
+  else if (STATE.displayLimit >= 500) nextStep = remaining;
+
+  UI.loadMoreBtn.textContent =
+    remaining > nextStep
+      ? `Show More (${nextStep})`
+      : `Show All (${remaining})`;
+}
+
+function renderErrorState(title, message) {
+  if (UI.songList) {
+    UI.songList.innerHTML = `
+      <article class="state-card error-state">
+        <svg aria-hidden="true"><use href="#icon-disc"></use></svg>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(message)}</p>
+        <button type="button" data-action="refresh-page">Refresh Page</button>
+      </article>
+    `;
+  }
+  if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
+}
+
+function renderEmptyFilterState() {
+  const minSources = STATE.config.ranking.min_sources;
+  const disabledSources = Object.values(STATE.config.sources).filter(
+    (s) => s.weight <= 0,
+  ).length;
+
+  const pills = [];
+  if (minSources > 1) {
+    pills.push(`<li><kbd>Minimum Source Count: ${minSources}</kbd></li>`);
+  }
+  if (disabledSources > 0) {
+    pills.push(`<li><kbd>Muted Sources: ${disabledSources}</kbd></li>`);
+  }
+
+  if (UI.songList) {
+    UI.songList.innerHTML = `
+      <article class="state-card empty-filter-state">
+        <svg aria-hidden="true"><use href="#icon-sliders"></use></svg>
+        <h3>No songs match your current filters</h3>
+        ${pills.length ? `<ul class="filter-pill-list">${pills.join("")}</ul>` : ""}
+        <p>Try lowering Minimum Source Count or re-enabling muted sources.</p>
+        <button type="button" data-action="open-tune-modal">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-sliders"></use></svg>
+          Adjust Filters
+        </button>
+      </article>
+    `;
+  }
+  if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
+  updateTuneIndicators();
+}
+
+function render() {
+  if (!APP_DATA || !STATE.config) return;
+
+  STATE.totalSongs = APP_DATA.songs.length;
+  STATE.songs = RankingEngine.compute(APP_DATA.songs, STATE.config);
+
+  const counter = document.getElementById("eligible-songs-counter");
+  if (counter) {
+    counter.innerHTML = `Including <strong>${STATE.songs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs`;
+  }
+
+  if (STATE.songs.length === 0) {
+    renderEmptyFilterState();
+    return;
+  }
+
+  const visible = STATE.songs.slice(0, STATE.displayLimit);
+
+  UI.songList.innerHTML = visible
+    .map((song, idx) => {
+      const embedId =
+        song.media?.youtube?.video_id || song.media?.youtube?.music_id || "";
+      const safeEmbedId = /^[A-Za-z0-9_-]{6,20}$/.test(embedId) ? embedId : "";
+
+      const videoHtml = safeEmbedId
+        ? `<lite-youtube videoid="${escapeHtml(safeEmbedId)}" playlabel="Play ${escapeHtml(song.name)} by ${escapeHtml(song.artist)}"></lite-youtube>`
+        : `<div class="video-placeholder" role="img" aria-label="No video preview available for ${escapeHtml(song.name)}">
+             <svg aria-hidden="true"><use href="#icon-disc"></use></svg>
+             <span>Preview unavailable</span>
+           </div>`;
+
+      const sourcesHtml = (song.sources || [])
+        .map(formatCardCitation)
+        .filter(Boolean)
+        .join(" · ");
+
+      const genresHtml = song.genres
+        ? `<p class="song-genres">${escapeHtml(song.genres)}</p>`
+        : "";
+
+      const linksHtml = buildListenLinksHtml(song.media);
+
+      return `
+        <article class="song-card" data-song-id="${escapeHtml(song.id)}">
+          <div class="song-card-layout">
+            <aside class="rank-display" aria-label="Rank ${song.rank}">#${song.rank}</aside>
+            <figure class="video-figure">${videoHtml}</figure>
+            <div class="song-info">
+              <header>
+                <hgroup>
+                  <h3>${escapeHtml(song.name)}</h3>
+                  <h4>${escapeHtml(song.artist)}</h4>
+                  ${genresHtml}
+                </hgroup>
+                <button
+                  type="button"
+                  class="stats-btn"
+                  data-action="show-stats"
+                  data-index="${idx}"
+                  aria-label="View ranking details for ${escapeHtml(song.name)}"
+                  title="Ranking details"
+                >
+                  <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+                </button>
+              </header>
+              <button
+                type="button"
+                class="song-sources"
+                data-sources
+                data-action="show-reviews"
+                data-index="${idx}"
+                title="View critic quotes and review links"
+              >${sourcesHtml}</button>
+              ${linksHtml}
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  updateLoadMoreButton();
+  updateTuneIndicators();
+}
+
+// ============================================================================
+// Modal Renderers: Reviews, Ranking Details, Tune, YouTube, Download, About
+// ============================================================================
+
+function showReviews(idx) {
+  const song = STATE.songs[idx];
+  if (!song || !UI.reviewsContent || !UI.reviewsModal) return;
+
+  const contextHtml = `
+    <div class="modal-song-context">
+      <h4>#${song.rank} · ${escapeHtml(song.name)}</h4>
+      <p>${escapeHtml(song.artist)} · Cited on ${song.sources.length} ${song.sources.length === 1 ? "list" : "lists"}</p>
+    </div>
+  `;
+
+  const entriesHtml = (song.sources || [])
+    .map((cit) => {
+      const srcCfg = STATE.config.sources[cit.name];
+      if (!srcCfg) return "";
+
+      const displayName = srcCfg.full_name || cit.name;
+      const clusterName =
+        APP_DATA.config.clusters?.[srcCfg.cluster]?.name ||
+        srcCfg.cluster ||
+        "";
+      const usesShadow = Boolean(cit.uses_shadow_rank);
+      const badgeText = usesShadow
+        ? `UNRANKED · ${Number(srcCfg.shadow_rank).toFixed(1)}`
+        : `#${cit.rank}`;
+
+      const reviewHref =
+        safeExternalUrl(cit.review_url) || safeExternalUrl(srcCfg.url);
+
+      const quoteHtml = cit.quote
+        ? `<blockquote>"${escapeHtml(cit.quote)}"</blockquote>`
+        : `<p class="review-no-quote">No review excerpt available</p>`;
+
+      const linkHtml = reviewHref
+        ? `<footer><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener noreferrer" role="button" class="outline">Read Full Review</a></footer>`
+        : "";
+
+      return `
+        <article class="review-entry">
+          <header class="review-entry-header">
+            <div>
+              <h4>${escapeHtml(displayName)}</h4>
+              ${clusterName ? `<p class="review-cluster-label">${escapeHtml(clusterName)}</p>` : ""}
+            </div>
+            <kbd>${escapeHtml(badgeText)}</kbd>
+          </header>
+          ${quoteHtml}
+          ${linkHtml}
+        </article>
+      `;
+    })
+    .join("");
+
+  UI.reviewsContent.innerHTML = contextHtml + entriesHtml;
+  UI.reviewsModal.showModal();
+}
+
+function showStats(idx) {
+  const song = STATE.songs[idx];
+  if (!song || !UI.statsContent || !UI.statsModal) return;
+
+  const curveInfo = RankingEngine.describeCurve(
+    STATE.config.ranking.curve_position,
+  );
+
+  if (UI.statsSubtitle) {
+    UI.statsSubtitle.textContent = `#${song.rank} · ${song.artist} — ${song.name}`;
+  }
+
+  const rowsHtml = (song.sourceDetails || [])
+    .map((sd) => {
+      const rankLabel = sd.uses_shadow_rank
+        ? `~${sd.rank.toFixed(1)}`
+        : `#${sd.rank}`;
+      const formulaText = sd.filtered
+        ? "muted (weight 0.00)"
+        : `${sd.weight.toFixed(2)} × ${sd.decay_value.toFixed(3)}`;
+      const contribText = sd.filtered
+        ? "0.0000"
+        : `+${sd.contribution.toFixed(4)}`;
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(sd.full_name)}</strong>
+            <small style="color: var(--text-muted);">${escapeHtml(rankLabel)}</small>
+            <span class="contrib-formula">${escapeHtml(formulaText)}</span>
+          </td>
+          <td class="num-cell"><kbd>${escapeHtml(contribText)}</kbd></td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  UI.statsContent.innerHTML = `
+    <section class="stats-section">
+      <h4>Additive Score Summary</h4>
+      <table class="striped">
+        <tbody>
+          <tr>
+            <td>Normalized Score (vs. #1)</td>
+            <td class="num-cell"><kbd class="score-primary-kbd">${song.normalizedScore.toFixed(4)}</kbd></td>
+          </tr>
+          <tr>
+            <td>Total Raw Score (sum of sources)</td>
+            <td class="num-cell"><kbd>${song.rawScore.toFixed(4)}</kbd></td>
+          </tr>
+          <tr>
+            <td>Active Citing Lists</td>
+            <td class="num-cell"><kbd>${song.activeListCount}${song.activeListCount !== song.totalListCount ? ` / ${song.totalListCount}` : ""}</kbd></td>
+          </tr>
+          <tr>
+            <td>Ranking Curve Position</td>
+            <td class="num-cell"><kbd>${formatCurveNumber(curveInfo.t)} (${escapeHtml(curveInfo.label)})</kbd></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="stats-section">
+      <h4>Per-Source Contributions</h4>
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Publication &amp; Weight × Curve</th>
+            <th class="num-cell">Points</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </section>
+  `;
+
+  UI.statsModal.showModal();
+}
+
+function buildCurveHelperHtml(curvePosition) {
+  const info = RankingEngine.describeCurve(curvePosition);
+  return `<strong>${escapeHtml(info.label)}</strong> · Rank #2 is worth <strong>${info.pct2}%</strong> of #1 · Rank #10 is worth <strong>${info.pct10}%</strong> · Rank #50 is worth <strong>${info.pct50}%</strong>.`;
+}
+
+function renderSettingsUI() {
+  if (!APP_DATA || !STATE.config || !UI.tuneContent) return;
+  const { ranking, sources } = STATE.config;
+  const defaults = APP_DATA.config;
+  updateTuneIndicators();
+
+  const createSlider = ({
+    category,
+    key,
+    label,
+    sublabel = "",
+    helperHtml = "",
+  }) => {
+    let bounds;
+    let currentVal;
+    let defaultVal;
+    let displayVal;
+
+    if (category === "ranking") {
+      bounds = CONFIG_BOUNDS.ranking[key];
+      currentVal = ranking[key];
+      defaultVal = defaults.ranking[key];
+      displayVal =
+        key === "min_sources"
+          ? String(Math.round(currentVal))
+          : formatCurveNumber(currentVal);
+    } else if (category === "source_weight") {
+      bounds = CONFIG_BOUNDS.source_weight;
+      currentVal = sources[key].weight;
+      defaultVal = defaults.sources[key].weight;
+      displayVal = currentVal.toFixed(2);
+    } else {
+      bounds = CONFIG_BOUNDS.shadow_rank;
+      currentVal = sources[key].shadow_rank;
+      defaultVal = defaults.sources[key].shadow_rank;
+      displayVal = currentVal.toFixed(1);
+    }
+
+    const isModified = Math.abs(currentVal - defaultVal) > TOLERANCE;
+    const idBase = `setting-${category}-${toSourceSlug(key)}`;
+
+    return `
+      <div class="slider-row">
+        <label id="label-${idBase}" for="${idBase}" class="slider-header ${isModified ? "customized-label" : ""}">
+          <span class="slider-label-text">${escapeHtml(label)}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
+          <kbd id="val-${idBase}">${escapeHtml(displayVal)}</kbd>
+        </label>
+        <input
+          type="range"
+          id="${idBase}"
+          min="${bounds.min}"
+          max="${bounds.max}"
+          step="${bounds.step}"
+          value="${currentVal}"
+          data-action="update-setting"
+          data-category="${category}"
+          data-key="${escapeHtml(key)}"
+          data-id-base="${idBase}"
+        />
+        ${helperHtml ? `<p id="helper-${idBase}" class="slider-helper">${helperHtml}</p>` : ""}
+      </div>
+    `;
+  };
+
+  const curveVal = ranking.curve_position;
+  const isConsSnap = Math.abs(curveVal - CONSENSUS_SNAP) < 0.5;
+  const isConvSnap = Math.abs(curveVal - CONVICTION_SNAP) < 0.5;
+
+  let html = `
+    <section class="tune-section">
+      <hgroup>
+        <h4>Ranking Curve</h4>
+        <p>Slide smoothly from broad multi-list consensus (0–30) to steep #1 critic passion (75–100).</p>
+      </hgroup>
+      <div class="curve-snap-bar">
+        <button
+          type="button"
+          class="curve-snap-btn ${isConsSnap ? "" : "outline secondary"}"
+          data-action="snap-curve"
+          data-curve="${CONSENSUS_SNAP}"
+        >
+          Consensus (${CONSENSUS_SNAP})
+        </button>
+        <button
+          type="button"
+          class="curve-snap-btn ${isConvSnap ? "" : "outline secondary"}"
+          data-action="snap-curve"
+          data-curve="${CONVICTION_SNAP}"
+        >
+          Conviction (${CONVICTION_SNAP})
+        </button>
+      </div>
+      ${createSlider({
+        category: "ranking",
+        key: "curve_position",
+        label: "Curve Position",
+        helperHtml: buildCurveHelperHtml(curveVal),
+      })}
+    </section>
+  `;
+
+  // Section 2: Source Weights grouped by cluster
+  const clustersMeta = APP_DATA.config.clusters || {};
+  const byCluster = {};
+  Object.keys(sources)
+    .sort((a, b) => a.localeCompare(b))
+    .forEach((srcKey) => {
+      const cl = sources[srcKey].cluster || "Other";
+      if (!byCluster[cl]) byCluster[cl] = [];
+      byCluster[cl].push(srcKey);
+    });
+
+  const orderedClusters = [
+    ...CLUSTER_ORDER.filter((c) => byCluster[c]),
+    ...Object.keys(byCluster)
+      .filter((c) => !CLUSTER_ORDER.includes(c))
+      .sort(),
+  ];
+
+  html += `
+    <section class="tune-section">
+      <hgroup>
+        <h4>Source Weights</h4>
+        <p>Adjust each publication's multiplier (0.00 mutes a list completely; 1.50 boosts it by 50%).</p>
+      </hgroup>
+  `;
+
+  for (const clusterKey of orderedClusters) {
+    const meta = clustersMeta[clusterKey] || {};
+    const title = meta.name || clusterKey;
+    const desc = meta.descriptor || "";
+    html += `
+      <fieldset>
+        <legend>${escapeHtml(title)}</legend>
+        ${desc ? `<p class="cluster-descriptor">${escapeHtml(desc)}</p>` : ""}
+        <div class="source-sliders-grid">
+          ${byCluster[clusterKey]
+            .map((srcKey) =>
+              createSlider({
+                category: "source_weight",
+                key: srcKey,
+                label: srcKey,
+                sublabel: `(${APP_DATA.config.sources[srcKey].song_count})`,
+              }),
+            )
+            .join("")}
+        </div>
+      </fieldset>
+    `;
+  }
+  html += `</section>`;
+
+  // Section 3: Shadow Ranks (for EVERY source with shadow_rank defined, including hybrid lists)
+  const shadowSourceKeys = Object.keys(sources)
+    .filter((k) => hasShadowRank(APP_DATA.config.sources[k]))
+    .sort((a, b) => a.localeCompare(b));
+
+  if (shadowSourceKeys.length > 0) {
+    html += `
+      <section class="tune-section">
+        <hgroup>
+          <h4>Shadow Ranks</h4>
+          <p>Effective rank assigned to unranked lists and bundled unnumbered picks on hybrid lists.</p>
+        </hgroup>
+        <div class="source-sliders-grid">
+          ${shadowSourceKeys
+            .map((srcKey) => {
+              const origSrc = APP_DATA.config.sources[srcKey];
+              const sub =
+                origSrc.type === "ranked"
+                  ? `(hybrid · bundled picks)`
+                  : `(${origSrc.song_count} unranked)`;
+              return createSlider({
+                category: "source_shadow",
+                key: srcKey,
+                label: srcKey,
+                sublabel: sub,
+              });
+            })
+            .join("")}
+        </div>
+      </section>
+    `;
+  }
+
+  // Section 4: Song Filters
+  html += `
+    <section class="tune-section">
+      <hgroup>
+        <h4>Song Filters</h4>
+        <p>Require multi-list agreement before a track appears on the board.</p>
+      </hgroup>
+      <p id="eligible-songs-counter" style="margin-bottom: 0.9rem;">
+        Including <strong>${STATE.songs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs
+      </p>
+      ${createSlider({
+        category: "ranking",
+        key: "min_sources",
+        label: "Minimum Source Count",
+        helperHtml: "Only include songs cited by at least this many active lists.",
+      })}
+    </section>
+  `;
+
+  UI.tuneContent.innerHTML = html;
+}
+
+function updateSetting(category, key, rawValue, idBase = null) {
+  if (!APP_DATA || !STATE.config) return;
+  const defaults = APP_DATA.config;
+  const numVal = parseFloat(rawValue);
+  if (!Number.isFinite(numVal)) return;
+
+  let storedVal;
+  let defaultVal;
+  let displayVal;
+
+  if (category === "ranking") {
+    const bounds = CONFIG_BOUNDS.ranking[key];
+    if (!bounds) return;
+    storedVal =
+      key === "min_sources"
+        ? Math.round(clamp(numVal, bounds.min, bounds.max))
+        : clamp(numVal, bounds.min, bounds.max);
+    STATE.config.ranking[key] = storedVal;
+    defaultVal = defaults.ranking[key];
+    displayVal =
+      key === "min_sources"
+        ? String(storedVal)
+        : formatCurveNumber(storedVal);
+  } else if (category === "source_weight") {
+    if (!STATE.config.sources[key]) return;
+    storedVal = Number(
+      clamp(
+        numVal,
+        CONFIG_BOUNDS.source_weight.min,
+        CONFIG_BOUNDS.source_weight.max,
+      ).toFixed(2),
+    );
+    STATE.config.sources[key].weight = storedVal;
+    defaultVal = defaults.sources[key].weight;
+    displayVal = storedVal.toFixed(2);
+  } else if (category === "source_shadow") {
+    if (!STATE.config.sources[key] || !hasShadowRank(defaults.sources[key])) {
+      return;
+    }
+    storedVal = Number(
+      clamp(
+        numVal,
+        CONFIG_BOUNDS.shadow_rank.min,
+        CONFIG_BOUNDS.shadow_rank.max,
+      ).toFixed(1),
+    );
+    STATE.config.sources[key].shadow_rank = storedVal;
+    defaultVal = defaults.sources[key].shadow_rank;
+    displayVal = storedVal.toFixed(1);
+  } else {
+    return;
+  }
+
+  const targetIdBase =
+    idBase || `setting-${category}-${toSourceSlug(key)}`;
+  const sliderEl = document.getElementById(targetIdBase);
+  if (sliderEl && sliderEl.value !== String(storedVal)) {
+    sliderEl.value = String(storedVal);
+  }
+  const valEl = document.getElementById(`val-${targetIdBase}`);
+  if (valEl) valEl.textContent = displayVal;
+
+  const labelEl = document.getElementById(`label-${targetIdBase}`);
+  if (labelEl) {
+    labelEl.classList.toggle(
+      "customized-label",
+      Math.abs(storedVal - defaultVal) > TOLERANCE,
+    );
+  }
+
+  if (category === "ranking" && key === "curve_position") {
+    const helperEl = document.getElementById(`helper-${targetIdBase}`);
+    if (helperEl) helperEl.innerHTML = buildCurveHelperHtml(storedVal);
+
+    if (UI.tuneContent) {
+      UI.tuneContent
+        .querySelectorAll("[data-action='snap-curve']")
+        .forEach((btn) => {
+          const snapVal = parseFloat(btn.dataset.curve);
+          const active = Math.abs(storedVal - snapVal) < 0.5;
+          btn.classList.toggle("outline", !active);
+          btn.classList.toggle("secondary", !active);
+        });
+    }
+  }
+
+  render();
+  debouncedUpdateURL();
+}
+
+window.updateSetting = updateSetting;
+
+function renderYouTubeUI(
+  count = STATE.youtube.count,
+  preference = STATE.youtube.preference,
+) {
+  STATE.youtube.count = count;
+  STATE.youtube.preference = preference;
+
+  if (UI.youtubeSubtitle) {
+    UI.youtubeSubtitle.innerHTML = isRankingCustomized()
+      ? `Play the top songs on YouTube with your <strong class="tuned-text"><svg class="tuned-badge-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>tuned</strong> ranking`
+      : "Play the top songs as an unnamed playlist on YouTube";
+  }
+
+  if (!UI.youtubeContent || !UI.youtubeFooter) return;
+
+  if (STATE.songs.length === 0) {
+    UI.youtubeContent.innerHTML = `
+      <p class="status-warn" style="text-align: center;">
+        No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+      </p>
+    `;
+    UI.youtubeFooter.innerHTML = `<button type="button" class="secondary close-modal">Close</button>`;
+    return;
+  }
+
+  const songsToExport = STATE.songs.slice(0, count);
+  const validIds = [];
+  const missingSongs = [];
+
+  for (const song of songsToExport) {
+    const id =
+      preference === "audio"
+        ? song.media?.youtube?.music_id || song.media?.youtube?.video_id
+        : song.media?.youtube?.video_id || song.media?.youtube?.music_id;
+
+    if (id && /^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+      validIds.push(id);
+    } else {
+      missingSongs.push(song);
+    }
+  }
+
+  const playlistUrl = `https://www.youtube.com/watch_videos?video_ids=${validIds.join(",")}`;
+  const chipClass = (active) => (active ? "" : "outline secondary");
+  const filterNote =
+    songsToExport.length < count && STATE.songs.length < STATE.totalSongs
+      ? ' <span style="color: var(--text-muted);">(limited by active filters)</span>'
+      : "";
+
+  UI.youtubeContent.innerHTML = `
+    <fieldset>
+      <legend>Media preference</legend>
+      <div class="chip-group">
+        <button type="button" class="${chipClass(preference === "videos")}" data-action="yt-preference" data-preference="videos" data-count="${count}">Music Videos</button>
+        <button type="button" class="${chipClass(preference === "audio")}" data-action="yt-preference" data-preference="audio" data-count="${count}">Audio Only</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Songs to include</legend>
+      <div class="chip-group">
+        <button type="button" class="${chipClass(count === 10)}" data-action="yt-count" data-count="10" data-preference="${preference}">Top 10</button>
+        <button type="button" class="${chipClass(count === 25)}" data-action="yt-count" data-count="25" data-preference="${preference}">Top 25</button>
+        <button type="button" class="${chipClass(count === 50)}" data-action="yt-count" data-count="50" data-preference="${preference}">Top 50</button>
+      </div>
+    </fieldset>
+
+    <div>
+      <p>Ready to play <strong>${validIds.length}</strong> songs on YouTube${filterNote}.</p>
+      ${
+        missingSongs.length > 0
+          ? `<p class="status-note status-warn">${missingSongs.length} ${missingSongs.length === 1 ? "song" : "songs"} without a YouTube ID will be skipped:</p>
+             <ul class="missing-list">
+               ${missingSongs.map((s) => `<li>${escapeHtml(s.artist)} — ${escapeHtml(s.name)}</li>`).join("")}
+             </ul>`
+          : `<p class="status-note status-ok">All requested songs have playable YouTube IDs.</p>`
+      }
+    </div>
+  `;
+
+  UI.youtubeFooter.innerHTML = `
+    <a
+      href="${escapeHtml(playlistUrl)}"
+      role="button"
+      target="_blank"
+      rel="noopener noreferrer"
+      ${validIds.length === 0 ? 'aria-disabled="true"' : ""}
+    >Listen on YouTube</a>
+    <button type="button" class="secondary close-modal">Close</button>
+  `;
+}
+
+window.renderYouTubeUI = renderYouTubeUI;
+
+function renderDownloadUI(count = STATE.download.count) {
+  STATE.download.count = count;
+
+  if (UI.downloadSubtitle) {
+    UI.downloadSubtitle.innerHTML = isRankingCustomized()
+      ? `Download the top songs from your <strong class="tuned-text"><svg class="tuned-badge-icon" aria-hidden="true"><use href="#icon-sliders"></use></svg>tuned</strong> ranking as CSV`
+      : "Download as CSV and import to the streaming service of your choice";
+  }
+
+  if (!UI.downloadContent || !UI.downloadFooter) return;
+
+  if (STATE.songs.length === 0) {
+    UI.downloadContent.innerHTML = `
+      <p class="status-warn" style="text-align: center;">
+        No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+      </p>
+    `;
+    UI.downloadFooter.className = "modal-controls";
+    UI.downloadFooter.innerHTML = `<button type="button" class="secondary close-modal">Close</button>`;
+    return;
+  }
+
+  const totalEligible = STATE.songs.length;
+  const effectiveCount = count >= totalEligible ? totalEligible : count;
+  const songsToExport = STATE.songs.slice(0, effectiveCount);
+  const missingIsrc = songsToExport.filter(
+    (s) => !s.id || s.id.includes(":"),
+  );
+
+  const chipClass = (active) => (active ? "" : "outline secondary");
+  const isAllSelected = count >= totalEligible && ![25, 100, 200, 500].includes(count) || count === totalEligible && totalEligible > 500;
+  const filterNote =
+    STATE.songs.length < STATE.totalSongs &&
+    (songsToExport.length < count || count >= totalEligible)
+      ? ' <span style="color: var(--text-muted);">(limited by active filters)</span>'
+      : "";
+
+  UI.downloadContent.innerHTML = `
+    <fieldset>
+      <legend>Songs to include</legend>
+      <div class="chip-group">
+        <button type="button" class="${chipClass(count === 25)}" data-action="dl-count" data-count="25">Top 25</button>
+        <button type="button" class="${chipClass(count === 100)}" data-action="dl-count" data-count="100">Top 100</button>
+        <button type="button" class="${chipClass(count === 200)}" data-action="dl-count" data-count="200">Top 200</button>
+        <button type="button" class="${chipClass(count === 500)}" data-action="dl-count" data-count="500">Top 500</button>
+        <button type="button" class="${chipClass(isAllSelected || count === totalEligible && ![25, 100, 200, 500].includes(totalEligible))}" data-action="dl-count" data-count="${totalEligible}">All (${totalEligible})</button>
+      </div>
+    </fieldset>
+
+    <div>
+      <p>Ready to download <strong>${songsToExport.length}</strong> songs as UTF-8 CSV${filterNote}.</p>
+      ${
+        missingIsrc.length > 0
+          ? `<p class="status-note status-warn">${missingIsrc.length} ${missingIsrc.length === 1 ? "song lacks an" : "songs lack"} ISRC code (platform URLs are still included in the CSV):</p>
+             <ul class="missing-list">
+               ${missingIsrc.map((s) => `<li>${escapeHtml(s.artist)} — ${escapeHtml(s.name)}</li>`).join("")}
+             </ul>`
+          : `<p class="status-note status-ok">All selected songs include ISRC codes.</p>`
+      }
+    </div>
+  `;
+
+  if (STATE.download.downloaded) {
+    UI.downloadFooter.className = "modal-controls stacked-footer";
+    UI.downloadFooter.innerHTML = `
+      <p style="font-size: 0.9rem;"><strong>Next step:</strong> Import the downloaded CSV into your streaming service:</p>
+      <div class="import-services-wrapper">
+        <a href="https://soundiiz.com/transfer-playlist-and-favorites" role="button" class="outline" target="_blank" rel="noopener noreferrer">Import via Soundiiz</a>
+        <a href="https://www.tunemymusic.com/transfer" role="button" class="outline" target="_blank" rel="noopener noreferrer">Import via TuneMyMusic</a>
+      </div>
+      <div class="footer-row">
+        <button type="button" data-action="download-csv" data-count="${effectiveCount}">Download Again</button>
+        <button type="button" class="secondary close-modal">Close</button>
+      </div>
+    `;
+  } else {
+    UI.downloadFooter.className = "modal-controls";
+    UI.downloadFooter.innerHTML = `
+      <button type="button" data-action="download-csv" data-count="${effectiveCount}">Download CSV</button>
+      <button type="button" class="secondary close-modal">Close</button>
+    `;
+  }
+}
+
+function downloadCSV(count) {
+  const songsToExport = STATE.songs.slice(0, count);
+  const headers = [
+    "rank",
+    "title",
+    "artist",
+    "isrc",
+    "spotify_id",
+    "youtube_id",
+    "youtube_music_id",
+    "apple_music_url",
+    "bandcamp_url",
+    "soundcloud_url",
+    "other_url",
+  ];
+
+  const rows = songsToExport.map((song) => {
+    const isrc = song.id && !song.id.includes(":") ? song.id : "";
+    return [
+      escapeCSVField(song.rank),
+      escapeCSVField(song.name),
+      escapeCSVField(song.artist),
+      escapeCSVField(isrc),
+      escapeCSVField(song.media?.spotify?.id || ""),
+      escapeCSVField(song.media?.youtube?.video_id || ""),
+      escapeCSVField(song.media?.youtube?.music_id || ""),
+      escapeCSVField(song.media?.apple?.url || ""),
+      escapeCSVField(song.media?.bandcamp?.url || ""),
+      escapeCSVField(song.media?.soundcloud?.url || ""),
+      escapeCSVField(song.media?.other?.url || ""),
+    ].join(",");
+  });
+
+  const csvContent = [headers.join(","), ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const blobUrl = URL.createObjectURL(blob);
+  const year = APP_DATA?.year || 2026;
+
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = `consensus-best-songs-${year}-top-${songsToExport.length}.csv`;
+  link.style.display = "none";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(blobUrl);
+
+  STATE.download.downloaded = true;
+  renderDownloadUI(count);
+}
+
+window.renderDownloadUI = renderDownloadUI;
+window.downloadCSV = downloadCSV;
+window.showReviews = showReviews;
+window.showStats = showStats;
+
+function populateSourcesTables() {
+  if (!APP_DATA?.config?.sources) return;
+  const sources = APP_DATA.config.sources;
+
+  const ranked = [];
+  const unranked = [];
+
+  for (const [key, src] of Object.entries(sources)) {
+    const item = {
+      key,
+      name: src.full_name || key,
+      url: safeExternalUrl(src.url),
+      songCount: src.song_count || 0,
+      cluster: src.cluster || "",
+    };
+    if (src.type === "unranked") unranked.push(item);
+    else ranked.push(item);
+  }
+
+  const cmpSource = (a, b) =>
+    a.cluster.localeCompare(b.cluster) ||
+    a.name.localeCompare(b.name) ||
+    b.songCount - a.songCount;
+
+  ranked.sort(cmpSource);
+  unranked.sort(cmpSource);
+
+  const renderRow = (s) => `
+    <tr>
+      <td>
+        ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>` : escapeHtml(s.name)}
+        ${s.cluster ? `<span class="source-cluster-tag">${escapeHtml(s.cluster)}</span>` : ""}
+      </td>
+      <td class="num-cell">${s.songCount}</td>
+    </tr>
+  `;
+
+  const rankedBody = document.querySelector("#ranked-sources-table tbody");
+  if (rankedBody) {
+    rankedBody.innerHTML =
+      ranked.map(renderRow).join("") ||
+      '<tr><td colspan="2">No ranked sources</td></tr>';
+  }
+
+  const unrankedBody = document.querySelector("#unranked-sources-table tbody");
+  if (unrankedBody) {
+    unrankedBody.innerHTML =
+      unranked.map(renderRow).join("") ||
+      '<tr><td colspan="2">No unranked sources</td></tr>';
+  }
+}
+
+// ============================================================================
+// Live-Tuning Bar & Event Wiring
+// ============================================================================
+
+function setLiveBarOpen(open) {
+  STATE.liveBarOpen = Boolean(open);
+  if (UI.liveBar) UI.liveBar.hidden = !STATE.liveBarOpen;
+  document.body.classList.toggle("live-bar-open", STATE.liveBarOpen);
+  if (STATE.liveBarOpen) syncLiveTuneBarUI();
+}
+
+function closeHamburgerMenu() {
+  if (UI.hamburgerMenu) UI.hamburgerMenu.hidden = true;
+  if (UI.hamburgerBtn) UI.hamburgerBtn.setAttribute("aria-expanded", "false");
+}
+
+function resetAllToDefaults() {
+  if (!APP_DATA) return;
+  STATE.config = cloneConfig(APP_DATA.config);
+  if (UI.tuneModal?.open) renderSettingsUI();
+  render();
+  updateURL(STATE.config);
+}
+
+function wireEvents() {
+  if (UI.loadMoreBtn) {
+    UI.loadMoreBtn.addEventListener("click", () => {
+      if (STATE.displayLimit === 25) STATE.displayLimit = 100;
+      else if (STATE.displayLimit === 100) STATE.displayLimit = 200;
+      else if (STATE.displayLimit === 200) STATE.displayLimit = 500;
+      else STATE.displayLimit = APP_DATA.songs.length;
+      updateURL(STATE.config);
+      render();
+    });
+  }
+
+  if (UI.openTuneBtn) {
+    UI.openTuneBtn.addEventListener("click", () => {
+      closeHamburgerMenu();
+      setLiveBarOpen(false);
+      renderSettingsUI();
+      UI.tuneModal?.showModal();
+    });
+  }
+
+  document
+    .getElementById("reset-defaults")
+    ?.addEventListener("click", resetAllToDefaults);
+
+  // Minimize Tune modal -> dock into Live-Tune Bar
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-action='minimize-tune']")) {
+      UI.tuneModal?.close();
+      setLiveBarOpen(true);
+    }
+
+    const snapBtn = e.target.closest("[data-action='snap-curve']");
+    if (snapBtn) {
+      updateSetting("ranking", "curve_position", snapBtn.dataset.curve);
+    }
+
+    const closeBtn = e.target.closest(".close-modal");
+    if (closeBtn) {
+      closeBtn.closest("dialog")?.close();
+    }
+
+    if (e.target.closest("[data-action='refresh-page']")) {
+      window.location.reload();
+    }
+
+    if (e.target.closest("[data-action='open-tune-modal']")) {
+      setLiveBarOpen(false);
+      renderSettingsUI();
+      UI.tuneModal?.showModal();
+    }
+
+    const bttTrigger = e.target.closest(".btt-trigger");
+    if (bttTrigger) {
+      const dialogArticle = bttTrigger.closest("dialog > article");
+      const scrollTarget = dialogArticle || window;
+      scrollTarget.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  // Close <dialog> on backdrop click
+  document.querySelectorAll("dialog").forEach((dlg) => {
+    dlg.addEventListener("click", (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+  });
+
+  // Live-Tuning Bar controls
+  UI.liveSlider?.addEventListener("input", (e) => {
+    updateSetting("ranking", "curve_position", e.target.value);
+  });
+
+  UI.liveResetBtn?.addEventListener("click", resetAllToDefaults);
+
+  document
+    .getElementById("live-tune-expand")
+    ?.addEventListener("click", () => {
+      setLiveBarOpen(false);
+      renderSettingsUI();
+      UI.tuneModal?.showModal();
+    });
+
+  document
+    .getElementById("live-tune-close")
+    ?.addEventListener("click", () => {
+      setLiveBarOpen(false);
+    });
+
+  // Tune modal slider inputs
+  UI.tuneModal?.addEventListener("input", (e) => {
+    const slider = e.target.closest("[data-action='update-setting']");
+    if (!slider) return;
+    updateSetting(
+      slider.dataset.category,
+      slider.dataset.key,
+      slider.value,
+      slider.dataset.idBase,
+    );
+  });
+
+  // Song card actions (stats & reviews)
+  UI.songList?.addEventListener("click", (e) => {
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl) return;
+    const idx = parseInt(actionEl.dataset.index, 10);
+    if (!Number.isFinite(idx)) return;
+
+    if (actionEl.dataset.action === "show-stats") {
+      e.preventDefault();
+      showStats(idx);
+    } else if (actionEl.dataset.action === "show-reviews") {
+      showReviews(idx);
+    }
+  });
+
+  // YouTube modal chips
+  UI.youtubeModal?.addEventListener("click", (e) => {
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl) return;
+    if (
+      actionEl.dataset.action === "yt-preference" ||
+      actionEl.dataset.action === "yt-count"
+    ) {
+      renderYouTubeUI(
+        parseInt(actionEl.dataset.count, 10),
+        actionEl.dataset.preference,
+      );
+    }
+  });
+
+  // Download modal chips & CSV trigger
+  UI.downloadModal?.addEventListener("click", (e) => {
+    const actionEl = e.target.closest("[data-action]");
+    if (!actionEl) return;
+    const count = parseInt(actionEl.dataset.count, 10);
+    if (actionEl.dataset.action === "dl-count") {
+      renderDownloadUI(count);
+    } else if (actionEl.dataset.action === "download-csv") {
+      e.preventDefault();
+      downloadCSV(count);
+    }
+  });
+
+  // Hamburger menu
+  if (UI.hamburgerBtn && UI.hamburgerMenu) {
+    UI.hamburgerBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = UI.hamburgerMenu.hidden;
+      UI.hamburgerMenu.hidden = !willOpen;
+      UI.hamburgerBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !UI.hamburgerMenu.hidden &&
+        !UI.hamburgerMenu.contains(e.target) &&
+        !UI.hamburgerBtn.contains(e.target)
+      ) {
+        closeHamburgerMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !UI.hamburgerMenu.hidden) {
+        closeHamburgerMenu();
+        UI.hamburgerBtn.focus();
+      }
+    });
+  }
+
+  document
+    .getElementById("open-youtube-menu")
+    ?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeHamburgerMenu();
+      renderYouTubeUI();
+      UI.youtubeModal?.showModal();
+    });
+
+  document
+    .getElementById("open-download-menu")
+    ?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeHamburgerMenu();
+      STATE.download.downloaded = false;
+      renderDownloadUI(100);
+      UI.downloadModal?.showModal();
+    });
+
+  document
+    .getElementById("open-about-menu")
+    ?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeHamburgerMenu();
+      UI.aboutModal?.showModal();
+    });
+
+  // Floating Back to Top visibility
+  window.addEventListener(
+    "scroll",
+    () => {
+      UI.fixedBtt?.classList.toggle("visible", window.scrollY > 800);
+    },
+    { passive: true },
+  );
+}
+
+// Track keyboard usage so focus rings appear only during keyboard navigation
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") document.body.classList.add("using-keyboard");
+});
+document.addEventListener("mousedown", () => {
+  document.body.classList.remove("using-keyboard");
+});
+
+async function init() {
+  wireEvents();
+
+  try {
+    APP_DATA = await fetchYearPayload();
+  } catch (err) {
+    console.error("Failed to load song payload:", err);
+    renderErrorState(
+      "Unable to load song data",
+      "Please refresh the page or try again shortly.",
+    );
+    return;
+  }
+
+  const year = APP_DATA.year || 2026;
+  document.title = `Consensus Best Songs ${year}`;
+  if (UI.siteTitle) UI.siteTitle.textContent = `Consensus Best Songs ${year}`;
+  document.querySelectorAll(".js-year-text").forEach((el) => {
+    el.textContent = String(year);
+  });
+
+  const totalSongsEl = document.getElementById("total-songs-count");
+  if (totalSongsEl) totalSongsEl.textContent = String(APP_DATA.songs.length);
+
+  const totalSourcesEl = document.getElementById("total-sources-count");
+  if (totalSourcesEl) {
+    totalSourcesEl.textContent = String(
+      Object.keys(APP_DATA.config.sources).length,
+    );
+  }
+
+  STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
+  populateSourcesTables();
+  render();
+}
+
+init();

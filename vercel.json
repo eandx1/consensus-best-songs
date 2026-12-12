@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "site",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/2026/",
+      "statusCode": 307
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/2026",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/2026/",
+      "destination": "/index.html"
+    }
+  ]
+}
