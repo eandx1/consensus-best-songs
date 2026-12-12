@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-skin="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Personal Song Ranker 2026</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="top-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <h1 id="app-title">Personal Song Ranker 2026</h1>
+          <nav class="tab-nav" aria-label="Primary views">
+            <button type="button" class="tab-btn active" data-tab="inbox">
+              1 · Listening Inbox
+              <kbd id="tab-badge-inbox">0</kbd>
+            </button>
+            <button type="button" class="tab-btn" data-tab="compare">
+              2 · Compare Arena
+              <kbd id="tab-badge-compare">0</kbd>
+            </button>
+            <button type="button" class="tab-btn" data-tab="ranking">
+              3 · My Ranking
+              <kbd id="tab-badge-ranking">0</kbd>
+            </button>
+          </nav>
+        </div>
+
+        <div class="header-tools">
+          <button
+            type="button"
+            id="btn-sync-data"
+            class="outline secondary compact-btn"
+            title="Re-read site/data/2026/data.json and heal any upgraded song IDs"
+          >
+            Sync data.json
+          </button>
+          <button
+            type="button"
+            id="btn-quick-backup"
+            class="outline secondary compact-btn"
+            title="Save a timestamped JSON snapshot to personal/data/backups/ and download a copy"
+          >
+            Backup JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="progress-ribbon">
+        <div class="container ribbon-inner" id="progress-ribbon-content">
+          Loading catalog...
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- ================================================================ -->
+      <!-- TAB 1: LISTENING INBOX                                           -->
+      <!-- ================================================================ -->
+      <section id="view-inbox" class="tab-view">
+        <div class="inbox-toolbar card-panel">
+          <div class="filter-pills" id="inbox-bucket-filters" role="group" aria-label="Filter by bucket">
+            <button type="button" class="pill-btn active" data-filter="unheard">Unheard</button>
+            <button type="button" class="pill-btn" data-filter="revisit">Revisit</button>
+            <button type="button" class="pill-btn" data-filter="soty">SOTY</button>
+            <button type="button" class="pill-btn" data-filter="loved">Loved</button>
+            <button type="button" class="pill-btn" data-filter="liked">Liked</button>
+            <button type="button" class="pill-btn" data-filter="meh">Meh</button>
+            <button type="button" class="pill-btn" data-filter="nope">Nope</button>
+            <button type="button" class="pill-btn" data-filter="all">All</button>
+          </div>
+
+          <div class="inbox-search-row">
+            <input
+              type="search"
+              id="inbox-search"
+              placeholder="Search artist, song, genre, or notes..."
+              aria-label="Search songs"
+            />
+            <select id="inbox-pub-filter" aria-label="Filter by publication">
+              <option value="">All publications</option>
+            </select>
+            <label class="curve-inline-control" for="inbox-curve-slider">
+              <span>Priority Curve</span>
+              <input
+                type="range"
+                id="inbox-curve-slider"
+                min="0"
+                max="100"
+                step="5"
+                value="30"
+              />
+              <kbd id="inbox-curve-val">30</kbd>
+            </label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="auto-advance-toggle" checked />
+              <span>Auto-advance</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="inbox-spotlight" class="card-panel spotlight-card"></div>
+
+        <div class="card-panel queue-panel">
+          <header class="queue-header">
+            <h2 id="queue-heading">Queue</h2>
+            <span class="shortcut-hint">
+              Shortcuts: <kbd>5</kbd> SOTY · <kbd>4</kbd> Loved · <kbd>3</kbd> Liked ·
+              <kbd>2</kbd> Meh · <kbd>1</kbd> Nope · <kbd>R</kbd> Revisit ·
+              <kbd>C</kbd> Bookmark time · <kbd>J</kbd>/<kbd>K</kbd> Next/Prev
+            </span>
+          </header>
+          <div id="inbox-queue-list" class="queue-list"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: COMPARE ARENA                                             -->
+      <!-- ================================================================ -->
+      <section id="view-compare" class="tab-view" hidden>
+        <div class="compare-toolbar card-panel">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Pool:</span>
+            <button type="button" class="pill-btn active" data-pool="top">
+              SOTY + Loved
+            </button>
+            <button type="button" class="pill-btn" data-pool="extended">
+              SOTY + Loved + Liked
+            </button>
+          </div>
+
+          <div class="toolbar-group" id="compare-target-group">
+            <span class="toolbar-label">Focus:</span>
+            <button type="button" class="pill-btn" data-target="10">Top 10</button>
+            <button type="button" class="pill-btn active" data-target="25">Top 25</button>
+            <button type="button" class="pill-btn" data-target="50">Top 50</button>
+            <button type="button" class="pill-btn" data-target="100">Top 100</button>
+            <button type="button" class="pill-btn" data-target="calibrate">Calibrate New</button>
+          </div>
+
+          <div class="toolbar-group toolbar-right">
+            <span id="sprint-indicator" class="sprint-badge">Sprint: 0 / 15</span>
+            <button type="button" id="btn-undo-compare" class="outline secondary compact-btn">
+              Undo <kbd>Z</kbd>
+            </button>
+          </div>
+        </div>
+
+        <div id="sprint-break-banner" class="card-panel sprint-banner" hidden>
+          <div>
+            <strong>15-comparison sprint complete!</strong>
+            <p id="sprint-banner-detail">
+              Short sprints prevent overplay fatigue and mood drift. Take a breather or start another 15.
+            </p>
+          </div>
+          <button type="button" id="btn-reset-sprint">Start Next 15-Match Sprint</button>
+        </div>
+
+        <div id="compare-arena-body"></div>
+
+        <div class="card-panel tiers-panel">
+          <header class="tiers-header">
+            <h3>Posterior Tier Settledness (Monte Carlo, 2,000 draws)</h3>
+            <span class="shortcut-hint">
+              Shortcuts: <kbd>1</kbd> Pick Left · <kbd>2</kbd> Pick Right ·
+              <kbd>T</kbd> Tie · <kbd>S</kbd> Skip (Different Vibes) · <kbd>Z</kbd> Undo
+            </span>
+          </header>
+          <div id="compare-tiers-grid" class="tiers-grid"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- TAB 3: MY RANKING & EXPORT                                       -->
+      <!-- ================================================================ -->
+      <section id="view-ranking" class="tab-view" hidden>
+        <div class="ranking-toolbar card-panel">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Ranked Pool:</span>
+            <button type="button" class="pill-btn active" data-rank-pool="top">
+              SOTY + Loved
+            </button>
+            <button type="button" class="pill-btn" data-rank-pool="extended">
+              SOTY + Loved + Liked
+            </button>
+          </div>
+
+          <div class="toolbar-group toolbar-right export-actions">
+            <a
+              id="export-csv-link"
+              href="/api/export/csv?include_liked=0"
+              role="button"
+              class="outline compact-btn"
+            >
+              Download CSV
+            </a>
+            <a
+              id="export-md-link"
+              href="/api/export/markdown?include_liked=0"
+              role="button"
+              class="outline secondary compact-btn"
+            >
+              Download Markdown
+            </a>
+            <label class="outline secondary compact-btn file-import-label" role="button" tabindex="0">
+              Restore JSON
+              <input type="file" id="import-backup-input" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div id="ranking-tiers-grid" class="tiers-grid ranking-tiers-top"></div>
+
+        <div class="card-panel ranking-table-panel">
+          <div id="ranking-list-container"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
