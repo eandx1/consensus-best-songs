@@ -38,9 +38,44 @@ consensus-best-songs/
 │   ├── pyproject.toml            # Python 3.13+, uv-managed
 │   ├── src/consensus_songs/      # Shared library modules
 │   └── tests/                    # Unit + Playwright E2E/visual tests
+├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker
 └── years/
     └── 2026/                     # 2026 config, BS4 parsers, overrides, notebooks, & analysis
 ```
+
+## Running Locally & Testing
+
+### 1. Preview the Main Static Site (`site/`)
+
+No build step is required — serve `site/` with any static HTTP server:
+
+```bash
+python3 -m http.server 8000 --directory site
+```
+
+Then open **`http://localhost:8000/`** in your browser.
+
+- **Use `localhost` (not `127.0.0.1`)**: YouTube rejects raw IP-address origins (`127.0.0.1`) on major-label music video embeds, whereas `http://localhost:8000/` plays embedded videos normally.
+- **Routing note**: On Vercel, [`vercel.json`](vercel.json) redirects `/` → `/2026/` and rewrites `/<year>/` → `/index.html`. When served directly via `python3 -m http.server`, opening `http://localhost:8000/` automatically loads the default year from `site/data/years.json`.
+
+### 2. Run the Test Suite (`python/`)
+
+```bash
+cd python
+uv sync
+uv run pytest tests/unit                      # Fast unit tests, ranking parity, & parser checks
+uv run pytest tests/e2e                       # Playwright E2E & axe WCAG AA tests
+uv run python -m consensus_songs.schema ../site  # Validate years.json & data.json schemas
+./scripts/test-docker.sh                      # Full suite + Linux visual regression tests in Docker
+```
+
+### 3. Personal Listening Tracker & Pairwise Ranker (`personal/`)
+
+```bash
+uv run --directory python python ../personal/server.py --year 2026 --port 8765 --open
+```
+
+Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal/data/2026.sqlite`). See [`personal/README.md`](personal/README.md) for details and keyboard shortcuts.
 
 ## Design Docs
 
