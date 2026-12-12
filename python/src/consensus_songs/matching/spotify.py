@@ -876,6 +876,8 @@ def canonicalize_entries(
                 )
     finally:
         cache.save()
+        if systemone_client is not None:
+            systemone_client.cache.save()
 
     # --- Post-Pass 1: Unify canonical metadata across all citations sharing an ISRC ---
     by_isrc: dict[str, list[CanonicalResolution]] = defaultdict(list)

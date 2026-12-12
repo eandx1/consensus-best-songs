@@ -64,6 +64,11 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Holler",
     },
     {
+        "url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026",
+        "filename": "20261212_hotnewhiphop_best_40_rap.html",
+        "source": "HotNewHipHop",
+    },
+    {
         "url": "https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026",
         "filename": "20261206_latimes_20.html",
         "source": "LA Times",
@@ -316,6 +321,13 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Specialists",
         "expected_count": 25,
     },
+    "HotNewHipHop": {
+        "suffix": "_hnhh",
+        "weight": 0.8,
+        "short_name": "HNHH",
+        "cluster": "Specialists",
+        "expected_count": 40,
+    },
     "Resident Advisor": {
         "suffix": "_ra",
         "weight": 0.8,
@@ -417,6 +429,7 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "The FADER",
     "Resident Advisor",
     "Holler",
+    "HotNewHipHop",
     "Gorilla vs. Bear",
     "Slant",
     "Dazed",
