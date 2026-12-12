@@ -1716,6 +1716,7 @@
           "id": "4JuswjtVwZlhVRa2fYWAxg"
         },
         "youtube": {
+          "video_id": "ADSLLY_Zy-0",
           "music_id": "37lygcEUkOo"
         },
         "apple": {
@@ -5978,6 +5979,7 @@
       "artist": "Tomeka Reid Quartet",
       "name": "dance! skip! hop!",
       "list_count": 2,
+      "genres": "Jazz",
       "sources": [
         {
           "name": "NPR",
@@ -5991,6 +5993,9 @@
         }
       ],
       "media": {
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dance-skip-hop-feat-jason-roebke-mary-halvorson-tomas/1867539522?i=1867539529"
+        },
         "bandcamp": {
           "url": "https://outofyourheadrecords.bandcamp.com/album/dance-skip-hop"
         }
@@ -9401,6 +9406,7 @@
           "id": "12yJ650FQQYYJtfeiZq7X5"
         },
         "youtube": {
+          "video_id": "Z6WZryVTPpA",
           "music_id": "yj7fYZhVdoI"
         },
         "apple": {
@@ -13709,6 +13715,7 @@
           "id": "3OxTWda4gVUWnNb5wFUHpb"
         },
         "youtube": {
+          "video_id": "4wh-uaPVjnM",
           "music_id": "ShGJVD1yJUU"
         },
         "apple": {
@@ -14721,6 +14728,9 @@
         }
       ],
       "media": {
+        "youtube": {
+          "video_id": "eI1OGz9KqAg"
+        },
         "bandcamp": {
           "url": "https://doo-solution.bandcamp.com/track/simmer"
         }
@@ -15040,6 +15050,7 @@
           "id": "1OyRnvjYOfZLG05tgGP9cp"
         },
         "youtube": {
+          "video_id": "W_Abl2ZmsCg",
           "music_id": "dbR7DdaBCks"
         },
         "apple": {
@@ -18994,6 +19005,7 @@
           "id": "3tBLDHooSaVRgeDFHmbppM"
         },
         "youtube": {
+          "video_id": "i_Ltx4374S8",
           "music_id": "beUgYe7t1ks"
         },
         "apple": {

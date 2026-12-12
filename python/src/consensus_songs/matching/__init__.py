@@ -24,6 +24,13 @@ from .media import (
     hydrate_stage3_media,
     load_stage3_overrides,
 )
+from .playlists import (
+    DiscoveredPlaylist,
+    audit_playlists_against_matches,
+    discover_playlists_from_scrapes,
+    extract_playlists_from_html,
+    fetch_publication_playlists,
+)
 from .spotify import (
     CanonicalResolution,
     SpotifyCache,
@@ -63,6 +70,7 @@ __all__ = [
     "AppleMusicClient",
     "AppleMusicResolution",
     "CanonicalResolution",
+    "DiscoveredPlaylist",
     "JsonDiskCache",
     "MEDIA_OVERRIDES_COLUMNS",
     "MatchQuery",
@@ -81,9 +89,13 @@ __all__ = [
     "aggregate_canonical_songs_for_stage3",
     "audit_canonical_dataframe",
     "audit_media_hydration",
+    "audit_playlists_against_matches",
     "canonicalize_entries",
     "create_clean_spotify_query",
+    "discover_playlists_from_scrapes",
     "extract_apple_music_track_id",
+    "extract_playlists_from_html",
+    "fetch_publication_playlists",
     "fetch_spotify_artist_genres_batch",
     "fetch_spotify_track_durations_batch",
     "fix_genre_casing",
