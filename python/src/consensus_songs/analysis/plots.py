@@ -679,33 +679,41 @@ def plot_publication_taste_3d_views(
     var_explained_nd: tuple[float, ...],
     output_path: Path,
 ) -> Path:
-    """Render static 2-panel 3D taste-space SVG: 3D drop-pin perspective + Dim 1 vs. Dim 3 elevation."""
+    """Render single-panel 3D drop-pin taste-space SVG with non-overlapping 2D-projected labels."""
+    from mpl_toolkits.mplot3d import proj3d
+
     _apply_clean_rc()
     v1 = var_explained_nd[0] * 100.0 if len(var_explained_nd) > 0 else 0.0
     v2 = var_explained_nd[1] * 100.0 if len(var_explained_nd) > 1 else 0.0
     v3 = var_explained_nd[2] * 100.0 if len(var_explained_nd) > 2 else 0.0
     tot_3d = v1 + v2 + v3
 
-    fig = plt.figure(figsize=(15.4, 7.8))
-    gs = fig.add_gridspec(nrows=1, ncols=2, width_ratios=[1.12, 1.0], wspace=0.16)
+    fig = plt.figure(figsize=(12.2, 9.8))
+    ax3d = fig.add_subplot(111, projection="3d")
+    fig.subplots_adjust(left=0.04, right=0.90, bottom=0.06, top=0.91)
 
-    # Left panel: 3D perspective scatter with drop-pins to floor grid
-    ax3d = fig.add_subplot(gs[0, 0], projection="3d")
-    z_vals = coords_df["taste_z"].to_numpy(dtype=np.float64) if "taste_z" in coords_df else np.zeros(len(coords_df))
-    z_floor = float(np.min(z_vals)) - 0.08 if len(z_vals) > 0 else -0.35
+    x_vals = coords_df["taste_x"].to_numpy(dtype=np.float64)
+    y_vals = coords_df["taste_y"].to_numpy(dtype=np.float64)
+    z_vals = (
+        coords_df["taste_z"].to_numpy(dtype=np.float64)
+        if "taste_z" in coords_df
+        else np.zeros(len(coords_df), dtype=np.float64)
+    )
+    z_floor = (float(np.min(z_vals)) - 0.08) if len(z_vals) > 0 else -0.35
+    z_ceil = max(0.40, float(np.max(z_vals)) + 0.08) if len(z_vals) > 0 else 0.40
 
+    # Drop-pin stems + floor shadow dots
     for row in coords_df.to_dict(orient="records"):
         x = float(row["taste_x"])
         y = float(row["taste_y"])
         z = float(row.get("taste_z", 0.0))
         c = CLUSTER_COLORS.get(str(row["cluster"]), FALLBACK_COLOR)
-        # Drop-pin stem + subtle floor shadow dot
-        ax3d.plot([x, x], [y, y], [z_floor, z], color=c, alpha=0.35, linewidth=1.0)
-        ax3d.scatter([x], [y], [z_floor], s=12, c="#cbd5e1", alpha=0.55, edgecolors="none")
+        ax3d.plot([x, x], [y, y], [z_floor, z], color=c, alpha=0.38, linewidth=1.15)
+        ax3d.scatter([x], [y], [z_floor], s=16, c=c, alpha=0.28, edgecolors="none")
 
     for cname, grp in coords_df.groupby("cluster", sort=False):
         color = CLUSTER_COLORS.get(str(cname), FALLBACK_COLOR)
-        sizes = 42.0 + grp["song_count"].to_numpy(dtype=np.float64) * 1.8
+        sizes = 52.0 + grp["song_count"].to_numpy(dtype=np.float64) * 2.1
         gz = grp["taste_z"] if "taste_z" in grp else np.zeros(len(grp))
         ax3d.scatter(
             grp["taste_x"],
@@ -715,125 +723,112 @@ def plot_publication_taste_3d_views(
             c=color,
             alpha=0.90,
             edgecolors="#ffffff",
-            linewidths=1.0,
+            linewidths=1.2,
             depthshade=True,
             label=str(cname),
         )
 
-    # Label prominent outer & anchor publications in 3D view so labels stay uncluttered
-    for row in coords_df.to_dict(orient="records"):
-        x = float(row["taste_x"])
-        y = float(row["taste_y"])
-        z = float(row.get("taste_z", 0.0))
-        rad = float(np.sqrt(x * x + y * y + z * z))
-        if rad >= 0.25 or int(row["song_count"]) >= 100 or str(row["source_key"]) in {
-            "Guardian",
-            "Slant",
-            "Stereogum",
-            "FADER",
-            "RA",
-            "Holler",
-            "Dazed",
-            "NPR",
-            "Vulture",
-            "Complex",
-        }:
-            color = CLUSTER_COLORS.get(str(row["cluster"]), "#0f172a")
-            ax3d.text(
-                x,
-                y,
-                z + 0.016,
-                str(row["source_key"]),
-                fontsize=7.6,
-                fontweight="bold",
-                color=color,
-            )
+    x_pad = 0.06
+    y_pad = 0.06
+    if len(x_vals) > 0:
+        ax3d.set_xlim(float(np.min(x_vals)) - x_pad, float(np.max(x_vals)) + x_pad)
+        ax3d.set_ylim(float(np.min(y_vals)) - y_pad, float(np.max(y_vals)) + y_pad)
+    ax3d.set_zlim(z_floor, z_ceil)
+    ax3d.set_box_aspect((1.15, 1.05, 0.88))
+    ax3d.view_init(elev=22, azim=-55)
 
-    ax3d.set_zlim(z_floor, max(0.40, float(np.max(z_vals)) + 0.07) if len(z_vals) > 0 else 0.4)
-    ax3d.view_init(elev=23, azim=-56)
-    ax3d.set_xlabel(f"Dim 1 ({v1:.1f}%): Indie <-> Pop/Rap", fontsize=8.8, labelpad=6)
-    ax3d.set_ylabel(f"Dim 2 ({v2:.1f}%): Core <-> Niche", fontsize=8.8, labelpad=6)
-    ax3d.set_zlabel(f"Dim 3 ({v3:.1f}%): Club/Urban <-> Roots/Country", fontsize=8.8, labelpad=6)
-    ax3d.set_title("3D Isometric Drop-Pin View (Dim 1 × Dim 2 × Dim 3)", fontsize=11.8, pad=10)
+    ax3d.set_xlabel(
+        f"Dim 1 ({v1:.1f}%): Indie & Alt  <--->  Pop, Rap & Mainstream",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
+    ax3d.set_ylabel(
+        f"Dim 2 ({v2:.1f}%): Shared Core  <--->  Niche Lists",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
+    ax3d.set_zlabel(
+        f"Dim 3 ({v3:.1f}%): Club / Avant-Pop & Rap  <--->  Country / Roots & NPR",
+        fontsize=9.4,
+        labelpad=10,
+        color="#334155",
+    )
     ax3d.xaxis.pane.set_facecolor((0.97, 0.98, 0.99, 1.0))
     ax3d.yaxis.pane.set_facecolor((0.97, 0.98, 0.99, 1.0))
     ax3d.zaxis.pane.set_facecolor((0.94, 0.96, 0.98, 1.0))
+    ax3d.tick_params(axis="both", which="major", labelsize=8.0, pad=3)
 
-    # Right panel: Clean 2D Side Elevation (Dim 1 Horizontal vs. Dim 3 Vertical)
-    ax_xz = fig.add_subplot(gs[0, 1])
-    ax_xz.axhline(0.0, color="#e2e8f0", linewidth=1.0, linestyle="--", zorder=1)
-    ax_xz.axvline(0.0, color="#e2e8f0", linewidth=1.0, linestyle="--", zorder=1)
+    # Project 3D bubble coordinates onto a matching transparent 2D overlay so adjustText can
+    # cleanly separate all 28 publication labels with zero text collisions!
+    fig.canvas.draw()
+    proj_mat = ax3d.get_proj()
+    x2d_raw, y2d_raw, _ = proj3d.proj_transform(x_vals, y_vals, z_vals, proj_mat)
 
-    for cname, grp in coords_df.groupby("cluster", sort=False):
-        color = CLUSTER_COLORS.get(str(cname), FALLBACK_COLOR)
-        sizes = 45.0 + grp["song_count"].to_numpy(dtype=np.float64) * 2.1
-        gz = grp["taste_z"] if "taste_z" in grp else np.zeros(len(grp))
-        ax_xz.scatter(
-            grp["taste_x"],
-            gz,
-            s=sizes,
-            c=color,
-            alpha=0.88,
-            edgecolors="#ffffff",
-            linewidths=1.3,
-            label=str(cname),
-            zorder=3,
-        )
+    ax_overlay = fig.add_axes(ax3d.get_position(), frameon=False)
+    ax_overlay.set_xlim(0.0, 1.0)
+    ax_overlay.set_ylim(0.0, 1.0)
+    ax_overlay.set_xticks([])
+    ax_overlay.set_yticks([])
 
+    if len(x_vals) > 0:
+        disp_pts = ax3d.transData.transform(np.column_stack([x2d_raw, y2d_raw]))
+        ov_pts = ax_overlay.transData.inverted().transform(disp_pts)
+        x2d = ov_pts[:, 0]
+        y2d = ov_pts[:, 1]
+    else:
+        x2d = np.array([], dtype=np.float64)
+        y2d = np.array([], dtype=np.float64)
+
+    # Invisible anchor points for adjustText repulsion
+    ax_overlay.scatter(x2d, y2d, s=60, alpha=0.0)
     texts = []
-    for row in coords_df.to_dict(orient="records"):
-        color = CLUSTER_COLORS.get(str(row["cluster"]), "#1e293b")
-        z = float(row.get("taste_z", 0.0))
-        t = ax_xz.text(
-            float(row["taste_x"]),
-            z,
-            f"{row['source_key']} ({row['song_count']})",
-            fontsize=8.3,
+    for idx, row in enumerate(coords_df.to_dict(orient="records")):
+        color = CLUSTER_COLORS.get(str(row["cluster"]), "#0f172a")
+        t = ax_overlay.text(
+            float(x2d[idx]),
+            float(y2d[idx]),
+            str(row["source_key"]),
+            fontsize=8.6,
             fontweight="bold",
             color=color,
-            zorder=4,
+            bbox={"boxstyle": "round,pad=0.14", "facecolor": "#ffffff", "edgecolor": "none", "alpha": 0.72},
         )
         texts.append(t)
+
     if len(texts) > 1:
         adjust_text(
             texts,
-            ax=ax_xz,
-            arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.55},
-            expand=(1.15, 1.24),
+            x=x2d,
+            y=y2d,
+            ax=ax_overlay,
+            arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.65, "alpha": 0.8},
+            expand=(1.18, 1.30),
         )
 
-    ax_xz.set_xlabel(
-        f"Dimension 1 ({v1:.1f}% variance): Indie & Alternative Critics  <--->  Pop, Rap & Mainstream Crossover",
-        fontsize=9.4,
-        color="#334155",
-    )
-    ax_xz.set_ylabel(
-        f"Dimension 3 ({v3:.1f}% variance): Club / Avant-Pop & Rap  <--->  Country / Roots & Public Radio",
-        fontsize=9.4,
-        color="#334155",
-    )
-    ax_xz.set_title("Side Elevation (Dim 1 × Dim 3 — Splits Niche Spokes Apart)", fontsize=11.8, pad=10)
-    ax_xz.grid(True, color="#f1f5f9", linewidth=0.8, zorder=0)
-    ax_xz.legend(
-        title="Editorial Group (bubble size = list length)",
-        loc="lower right",
+    ax3d.legend(
+        title="Editorial Group (bubble size = list length; stems drop to floor grid)",
+        loc="upper left",
+        bbox_to_anchor=(0.01, 0.98),
         frameon=True,
         facecolor="#ffffff",
         edgecolor="#cbd5e1",
-        fontsize=8.3,
-        title_fontsize=8.4,
+        fontsize=8.8,
+        title_fontsize=8.8,
     )
 
     fig.suptitle(
-        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of 28-Way Overlap Geometry)",
-        fontsize=13.5,
+        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of 28-Way Overlap)",
+        fontsize=13.6,
         fontweight="bold",
-        y=0.99,
+        y=0.965,
         color="#0f172a",
     )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_path, format="svg", bbox_inches="tight")
+    fmt = output_path.suffix.lstrip(".").lower() or "svg"
+    fig.savefig(output_path, format=fmt, dpi=160, bbox_inches="tight", pad_inches=0.32)
     plt.close(fig)
     return output_path
 
