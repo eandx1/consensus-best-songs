@@ -239,6 +239,38 @@ def test_complex_strips_slide_metadata_unclosed_quote_and_prose_links() -> None:
     assert entries[1].scraped_media == {}
 
 
+def test_hotnewhiphop_parses_wrapped_h2_anchors_and_youtube_embeds() -> None:
+    html = """
+    <article>
+      <div>
+        <div class="mb-8">Intro blurb before list.</div>
+        <div class="mb-8">Read More: A Comprehensive History Of Hip-Hop</div>
+        <span><h2 id="h-2-j-cole-the-fall-off-is-inevitable">2. J. Cole - The Fall-Off Is Inevitable</h2></span>
+        <script>window.__ad = 1;</script>
+        <p class="mb-8 w-full aspect-video">
+          <iframe src="https://www.youtube.com/embed/SXX-YotJDVU?enablejsapi=1"></iframe>
+        </p>
+        <span><h2 id="h-1-baby-keem-ft-kendrick-lamar-good-flirts">1. Baby Keem ft. Kendrick Lamar &amp; Momo Boyd - Good Flirts</h2></span>
+        <p class="mb-8 w-full aspect-video">
+          <iframe src="https://www.youtube.com/embed/N8bI6FYLqgc?enablejsapi=1"></iframe>
+        </p>
+      </div>
+    </article>
+    """
+    url = "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026"
+    entries = parsers.PARSERS["HotNewHipHop"]([(url, html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (1, "Baby Keem", "Good Flirts", "Kendrick Lamar & Momo Boyd"),
+        (2, "J. Cole", "The Fall-Off Is Inevitable", None),
+    ]
+    assert entries[0].review_url == f"{url}#h-1-baby-keem-ft-kendrick-lamar-good-flirts"
+    assert entries[0].scraped_media == {"youtube": "N8bI6FYLqgc"}
+    assert entries[0].review_text is None
+    assert entries[1].review_url == f"{url}#h-2-j-cole-the-fall-off-is-inevitable"
+    assert entries[1].scraped_media == {"youtube": "SXX-YotJDVU"}
+
+
+
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
 def test_real_2026_scrapes_when_present(source_name: str) -> None:
     """Validate all 27 parsers against local saved HTML scrapes when available."""

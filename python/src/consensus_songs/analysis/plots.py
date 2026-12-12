@@ -141,7 +141,7 @@ def plot_publication_similarity_clustermap(
     ax_top.text(
         0.0,
         0.72,
-        "2026 Publication Taste Similarity & Hierarchical Clustering (28 Lists)",
+        f"{payload.year} Publication Taste Similarity & Hierarchical Clustering ({len(payload.config.sources)} Lists)",
         fontsize=14,
         fontweight="bold",
         color="#0f172a",
@@ -245,7 +245,7 @@ def plot_publication_taste_map_2d(
     ax.text(
         0.5,
         1.015,
-        f"Captures {total_2d_pct:.1f}% of 28-way taste distances; separate niche spokes (e.g. Country vs. Club) split in higher dims — gray lines link each list's closest neighbor.",
+        f"Captures {total_2d_pct:.1f}% of {len(coords_df)}-way taste distances; separate niche spokes (e.g. Country, Club, Rap) split in higher dims — gray lines link each list's closest neighbor.",
         transform=ax.transAxes,
         ha="center",
         va="bottom",
@@ -455,7 +455,7 @@ def plot_curve_split_half_sensitivity(
             fontweight="bold",
         )
 
-    ax_top.set_ylabel("14-vs-14 Critic Split Agreement (%)", fontsize=9.8)
+    ax_top.set_ylabel("Split-Half Critic Agreement (%)", fontsize=9.8)
     ax_top.set_title(
         "Single Ranking Curve Calibration (t = 0..100): Split-Half Reliability vs. Outlier Risk",
         fontsize=12.8,
@@ -819,7 +819,7 @@ def plot_publication_taste_3d_views(
     )
 
     fig.suptitle(
-        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of 28-Way Overlap)",
+        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of {len(coords_df)}-Way Overlap)",
         fontsize=13.6,
         fontweight="bold",
         y=0.965,
@@ -889,8 +889,8 @@ def write_interactive_taste_space_3d_html(
             "key": "dim4",
             "index": 3,
             "pct": round(var_explained_nd[3] * 100.0, 1) if len(var_explained_nd) > 3 else 0.0,
-            "label": "Dim 4: Rap/Indie Crossover <-> Pure Pop & Hyperpop",
-            "short": "Dim 4 (Rap/Rock <-> Pure Pop)",
+            "label": "Dim 4: Rap & Hip-Hop Spoke <-> Country & Pure Pop",
+            "short": "Dim 4 (Rap <-> Country/Pop)",
         },
         {
             "key": "dim5",
@@ -1117,7 +1117,7 @@ def write_interactive_taste_space_3d_html(
     <div>
       <h1>{payload.year} Publication Taste Space (3D+)</h1>
       <p class="sub" id="var-readout"></p>
-      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Hover or click any bubble to lock and inspect its true 28-D closest peers (with zero pass-through clutter).</p>
+      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Hover or click any bubble to lock and inspect its true {len(nodes_data)}-D closest peers (with zero pass-through clutter).</p>
     </div>
     <div id="inspector" class="card"></div>
   </aside>
@@ -1193,7 +1193,7 @@ def write_interactive_taste_space_3d_html(
       let sum = 0;
       used.forEach((i) => {{ if (DATA.dims[i]) sum += DATA.dims[i].pct; }});
       document.getElementById("var-readout").textContent =
-        `Active 3D axes capture ${{sum.toFixed(1)}}% of all 28-way pairwise taste distances.`;
+        `Active 3D axes capture ${{sum.toFixed(1)}}% of all ${{DATA.nodes.length}}-way pairwise taste distances.`;
     }}
 
     function projectPoint(x, y, z, cx, cy, scale) {{
@@ -1255,7 +1255,7 @@ def write_interactive_taste_space_3d_html(
           <div class="stat-box"><span>1-List Unique Songs</span><strong>${{node.exclusivity_pct}}%</strong></div>
           <div class="stat-box"><span>Mean Peer Similarity</span><strong>${{(node.mean_peer_sim * 100).toFixed(1)}}%</strong></div>
         </div>
-        <div style="margin-top:12px;font-size:12px;font-weight:600;color:#e2e8f0;">Top 5 Closest Peers (Full 28-D Space):</div>
+        <div style="margin-top:12px;font-size:12px;font-weight:600;color:#e2e8f0;">Top 5 Closest Peers (Full ${{DATA.nodes.length}}-D Space):</div>
         <div class="nbr-list">${{nbrHtml}}</div>
       `;
     }}
