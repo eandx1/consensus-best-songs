@@ -1,4 +1,4 @@
-"""System One (`/v1/systemone`) multi-candidate verifier supporting TypeSafe Jev and local Kev-4B."""
+"""System One (`/v1/systemone`) multi-candidate verifier client for TypeSafe Jev."""
 
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ class SystemOneCache:
 
 @dataclass(frozen=True)
 class SystemOneDecision:
-    """Parsed multi-question decision returned by Jev or Kev-4B for one song query."""
+    """Parsed multi-question decision returned by `/v1/systemone` for one song query."""
 
     selected_candidate: TrackCandidate | None
     selected_choice_key: str
@@ -309,7 +309,7 @@ def parse_systemone_response(
 
 
 class SystemOneClient:
-    """Cached HTTP client for TypeSafe Jev (`api.typesafe.ai`) or local Kev (`127.0.0.1:8009`)."""
+    """Cached HTTP client for TypeSafe Jev (`api.typesafe.ai/v1/systemone`)."""
 
     def __init__(
         self,
