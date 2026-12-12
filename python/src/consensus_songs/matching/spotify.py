@@ -504,6 +504,10 @@ def canonicalize_entries(
                     merged_media["youtube"] = str(ov["youtube_id"]).strip()
                 if pd.notna(ov.get("youtube_music_id")) and str(ov.get("youtube_music_id")).strip():
                     merged_media["youtube_music"] = str(ov["youtube_music_id"]).strip()
+                if pd.notna(ov.get("bandcamp_url")) and str(ov.get("bandcamp_url")).strip():
+                    merged_media["bandcamp"] = str(ov["bandcamp_url"]).strip()
+                if pd.notna(ov.get("soundcloud_url")) and str(ov.get("soundcloud_url")).strip():
+                    merged_media["soundcloud"] = str(ov["soundcloud_url"]).strip()
                 if pd.notna(ov.get("other_url")) and str(ov.get("other_url")).strip():
                     raw_other = str(ov["other_url"]).strip()
                     lower_other = raw_other.casefold()
@@ -511,6 +515,8 @@ def canonicalize_entries(
                         merged_media["bandcamp"] = raw_other
                     elif "soundcloud.com" in lower_other:
                         merged_media["soundcloud"] = raw_other
+                    elif "music.apple.com" in lower_other:
+                        merged_media["apple_music"] = raw_other
                     else:
                         merged_media["other"] = raw_other
 
@@ -1195,7 +1201,12 @@ def audit_canonical_dataframe(
                                 "resolved_id": r["canonical_id"],
                                 "override_artist": ov.get("original_artist", ""),
                                 "override_title": ov.get("original_title") or ov.get("original_name", ""),
-                                "override_target": ov_cid or ov.get("other_url", ""),
+                                "override_target": (
+                                    ov_cid
+                                    or ov.get("bandcamp_url")
+                                    or ov.get("soundcloud_url")
+                                    or ov.get("other_url", "")
+                                ),
                             }
                         )
     missed_overrides_df = pd.DataFrame(missed_rows)

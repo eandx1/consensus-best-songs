@@ -227,9 +227,10 @@ def test_overrides_precedence_and_stage3_orchestrator(tmp_path: Path) -> None:
     manual_csv = tmp_path / "manual_overrides.csv"
     manual_csv.write_text(
         "original_artist,original_title,original_featuring,canonical_artist,canonical_title,"
-        "name_override_by,isrc,spotify_id,spotify_artist0_id,spotify_artist0_name,youtube_id,youtube_music_id,other_url,notes\n"
+        "name_override_by,isrc,spotify_id,spotify_artist0_id,spotify_artist0_name,youtube_id,youtube_music_id,"
+        "bandcamp_url,soundcloud_url,other_url,notes\n"
         "Massive Attack,Boots on the Ground,,Massive Attack & Tom Waits,Boots on the Ground,"
-        "user,,,,\"\",L-57FrioeuE,kVTVWRaAImM,https://music.apple.com/us/album/boots/1800001?i=1800002,Apple + YT\n",
+        "user,,,,\"\",L-57FrioeuE,kVTVWRaAImM,,,https://music.apple.com/us/album/boots/1800001?i=1800002,Apple + YT\n",
         encoding="utf-8",
     )
 
