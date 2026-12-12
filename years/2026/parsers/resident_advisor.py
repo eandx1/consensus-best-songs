@@ -51,7 +51,8 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
             actions_div = li.select_one("div.eoy-26_actions")
             media_nodes = [actions_div] if actions_div is not None else [li]
 
-            anchor_id = li.get("id")
+            # RA's Next.js SPA injects/hydrates the feature body client-side and ignores
+            # `#eoy-26_rank-*` hash navigation on external page loads, so use clean article URL.
             entries.append(
                 ParsedEntry(
                     source=SOURCE,
@@ -60,9 +61,7 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
                     title=title,
                     featuring=featuring,
                     review_text=" ".join(paragraphs) or None,
-                    review_url=build_review_url(
-                        page_url, anchor_id if isinstance(anchor_id, str) else None
-                    ),
+                    review_url=build_review_url(page_url),
                     scraped_media=extract_media_from_nodes(media_nodes),
                 )
             )

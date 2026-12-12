@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from urllib.parse import parse_qs, unquote, urlparse
 
@@ -349,3 +350,32 @@ def build_review_url(base_url: str, anchor_id: str | None = None) -> str:
         if clean_anchor:
             return f"{clean_base}#{clean_anchor}"
     return clean_base
+
+
+def extract_pmc_gallery_urls(html: str, fallback_base_url: str = "") -> dict[int, str]:
+    """Extract per-rank permalink URLs from PMC gallery JSON (`var pmcGalleryExports = {...}`)."""
+    marker = "pmcGalleryExports"
+    idx = html.find(marker)
+    if idx == -1:
+        return {}
+    brace_idx = html.find("{", idx + len(marker))
+    if brace_idx == -1:
+        return {}
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(html, brace_idx)
+    except ValueError:
+        return {}
+    if not isinstance(payload, dict):
+        return {}
+
+    urls_by_rank: dict[int, str] = {}
+    clean_fallback = fallback_base_url.split("#", 1)[0].strip().rstrip("/")
+    for item in payload.get("gallery") or []:
+        if not isinstance(item, dict):
+            continue
+        raw_rank = item.get("positionDisplay")
+        slug = (item.get("slug") or "").strip().strip("/")
+        item_base = (item.get("url") or "").strip().rstrip("/") or clean_fallback
+        if isinstance(raw_rank, int) and slug and item_base:
+            urls_by_rank[raw_rank] = f"{item_base}/{slug}/"
+    return urls_by_rank

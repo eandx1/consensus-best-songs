@@ -57,7 +57,8 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
                     if txt:
                         paragraphs.append(txt)
 
-            anchor_id = h5.get("id")
+            parent_cb = h5.find_parent("div", class_="content_block")
+            anchor_id = h5.get("id") or (parent_cb.get("id") if parent_cb is not None else None)
             entries.append(
                 ParsedEntry(
                     source=SOURCE,

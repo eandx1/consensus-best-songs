@@ -176,3 +176,53 @@ def test_root_redirect_live_tune_bar_modals_and_wcag_accessibility(
         ]
         assert violations == [], f"{modal_id} axe violations: {violations}"
         page.locator(f"{modal_id} .close-modal").first.click()
+
+
+def test_modals_single_scrollbar_simplified_stats_and_live_bar_labels(
+    page: Page, server_url: str
+) -> None:
+    """Verify modals have only 1 vertical scrollbar, single-column weights, simplified stats, and curve labels."""
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(f"{server_url}/2026/")
+    page.wait_for_selector("article.song-card")
+
+    # 1. Tune modal: single unified scrollbar + single-column source weights
+    page.locator("#open-tune").click()
+    tune_scroll_state = page.evaluate(
+        """() => {
+            const dlg = document.getElementById('modal-tune');
+            const art = dlg.querySelector('article');
+            const grid = dlg.querySelector('.source-sliders-grid');
+            const firstRow = grid.querySelector('.slider-row');
+            return {
+                bodyOverflow: getComputedStyle(document.body).overflow,
+                dlgOverflow: getComputedStyle(dlg).overflow,
+                artOverflowY: getComputedStyle(art).overflowY,
+                gridDirection: getComputedStyle(grid).flexDirection,
+                rowWidthRatio: firstRow.getBoundingClientRect().width / grid.getBoundingClientRect().width,
+            };
+        }"""
+    )
+    assert tune_scroll_state["bodyOverflow"] == "hidden"
+    assert tune_scroll_state["dlgOverflow"] == "hidden"
+    assert tune_scroll_state["artOverflowY"] == "auto"
+    assert tune_scroll_state["gridDirection"] == "column"
+    assert tune_scroll_state["rowWidthRatio"] > 0.95
+
+    # 2. Minimize into Live-Tuning Bar and verify descriptive regime labels
+    page.locator("[data-action='minimize-tune']").first.click()
+    assert page.locator("#live-curve-summary").inner_text() == "Consensus"
+    page.evaluate("window.updateSetting('ranking', 'curve_position', 95)")
+    assert page.locator("#live-curve-summary").inner_text() == "Pure #1 Obsession"
+    page.locator("#live-tune-reset").click()
+    assert page.locator("#live-curve-summary").inner_text() == "Consensus"
+    page.locator("#live-tune-close").click()
+
+    # 3. Ranking Details modal: simplified Scoring + Source Contributions with category indicators
+    first_card = page.locator("article.song-card").first
+    first_card.locator("[data-action='show-stats']").click()
+    assert page.locator("#modal-stats .cluster-indicator").count() >= 10
+    headers = page.locator("#modal-stats thead th").all_text_contents()
+    assert headers == ["Source", "Contribution"]
+    page.locator("#modal-stats .close-modal").first.click()
+

@@ -71,6 +71,11 @@
     padding-bottom: 4.5rem;
   }
 
+  html:has(dialog[open]),
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   a {
     color: var(--primary);
     text-decoration: underline;
@@ -761,7 +766,13 @@
     width: min(94vw, 44rem);
     max-height: 88vh;
     margin: auto;
+    overflow: hidden;
     box-shadow: var(--shadow-overlay);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
   }
 
   dialog::backdrop {
@@ -772,11 +783,15 @@
   dialog > article {
     display: flex;
     flex-direction: column;
-    max-height: 88vh;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: calc(88vh - 2px);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   dialog > article > header {
+    flex-shrink: 0;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -837,6 +852,7 @@
   }
 
   footer.modal-controls {
+    flex-shrink: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -951,15 +967,23 @@
   }
 
   .source-sliders-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem 1.5rem;
+    display: flex;
+    flex-direction: column;
   }
 
-  @media (min-width: 720px) {
-    .source-sliders-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .source-sliders-grid .slider-row {
+    margin-bottom: 0;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .source-sliders-grid .slider-row:first-child {
+    padding-top: 0.15rem;
+  }
+
+  .source-sliders-grid .slider-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   /* Chip Groups (YouTube & Download Modals) */
@@ -1091,11 +1115,56 @@
     color: var(--text-inverse);
   }
 
-  .contrib-formula {
-    display: block;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+  .stats-source-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .stats-rank-label {
+    font-size: 0.82rem;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cluster-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.1rem 0.48rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background-color: var(--bg-control);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .cluster-indicator::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .cluster-indicator[data-cluster="Critical Authority"]::before {
+    background-color: #60a5fa;
+  }
+
+  .cluster-indicator[data-cluster="Tastemakers"]::before {
+    background-color: #a78bfa;
+  }
+
+  .cluster-indicator[data-cluster="Specialists"]::before {
+    background-color: #34d399;
+  }
+
+  .cluster-indicator[data-cluster="Mainstream"]::before {
+    background-color: #fbbf24;
   }
 
   .about-section p {
@@ -1221,9 +1290,11 @@
   }
 
   .live-curve-summary {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    min-width: 11rem;
+    text-align: center;
     white-space: nowrap;
   }
 

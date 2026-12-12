@@ -10,6 +10,7 @@ from consensus_songs.html_utils import (
     build_review_url,
     clean_artist_and_title,
     extract_media_from_nodes,
+    extract_pmc_gallery_urls,
     normalize_whitespace,
 )
 from consensus_songs.schema import ParsedEntry
@@ -23,6 +24,7 @@ _BILLBOARD_HEADING_RE = re.compile(r"^(.+?),\s*[“\"‘'](.+)[”\"’']\s*(.*)
 def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
     entries: list[ParsedEntry] = []
     for page_url, html in html_pages:
+        pmc_urls = extract_pmc_gallery_urls(html, fallback_base_url=page_url)
         soup = BeautifulSoup(html, "lxml")
         for article in soup.select("article.c-gallery-vertical-featured-image"):
             num_el = article.select_one("span.c-gallery-vertical-featured-image__number")
@@ -54,6 +56,9 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
             paragraphs = [p for p in paragraphs if p]
 
             anchor_id = article.get("id") or title_el.get("id")
+            item_url = pmc_urls.get(rank) or build_review_url(
+                page_url, anchor_id if isinstance(anchor_id, str) else None
+            )
             entries.append(
                 ParsedEntry(
                     source=SOURCE,
@@ -62,9 +67,7 @@ def parse(html_pages: list[tuple[str, str]]) -> list[ParsedEntry]:
                     title=title,
                     featuring=featuring,
                     review_text=" ".join(paragraphs) or None,
-                    review_url=build_review_url(
-                        page_url, anchor_id if isinstance(anchor_id, str) else None
-                    ),
+                    review_url=item_url,
                     scraped_media=extract_media_from_nodes([article]),
                 )
             )

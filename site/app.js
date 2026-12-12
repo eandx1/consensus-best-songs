@@ -193,11 +193,12 @@ const RankingEngine = {
     const w50 = this.curveWeight(50, t);
     let label = "Balanced Blend";
     if (t <= 10) label = "Ultra-Broad Consensus";
-    else if (Math.abs(t - CONSENSUS_SNAP) <= 2) label = "Consensus";
-    else if (t < 45) label = "Broad Consensus";
-    else if (t <= 62) label = "Mild Conviction";
-    else if (Math.abs(t - CONVICTION_SNAP) <= 3) label = "Conviction";
-    else if (t < 90) label = "High Conviction";
+    else if (t <= 27) label = "Broad Consensus";
+    else if (t <= 33) label = "Consensus";
+    else if (t <= 55) label = "Balanced Blend";
+    else if (t <= 71) label = "Mild Conviction";
+    else if (t <= 78) label = "Conviction";
+    else if (t <= 89) label = "High Conviction";
     else label = "Pure #1 Obsession";
 
     return {
@@ -688,7 +689,7 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   if (UI.liveSlider) UI.liveSlider.value = String(curveVal);
   if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
   if (UI.liveSummary) {
-    UI.liveSummary.textContent = `#2 = ${info.pct2}% · #10 = ${info.pct10}% of #1`;
+    UI.liveSummary.textContent = info.label;
   }
   if (UI.liveResetBtn) {
     UI.liveResetBtn.hidden = !customized;
@@ -919,32 +920,36 @@ function showStats(idx) {
   const song = STATE.songs[idx];
   if (!song || !UI.statsContent || !UI.statsModal) return;
 
-  const curveInfo = RankingEngine.describeCurve(
-    STATE.config.ranking.curve_position,
-  );
-
   if (UI.statsSubtitle) {
     UI.statsSubtitle.textContent = `#${song.rank} · ${song.artist} — ${song.name}`;
   }
 
+  const clustersMeta = APP_DATA?.config?.clusters || {};
+
   const rowsHtml = (song.sourceDetails || [])
     .map((sd) => {
-      const rankLabel = sd.uses_shadow_rank
-        ? `~${sd.rank.toFixed(1)}`
-        : `#${sd.rank}`;
-      const formulaText = sd.filtered
-        ? "muted (weight 0.00)"
-        : `${sd.weight.toFixed(2)} × ${sd.decay_value.toFixed(3)}`;
+      const clusterName =
+        clustersMeta[sd.cluster]?.name || sd.cluster || "";
+      const clusterDesc = clustersMeta[sd.cluster]?.descriptor || clusterName;
+      const rankHtml = sd.uses_shadow_rank
+        ? `<span class="stats-rank-label" title="Shadow Rank (unranked citation)">~${sd.rank.toFixed(1)}</span>`
+        : `<span class="stats-rank-label">#${sd.rank}</span>`;
       const contribText = sd.filtered
-        ? "0.0000"
-        : `+${sd.contribution.toFixed(4)}`;
+        ? "0.00"
+        : `+${sd.contribution.toFixed(2)}`;
 
       return `
         <tr>
           <td>
-            <strong>${escapeHtml(sd.full_name)}</strong>
-            <small style="color: var(--text-muted);">${escapeHtml(rankLabel)}</small>
-            <span class="contrib-formula">${escapeHtml(formulaText)}</span>
+            <div class="stats-source-cell">
+              <strong>${escapeHtml(sd.name)}</strong>
+              ${rankHtml}
+              ${
+                clusterName
+                  ? `<span class="cluster-indicator" data-cluster="${escapeHtml(sd.cluster)}" title="${escapeHtml(clusterDesc)}">${escapeHtml(clusterName)}</span>`
+                  : ""
+              }
+            </div>
           </td>
           <td class="num-cell"><kbd>${escapeHtml(contribText)}</kbd></td>
         </tr>
@@ -952,38 +957,39 @@ function showStats(idx) {
     })
     .join("");
 
+  const listCountDisplay =
+    song.activeListCount !== song.totalListCount
+      ? `${song.activeListCount} / ${song.totalListCount}`
+      : `${song.activeListCount}`;
+
   UI.statsContent.innerHTML = `
     <section class="stats-section">
-      <h4>Additive Score Summary</h4>
+      <h4>Scoring</h4>
       <table class="striped">
         <tbody>
           <tr>
-            <td>Normalized Score (vs. #1)</td>
+            <td>Normalized Score</td>
             <td class="num-cell"><kbd class="score-primary-kbd">${song.normalizedScore.toFixed(4)}</kbd></td>
           </tr>
           <tr>
-            <td>Total Raw Score (sum of sources)</td>
+            <td>Raw Score</td>
             <td class="num-cell"><kbd>${song.rawScore.toFixed(4)}</kbd></td>
           </tr>
           <tr>
-            <td>Active Citing Lists</td>
-            <td class="num-cell"><kbd>${song.activeListCount}${song.activeListCount !== song.totalListCount ? ` / ${song.totalListCount}` : ""}</kbd></td>
-          </tr>
-          <tr>
-            <td>Ranking Curve Position</td>
-            <td class="num-cell"><kbd>${formatCurveNumber(curveInfo.t)} (${escapeHtml(curveInfo.label)})</kbd></td>
+            <td>List Count</td>
+            <td class="num-cell"><kbd>${escapeHtml(listCountDisplay)}</kbd></td>
           </tr>
         </tbody>
       </table>
     </section>
 
     <section class="stats-section">
-      <h4>Per-Source Contributions</h4>
+      <h4>Source Contributions</h4>
       <table class="striped">
         <thead>
           <tr>
-            <th>Publication &amp; Weight × Curve</th>
-            <th class="num-cell">Points</th>
+            <th>Source</th>
+            <th class="num-cell">Contribution</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
