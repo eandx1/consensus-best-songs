@@ -1,0 +1,521 @@
+"""Reference single-curve ranking engine and frontend data.json exporter.
+
+Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
+- Purely additive per-citation scoring: ``Score(i) = sum_s w_s * W(r_{i,s}; t)``
+- Continuous single-curve decay ``W(r; t)`` for ``t in [0, 100]`` normalized so ``W(1; t) = 1.0``:
+  - ``t in [0, 30]``: Reciprocal Rank Fusion ``(1 + K) / (r + K)`` with ``K = 50 - t``
+    (``t = 0 -> K = 50`` ultra-broad consensus; ``t = 30 -> K = 20`` 2025 Consensus benchmark).
+  - ``t in (30, 75]``: Smooth log-linear (geometric) interpolation between Consensus ``21 / (r + 20)``
+    and Conviction ``r ** -0.55``, guaranteeing strict monotonicity across all ``r > 1``.
+  - ``t in (75, 100]``: Power-law (Zipf) decay ``r ** -P`` with ``P = 0.55 + 0.45 * ((t - 75) / 25)``
+    (``t = 75 -> P = 0.55`` 2025 Conviction benchmark; ``t = 100 -> P = 1.0`` extreme #1 passion).
+- Zero global boost multipliers.
+- Setting a source's ``weight`` to ``0`` zeroes its contribution and excludes songs whose active
+  (positive-weight) citation count falls below ``max(1, min_sources)``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+import math
+from pathlib import Path
+from typing import Any, Mapping
+
+import pandas as pd
+
+from consensus_songs.schema import (
+    AppConfig,
+    ClusterConfig,
+    DataJson,
+    RankingConfig,
+    Song,
+    SongMedia,
+    SourceCitation,
+    SourceConfig,
+    SpotifyMedia,
+    UrlMedia,
+    YouTubeMedia,
+)
+
+DEFAULT_CURVE_POSITION: float = 30.0
+CONVICTION_CURVE_POSITION: float = 75.0
+DEFAULT_MIN_SOURCES: int = 1
+
+
+def js_round(value: float) -> int:
+    """Round non-negative numbers half-up identically to JavaScript ``Math.round``."""
+    return int(math.floor(value + 0.5))
+
+
+def curve_weight(rank: float, curve_position: float = DEFAULT_CURVE_POSITION) -> float:
+    """Compute per-rank decay weight ``W(rank; curve_position)`` in ``(0, 1]``.
+
+    Normalized so ``W(1.0; t) == 1.0`` for all ``t in [0, 100]``, and strictly decreasing in both
+    ``rank`` (for ``rank >= 1``) and ``curve_position`` (for ``rank > 1`` across ``1 < rank <= 1800``).
+    """
+    r = max(1.0, float(rank))
+    if r == 1.0:
+        return 1.0
+
+    t = min(100.0, max(0.0, float(curve_position)))
+    if t <= 30.0:
+        k = 50.0 - t
+        return (1.0 + k) / (r + k)
+    if t <= 75.0:
+        alpha = (t - 30.0) / 45.0
+        w_consensus = 21.0 / (r + 20.0)
+        w_conviction = math.pow(r, -0.55)
+        return math.pow(w_consensus, 1.0 - alpha) * math.pow(w_conviction, alpha)
+
+    p = 0.55 + 0.45 * ((t - 75.0) / 25.0)
+    return math.pow(r, -p)
+
+
+@dataclass(frozen=True)
+class SourceContribution:
+    """Per-source contribution detail for a ranked song."""
+
+    name: str
+    full_name: str
+    cluster: str
+    rank: float
+    uses_shadow_rank: bool
+    weight: float
+    decay_value: float
+    contribution: float
+    filtered: bool = False
+
+
+@dataclass(frozen=True)
+class RankedSong:
+    """Derived ranking result for a single canonical song."""
+
+    rank: int
+    song: Song
+    raw_score: float
+    normalized_score: float
+    active_list_count: int
+    total_list_count: int
+    min_rank: float
+    source_details: tuple[SourceContribution, ...]
+
+
+def rank_songs(
+    payload: DataJson,
+    *,
+    curve_position: float | None = None,
+    min_sources: int | None = None,
+    source_weights: Mapping[str, float] | None = None,
+    shadow_ranks: Mapping[str, float] | None = None,
+) -> list[RankedSong]:
+    """Compute derived song rankings from an immutable ``DataJson`` payload.
+
+    Mirrors ``site/app.js`` scoring, filtering, normalization, and tie-breaking 1:1.
+    """
+    t = (
+        float(payload.config.ranking.curve_position)
+        if curve_position is None
+        else min(100.0, max(0.0, float(curve_position)))
+    )
+    min_src = (
+        int(payload.config.ranking.min_sources)
+        if min_sources is None
+        else min(10, max(1, int(min_sources)))
+    )
+
+    effective_weights: dict[str, float] = {}
+    effective_shadows: dict[str, float | None] = {}
+    for src_key, src_cfg in payload.config.sources.items():
+        w = src_cfg.weight if source_weights is None or src_key not in source_weights else source_weights[src_key]
+        effective_weights[src_key] = min(1.5, max(0.0, float(w)))
+
+        sh = src_cfg.shadow_rank
+        if shadow_ranks is not None and src_key in shadow_ranks and sh is not None:
+            sh = min(100.0, max(1.0, float(shadow_ranks[src_key])))
+        effective_shadows[src_key] = sh
+
+    eligible: list[tuple[Song, float, int, float, list[SourceContribution]]] = []
+
+    for song in payload.songs:
+        raw_score = 0.0
+        active_count = 0
+        min_rank = math.inf
+        details: list[SourceContribution] = []
+
+        for citation in song.sources:
+            src_cfg = payload.config.sources.get(citation.name)
+            if src_cfg is None:
+                continue
+
+            uses_shadow = bool(citation.uses_shadow_rank)
+            if uses_shadow:
+                eff_rank_opt = effective_shadows.get(citation.name)
+                if eff_rank_opt is None:
+                    raise ValueError(
+                        f"Citation for {citation.name!r} on song {song.id!r} sets uses_shadow_rank=True "
+                        "but source config defines no shadow_rank"
+                    )
+                eff_rank = float(eff_rank_opt)
+            else:
+                if citation.rank is None:
+                    raise ValueError(
+                        f"Ranked citation for {citation.name!r} on song {song.id!r} is missing rank"
+                    )
+                eff_rank = float(citation.rank)
+
+            weight = effective_weights[citation.name]
+            full_name = src_cfg.full_name or citation.name
+
+            if weight <= 0.0:
+                details.append(
+                    SourceContribution(
+                        name=citation.name,
+                        full_name=full_name,
+                        cluster=src_cfg.cluster,
+                        rank=eff_rank,
+                        uses_shadow_rank=uses_shadow,
+                        weight=0.0,
+                        decay_value=0.0,
+                        contribution=0.0,
+                        filtered=True,
+                    )
+                )
+                continue
+
+            active_count += 1
+            if eff_rank < min_rank:
+                min_rank = eff_rank
+
+            decay_val = curve_weight(eff_rank, t)
+            contrib = weight * decay_val
+            raw_score += contrib
+            details.append(
+                SourceContribution(
+                    name=citation.name,
+                    full_name=full_name,
+                    cluster=src_cfg.cluster,
+                    rank=eff_rank,
+                    uses_shadow_rank=uses_shadow,
+                    weight=weight,
+                    decay_value=decay_val,
+                    contribution=contrib,
+                    filtered=False,
+                )
+            )
+
+        if active_count < min_src or active_count == 0 or raw_score <= 0.0:
+            continue
+
+        # Sort per-source contributions highest-first, breaking ties by effective rank ascending then key.
+        details.sort(key=lambda d: (-d.contribution, d.rank, d.name))
+        eligible.append((song, raw_score, active_count, min_rank, details))
+
+    if not eligible:
+        return []
+
+    max_raw_score = max(item[1] for item in eligible)
+    if max_raw_score <= 0.0:
+        max_raw_score = 1.0
+
+    with_norm = [
+        (song, raw_score, raw_score / max_raw_score, active_count, min_rank, details)
+        for song, raw_score, active_count, min_rank, details in eligible
+    ]
+
+    # Deterministic, locale-independent tie-breaking (1:1 with site/app.js):
+    # 1. Normalized score rounded to 1e-8 (descending, half-up)
+    # 2. Active list count (descending)
+    # 3. Minimum effective rank rounded to 1e-2 (ascending, half-up)
+    # 4. Lowercase song name (codepoint ascending)
+    # 5. Lowercase artist name (codepoint ascending)
+    # 6. Canonical song ID (codepoint ascending)
+    with_norm.sort(
+        key=lambda item: (
+            -js_round(item[2] * 1e8),
+            -item[3],
+            js_round(item[4] * 100.0),
+            item[0].name.lower(),
+            item[0].artist.lower(),
+            item[0].id,
+        )
+    )
+
+    return [
+        RankedSong(
+            rank=idx + 1,
+            song=song,
+            raw_score=raw_score,
+            normalized_score=norm_score,
+            active_list_count=active_count,
+            total_list_count=song.list_count,
+            min_rank=min_rank,
+            source_details=tuple(details),
+        )
+        for idx, (song, raw_score, norm_score, active_count, min_rank, details) in enumerate(with_norm)
+    ]
+
+
+def rank_songs_dataframe(
+    payload: DataJson,
+    *,
+    curve_position: float | None = None,
+    min_sources: int | None = None,
+    source_weights: Mapping[str, float] | None = None,
+    shadow_ranks: Mapping[str, float] | None = None,
+) -> pd.DataFrame:
+    """Convenience wrapper returning ``rank_songs`` output as a flat ``pandas.DataFrame``."""
+    ranked = rank_songs(
+        payload,
+        curve_position=curve_position,
+        min_sources=min_sources,
+        source_weights=source_weights,
+        shadow_ranks=shadow_ranks,
+    )
+    rows: list[dict[str, Any]] = []
+    for item in ranked:
+        s = item.song
+        rows.append(
+            {
+                "rank": item.rank,
+                "id": s.id,
+                "artist": s.artist,
+                "artist_id": s.artist_id,
+                "name": s.name,
+                "raw_score": item.raw_score,
+                "normalized_score": item.normalized_score,
+                "active_list_count": item.active_list_count,
+                "total_list_count": item.total_list_count,
+                "min_rank": item.min_rank,
+                "genres": s.genres,
+                "top_sources": " · ".join(
+                    f"{d.name}{'~' if d.uses_shadow_rank else '#'}{d.rank:g}"
+                    for d in item.source_details
+                    if not d.filtered
+                ),
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _clean_optional_str(val: object) -> str | None:
+    if val is None:
+        return None
+    if isinstance(val, float) and math.isnan(val):
+        return None
+    if pd.isna(val):
+        return None
+    text = str(val).strip()
+    return text or None
+
+
+def export_source_key(long_name: str, source_meta: Mapping[str, Any]) -> str:
+    """Return the compact source key used in ``data.json`` (e.g. ``'Guardian'``, ``'GvsB'``)."""
+    short = source_meta.get("short_name")
+    if isinstance(short, str) and short.strip():
+        return short.strip()
+    return long_name
+
+
+def build_year_data_json(
+    *,
+    year: int,
+    sources_meta: Mapping[str, Mapping[str, Any]],
+    cluster_metadata: Mapping[str, Mapping[str, str]],
+    media_df: pd.DataFrame,
+    quotes_df: pd.DataFrame,
+    default_curve_position: float = DEFAULT_CURVE_POSITION,
+    default_min_sources: int = DEFAULT_MIN_SOURCES,
+) -> DataJson:
+    """Assemble and schema-validate a year's ``DataJson`` payload from pipeline checkpoints.
+
+    Songs are ordered in default ranking order (``curve_position = default_curve_position``,
+    ``min_sources = default_min_sources``), and each song's ``sources`` citations are ordered by
+    effective rank ascending (best placement first).
+    """
+    # Count actual citations per source in quotes_df
+    citation_counts = quotes_df.groupby("source").size().to_dict()
+
+    clusters_cfg: dict[str, ClusterConfig] = {
+        cluster_id: ClusterConfig(
+            name=str(meta["name"]),
+            descriptor=str(meta["descriptor"]),
+        )
+        for cluster_id, meta in cluster_metadata.items()
+    }
+
+    sources_cfg: dict[str, SourceConfig] = {}
+    long_to_key: dict[str, str] = {}
+
+    for long_name, meta in sources_meta.items():
+        if long_name not in citation_counts or citation_counts[long_name] == 0:
+            continue
+        src_key = export_source_key(long_name, meta)
+        if src_key in sources_cfg:
+            raise ValueError(f"Duplicate exported source key {src_key!r} for {long_name!r}")
+        long_to_key[long_name] = src_key
+
+        url = str(meta.get("url") or "").strip()
+        if not url:
+            raise ValueError(f"Source {long_name!r} is missing canonical 'url'")
+
+        src_type = str(meta.get("type") or "ranked")
+        if src_type not in ("ranked", "unranked"):
+            raise ValueError(f"Unsupported source type {src_type!r} for {long_name!r}")
+
+        shadow_raw = meta.get("shadow_rank")
+        shadow_rank = float(shadow_raw) if shadow_raw is not None else None
+        full_name = long_name if src_key != long_name else None
+
+        sources_cfg[src_key] = SourceConfig(
+            url=url,
+            weight=float(meta["weight"]),
+            cluster=str(meta["cluster"]),
+            type=src_type,  # type: ignore[arg-type]
+            song_count=int(citation_counts[long_name]),
+            full_name=full_name,
+            shadow_rank=shadow_rank,
+        )
+
+    # Group citations by canonical_id
+    citations_by_song: dict[str, list[tuple[float, float, str, SourceCitation]]] = {}
+    for row in quotes_df.to_dict(orient="records"):
+        long_source = str(row["source"])
+        if long_source not in long_to_key:
+            continue
+        src_key = long_to_key[long_source]
+        src_cfg = sources_cfg[src_key]
+        cid = str(row["canonical_id"])
+
+        uses_shadow = bool(row.get("uses_shadow_rank"))
+        rank_raw = row.get("rank")
+        if uses_shadow or rank_raw is None or (isinstance(rank_raw, float) and math.isnan(rank_raw)):
+            uses_shadow = True
+            rank_int: int | None = None
+            if src_cfg.shadow_rank is None:
+                raise ValueError(
+                    f"Unranked/shadow citation on {long_source!r} ({cid!r}) lacks source shadow_rank"
+                )
+            eff_rank = float(src_cfg.shadow_rank)
+        else:
+            uses_shadow = False
+            rank_int = int(rank_raw)
+            eff_rank = float(rank_int)
+
+        quote = _clean_optional_str(row.get("quote"))
+        raw_review_url = _clean_optional_str(row.get("review_url"))
+        # Omit review_url when identical to source.url so data.json stays compact while preserving
+        # all per-song #anchors and paginated sub-page URLs.
+        review_url = raw_review_url if (raw_review_url and raw_review_url != src_cfg.url) else None
+
+        citation = SourceCitation(
+            name=src_key,
+            rank=rank_int,
+            uses_shadow_rank=True if uses_shadow else None,
+            quote=quote,
+            review_url=review_url,
+        )
+        citations_by_song.setdefault(cid, []).append(
+            (eff_rank, -src_cfg.weight, src_key.lower(), citation)
+        )
+
+    songs_unsorted: list[Song] = []
+    for m_row in media_df.to_dict(orient="records"):
+        cid = str(m_row["canonical_id"])
+        cit_tuples = citations_by_song.get(cid, [])
+        if not cit_tuples:
+            raise ValueError(f"Song {cid!r} in 03_media has no citations in 04_quotes")
+
+        # Sort citations by best effective rank first, then source weight desc, then source key.
+        cit_tuples_sorted = sorted(cit_tuples, key=lambda item: (item[0], item[1], item[2]))
+        citations = [item[3] for item in cit_tuples_sorted]
+
+        # Check no duplicate source keys on a single canonical song
+        seen_src = [c.name for c in citations]
+        if len(seen_src) != len(set(seen_src)):
+            raise ValueError(f"Duplicate source citation on canonical song {cid!r}: {seen_src}")
+
+        spotify_id = _clean_optional_str(m_row.get("spotify_id"))
+        yt_video_id = _clean_optional_str(m_row.get("youtube_video_id"))
+        yt_music_id = _clean_optional_str(m_row.get("youtube_music_id"))
+        apple_url = _clean_optional_str(m_row.get("apple_music_url"))
+        bandcamp_url = _clean_optional_str(m_row.get("bandcamp_url"))
+        soundcloud_url = _clean_optional_str(m_row.get("soundcloud_url"))
+        other_url = _clean_optional_str(m_row.get("other_url"))
+
+        yt_media = (
+            YouTubeMedia(video_id=yt_video_id, music_id=yt_music_id)
+            if (yt_video_id or yt_music_id)
+            else None
+        )
+        media = SongMedia(
+            spotify=SpotifyMedia(id=spotify_id) if spotify_id else None,
+            youtube=yt_media,
+            apple=UrlMedia(url=apple_url) if apple_url else None,
+            bandcamp=UrlMedia(url=bandcamp_url) if bandcamp_url else None,
+            soundcloud=UrlMedia(url=soundcloud_url) if soundcloud_url else None,
+            other=UrlMedia(url=other_url) if other_url else None,
+        )
+
+        songs_unsorted.append(
+            Song(
+                id=cid,
+                artist=str(m_row["canonical_artist"]).strip(),
+                artist_id=_clean_optional_str(m_row.get("spotify_artist0_id")),
+                name=str(m_row["canonical_title"]).strip(),
+                list_count=len(citations),
+                genres=_clean_optional_str(m_row.get("genres")),
+                sources=citations,
+                media=media,
+            )
+        )
+
+    initial_payload = DataJson(
+        year=year,
+        config=AppConfig(
+            ranking=RankingConfig(
+                curve_position=default_curve_position,
+                min_sources=default_min_sources,
+            ),
+            clusters=clusters_cfg,
+            sources=sources_cfg,
+        ),
+        songs=songs_unsorted,
+    )
+
+    # Order songs in default Consensus ranking order so raw JSON inspection and initial load match #1..#N.
+    ranked_default = rank_songs(
+        initial_payload,
+        curve_position=default_curve_position,
+        min_sources=1,
+    )
+    ordered_songs = [item.song for item in ranked_default]
+    if len(ordered_songs) != len(songs_unsorted):
+        ranked_ids = {s.id for s in ordered_songs}
+        for s in songs_unsorted:
+            if s.id not in ranked_ids:
+                ordered_songs.append(s)
+
+    final_payload = DataJson(
+        year=year,
+        config=initial_payload.config,
+        songs=ordered_songs,
+    )
+    return DataJson.model_validate(final_payload.model_dump(exclude_none=True))
+
+
+def write_data_json(payload: DataJson, output_path: Path) -> None:
+    """Validate and write ``DataJson`` cleanly formatted with ``exclude_none=True``."""
+    raw_dict = payload.model_dump(exclude_none=True)
+    DataJson.model_validate(raw_dict)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(raw_dict, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
+
+def load_data_json(path: Path) -> DataJson:
+    """Read and validate a ``data.json`` file from disk."""
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return DataJson.model_validate(raw)

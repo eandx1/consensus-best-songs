@@ -1,1 +1,31 @@
-"""Publication overlap clustering, parameter sensitivity, and chart generation."""
+"""Publication overlap, cluster validation, voting-power, sensitivity, and SVG chart utilities."""
+
+from consensus_songs.analysis.overlap import (
+    OverlapMatrices,
+    audit_editorial_clusters,
+    compute_cluster_power_summary,
+    compute_overlap_matrices,
+    compute_publication_taste_coords,
+    compute_source_power_scorecard,
+)
+from consensus_songs.analysis.plots import generate_all_stage5_plots
+from consensus_songs.analysis.sensitivity import (
+    compare_consensus_vs_conviction,
+    evaluate_curve_split_half,
+    rbo_at_k,
+    simulate_weight_scenario,
+)
+
+__all__ = [
+    "OverlapMatrices",
+    "audit_editorial_clusters",
+    "compare_consensus_vs_conviction",
+    "compute_cluster_power_summary",
+    "compute_overlap_matrices",
+    "compute_publication_taste_coords",
+    "compute_source_power_scorecard",
+    "evaluate_curve_split_half",
+    "generate_all_stage5_plots",
+    "rbo_at_k",
+    "simulate_weight_scenario",
+]
