@@ -270,6 +270,54 @@ def test_hotnewhiphop_parses_wrapped_h2_anchors_and_youtube_embeds() -> None:
     assert entries[1].scraped_media == {"youtube": "SXX-YotJDVU"}
 
 
+def test_rolling_stone_and_billboard_extract_pmc_gallery_permalinks() -> None:
+    html = """
+    <script id="pmc-lists-front-js-extra">
+    var pmcGalleryExports = {"gallery":[
+      {"positionDisplay":2,"slug":"artist-two-song-two-222","url":"https://www.rollingstone.com/music/music-lists/best-songs-2026/"},
+      {"positionDisplay":1,"slug":"tinashe-melatonin-111","url":"https://www.rollingstone.com/music/music-lists/best-songs-2026/"}
+    ]};
+    </script>
+    <article class="c-gallery-vertical-featured-image">
+      <span class="c-gallery-vertical-featured-image__number">2</span>
+      <h2 class="c-gallery-vertical-featured-image__title">Artist Two, ‘Song Two’</h2>
+      <div class="c-gallery-vertical-featured-image__description"><p>Runner-up blurb.</p></div>
+    </article>
+    <article class="c-gallery-vertical-featured-image">
+      <span class="c-gallery-vertical-featured-image__number">1</span>
+      <h2 class="c-gallery-vertical-featured-image__title">Tinashe, ‘Melatonin’</h2>
+      <div class="c-gallery-vertical-featured-image__description"><p>Winner blurb.</p></div>
+    </article>
+    """
+    entries = parsers.PARSERS["Rolling Stone"](
+        [("https://www.rollingstone.com/music/music-lists/best-songs-2026/", html)]
+    )
+    assert [e.review_url for e in entries] == [
+        "https://www.rollingstone.com/music/music-lists/best-songs-2026/tinashe-melatonin-111/",
+        "https://www.rollingstone.com/music/music-lists/best-songs-2026/artist-two-song-two-222/",
+    ]
+
+
+def test_fader_uses_parent_content_block_anchor() -> None:
+    html = """
+    <article>
+      <div class="content_block" id="content_block-286663">
+        <h5 class="headline">1. Tinashe, "Melatonin"</h5>
+        <p>Irresistible late-night bounce.</p>
+      </div>
+    </article>
+    """
+    entries = parsers.PARSERS["The FADER"](
+        [("https://www.thefader.com/2026/12/07/the-50-best-songs-2026", html)]
+    )
+    assert len(entries) == 1
+    assert (
+        entries[0].review_url
+        == "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286663"
+    )
+
+
+
 
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
 def test_real_2026_scrapes_when_present(source_name: str) -> None:
