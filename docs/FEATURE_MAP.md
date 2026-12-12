@@ -74,7 +74,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 2026 Site (/2026/ — Vanilla Modern CSS, Zero Build, Skin-Ready Dark Mode Default)
 ├── Header & Nav
 │   ├── [UPGRADE] Clean editorial title ("Consensus Best Songs 2026")
-│   ├── [NEW]     View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view)
+│   ├── [v1.1]    View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, deferred to v1.1)
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
 │   │   ├── [KEEP] Listen on YouTube
@@ -91,10 +91,10 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   └── [v1.1]    In-Page "Play Through the List" Continuous Player Bar (deferred to v1.1)
 │
 ├── Main Song List & Page Controls
-│   ├── [UPGRADE] Song Cards (Expanded Mode) & Song Rows (Compact Mode)
+│   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode deferred to v1.1)
 │   │   ├── [KEEP] Rank number (#N), Title, Artist, Genres subtitle
 │   │   ├── [v1.1] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (deferred to v1.1)
-│   │   ├── [KEEP] Lazy <lite-youtube> preview (Expanded mode; `video_id` preferred, `music_id` fallback, disc fallback when neither exists)
+│   │   ├── [KEEP] Lazy <lite-youtube> preview (`video_id` preferred, `music_id` fallback, disc fallback when neither exists)
 │   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)

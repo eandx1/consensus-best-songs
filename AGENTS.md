@@ -25,7 +25,7 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
   - Each year ships a standalone `site/data/<year>/data.json` indexed by `site/data/years.json`. Never merge multiple years into a single payload.
   - Treat `data.json` as an **immutable source of truth** on the client; all rankings and filters are computed as a derived view in `<5ms` on slider `input` events so live curve dragging stays smooth on mobile and desktop.
 - **URL State Persistence**:
-  - Synchronize non-default state (curve position, source weights, shadow ranks, filters, display count `n`, view mode `view`, and active `skin` in v1.1+) to `window.location.search` via `URLSearchParams` + `history.replaceState`.
+  - Synchronize non-default state (curve position, source weights, shadow ranks, filters, display count `n`, and `view` / `skin` in v1.1+) to `window.location.search` via `URLSearchParams` + `history.replaceState`.
   - Keep URLs sparse: write **only** parameters that differ from `data.json` defaults. Every URL must be deep-linkable and reproducible.
 - **Copy & Tone**:
   - Keep UI labels, tooltips, modals, and documentation concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes on headings/controls; prefer inline SVG icons and clean typographic badges.

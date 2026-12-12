@@ -22,7 +22,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
    - Drop **all four** 2025 boost families (`Podium #1/#2/#3`, `Provocation Boost`, `Cluster Boost`, and `Consensus Boost`).
    - Unify `Consensus` and `Conviction` modes into a **single continuous Ranking Curve slider** (`Broad Consensus ↔ Peak #1 Conviction`, with preset snap-marks for both philosophies).
 5. **Calibrated entity verification**: Pair RapidFuzz heuristics with **TypeSafe Jev** (`/v1/systemone`, selected after benchmarking against local `Kev-4B`—see [`VERIFIER_EXPERIMENT_2026.md`](VERIFIER_EXPERIMENT_2026.md)) across Spotify, Apple Music, YouTube Music, and Official YouTube Video matching, plus an automated publication-playlist cross-check audit (`playlists.py`).
-6. **Vanilla Modern CSS + Minimized Live-Tuning Bar**: Replace Pico CSS with clean, zero-build semantic CSS (`@layer`, CSS Grid, custom properties) shipping a clean, high-readability dark mode skin in v1.0 (structured with custom properties so multi-skin support drops in cleanly in v1.1), a compact row view, and a **minimized sticky live-tuning bar** so users can drag the Ranking Curve slider and watch songs re-order in real time (even on mobile).
+6. **Vanilla Modern CSS + Minimized Live-Tuning Bar**: Replace Pico CSS with clean, zero-build semantic CSS (`@layer`, CSS Grid, custom properties) shipping a clean, high-readability dark mode skin in v1.0 with a card layout familiar from 2025 (structured with custom properties so multi-skin support and a compact row view drop in cleanly in v1.1), plus a **minimized sticky live-tuning bar** so users can drag the Ranking Curve slider and watch songs re-order in real time.
 
 ---
 
@@ -201,12 +201,12 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 - Drop Pico CSS and use **Vanilla Semantic CSS** structured with `@layer reset, base, layout, components, skins;` + CSS Grid + native `<dialog>` + CSS custom properties (`[data-skin="..."]`).
 - Zero bundler/CLI build step, clean readable HTML classes in `app.js`, and complete token separation (`--bg`, `--surface`, `--border`, `--text`, `--font-sans`, `--font-mono`, spacing/radius tokens) so **v1.0 ships one focused, highly readable Dark Mode skin** while keeping the stylesheet architecture ready to add structurally distinct skins in **v1.1** without HTML/JS rework.
 
-### Minimized Live-Tuning Bar (Real-Time Curve Exploration on Desktop & Mobile)
+### Minimized Live-Tuning Bar (Real-Time Curve Exploration)
 Because the core ranking algorithm now boils down to **one Ranking Curve slider**, we can let users see the curve's effect on the list live without a full-screen modal covering the songs:
 - **Sticky / Floating Mini-Tune Bar (~52px tall)**:
   - Minimizing the Tune panel docks a compact bar at the bottom of the viewport containing:
     `[Consensus ━━●━━ Conviction]` + live rank-ratio readout + `[Reset]` + `[Expand Tune ⤢]`.
-  - **Mobile-friendly pairing with Compact Row View**: Via a header `Cards / Compact` toggle, collapsing video embeds into sleek ~44px rows (`#Rank`, `Title — Artist`, `Sources / Score`, quick expand/details actions) fits **10–12 songs simultaneously on a phone screen** above the 52px slider bar—so dragging with your thumb visibly reorders songs in real time. *(Live `▲ +N / ▼ -N` rank-delta pills comparing against default Consensus are deferred to v1.1.)*
+  - *(Deferred to v1.1: `Cards / Compact` dense row view toggle and live `▲ +N / ▼ -N` rank-delta pills comparing against default Consensus.)*
 
 ### Tone, Copy, & Skin Plan
 - **Direct editorial/engineering voice**: Strip LLM filler phrases and decorative heading emojis; use crisp inline SVGs and clean typographic badges (`UNRANKED · 25.5`, direct `#anchor` links on review links).
@@ -223,8 +223,9 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
   - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
-  - Clean, high-readability **Dark Mode skin** (built on skin-ready CSS `@layer` + custom properties), **Expanded Cards $\leftrightarrow$ Compact Rows** view toggle, **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + visual tests in CI.
+  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + visual tests in CI.
 - **Deferred to v1.1**:
+  - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
   - **Multi-Skin Support & Skin Selector** (adding light/editorial/retro skins and the hamburger menu Skin dropdown + `?skin=...` URL param).
   - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
   - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
