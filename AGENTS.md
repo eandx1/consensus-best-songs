@@ -64,6 +64,7 @@ consensus-best-songs/
 │   └── tests/
 │       ├── unit/                 # Fast unit tests for parsers, matching, verifier, ranking, quotes
 │       └── e2e/                  # Playwright browser, accessibility (axe), & visual regression tests
+├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker (ignore unless requested)
 └── years/
     └── 2026/                     # Year-isolated inputs, BS4 parsers, overrides, and notebooks
         ├── config.yaml           # Sources, URLs, list types, weights, default curve position
@@ -75,6 +76,8 @@ consensus-best-songs/
         ├── notebooks/            # Thin interactive stage notebooks importing `consensus_songs`
         └── analysis/             # Generated 2026 SVG charts & write-ups
 ```
+
+> **Scope Note**: Ignore `personal/` during normal pipeline, ranking, or `site/` tasks unless the user explicitly asks to work on the personal listening/ranking tool.
 
 ---
 

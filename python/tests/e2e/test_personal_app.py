@@ -1,0 +1,134 @@
+"""End-to-end Playwright and WCAG AA (`axe`) tests for the local `personal/` ranker app."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+import csv
+import io
+from pathlib import Path
+import sys
+import threading
+
+from axe_playwright_python.sync_playwright import Axe
+from playwright.sync_api import Page, expect
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+PERSONAL_DIR = REPO_ROOT / "personal"
+TEST_DATA_2026 = Path(__file__).resolve().parent / "testdata" / "test_data_2026.json"
+
+if str(PERSONAL_DIR) not in sys.path:
+    sys.path.insert(0, str(PERSONAL_DIR))
+
+import server  # noqa: E402
+
+
+@pytest.fixture
+def personal_server_url(tmp_path: Path) -> Iterator[str]:
+    """Spin up `personal/server.py` backed by a fresh temporary SQLite file."""
+    httpd, _ = server.create_app_server(
+        year=2026,
+        host="127.0.0.1",
+        port=0,
+        data_json_path=TEST_DATA_2026,
+        db_path=tmp_path / "personal_e2e.sqlite",
+    )
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://localhost:{port}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def _assert_zero_serious_axe(page: Page, label: str) -> None:
+    violations = [
+        v
+        for v in Axe().run(page).response.get("violations", [])
+        if v.get("impact") in ("critical", "serious")
+    ]
+    assert violations == [], f"{label} WCAG AA violations: {violations}"
+
+
+def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
+    page: Page, personal_server_url: str
+) -> None:
+    """Exercise Inbox keyboard triage, Compare Arena duels/skips/undo, My Ranking pins/CSV, and axe."""
+    page.route(
+        "https://www.youtube.com/embed/**",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="<!doctype html><title>Stubbed YouTube Embed</title><body>Player</body>",
+        ),
+    )
+
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(personal_server_url)
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+
+    # Default playback starts at 0:00 (no `&start=` parameter on unbookmarked track)
+    iframe_src = page.locator("#yt-inbox").get_attribute("src") or ""
+    assert "&start=" not in iframe_src
+
+    _assert_zero_serious_axe(page, "Personal Listening Inbox")
+
+    # Keyboard triage: `5` -> SOTY (auto-advances to #2 Obsidian Crown), `4` -> Loved (auto-advances to #3 Autosmile)
+    page.keyboard.press("5")
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Obsidian Crown")
+
+    page.keyboard.press("4")
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Autosmile")
+
+    # Bookmark custom highlight at 48s on song #3 and mark as SOTY
+    page.locator("#inbox-start-sec").fill("48")
+    page.locator("[data-action='capture-bookmark']").click()
+    expect(page.locator("[data-action='capture-bookmark']")).to_contain_text("0:48")
+    assert "&start=48" in (page.locator("#yt-inbox").get_attribute("src") or "")
+    page.locator("[data-action='set-bucket'][data-bucket='soty']").click()
+
+    expect(page.locator("#progress-ribbon-content")).to_contain_text("Heard 3 / 30")
+
+    # Switch to Tab 2: Compare Arena
+    page.locator(".tab-btn[data-tab='compare']").click()
+    expect(page.locator("#view-compare")).to_be_visible()
+    expect(page.locator(".duel-card")).to_have_count(2)
+    _assert_zero_serious_axe(page, "Personal Compare Arena")
+
+    # Vote Left, Skip (does not increment sprint counter), Tie, then Undo
+    page.locator("[data-action='cast-vote'][data-outcome='a']").click()
+    expect(page.locator("#sprint-indicator")).to_have_text("Sprint: 1 / 15")
+
+    page.locator("[data-action='cast-vote'][data-outcome='skip']").click()
+    expect(page.locator("#sprint-indicator")).to_have_text("Sprint: 1 / 15")
+
+    page.locator("[data-action='cast-vote'][data-outcome='tie']").click()
+    expect(page.locator("#sprint-indicator")).to_have_text("Sprint: 2 / 15")
+
+    page.locator("#btn-undo-compare").click()
+    expect(page.locator("#sprint-indicator")).to_have_text("Sprint: 1 / 15")
+
+    # Switch to Tab 3: My Ranking & Export
+    page.locator(".tab-btn[data-tab='ranking']").click()
+    expect(page.locator("#view-ranking")).to_be_visible()
+    expect(page.locator("table.ranking-table tbody tr")).to_have_count(3)
+    _assert_zero_serious_axe(page, "Personal My Ranking")
+
+    # Pin Obsidian Crown (`USRC12600002`) to #1 and verify leaderboard updates
+    pin_input = page.locator("input[data-action='pin-rank'][data-song-id='USRC12600002']")
+    pin_input.fill("1")
+    pin_input.dispatch_event("change")
+    expect(page.locator("table.ranking-table tbody tr").first).to_contain_text(
+        "Obsidian Crown"
+    )
+
+    # Verify CSV export download
+    with page.expect_download() as dl_info:
+        page.locator("#export-csv-link").click()
+    csv_text = dl_info.value.path().read_text(encoding="utf-8")
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    assert len(rows) == 3
+    assert rows[0]["title"] == "Obsidian Crown"
+    assert rows[0]["rank"] == "1"

@@ -12,6 +12,9 @@ years/*/caches/*
 years/*/checkpoints/*
 !years/*/checkpoints/.gitkeep
 
+# Local personal listening tracker & pairwise ranker state (SQLite DBs & JSON backups)
+personal/data/
+
 # Auth, cookies, and local secrets (e.g. ytmusicapi browser.json, API keys)
 .env
 .env.*
