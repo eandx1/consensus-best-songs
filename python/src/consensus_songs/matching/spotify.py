@@ -278,8 +278,8 @@ class CanonicalResolution:
 
 def _load_manual_overrides(
     overrides_csv: Path | None,
-) -> dict[tuple[str, str], dict[str, Any]]:
-    """Load `(folded_original_artist, folded_original_title) -> row` manual overrides."""
+) -> dict[tuple[str, str, str], dict[str, Any]]:
+    """Load `(folded_source_or_empty, folded_original_artist, folded_original_title) -> row` manual overrides."""
     if overrides_csv is None or not overrides_csv.exists():
         return {}
     df = pd.read_csv(overrides_csv, encoding="utf-8")
@@ -288,14 +288,16 @@ def _load_manual_overrides(
     title_col = "original_title" if "original_title" in df.columns else "original_name"
     name_out_col = "canonical_title" if "canonical_title" in df.columns else "canonical_name"
 
-    lookup: dict[tuple[str, str], dict[str, Any]] = {}
+    lookup: dict[tuple[str, str, str], dict[str, Any]] = {}
     for row in df.to_dict(orient="records"):
+        raw_src = row.get("source")
+        src_key = str(raw_src).strip().casefold() if pd.notna(raw_src) and str(raw_src).strip() else ""
         orig_art = str(row.get("original_artist") or "").strip()
         orig_tit = str(row.get(title_col) or "").strip()
         if not orig_art or not orig_tit:
             continue
         row["_canonical_title"] = row.get(name_out_col)
-        lookup[(orig_art.casefold(), orig_tit.casefold())] = row
+        lookup[(src_key, orig_art.casefold(), orig_tit.casefold())] = row
     return lookup
 
 
@@ -459,9 +461,10 @@ def canonicalize_entries(
 
     try:
         for entry in entries:
-            ov_key = (entry.artist.casefold(), entry.title.casefold())
-            if ov_key in overrides:
-                ov = overrides[ov_key]
+            scoped_key = (entry.source.casefold(), entry.artist.casefold(), entry.title.casefold())
+            global_key = ("", entry.artist.casefold(), entry.title.casefold())
+            ov = overrides.get(scoped_key) or overrides.get(global_key)
+            if ov is not None:
                 stats["manual_overrides"] += 1
                 sp_id = (
                     str(ov["spotify_id"]).strip()
@@ -1182,6 +1185,9 @@ def audit_canonical_dataframe(
             sa = str(r["original_artist"]).casefold().strip()
             st = str(r["original_title"]).casefold().strip()
             for ov in ov_records:
+                ov_src = str(ov.get("source", "")).casefold().strip()
+                if ov_src and str(r["source"]).casefold().strip() != ov_src:
+                    continue
                 oa = str(ov.get("original_artist", "")).casefold().strip()
                 ot = str(ov.get("original_title") or ov.get("original_name", "")).casefold().strip()
                 if not oa or not ot:

@@ -200,6 +200,45 @@ def test_stereogum_strips_record_label_parenthetical() -> None:
     assert list(df["uses_shadow_rank"]) == [False]
 
 
+def test_complex_strips_slide_metadata_unclosed_quote_and_prose_links() -> None:
+    html = """
+    <div class="card">
+      <div class="header">
+        <div><span>2</span></div>
+        <div><h2>Lucy Bedroque, "SPEED DEMON</h2></div>
+      </div>
+      <div class="Slide__SlideContainer">
+        <p><strong>Label:</strong> DeadAir</p>
+        <p><strong>Album:</strong> N/A</p>
+        <p><strong>Producer</strong>: Lucy Bedroque</p>
+        <p><strong>Midyear ranking:</strong> 14</p>
+        <p>Glitch-rap adrenaline rush with a <a href="https://www.youtube.com/watch?v=PH9_dmcGM3E">Knicks clip</a>.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="header">
+        <div><span>1</span></div>
+        <div><h2>Karol G, Judeline &amp; rusowsky, “BbY WOW”</h2></div>
+      </div>
+      <div class="lazyload-wrapper"><lite-youtube videoid="Xh0GyxWgKPs"></lite-youtube></div>
+      <div class="Slide__SlideContainer">
+        <p><strong>Label:</strong> Bichota/Interscope</p>
+        <p><strong>Producer:</strong> rusowsky</p>
+        <p>Weightless electro-pop bliss.</p>
+      </div>
+    </div>
+    """
+    entries = parsers.PARSERS["Complex"]([("https://www.complex.com/music/a/best-2026", html)])
+    assert [(e.rank, e.artist, e.title) for e in entries] == [
+        (1, "Karol G, Judeline & rusowsky", "BbY WOW"),
+        (2, "Lucy Bedroque", "SPEED DEMON"),
+    ]
+    assert entries[0].review_text == "Weightless electro-pop bliss."
+    assert entries[0].scraped_media == {"youtube": "Xh0GyxWgKPs"}
+    assert entries[1].review_text == "Glitch-rap adrenaline rush with a Knicks clip."
+    assert entries[1].scraped_media == {}
+
+
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
 def test_real_2026_scrapes_when_present(source_name: str) -> None:
     """Validate all 27 parsers against local saved HTML scrapes when available."""

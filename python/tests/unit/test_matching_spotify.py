@@ -247,3 +247,56 @@ def test_audit_canonical_dataframe_detects_high_recall_splits_and_conflicts() ->
     assert audits["high_recall_splits"].iloc[0]["match_type"] == "exact_minimal_id"
     assert audits["exact_canonical_collisions"].empty
     assert audits["artist0_conflicts"].empty
+
+
+def test_source_scoped_manual_override_only_remaps_target_publication(tmp_path: Path) -> None:
+    cache = SpotifyCache(tmp_path / "spotify_cache.json")
+    the_feeling_item = {
+        "id": "1OWBh1eVxUdA1Z6UA8r4nh",
+        "name": "the feeling",
+        "artists": [{"id": "57vWImR43h4CaDao012Ofp", "name": "Steve Lacy"}],
+        "external_ids": {"isrc": "USRC12600928"},
+        "album": {"release_date": "2026-07-17"},
+        "popularity": 75,
+        "explicit": False,
+        "is_playable": True,
+    }
+    oh_yeah_item = {
+        "id": "22NHkFYbgxB2Zirj29Gbp8",
+        "name": "oh yeah?",
+        "artists": [{"id": "57vWImR43h4CaDao012Ofp", "name": "Steve Lacy"}],
+        "external_ids": {"isrc": "USRC12601059"},
+        "album": {"release_date": "2026-07-17"},
+        "popularity": 78,
+        "explicit": False,
+        "is_playable": True,
+    }
+    cache.put("search:US:5:year:2025-2026 steve lacy the feeling", {"tracks": {"items": [the_feeling_item]}})
+    cache.put("id:22NHkFYbgxB2Zirj29Gbp8", {"tracks": {"items": [oh_yeah_item]}})
+
+    ov_csv = tmp_path / "manual_overrides.csv"
+    ov_csv.write_text(
+        "source,original_artist,original_title,original_featuring,canonical_artist,canonical_title,"
+        "name_override_by,isrc,spotify_id,spotify_artist0_id,spotify_artist0_name,youtube_id,youtube_music_id,"
+        "bandcamp_url,soundcloud_url,other_url,notes\n"
+        "Complex,Steve Lacy,the feeling,,Steve Lacy,oh yeah?,user_spotify_match,USRC12601059,"
+        "22NHkFYbgxB2Zirj29Gbp8,57vWImR43h4CaDao012Ofp,Steve Lacy,,,,,,Complex #5 blurb reviews oh yeah?\n",
+        encoding="utf-8",
+    )
+
+    entries = [
+        ParsedEntry(source="Billboard (Staff Picks)", rank=64, artist="Steve Lacy", title="The Feeling"),
+        ParsedEntry(source="Complex", rank=5, artist="Steve Lacy", title="the feeling"),
+    ]
+    resolutions, _, _ = canonicalize_entries(
+        entries,
+        cache=cache,
+        sp=None,
+        manual_overrides_csv=ov_csv,
+    )
+    assert resolutions[0].canonical_id == "USRC12600928"
+    assert resolutions[0].canonical_title == "the feeling"
+    assert resolutions[0].is_manual_override is False
+    assert resolutions[1].canonical_id == "USRC12601059"
+    assert resolutions[1].canonical_title == "oh yeah?"
+    assert resolutions[1].is_manual_override is True

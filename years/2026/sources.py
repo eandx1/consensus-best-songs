@@ -19,6 +19,11 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Buzzfeed",
     },
     {
+        "url": "https://www.complex.com/music/a/dimassanfiorenzo/best-songs-2026",
+        "filename": "20261211_complex_50.html",
+        "source": "Complex",
+    },
+    {
         "url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/",
         "filename": "20261208_consequence_200.html",
         "source": "Consequence",
@@ -146,7 +151,6 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Vulture",
     },
     # --- Pending 2026 publications (uncomment and populate as scrapes arrive) ---
-    # {"url": "", "filename": "", "source": "Complex"},          # Not out as of Dec 10
     # {"url": "", "filename": "", "source": "The Independent"},
     # {"url": "", "filename": "", "source": "New York Times"},
     # {"url": "", "filename": "", "source": "NME"},              # Expected Dec 14
@@ -230,6 +234,12 @@ SOURCES: dict[str, dict[str, object]] = {
         "expected_count": 10,
     },
     # --- Tastemakers ---
+    "Complex": {
+        "suffix": "_complex",
+        "weight": 0.9,
+        "cluster": "Tastemakers",
+        "expected_count": 50,
+    },
     "Consequence": {
         "suffix": "_consequence",
         "weight": 0.8,
@@ -373,7 +383,6 @@ SOURCES: dict[str, dict[str, object]] = {
         "expected_count": 12,
     },
     # --- Pending 2026 publications ---
-    # "Complex": {"suffix": "_complex", "weight": 0.9, "cluster": "Tastemakers"},
     # "New York Times (Jon Caramanica)": {"suffix": "_nyt_caramanica", "weight": 1.0, "short_name": "NYT (Caramanica)", "cluster": "Critical Authority"},
     # "New York Times (Lindsay Zoladz)": {"suffix": "_nyt_zoladz", "weight": 1.0, "short_name": "NYT (Zoladz)", "cluster": "Critical Authority"},
     # "NME": {"suffix": "_nme", "weight": 0.8, "cluster": "Tastemakers"},
@@ -400,6 +409,7 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "The Guardian",
     "Time Out",
     "Paste",
+    "Complex",
     "Consequence",
     "Exclaim!",
     "Treble",

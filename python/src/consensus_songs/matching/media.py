@@ -66,25 +66,32 @@ def load_stage3_overrides(
     """Merge pre-populated media links from Stage 2 `manual_overrides.csv` with song-level `media_overrides.csv`."""
     by_cid: dict[str, dict[str, str]] = {}
 
-    # 1. Pull pre-populated links from citation-level `manual_overrides.csv` mapped via `(original_artist, original_title)`
+    # 1. Pull pre-populated links from citation-level `manual_overrides.csv` mapped via `([source,] original_artist, original_title)`
     if manual_overrides_csv is not None and manual_overrides_csv.exists():
-        cit_to_cid: dict[tuple[str, str], str] = {}
-        for row in canonical_df[
-            ["original_artist", "original_title", "canonical_id"]
-        ].itertuples(index=False):
-            key = (
-                str(row.original_artist or "").strip().casefold(),
-                str(row.original_title or "").strip().casefold(),
-            )
-            cit_to_cid[key] = str(row.canonical_id)
+        cit_to_cid: dict[tuple[str, str, str], str] = {}
+        has_source_col = "source" in canonical_df.columns
+        cols = (
+            ["source", "original_artist", "original_title", "canonical_id"]
+            if has_source_col
+            else ["original_artist", "original_title", "canonical_id"]
+        )
+        for row in canonical_df[cols].itertuples(index=False):
+            art_k = str(row.original_artist or "").strip().casefold()
+            tit_k = str(row.original_title or "").strip().casefold()
+            cid_v = str(row.canonical_id)
+            if has_source_col:
+                src_k = str(row.source or "").strip().casefold()
+                cit_to_cid[(src_k, art_k, tit_k)] = cid_v
+            cit_to_cid.setdefault(("", art_k, tit_k), cid_v)
 
         with manual_overrides_csv.open("r", encoding="utf-8", newline="") as f:
             for rec in csv.DictReader(f):
-                key = (
-                    (rec.get("original_artist") or "").strip().casefold(),
-                    (rec.get("original_title") or "").strip().casefold(),
-                )
-                cid = cit_to_cid.get(key)
+                src_ov = (rec.get("source") or "").strip().casefold()
+                art_ov = (rec.get("original_artist") or "").strip().casefold()
+                tit_ov = (rec.get("original_title") or "").strip().casefold()
+                cid = cit_to_cid.get((src_ov, art_ov, tit_ov))
+                if not cid and not src_ov:
+                    cid = cit_to_cid.get(("", art_ov, tit_ov))
                 if not cid:
                     continue
                 slot = by_cid.setdefault(cid, {})
