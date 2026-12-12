@@ -10,7 +10,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 - **Zero-backend, zero-build static site hosted on Vercel**, backed by **separate per-year `data.json` files** (`site/data/2026/data.json`, compressed automatically over HTTP) so download size and client parse memory stay constant as more years are added, plus full URL query-string state for shareable custom rankings.
 - **Pragmatic HTML acquisition**: Manually saving rendered outerHTML per publication (`scrapes/*.html`) + deterministic **per-year** BeautifulSoup parsers (`years/2026/parsers/`). Avoids brittle headless-browser anti-bot arms races for ~30 pages once a year.
 - **Persistent local JSON caches + CSV manual overrides**: Caching Spotify, YouTube Music, YouTube Video, Apple Music, and LLM quote responses on disk so re-runs are instant and free, paired with explicit CSV override tables for edge cases.
-- **LLM quote extraction with deterministic verification**: Provider-agnostic extraction (comparing **Sonnet vs. Hydrogen** on cost and accuracy once 2026 lists are parsed) paired with strict normalized substring verification (allowing `...` joins and explicit `null`/skip when a blurb isn't about the song).
+- **LLM quote extraction with deterministic verification**: Structured extraction via **Claude Haiku 5.5** (`effort="high"`, selected after benchmarking against **Gemini 4 Hydrogen**—see [`QUOTE_EXPERIMENT_2026.md`](QUOTE_EXPERIMENT_2026.md)) paired with strict forward-order normalized substring verification (allowing `" ... "` joins, minimal `[bracket]` glue, and explicit abstention when a blurb isn't descriptive of the song).
 - **1:1 Python <-> JavaScript ranking parity + CI guardrails**: Python reference implementation, Playwright E2E + visual regression tests in GitHub Actions, Pydantic JSON validation, Claude Code PR review on `main`, and promoting `main` -> `live` for production Vercel deploys.
 
 ### Key Upgrades & Simplifications for 2026 (v1.0)
@@ -21,7 +21,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
    - Keep **100% of scraped list items uncapped** (including 200-song lists).
    - Drop **all four** 2025 boost families (`Podium #1/#2/#3`, `Provocation Boost`, `Cluster Boost`, and `Consensus Boost`).
    - Unify `Consensus` and `Conviction` modes into a **single continuous Ranking Curve slider** (`Broad Consensus ↔ Peak #1 Conviction`, with preset snap-marks for both philosophies).
-5. **Pluggable entity verification & link-rot auditing**: Pair RapidFuzz heuristics with a pluggable calibrated decision interface (supporting **TypeSafe Jev** or a **Google Decisions API**) during canonicalization and in a standalone `check-links` CLI auditor.
+5. **Calibrated entity verification & link-rot auditing**: Pair RapidFuzz heuristics with **TypeSafe Jev** (`/v1/systemone`, selected after benchmarking against local `Kev-4B`—see [`VERIFIER_EXPERIMENT_2026.md`](VERIFIER_EXPERIMENT_2026.md)) across Spotify, Apple Music, YouTube Music, and Official YouTube Video matching, plus a standalone `check-links` CLI auditor.
 6. **Vanilla Modern CSS + Minimized Live-Tuning Bar**: Replace Pico CSS with clean, zero-build semantic CSS (`@layer`, CSS Grid, custom properties) unlocking distinct visual skins, a compact row view, and a **minimized sticky live-tuning bar** so users can drag the Ranking Curve slider and watch songs re-order in real time (even on mobile).
 
 ---
@@ -51,7 +51,9 @@ consensus-best-songs/
 ├── docs/
 │   ├── PLAN.md                   # This plan
 │   ├── FEATURE_MAP.md            # 2025 -> 2026 UI/UX feature checklist
-│   └── RANKING_REVIEW_2025.md    # 2025 math review motivating single-curve design
+│   ├── RANKING_REVIEW_2025.md    # 2025 math review motivating single-curve design
+│   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 RapidFuzz vs. TypeSafe Jev vs. Kev-4B study
+│   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 Gemini 4 Hydrogen vs. Claude Haiku 5.5 study
 ├── site/                         # Static web root deployed by Vercel (zero build step)
 │   ├── index.html                # Semantic HTML app shell
 │   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, rendering
@@ -73,8 +75,11 @@ consensus-best-songs/
 │   │   │   ├── spotify.py        # Spotipy search, ISRC lookup, canonical artist formatting
 │   │   │   ├── youtube.py        # ytmusicapi + official video matching + embeddability check
 │   │   │   ├── apple_music.py    # Apple Music ISRC + fallback search
-│   │   │   └── verifier.py       # Pluggable MatchVerifier protocol (Jev / Google Decisions API)
-│   │   ├── quotes.py             # Pluggable LLM quote extractor (Sonnet vs Hydrogen) + '...' verifier
+│   │   │   ├── genres.py         # Cross-platform Spotify + Apple Music genre normalization
+│   │   │   ├── media.py          # Stage 3 multi-platform hydration orchestrator & audits
+│   │   │   ├── systemone.py      # TypeSafe Jev (/v1/systemone) multi-candidate verifier client
+│   │   │   └── verifier.py       # RapidFuzzMatchVerifier & MatchVerifier protocol
+│   │   ├── quotes.py             # Pluggable LLM quote extractor (Claude Haiku 5.5) + '...' verifier
 │   │   ├── link_checker.py       # CLI/script to audit broken, drifted, or unembeddable media links
 │   │   └── analysis/
 │   │       ├── overlap.py        # Song/artist overlap matrices & empirical source clustering
@@ -88,16 +93,20 @@ consensus-best-songs/
         ├── config.yaml           # Sources, URLs, list types, weights, default curve position
         ├── parsers/              # Per-year BS4 parsers (isolated to 2026 markup; extracts media + #anchors)
         ├── overrides/
-        │   ├── manual_overrides.csv
-        │   ├── ytm_manual_overrides.csv
-        │   └── review_queue.csv  # Auto-flagged borderline matches from verifier.py
+        │   ├── manual_overrides.csv       # Stage 2 citation-level identity overrides
+        │   ├── media_overrides.csv        # Stage 3 song-level media & genre overrides
+        │   ├── quote_overrides.csv        # Stage 4 citation-level verified quote overrides
+        │   ├── review_queue.csv           # Auto-flagged Stage 2 borderline matches
+        │   └── media_review_queue.csv     # Auto-flagged Stage 3 borderline media matches
         ├── caches/               # Gitignored API & LLM JSON caches (resumable at any point)
         ├── scrapes/              # Gitignored saved outerHTML files + best_songs_lists.csv
         ├── checkpoints/          # Parquet/CSV stage outputs (01_parsed, 02_canonical, 03_media, 04_quotes)
         ├── notebooks/            # Thin, focused notebooks importing consensus_songs
         │   ├── 01_parse_and_normalize.ipynb
-        │   ├── 02_media_and_quotes.ipynb
-        │   └── 03_clusters_and_analysis.ipynb
+        │   ├── 02_canonicalize.ipynb
+        │   ├── 03_media_hydration.ipynb
+        │   ├── 04_quotes.ipynb
+        │   └── 05_clusters_and_export.ipynb
         └── analysis/             # Generated 2026 charts (SVGs) & year write-up markdown
 ```
 
@@ -117,7 +126,7 @@ Because publication layouts and DOM markup change significantly every year, all 
 | `best_songs_merge.ipynb` BS4 helpers | **Write fresh per-year parsers in `years/2026/parsers/`** | Move generic URL/whitespace helpers to `html_utils.py`; build 2026 parsers against `years/2026/scrapes/*.html` capturing media embeds + `#anchors`. |
 | `best_songs_merge.ipynb` cells 114–191 (Spotify + Apple Music) | **Extract to `consensus_songs/matching/`** | Seed first with `scraped_media` IDs when present; keep `create_clean_spotify_query`, acronym handling, Oxford-comma artist joiner, and ISRC-first Apple Music lookup + JSON cache. |
 | `best_songs_merge.ipynb` cells 244–258 (YTM + Official Video) | **Extract to `consensus_songs/matching/youtube.py`** | Keep `verify_youtube_song_match_v4` and `find_official_video_smart` (`99.1%` coverage in 2025), plus batch `status.embeddable` check. |
-| `best_songs_merge.ipynb` cells 259–271 (Quote extraction) | **Extract to `consensus_songs/quotes.py`** | Make model/provider configurable so we can benchmark token costs and accuracy of **Sonnet vs. Hydrogen** once 2026 lists are parsed; keep `verify_quote` substring/`...` check verbatim. |
+| `best_songs_merge.ipynb` cells 259–271 (Quote extraction) | **Extract to `consensus_songs/quotes.py`** | Benchmarked **Gemini 4 Hydrogen (`low` / `medium`) vs. Claude Haiku 5.5 (`medium` / `high`)** on a 40-blurb stratified sample; standardized on **`claude-haiku-5-5` (`effort="high"`)** with forward-order `verify_quote` substring/`" ... "` verification. |
 | `python/notebooks/parameter_sensitivity.py` | **Adapt in `consensus_songs/analysis/sensitivity.py`** | Run 300-trial split-half reliability & stability checks across the new single-curve parameter $t \in [0, 100]$. |
 | `python/tests/*` & `scripts/test-docker.sh` | **Port & adapt** | Keep local CORS test server, `test_score_accuracy.py` Python-vs-JS parity suite, filter/export E2E tests, and `axe` accessibility checks. |
 | `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, `lite-youtube`, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
@@ -164,14 +173,14 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 - **Stage 1 — Text/ISRC Search + `scraped_media` Cross-Verification**:
   - Always run the canonical text search (Spotify) / ISRC-first search (Apple Music, YTM) as the primary path rather than blindly seeding with `scraped_media`, since publication embeds sometimes point to lyric videos, wrong versions, or unplayable regional tracks.
   - Use `scraped_media` IDs/URLs extracted by BS4 as a strong **independent cross-check**: when text/ISRC search and `scraped_media` agree on track ID or ISRC, boost confidence; when they disagree, surface the discrepancy in `review_queue.csv`.
-- **Stage 2 — Pluggable `MatchVerifier` Protocol**:
-  - Define a clean backend interface (`verify_match(scraped, candidate) -> VerificationResult(probability, reason)`) supporting **TypeSafe Jev**, a **Google Decisions API**, or a structured Gemini/LLM scorer via config:
-    - `p >= 0.95`: Auto-accept and cache.
-    - `0.50 <= p < 0.95` (live versions, remixes, featured-artist billing mismatches, covers): Export to `years/2026/overrides/review_queue.csv` for quick human review.
-    - `p < 0.50`: Reject and fall back / mark missing.
+- **Stage 2 — Ensemble Verification (`verifier.py` + `systemone.py`)**:
+  - Pair deterministic `RapidFuzzMatchVerifier` heuristics with **TypeSafe Jev** (`jev-latest`, `/v1/systemone` multi-candidate `choice` + `noul` probabilities; see [`VERIFIER_EXPERIMENT_2026.md`](VERIFIER_EXPERIMENT_2026.md)):
+    - Auto-accept when RapidFuzz (`>= 0.98` on Spotify; calibrated per service on Apple Music & YouTube) and Jev agree on the same candidate and recording version.
+    - Route any RapidFuzz-vs.-Jev disagreement or borderline version (`live`, `remix`, `demo`, channel authority) to `review_queue.csv` / `media_review_queue.csv` for human resolution into `manual_overrides.csv` / `media_overrides.csv`.
 
-### 2. Quote Extraction Model Bakeoff (`quotes.py`)
-- Once `01_parsed` is generated for all 2026 lists, compute exact input/output token counts across all blurbs and test **Sonnet vs. Hydrogen** on a stratified sample of 30–50 messy blurbs (multi-song paragraphs, missing song mentions, non-ASCII punctuation) to pick the best cost/accuracy setup before running the full batch.
+### 2. Quote Extraction Bakeoff & Verification (`quotes.py`)
+- Benchmarked **Gemini 4 Hydrogen** (`thinking_level="low"` & `"medium"`) against **Claude Haiku 5.5** (`effort="medium"` & `"high"`) on a 40-blurb stratified 2026 sample (multi-song *Guardian*/*USA Today* paragraphs, *LA Times* micro-blurbs, >1,800-char essays, BS4 inline-tag punctuation, and non-descriptive blurbs); see [`QUOTE_EXPERIMENT_2026.md`](QUOTE_EXPERIMENT_2026.md).
+- Standardized on **`claude-haiku-5-5` (`max_tokens=4096`, `effort="high"`)** (`100%` first-try substring verification across all `1,285` review blurbs for `$0.59` total), backed by forward-order `verify_quote` normalization and content-addressed disk caching.
 
 ### 3. Standalone Link-Health & Embeddability Script (`uv run check-links --year 2026`)
 - **Spotify**: Batch `sp.tracks(ids)` (chunks of 50) to catch removed/relinked IDs or metadata drift.
@@ -212,7 +221,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
 - **In v1.0 (2026 Launch)**:
   - Multi-year repo layout + `/2026/` routing + `site/data/2026/data.json`.
   - Uncapped lists, single Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter.
-  - Rich BS4 extraction (embedded media seeds + per-song `#anchor` review links) + pluggable verifier (`Jev` / Google Decisions API) + Sonnet vs. Hydrogen quote bakeoff.
+  - Rich BS4 extraction (embedded media cross-checks + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
   - Stylized main-page title + Minimized Live-Tuning Bar + Compact vs. Expanded view toggle + instant search/genre/publication tag filtering.
   - Prototype checks on **Spotify OAuth playlist creation** (developer tier check) and **In-Page "Play Through the List" player** (after checking `status.embeddable` rates across Official Videos vs. YTM audio tracks).
 - **Deferred to v1.1**:

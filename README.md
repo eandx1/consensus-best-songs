@@ -25,7 +25,9 @@ consensus-best-songs/
 ├── docs/
 │   ├── PLAN.md                   # 2026 & multi-year architecture, pipeline, and scope plan
 │   ├── FEATURE_MAP.md            # UI/UX feature checklist (2025 baseline -> 2026 v1.0)
-│   └── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
+│   ├── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
+│   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 entity-matching verifier experiment write-up
+│   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 quote-extraction model bakeoff write-up
 ├── site/                         # Static web root deployed by Vercel
 │   ├── styles/                   # Base CSS + per-skin stylesheets
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
@@ -46,6 +48,8 @@ consensus-best-songs/
 - **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
 - **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
 - **[2025 Ranking Engine Review](docs/RANKING_REVIEW_2025.md)** — Mathematical review of the 2025 ranking engine and boost interactions.
+- **[2026 Entity-Matching Verifier Experiment](docs/VERIFIER_EXPERIMENT_2026.md)** — Stage 2 evaluation of RapidFuzz, TypeSafe Jev, and local Kev-4B.
+- **[2026 Quote-Extraction Model Bakeoff](docs/QUOTE_EXPERIMENT_2026.md)** — Stage 4 evaluation of Gemini 4 Hydrogen vs. Claude Haiku 5.5 and deterministic quote verification.
 
 ## TODOs
 

@@ -11,7 +11,6 @@ import pytest
 from consensus_songs.matching.cache import JsonDiskCache
 from consensus_songs.quotes import (
     AnthropicQuoteExtractor,
-    GeminiQuoteExtractor,
     extract_quotes_for_dataframe,
     make_extract_quote_prompt,
     make_quote_cache_key,
@@ -163,17 +162,19 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         "the R&B world's attention."
     )
 
-    # Seed primary `low` call with an invalid quote (dropped parenthetical without `...`)
-    p_low = make_extract_quote_prompt(artist, title, review)
-    k_low = make_quote_cache_key(model="gemini-4-hydrogen", thinking_level="low", prompt=p_low)
+    # Seed primary `medium` call with an invalid quote (dropped parenthetical without `...`)
+    p_med = make_extract_quote_prompt(artist, title, review)
+    k_med = make_quote_cache_key(
+        provider="anthropic", model="claude-haiku-5-5", thinking_level="medium", prompt=p_med
+    )
     cache.put(
-        k_low,
+        k_med,
         {
             "quote": "kwn's breakthrough single that grabbed the R&B world's attention",
             "is_usable": True,
             "issue": "none",
-            "model_version": "gemini-4-hydrogen",
-            "thinking_level": "low",
+            "model_version": "claude-haiku-5-5",
+            "thinking_level": "medium",
             "prompt_tokens": 600,
             "thoughts_tokens": 120,
             "candidates_tokens": 25,
@@ -182,7 +183,7 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         },
     )
 
-    # Seed `medium` retry call with the corrected `" ... "` quote
+    # Seed `high` retry call with the corrected `" ... "` quote
     expected_feedback = (
         "Your previous attempt (\"kwn's breakthrough single that grabbed the R&B world's attention\") "
         "failed programmatic substring verification because these span(s) did not appear verbatim in "
@@ -191,15 +192,17 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         "middle words or parentheticals), or set is_usable=false if no clean verbatim quote exists."
     )
     p_retry = make_extract_quote_prompt(artist, title, review, retry_feedback=expected_feedback)
-    k_retry = make_quote_cache_key(model="gemini-4-hydrogen", thinking_level="medium", prompt=p_retry)
+    k_retry = make_quote_cache_key(
+        provider="anthropic", model="claude-haiku-5-5", thinking_level="high", prompt=p_retry
+    )
     cache.put(
         k_retry,
         {
             "quote": "kwn's ... breakthrough single that grabbed the R&B world's attention",
             "is_usable": True,
             "issue": "none",
-            "model_version": "gemini-4-hydrogen",
-            "thinking_level": "medium",
+            "model_version": "claude-haiku-5-5",
+            "thinking_level": "high",
             "prompt_tokens": 680,
             "thoughts_tokens": 310,
             "candidates_tokens": 26,
@@ -208,7 +211,7 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         },
     )
 
-    extractor = GeminiQuoteExtractor(cache=cache, offline_only=True)
+    extractor = AnthropicQuoteExtractor(cache=cache, offline_only=True)
     df = pd.DataFrame(
         [
             {
@@ -236,7 +239,12 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         ]
     )
 
-    out_df, stats = extract_quotes_for_dataframe(df, extractor=extractor)
+    out_df, stats = extract_quotes_for_dataframe(
+        df,
+        extractor=extractor,
+        thinking_level="medium",
+        retry_thinking_level="high",
+    )
     assert stats["verify_failure_retries"] == 1
     assert stats["verified_usable_quotes"] == 1
     assert stats["no_review_text"] == 1
@@ -244,7 +252,7 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
         out_df.iloc[0]["quote"]
         == "kwn's ... breakthrough single that grabbed the R&B world's attention"
     )
-    assert out_df.iloc[0]["thinking_level"] == "medium"
+    assert out_df.iloc[0]["thinking_level"] == "high"
     assert out_df.iloc[0]["prompt_tokens"] == 1280
     assert pd.isna(out_df.iloc[1]["quote"])
 
@@ -256,35 +264,3 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="failed substring verification"):
         extract_quotes_for_dataframe(df, extractor=extractor, quote_overrides_csv=bad_ov)
-
-    # Verify offline AnthropicQuoteExtractor (`claude-haiku-5-5`) cache key & evaluation
-    k_haiku = make_quote_cache_key(
-        provider="anthropic",
-        model="claude-haiku-5-5",
-        thinking_level="default",
-        prompt=p_low,
-    )
-    cache.put(
-        k_haiku,
-        {
-            "quote": "Steeped in the most carnal of desires ... grabbed the R&B world's attention",
-            "is_usable": True,
-            "issue": "none",
-            "model_version": "claude-haiku-5-5",
-            "thinking_level": "default",
-            "prompt_tokens": 600,
-            "thoughts_tokens": 90,
-            "candidates_tokens": 25,
-            "total_tokens": 715,
-            "elapsed_s": 0.6,
-        },
-    )
-    haiku_ext = AnthropicQuoteExtractor(cache=cache, offline_only=True)
-    haiku_df, haiku_stats = extract_quotes_for_dataframe(
-        df, extractor=haiku_ext, thinking_level="default"
-    )
-    assert haiku_stats["verified_usable_quotes"] == 1
-    assert (
-        haiku_df.iloc[0]["quote"]
-        == "Steeped in the most carnal of desires ... grabbed the R&B world's attention"
-    )

@@ -14,9 +14,6 @@ import time
 from typing import Any, Literal, Protocol
 
 import anthropic
-from google import genai
-from google.genai import errors as genai_errors
-from google.genai import types
 import pandas as pd
 from pydantic import BaseModel, Field
 
@@ -423,7 +420,7 @@ Review text:
 
 def make_quote_cache_key(
     *,
-    provider: str = "gemini",
+    provider: str = "anthropic",
     model: str,
     thinking_level: ThinkingLevel,
     prompt: str,
@@ -433,7 +430,7 @@ def make_quote_cache_key(
 
 
 class QuoteExtractor(Protocol):
-    """Protocol implemented by pluggable LLM quote extractors (Gemini, Anthropic, etc.)."""
+    """Protocol implemented by pluggable LLM quote extractors."""
 
     cache: JsonDiskCache
     model: str
@@ -472,192 +469,6 @@ class QuoteCallResult:
     elapsed_s: float
     from_cache: bool
 
-
-class GeminiQuoteExtractor:
-    """Thread-safe Gemini quote extractor with persistent `JsonDiskCache` and retry support."""
-
-    def __init__(
-        self,
-        *,
-        cache: JsonDiskCache,
-        api_key: str | None = None,
-        model: str = "gemini-4-hydrogen",
-        vertexai: bool | None = None,
-        max_retries: int = 5,
-        offline_only: bool = False,
-    ) -> None:
-        self.cache = cache
-        self.model = model
-        self.max_retries = max_retries
-        self.offline_only = offline_only
-        resolved_key = api_key or os.environ.get("GEMINI_API_KEY")
-        use_vertex = (
-            vertexai
-            if vertexai is not None
-            else os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() in ("1", "true", "yes")
-        )
-        self._client: genai.Client | None = (
-            None
-            if offline_only
-            else genai.Client(vertexai=use_vertex, api_key=resolved_key)
-        )
-
-    def _call_once(
-        self,
-        *,
-        prompt: str,
-        thinking_level: ThinkingLevel,
-        stats: Counter[str] | None = None,
-    ) -> tuple[dict[str, Any], bool]:
-        cache_key = make_quote_cache_key(
-            provider="gemini",
-            model=self.model,
-            thinking_level=thinking_level,
-            prompt=prompt,
-        )
-        cached = self.cache.get(cache_key)
-        if isinstance(cached, dict) and "is_usable" in cached:
-            if stats is not None:
-                stats[f"cache_hits_{thinking_level}"] += 1
-            return cached, True
-
-        if self.offline_only or self._client is None:
-            raise RuntimeError(f"Offline cache miss for key {cache_key}")
-
-        backoff = 2.0
-        last_err: Exception | None = None
-        for attempt in range(self.max_retries):
-            t0 = time.perf_counter()
-            try:
-                if stats is not None:
-                    stats[f"api_calls_{thinking_level}"] += 1
-                resp = self._client.models.generate_content(
-                    model=self.model,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        response_schema=QuoteExtraction,
-                        thinking_config=types.ThinkingConfig(thinking_level=thinking_level),
-                        temperature=0.1,
-                    ),
-                )
-                elapsed = round(time.perf_counter() - t0, 3)
-                parsed = QuoteExtraction.model_validate_json(resp.text or "{}")
-                usage = resp.usage_metadata
-                payload = {
-                    "quote": parsed.quote.strip(),
-                    "is_usable": bool(parsed.is_usable),
-                    "issue": parsed.issue,
-                    "model_version": resp.model_version or self.model,
-                    "thinking_level": thinking_level,
-                    "prompt_tokens": int((usage.prompt_token_count if usage else 0) or 0),
-                    "thoughts_tokens": int((usage.thoughts_token_count if usage else 0) or 0),
-                    "candidates_tokens": int((usage.candidates_token_count if usage else 0) or 0),
-                    "total_tokens": int((usage.total_token_count if usage else 0) or 0),
-                    "elapsed_s": elapsed,
-                }
-                self.cache.put(cache_key, payload)
-                return payload, False
-            except genai_errors.APIError as err:
-                last_err = err
-                code = getattr(err, "code", None)
-                msg = str(err)
-                # Do not burn retries when a hard daily quota cap (RPD) is exhausted
-                if code == 429 and ("per day limit exceeded" in msg.lower() or "perday" in msg.lower()):
-                    raise
-                if code in (429, 500, 502, 503, 504) and attempt + 1 < self.max_retries:
-                    if stats is not None:
-                        stats["api_retries"] += 1
-                    m_delay = re.search(r"retry in (\d+(?:\.\d+)?)s", msg, re.IGNORECASE)
-                    wait_s = (float(m_delay.group(1)) + 1.5) if m_delay else backoff
-                    time.sleep(min(wait_s, 65.0))
-                    backoff = min(backoff * 2.0, 45.0)
-                    continue
-                raise
-            except Exception as err:
-                last_err = err
-                if attempt + 1 < self.max_retries:
-                    if stats is not None:
-                        stats["api_retries"] += 1
-                    time.sleep(backoff)
-                    backoff = min(backoff * 2.0, 30.0)
-                    continue
-                raise
-        raise RuntimeError(f"Exhausted retries calling {self.model}: {last_err}")
-
-    def extract_and_verify(
-        self,
-        *,
-        artist: str,
-        title: str,
-        review: str,
-        thinking_level: ThinkingLevel = "low",
-        retry_on_verify_failure: bool = True,
-        retry_thinking_level: ThinkingLevel = "medium",
-        stats: Counter[str] | None = None,
-    ) -> QuoteCallResult:
-        """Extract a quote and verify it deterministically, optionally retrying once on mismatch."""
-        prompt = make_extract_quote_prompt(artist, title, review)
-        raw, from_cache = self._call_once(
-            prompt=prompt,
-            thinking_level=thinking_level,
-            stats=stats,
-        )
-
-        res = _evaluate_quote_payload(
-            raw,
-            default_model=self.model,
-            review=review,
-            thinking_level=thinking_level,
-            from_cache=from_cache,
-        )
-        if res.verification_valid or not retry_on_verify_failure:
-            return res
-
-        # Deterministic verification failed on an `is_usable=True` quote -> retry once with feedback!
-        if stats is not None:
-            stats["verify_failure_retries"] += 1
-        feedback = (
-            f"Your previous attempt ({res.extracted_quote!r}) failed programmatic substring "
-            f"verification because these span(s) did not appear verbatim in the review: "
-            f"{res.missing_parts!r}. Please extract an EXACT character-for-character substring "
-            f"(using ' ... ' whenever skipping any middle words or parentheticals), or set "
-            f"is_usable=false if no clean verbatim quote exists."
-        )
-        retry_prompt = make_extract_quote_prompt(
-            artist, title, review, retry_feedback=feedback
-        )
-        raw2, from_cache2 = self._call_once(
-            prompt=retry_prompt,
-            thinking_level=retry_thinking_level,
-            stats=stats,
-        )
-        res2 = _evaluate_quote_payload(
-            raw2,
-            default_model=self.model,
-            review=review,
-            thinking_level=retry_thinking_level,
-            from_cache=from_cache and from_cache2,
-        )
-        # Accumulate token usage across primary + retry call for accurate cost accounting
-        return QuoteCallResult(
-            extracted_quote=res2.extracted_quote,
-            is_usable=res2.is_usable,
-            issue=res2.issue,
-            verified_quote=res2.verified_quote,
-            verification_valid=res2.verification_valid,
-            auto_fixed=res2.auto_fixed,
-            missing_parts=res2.missing_parts,
-            quote_error=res2.quote_error,
-            model=res2.model,
-            thinking_level=res2.thinking_level,
-            prompt_tokens=res.prompt_tokens + res2.prompt_tokens,
-            thoughts_tokens=res.thoughts_tokens + res2.thoughts_tokens,
-            candidates_tokens=res.candidates_tokens + res2.candidates_tokens,
-            total_tokens=res.total_tokens + res2.total_tokens,
-            elapsed_s=round(res.elapsed_s + res2.elapsed_s, 3),
-            from_cache=res2.from_cache,
-        )
 
 def _evaluate_quote_payload(
     raw: dict[str, Any],

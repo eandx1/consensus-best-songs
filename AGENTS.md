@@ -181,7 +181,7 @@ uv run pytest tests/e2e  # Playwright E2E + axe accessibility tests (visual test
 ## Agent Sandbox Execution
 
 - **Direct Sandbox Bypass (`BypassSandbox: true`)**: Skip the initial sandboxed attempt and run directly with `BypassSandbox: true` for single commands that:
-  - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `typesafe.ai`, `googleapis.com`, or `anthropic.com`.
+  - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `typesafe.ai`, or `anthropic.com`.
   - Run `git` write or remote operations (`add`, `commit`, `checkout`, `branch`, `pull`, `push`) or `gh-gemini` CLI calls.
   - Copy user-reviewed CSV files from `~/Downloads/`.
 - **Keep Offline Work Sandboxed**: Run offline Python scripts, cache inspections, file processing, and `pytest` unit tests inside the standard sandbox (`BypassSandbox: false`), splitting mixed chains so only the network/git step runs unsandboxed.
