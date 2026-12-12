@@ -29,6 +29,7 @@ oauth.json
 python/test-results/
 python/playwright-report/
 python/.playwright/
+**/snapshot_tests_failures/
 test-results/
 playwright-report/
 .playwright-mcp/

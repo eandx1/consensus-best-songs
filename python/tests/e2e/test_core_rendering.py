@@ -1,0 +1,127 @@
+"""Core rendering, path routing, progressive loading, media links, and XSS tests."""
+
+from __future__ import annotations
+
+from playwright.sync_api import Page, expect
+
+
+def test_root_redirect_preserves_query_parameters(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Visiting `/` redirects (`307`) to `/2026/` while preserving query parameters."""
+    synthetic_page.goto(f"{server_url}/?curve=95")
+    synthetic_page.wait_for_selector("article.song-card")
+    assert "/2026/?curve=95" in synthetic_page.url
+    expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
+        "Obsidian Crown"
+    )
+
+
+def test_initial_25_cards_and_progressive_show_all_pagination(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Default view renders top 25 of 30 songs; clicking Show All (5) displays all 30 and syncs `?n=`."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    assert synthetic_page.locator("article.song-card").count() == 25
+    load_more = synthetic_page.locator("#load-more")
+    expect(load_more).to_be_visible()
+    expect(load_more).to_have_text("Show All (5)")
+
+    load_more.click()
+    assert synthetic_page.locator("article.song-card").count() == 30
+    expect(load_more).to_be_hidden()
+    assert "n=all" in synthetic_page.url
+
+
+def test_video_embed_priority_music_fallback_and_placeholder(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Cards prefer `youtube.video_id`, fall back to `youtube.music_id`, and render placeholder when absent."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    # Song 1 (`USRC12600001`) has both video_id and music_id -> embeds video_id
+    card_both = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    expect(card_both.locator("lite-youtube")).to_have_attribute("videoid", "dQw4w9WgXcQ")
+
+    # Song 5 (`USRC12600005`) has only music_id -> embeds music_id
+    card_music_only = synthetic_page.locator("article.song-card[data-song-id='USRC12600005']")
+    expect(card_music_only.locator("lite-youtube")).to_have_attribute("videoid", "fJ9rUzIMcZQ")
+
+    # Song 4 (`fallback:static_youth:ghost`) has no YouTube IDs -> renders placeholder
+    card_none = synthetic_page.locator(
+        "article.song-card[data-song-id='fallback:static_youth:ghost']"
+    )
+    expect(card_none.locator("lite-youtube")).to_have_count(0)
+    expect(card_none.locator(".video-placeholder")).to_contain_text("Preview unavailable")
+
+
+def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Cards render `#rank`, `(Top N)`, and hybrid `(Unranked)` badges plus all 7 first-tier Listen links."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    sources_text = card_1.locator("button.song-sources").inner_text()
+    assert "Pitchfork#4" in sources_text
+    assert "Guardian#3" in sources_text
+    assert "Rough Trade (Top 60)" in sources_text
+
+    # All 7 Listen platforms rendered simultaneously on Song 1
+    listen_links = card_1.locator(".listen-nav a")
+    labels = [txt.strip() for txt in listen_links.all_text_contents()]
+    assert labels == [
+        "YouTube",
+        "YTM",
+        "Spotify",
+        "Apple",
+        "Bandcamp",
+        "SoundCloud",
+        "Other",
+    ]
+    for i in range(listen_links.count()):
+        link = listen_links.nth(i)
+        assert link.get_attribute("target") == "_blank"
+        assert link.get_attribute("rel") == "noopener noreferrer"
+
+    # Hybrid Guardian unnumbered citation renders as `Guardian (Unranked)`
+    card_hybrid = synthetic_page.locator("article.song-card[data-song-id='USRC12600003']")
+    assert "Guardian (Unranked)" in card_hybrid.locator("button.song-sources").inner_text()
+
+
+def test_xss_escaping_in_song_cards_and_modals(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """HTML tags in artist, title, and review quotes are rendered strictly as escaped text."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    assert synthetic_page.evaluate("() => window.__xss") is None
+    xss_card = synthetic_page.locator("article.song-card[data-song-id='USRC12600008']")
+    expect(xss_card.locator("h3")).to_have_text("Signal <b>Check</b>")
+    assert xss_card.locator("h3 b").count() == 0
+    assert xss_card.locator("h4 script").count() == 0
+
+    xss_card.locator("[data-action='show-reviews']").click()
+    quote_block = synthetic_page.locator("#reviews-content blockquote").first
+    expect(quote_block).to_contain_text("<img src=x onerror=alert(1)>")
+    assert quote_block.locator("img").count() == 0
+
+
+def test_data_load_failure_renders_clean_error_state(
+    page: Page, server_url: str
+) -> None:
+    """HTTP 500 on `data.json` displays the friendly error card and hides the pagination button."""
+    page.route(
+        "**/data/2026/data.json",
+        lambda route: route.fulfill(status=500, body="Internal Server Error"),
+    )
+    page.goto(f"{server_url}/2026/")
+    error_card = page.locator(".error-state")
+    expect(error_card).to_be_visible()
+    expect(error_card.locator("h3")).to_have_text("Unable to load song data")
+    expect(page.locator("#load-more")).to_be_hidden()
