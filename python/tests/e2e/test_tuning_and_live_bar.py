@@ -227,3 +227,54 @@ def test_curve_visualizations_responsive_and_live_updates(
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
     expect(synthetic_page.locator("#live-tune-bar")).to_be_visible()
     assert synthetic_page.locator("#live-tune-bar .curve-viz-panel").count() == 0
+
+
+def test_inverse_kbd_style_and_responsive_source_names(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Regular kbd badges use inverse dark-on-gray styling (keeping .score-primary-kbd blue); Tune source labels show full names on desktop/tablet and short names on mobile."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    # Verify inverse kbd vs special white-on-blue .score-primary-kbd on Ranking Details
+    synthetic_page.locator("article.song-card").first.locator(
+        "[data-action='show-stats']"
+    ).click()
+    expect(synthetic_page.locator("#modal-stats")).to_be_visible()
+    kbd_colors = synthetic_page.evaluate(
+        """() => {
+            const primary = document.querySelector('#modal-stats .score-primary-kbd');
+            const regular = document.querySelector('#modal-stats kbd:not(.score-primary-kbd)');
+            return {
+                primaryColor: getComputedStyle(primary).color,
+                primaryBg: getComputedStyle(primary).backgroundColor,
+                regularColor: getComputedStyle(regular).color,
+                regularBg: getComputedStyle(regular).backgroundColor,
+            };
+        }"""
+    )
+    assert kbd_colors["primaryColor"] == "rgb(255, 255, 255)"
+    assert kbd_colors["primaryBg"] == "rgb(37, 99, 235)"
+    assert kbd_colors["regularColor"] == "rgb(15, 23, 42)"
+    assert kbd_colors["regularBg"] == "rgb(203, 213, 225)"
+    synthetic_page.locator("#modal-stats .close-modal").first.click()
+
+    # Verify responsive full_name (desktop/tablet) vs short name (mobile) in Tune modal
+    synthetic_page.locator("#open-tune").click()
+    guardian_label = synthetic_page.locator("#label-setting-source_weight-guardian")
+    full_span = guardian_label.locator(".source-name-full")
+    short_span = guardian_label.locator(".source-name-short")
+    expect(full_span).to_have_text("The Guardian")
+    expect(short_span).to_have_text("Guardian")
+
+    expect(full_span).to_be_visible()
+    expect(short_span).to_be_hidden()
+
+    synthetic_page.set_viewport_size({"width": 768, "height": 1024})
+    expect(full_span).to_be_visible()
+    expect(short_span).to_be_hidden()
+
+    synthetic_page.set_viewport_size({"width": 390, "height": 844})
+    expect(full_span).to_be_hidden()
+    expect(short_span).to_be_visible()

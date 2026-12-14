@@ -98,12 +98,12 @@
     padding: 0.18rem 0.48rem;
     font-family: var(--font-mono);
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
-    color: var(--text-primary);
-    background-color: var(--bg-control);
-    border: 1px solid var(--border-default);
+    color: var(--kbd-color);
+    background-color: var(--kbd-bg);
+    border: 1px solid var(--kbd-border);
     border-radius: var(--radius-sm);
   }
 
@@ -972,6 +972,20 @@
     font-size: 0.82rem;
     font-weight: 400;
     margin-left: 0.35rem;
+  }
+
+  .source-name-short {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .source-name-full {
+      display: none;
+    }
+
+    .source-name-short {
+      display: inline;
+    }
   }
 
   .slider-helper {

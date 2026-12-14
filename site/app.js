@@ -1252,6 +1252,7 @@ function renderSettingsUI() {
     category,
     key,
     label,
+    shortLabel = "",
     sublabel = "",
     helperHtml = "",
   }) => {
@@ -1282,11 +1283,15 @@ function renderSettingsUI() {
 
     const isModified = Math.abs(currentVal - defaultVal) > TOLERANCE;
     const idBase = `setting-${category}-${toSourceSlug(key)}`;
+    const hasResponsiveLabel = Boolean(shortLabel && shortLabel !== label);
+    const labelTextHtml = hasResponsiveLabel
+      ? `<span class="source-name-full">${escapeHtml(label)}</span><span class="source-name-short">${escapeHtml(shortLabel)}</span>`
+      : escapeHtml(label);
 
     return `
       <div class="slider-row">
         <label id="label-${idBase}" for="${idBase}" class="slider-header ${isModified ? "customized-label" : ""}">
-          <span class="slider-label-text">${escapeHtml(label)}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
+          <span class="slider-label-text">${labelTextHtml}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
           <kbd id="val-${idBase}">${escapeHtml(displayVal)}</kbd>
         </label>
         <input
@@ -1408,14 +1413,16 @@ function renderSettingsUI() {
         ${desc ? `<p class="cluster-descriptor">${escapeHtml(desc)}</p>` : ""}
         <div class="source-sliders-grid">
           ${byCluster[clusterKey]
-            .map((srcKey) =>
-              createSlider({
+            .map((srcKey) => {
+              const origSrc = APP_DATA.config.sources[srcKey];
+              return createSlider({
                 category: "source_weight",
                 key: srcKey,
-                label: srcKey,
-                sublabel: `(${APP_DATA.config.sources[srcKey].song_count})`,
-              }),
-            )
+                label: origSrc.full_name || srcKey,
+                shortLabel: srcKey,
+                sublabel: `(${origSrc.song_count})`,
+              });
+            })
             .join("")}
         </div>
       </fieldset>
@@ -1446,7 +1453,8 @@ function renderSettingsUI() {
               return createSlider({
                 category: "source_shadow",
                 key: srcKey,
-                label: srcKey,
+                label: origSrc.full_name || srcKey,
+                shortLabel: srcKey,
                 sublabel: sub,
               });
             })
