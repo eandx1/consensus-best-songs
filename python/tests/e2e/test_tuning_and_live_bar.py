@@ -164,3 +164,66 @@ def test_minimized_live_tuning_bar_lifecycle(
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
     synthetic_page.locator("#live-tune-close").click()
     expect(live_bar).to_be_hidden()
+
+
+def test_curve_visualizations_responsive_and_live_updates(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Desktop/tablet show both Linear Curve SVG and Rank Equalizer; mobile shows only Rank Equalizer; slider updates both live."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    synthetic_page.locator("#open-tune").click()
+    linear_panel = synthetic_page.locator("#curve-viz-linear")
+    eq_panel = synthetic_page.locator("#curve-viz-equalizer")
+    expect(linear_panel).to_be_visible()
+    expect(eq_panel).to_be_visible()
+    assert synthetic_page.locator("#tune-equalizer-bars .curve-eq-col").count() == 8
+
+    # Check default Consensus (30) values on Equalizer (#1=100%, #2=95%, #10=70%)
+    expect(
+        synthetic_page.locator(".curve-eq-col[data-rank='1'] .curve-eq-pct")
+    ).to_have_text("100%")
+    expect(
+        synthetic_page.locator(".curve-eq-col[data-rank='2'] .curve-eq-pct")
+    ).to_have_text("95%")
+    expect(
+        synthetic_page.locator(".curve-eq-col[data-rank='10'] .curve-eq-pct")
+    ).to_have_text("70%")
+
+    initial_path_d = synthetic_page.locator(
+        "#tune-linear-curve-svg .curve-active-line"
+    ).get_attribute("d")
+    assert initial_path_d and initial_path_d.startswith("M")
+
+    # Drag curve slider to 100 -> SVG path and Equalizer bars update live (#2=28%, #10=1.4%)
+    curve_slider = synthetic_page.locator("#setting-ranking-curve_position")
+    curve_slider.fill("100")
+    curve_slider.dispatch_event("input")
+
+    steep_path_d = synthetic_page.locator(
+        "#tune-linear-curve-svg .curve-active-line"
+    ).get_attribute("d")
+    assert steep_path_d != initial_path_d
+    expect(
+        synthetic_page.locator(".curve-eq-col[data-rank='2'] .curve-eq-pct")
+    ).to_have_text("28%")
+    expect(
+        synthetic_page.locator(".curve-eq-col[data-rank='10'] .curve-eq-pct")
+    ).to_have_text("1.4%")
+
+    # Tablet (768px) still displays both panels
+    synthetic_page.set_viewport_size({"width": 768, "height": 1024})
+    expect(linear_panel).to_be_visible()
+    expect(eq_panel).to_be_visible()
+
+    # Mobile (390px) hides Linear Curve SVG and shows only Rank Equalizer
+    synthetic_page.set_viewport_size({"width": 390, "height": 844})
+    expect(linear_panel).to_be_hidden()
+    expect(eq_panel).to_be_visible()
+
+    # Minimized live-tuning bar never renders the curve visualizations
+    synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
+    expect(synthetic_page.locator("#live-tune-bar")).to_be_visible()
+    assert synthetic_page.locator("#live-tune-bar .curve-viz-panel").count() == 0
