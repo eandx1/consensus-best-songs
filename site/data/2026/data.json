@@ -31,6 +31,22 @@
         "type": "ranked",
         "song_count": 20
       },
+      "NYT (Caramanica)": {
+        "url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html",
+        "weight": 1.0,
+        "cluster": "Critical Authority",
+        "type": "ranked",
+        "song_count": 10,
+        "full_name": "New York Times (Jon Caramanica)"
+      },
+      "NYT (Zoladz)": {
+        "url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html",
+        "weight": 1.0,
+        "cluster": "Critical Authority",
+        "type": "ranked",
+        "song_count": 10,
+        "full_name": "New York Times (Lindsay Zoladz)"
+      },
       "NPR": {
         "url": "https://www.npr.org/2026/12/08/nx-s1-6060298/npr-music-50-best-songs-2026",
         "weight": 1.0,
@@ -89,6 +105,13 @@
         "type": "ranked",
         "song_count": 40,
         "full_name": "Gorilla vs. Bear"
+      },
+      "NME": {
+        "url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405",
+        "weight": 0.8,
+        "cluster": "Tastemakers",
+        "type": "ranked",
+        "song_count": 50
       },
       "Paste": {
         "url": "https://www.pastemagazine.com/music/soty/the-50-best-songs-of-2026",
@@ -250,7 +273,7 @@
       "artist": "Tinashe",
       "artist_id": "0NIIxcxNHmOoyBx03SfTCD",
       "name": "Melatonin",
-      "list_count": 17,
+      "list_count": 18,
       "genres": "Alternative R&B",
       "sources": [
         {
@@ -285,6 +308,12 @@
           "name": "Pitchfork",
           "rank": 3,
           "quote": "she likens her naysayers to green-eyed washouts; haters sleeping on her just as she was getting started"
+        },
+        {
+          "name": "NME",
+          "rank": 3,
+          "quote": "Tinashe offers a ravenous cut of ghetto house that goes fully acidic by its final minute",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#3"
         },
         {
           "name": "Exclaim!",
@@ -365,7 +394,7 @@
       "artist": "Slayyyter",
       "artist_id": "4QM5QCHicznALtX885CnZC",
       "name": "brand new chanel$",
-      "list_count": 12,
+      "list_count": 13,
       "genres": "Hyperpop",
       "sources": [
         {
@@ -410,6 +439,12 @@
           "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#slayyyter-brand-new-chanel-dance"
         },
         {
+          "name": "NME",
+          "rank": 10,
+          "quote": "The snippy lyrics are wracked with anguish ... but the enormous chorus feels like pure liberation",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#10"
+        },
+        {
           "name": "Rolling Stone",
           "rank": 14,
           "quote": "It’s a ravishing vocal performance with the cinematic edge of a best-picture winner",
@@ -443,7 +478,7 @@
           "music_id": "542_EpsMlwc"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6793636947?i=6793636948"
+          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6818244685?i=6818244687"
         }
       }
     },
@@ -613,7 +648,7 @@
       "artist": "Madonna",
       "artist_id": "6tbjWDEIzxoDsBA1FuhfPW",
       "name": "Danceteria",
-      "list_count": 11,
+      "list_count": 12,
       "genres": "Pop · Dance",
       "sources": [
         {
@@ -643,6 +678,12 @@
           "rank": 11,
           "quote": "crackles with vitality, promising that there are as many seasons left of this show as Madonna wants",
           "review_url": "https://www.billboard.com/lists/best-songs-2026/madonna-danceteria/"
+        },
+        {
+          "name": "NME",
+          "rank": 13,
+          "quote": "It’s so evocative, you can smell the perspiration from those Puerto Rican boys who make her “craaaazzzzy”.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#13"
         },
         {
           "name": "Rolling Stone",
@@ -687,6 +728,90 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/danceteria/1892545087?i=1892545229"
+        }
+      }
+    },
+    {
+      "id": "GBAFL2600063",
+      "artist": "@",
+      "artist_id": "5HMQ8Ndq4fhuLwhealQFO3",
+      "name": "Autosmile",
+      "list_count": 11,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 1,
+          "quote": "“Autosmile” offers a chord chart to live your life by."
+        },
+        {
+          "name": "Guardian",
+          "rank": 6,
+          "quote": "in a surefooted yet tentative melody that captures all the magnetic, repellent forces at play",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#-autosmile"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 8,
+          "quote": "Her sweet melodies and Stone Filipczak's gnarled grunge harmonies congeal into painful beauty"
+        },
+        {
+          "name": "Paste",
+          "rank": 10,
+          "quote": "Their compositions are full and lustrous without sounding overcrowded, spacious without seeming long-winded"
+        },
+        {
+          "name": "Exclaim!",
+          "rank": 13,
+          "quote": "Stone Filipczak's haunting vocal melodies and wizardly guitar work ... lend the music an deeply hypnotic quality"
+        },
+        {
+          "name": "NME",
+          "rank": 26,
+          "quote": "it spends most of its seven minutes drifting along like a dream, awash in sublime melancholy",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#26"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "A beautiful psych-folk break up song that still remains sweet, reflective and comforting.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#autosmile"
+        },
+        {
+          "name": "FADER",
+          "rank": 36,
+          "quote": "made up only of dueling strummed guitar and the wild intermingling of Victoria Rose and Stone Filipczak's voices",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286677"
+        },
+        {
+          "name": "Consequence",
+          "rank": 59,
+          "quote": "guitar textures that sound like nobody else: piercing and bright and warm as a lakeshore sunrise",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/at-autosmile/"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 77
+        },
+        {
+          "name": "Treble",
+          "rank": 93,
+          "quote": "while the harmonies are rickety, you wouldn’t know the distance from the tender sound of their lo-fi guitar music"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4fa9hbgHebwlnKIhH1uSDN"
+        },
+        "youtube": {
+          "video_id": "RUkIRiSQtK8",
+          "music_id": "45uEwi_dFU8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/autosmile/6776384289?i=6776384588"
+        },
+        "bandcamp": {
+          "url": "https://atsongs.bandcamp.com/track/autosmile"
         }
       }
     },
@@ -756,84 +881,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/spend-dat/1892189610?i=1892189612"
-        }
-      }
-    },
-    {
-      "id": "GBAFL2600063",
-      "artist": "@",
-      "artist_id": "5HMQ8Ndq4fhuLwhealQFO3",
-      "name": "Autosmile",
-      "list_count": 10,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 1,
-          "quote": "“Autosmile” offers a chord chart to live your life by."
-        },
-        {
-          "name": "Guardian",
-          "rank": 6,
-          "quote": "in a surefooted yet tentative melody that captures all the magnetic, repellent forces at play",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#-autosmile"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 8,
-          "quote": "Her sweet melodies and Stone Filipczak's gnarled grunge harmonies congeal into painful beauty"
-        },
-        {
-          "name": "Paste",
-          "rank": 10,
-          "quote": "Their compositions are full and lustrous without sounding overcrowded, spacious without seeming long-winded"
-        },
-        {
-          "name": "Exclaim!",
-          "rank": 13,
-          "quote": "Stone Filipczak's haunting vocal melodies and wizardly guitar work ... lend the music an deeply hypnotic quality"
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "A beautiful psych-folk break up song that still remains sweet, reflective and comforting.",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#autosmile"
-        },
-        {
-          "name": "FADER",
-          "rank": 36,
-          "quote": "made up only of dueling strummed guitar and the wild intermingling of Victoria Rose and Stone Filipczak's voices",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286677"
-        },
-        {
-          "name": "Consequence",
-          "rank": 59,
-          "quote": "guitar textures that sound like nobody else: piercing and bright and warm as a lakeshore sunrise",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/at-autosmile/"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 77
-        },
-        {
-          "name": "Treble",
-          "rank": 93,
-          "quote": "while the harmonies are rickety, you wouldn’t know the distance from the tender sound of their lo-fi guitar music"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4fa9hbgHebwlnKIhH1uSDN"
-        },
-        "youtube": {
-          "video_id": "RUkIRiSQtK8",
-          "music_id": "45uEwi_dFU8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/autosmile/6776384289?i=6776384588"
-        },
-        "bandcamp": {
-          "url": "https://atsongs.bandcamp.com/track/autosmile"
         }
       }
     },
@@ -962,6 +1009,148 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/e85/1871258329?i=1871258330"
+        }
+      }
+    },
+    {
+      "id": "USUG12510467",
+      "artist": "Kacey Musgraves",
+      "artist_id": "70kkdajctXSbqSMJbQO424",
+      "name": "Dry Spell",
+      "list_count": 10,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "EW",
+          "rank": 2,
+          "quote": "Not only was the song catchy as hell, but it felt like a return to form for the bold artist, who has never cared what you think of her.",
+          "review_url": "https://ew.com/the-10-best-songs-of-2026-12290936#mntl-sc-block_48-0"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 4,
+          "quote": "The twangy, spry guitar work perfectly complements her deadpan delivery",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/kacey-musgraves-dry-spell-3/"
+        },
+        {
+          "name": "NPR",
+          "rank": 8,
+          "quote": "Always a sly country formalist, Musgraves wields innuendo in a way that could titillate Conway Twitty."
+        },
+        {
+          "name": "Exclaim!",
+          "rank": 17,
+          "quote": "a smutty, catchy song about being horny as hell"
+        },
+        {
+          "name": "Slant",
+          "rank": 25,
+          "quote": "she turns this predicament into a wonderfully filthy country shuffle"
+        },
+        {
+          "name": "Treble",
+          "rank": 25,
+          "quote": "Musgraves also makes you feel the deep loneliness that accompanies such a predicament."
+        },
+        {
+          "name": "NME",
+          "rank": 27,
+          "quote": "come out the other side with this swaying, smirking gem",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#27"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 34,
+          "quote": "wringing fun out of an excruciating fate, one lyrical eggplant emoji at a time"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 61,
+          "quote": "You can practically hear her marking out the “real long 335 days” on the walls of her monastic cell"
+        },
+        {
+          "name": "Consequence",
+          "rank": 163,
+          "quote": "she's been making tiny, horny masterpieces her whole career",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/kacey-musgraves-dry-spell/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1iZxQqbalIOYwcMWw4NccR"
+        },
+        "youtube": {
+          "video_id": "NlohfwTunwU",
+          "music_id": "xpyCPbyxUl8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dry-spell/1883176984?i=1883177258"
+        }
+      }
+    },
+    {
+      "id": "USUG12607940",
+      "artist": "KAROL G, Judeline, & rusowsky",
+      "artist_id": "790FomKkXshlbRYZFtlgla",
+      "name": "BbY WOW",
+      "list_count": 8,
+      "genres": "Reggaeton · Latin · Urbano Latino",
+      "sources": [
+        {
+          "name": "Rolling Stone",
+          "rank": 2,
+          "quote": "pair it with one of the most recognizable Jamaican riddims ... to create the perfect sad perreo banger",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/karol-g-feat-judeline-and-rusowsky-bby-wow-1235658056/"
+        },
+        {
+          "name": "Complex",
+          "rank": 4,
+          "quote": "tapping into that bittersweet feeling of hearing a song that reminds you of an old lover but still makes you want to dance"
+        },
+        {
+          "name": "AP",
+          "uses_shadow_rank": true,
+          "quote": "It’s an undeniable heartbreak anthem for those who know what it’s like to shake your depression out on the dance floor."
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 8
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 19,
+          "quote": "a crying-in-the-club anthem that feels fresh and irresistible for a new generation of Latin music fans",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/karol-g-feat-judeline-rusowsky-bby-wow/"
+        },
+        {
+          "name": "NME",
+          "rank": 22,
+          "quote": "A groovy and hazy dance anthem that’s impossible to skip",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#22"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "Though the song evokes big, irrepressible emotions, the sound is nonchalant and chill",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-13"
+        },
+        {
+          "name": "Consequence",
+          "rank": 100,
+          "quote": "Giving a legendary Jamaican dancehall riddim a dreamy alt-pop makeover",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/karol-g-judeline-rusowsky-bby-wow/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3h5T5JypYU7huFiVYhv1dr"
+        },
+        "youtube": {
+          "video_id": "fRIhCiUVaKs",
+          "music_id": "ljAH6jNaApU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/bby-wow/6796864741?i=6796864754"
         }
       }
     },
@@ -1233,7 +1422,6 @@
           "id": "3XmwAZpIMNpTJy8faw3ajD"
         },
         "youtube": {
-          "video_id": "nBv5BzFpvvE",
           "music_id": "9KcnxA36s04"
         },
         "apple": {
@@ -1242,132 +1430,119 @@
       }
     },
     {
-      "id": "USUG12510467",
-      "artist": "Kacey Musgraves",
-      "artist_id": "70kkdajctXSbqSMJbQO424",
-      "name": "Dry Spell",
-      "list_count": 9,
-      "genres": "Country",
+      "id": "GBBKS2600251",
+      "artist": "300SkullsAndCounting & Jenny Sparks",
+      "artist_id": "7hGgwyIQYX5u1XU8asjH63",
+      "name": "The Ballad of St Nick's Park",
+      "list_count": 6,
+      "genres": "Electronic",
       "sources": [
         {
-          "name": "EW",
-          "rank": 2,
-          "quote": "Not only was the song catchy as hell, but it felt like a return to form for the bold artist, who has never cared what you think of her.",
-          "review_url": "https://ew.com/the-10-best-songs-of-2026-12290936#mntl-sc-block_48-0"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 4,
-          "quote": "The twangy, spry guitar work perfectly complements her deadpan delivery",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/kacey-musgraves-dry-spell-3/"
-        },
-        {
-          "name": "NPR",
-          "rank": 8,
-          "quote": "Always a sly country formalist, Musgraves wields innuendo in a way that could titillate Conway Twitty."
-        },
-        {
-          "name": "Exclaim!",
-          "rank": 17,
-          "quote": "a smutty, catchy song about being horny as hell"
-        },
-        {
-          "name": "Slant",
-          "rank": 25,
-          "quote": "she turns this predicament into a wonderfully filthy country shuffle"
-        },
-        {
-          "name": "Treble",
-          "rank": 25,
-          "quote": "Musgraves also makes you feel the deep loneliness that accompanies such a predicament."
-        },
-        {
-          "name": "Stereogum",
-          "rank": 34,
-          "quote": "wringing fun out of an excruciating fate, one lyrical eggplant emoji at a time"
+          "name": "Dazed",
+          "rank": 3,
+          "quote": "feels like the final boss of a generation increasingly obsessed with DIY, lo-fi sonics"
         },
         {
           "name": "Pitchfork",
-          "rank": 61,
-          "quote": "You can practically hear her marking out the “real long 335 days” on the walls of her monastic cell"
+          "rank": 5,
+          "quote": "a bassline like Flubber, a plump melody fit for Age of Empires campaigns, screamo"
         },
         {
-          "name": "Consequence",
-          "rank": 163,
-          "quote": "she's been making tiny, horny masterpieces her whole career",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/kacey-musgraves-dry-spell/"
+          "name": "NME",
+          "rank": 9,
+          "quote": "skinny jeans and cheap booze rendered in grainy DSLR",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#9"
+        },
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 10,
+          "quote": "This chiptune horrorcore post-post-post grime ditty is like the best song at the 5th form talent show",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-5de063ce"
+        },
+        {
+          "name": "Guardian",
+          "rank": 13,
+          "quote": "ska punk clashes with bassline house on cheapo software",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#300skullsandcounting-and-jenny-sparks-the-ballad-of-st-nicks-park"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "3 and a half minutes of screamo bassline, small town nostalgia, trollish internet culture and chiptune sounds.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#the-ballad-of-st-nicks-park"
         }
       ],
       "media": {
         "spotify": {
-          "id": "1iZxQqbalIOYwcMWw4NccR"
+          "id": "3pCV00K5AzZ8LtkaNCjiuX"
         },
         "youtube": {
-          "video_id": "NlohfwTunwU",
-          "music_id": "xpyCPbyxUl8"
+          "video_id": "xv6j3f65MWs",
+          "music_id": "8YLqSCKNMlc"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/dry-spell/1883176984?i=1883177258"
+          "url": "https://geo.music.apple.com/us/album/the-ballad-of-st-nicks-park/6810312248?i=6810312447"
         }
       }
     },
     {
-      "id": "USUG12607940",
-      "artist": "KAROL G, Judeline, & rusowsky",
-      "artist_id": "790FomKkXshlbRYZFtlgla",
-      "name": "BbY WOW",
+      "id": "USUG12601723",
+      "artist": "Olivia Rodrigo",
+      "artist_id": "1McMsnEElThX1knmY4oliG",
+      "name": "stupid song",
       "list_count": 7,
-      "genres": "Reggaeton · Latin · Urbano Latino",
+      "genres": "Pop",
       "sources": [
         {
-          "name": "Rolling Stone",
-          "rank": 2,
-          "quote": "pair it with one of the most recognizable Jamaican riddims ... to create the perfect sad perreo banger",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/karol-g-feat-judeline-and-rusowsky-bby-wow-1235658056/"
+          "name": "Consequence",
+          "rank": 3,
+          "quote": "The drums race and the guitars whine; the harmonies chant and the strings weep.",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/olivia-rodrigo-stupid-song/"
         },
         {
-          "name": "Complex",
-          "rank": 4,
-          "quote": "tapping into that bittersweet feeling of hearing a song that reminds you of an old lover but still makes you want to dance"
+          "name": "NME",
+          "rank": 5,
+          "quote": "the uncanny ability to find air-punching euphoria in total emotional turmoil",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#5"
         },
         {
-          "name": "AP",
+          "name": "Stereogum",
+          "rank": 13,
+          "quote": "with its feint of a piano overture that gives way to a giddy pop-rock pulse and an ever-ascending headrush of a chorus"
+        },
+        {
+          "name": "Guardian",
           "uses_shadow_rank": true,
-          "quote": "It’s an undeniable heartbreak anthem for those who know what it’s like to shake your depression out on the dance floor."
+          "quote": "a mind-melting crush turns Stupid Song into a teetering layer cake of new-wave guitar, brimming piano and anxiety attack drums",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#olivia-rodrigo-expectations-ft-chappell-roan-the-cure-stupid-song"
         },
         {
-          "name": "Spotify Editors",
-          "rank": 8
+          "name": "Crack",
+          "rank": 21,
+          "quote": "its chorus edges upwards with each line, ascending until there is nowhere left to go"
+        },
+        {
+          "name": "Slant",
+          "rank": 21,
+          "quote": "A hunched piano confession gives way to strings and a breathless gallop"
         },
         {
           "name": "Billboard Staff",
-          "rank": 19,
-          "quote": "a crying-in-the-club anthem that feels fresh and irresistible for a new generation of Latin music fans",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/karol-g-feat-judeline-rusowsky-bby-wow/"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "Though the song evokes big, irrepressible emotions, the sound is nonchalant and chill",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-13"
-        },
-        {
-          "name": "Consequence",
-          "rank": 100,
-          "quote": "Giving a legendary Jamaican dancehall riddim a dreamy alt-pop makeover",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/karol-g-judeline-rusowsky-bby-wow/"
+          "rank": 29,
+          "quote": "beautifully belting over piano one second, chanting over edgy electric guitar the next",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/olivia-rodrigo-stupid-song/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "3h5T5JypYU7huFiVYhv1dr"
+          "id": "49j6SvuvWfbEKZKzsHCdLJ"
         },
         "youtube": {
-          "video_id": "fRIhCiUVaKs",
-          "music_id": "ljAH6jNaApU"
+          "video_id": "Rt9tW3cMLhI",
+          "music_id": "P7VgXIZSN_w"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/bby-wow/6796864741?i=6796864754"
+          "url": "https://geo.music.apple.com/us/album/stupid-song/1889992111?i=1889992115"
         }
       }
     },
@@ -1436,6 +1611,194 @@
       }
     },
     {
+      "id": "USQE92600026",
+      "artist": "underscores",
+      "artist_id": "7HfUJxeVTgrvhk0eWHFzV7",
+      "name": "The Peace",
+      "list_count": 7,
+      "genres": "Hyperpop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 2,
+          "quote": "every chord flashes like brilliant neon beams in pitch-black darkness.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#2"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 4,
+          "quote": "the track’s mechanical overtones mirror the manic interior world of someone who just wants to bum a smoke from their crush"
+        },
+        {
+          "name": "Consequence",
+          "rank": 9,
+          "quote": "underscores offers a painful, poignant anecdote about a doomed relationship",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/underscores-the-peace/"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 22,
+          "quote": "turns April Harper Grey's voice into a hyper-processed choir that hits like an orchestra"
+        },
+        {
+          "name": "Slant",
+          "rank": 24,
+          "quote": "The contrasts at play here give the song a real fire"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "It begins with layered, staccato harmonies and grows fuller with each verse as she recounts a series of smoke breaks in the lyrics.",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-33"
+        },
+        {
+          "name": "Treble",
+          "rank": 50,
+          "quote": "Amongst the cybernetic chaos of life in the internet age, here lies a monument to the fragility of human connection"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6wm3t4VpTxSFfOUgTMlHZM"
+        },
+        "youtube": {
+          "video_id": "Gf-fCJ6TkRU",
+          "music_id": "CxHxOxMxowQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-peace/1878382378?i=1878382600"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/the-peace"
+        }
+      }
+    },
+    {
+      "id": "USSUB2675306",
+      "artist": "PISS",
+      "artist_id": "1nGBerMI4y0SI6fZk97uYf",
+      "name": "blocking a scene you can't remember",
+      "list_count": 6,
+      "genres": "Noise Rock · Riot Grrrl",
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 1,
+          "quote": "The drums stop keeping time and start keeping score."
+        },
+        {
+          "name": "Exclaim!",
+          "rank": 3,
+          "quote": "Her anxious delivery morphs into anger; a true scream."
+        },
+        {
+          "name": "NPR",
+          "rank": 7,
+          "quote": "slow, churning guitar and heavy percussion mirror and support her"
+        },
+        {
+          "name": "Consequence",
+          "rank": 12,
+          "quote": "the sharp inhales, the slight stutter before certain lines, the quiver in her tone",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/piss-blocking-a-scene-you-cant-remember/"
+        },
+        {
+          "name": "NME",
+          "rank": 19,
+          "quote": "a monologue by a woman rehearsing a confrontation with a man from her past over searing slowcore guitars ... Intense and utterly indelible.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#19"
+        },
+        {
+          "name": "Treble",
+          "rank": 40,
+          "quote": "this is one of the most visceral evocations of sexual violence and its according anguish ever put to record"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "54BSuSRZSQj5RJjn8c6ODv"
+        },
+        "youtube": {
+          "video_id": "ShDocSCuiIU",
+          "music_id": "NjHtqH8QvXM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/blocking-a-scene-you-cant-remember/6796358325?i=6796358579"
+        }
+      }
+    },
+    {
+      "id": "USUM72512749",
+      "artist": "Grace Ives",
+      "artist_id": "4TZieE5978SbTInJswaay2",
+      "name": "Stupid Bitches",
+      "list_count": 9,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Guardian",
+          "rank": 10,
+          "quote": "The synths that open Stupid Bitches feel chilly and euphoric, like a blast of sun on an icy morning",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#grace-ives-stupid-bitches"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 12,
+          "quote": "It’s a line with unreal totemic power on a song that reverberates with an uncommon, thrilling intensity"
+        },
+        {
+          "name": "Paste",
+          "rank": 14,
+          "quote": "It’s an angelic, almost twisted kind of optimism"
+        },
+        {
+          "name": "Slant",
+          "rank": 20,
+          "quote": "glitchy, throaty vocal samples that hypnotically lurch and loop"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 39
+        },
+        {
+          "name": "Buzzfeed",
+          "rank": 40,
+          "quote": "My 2026 not-giving-a-shit anthem",
+          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706865"
+        },
+        {
+          "name": "NME",
+          "rank": 41,
+          "quote": "turning past hurt into a declaration of independence",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#41"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 66,
+          "quote": "spiraling, grinding Wall of Sound production",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/grace-ives-stupid-bitches-2-1235657862/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 78,
+          "quote": "[The] euphoric closer to this year’s top-shelf Girlfriend LP levitates with the complicated almost-swagger of someone moving past emotional trauma.",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/grace-ives-stupid-bitches/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7vMxPKp4xh7Ii6lQqL6BOS"
+        },
+        "youtube": {
+          "video_id": "VVgG5ODNjrY",
+          "music_id": "THVHWozqN1w"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/stupid-bitches/1876369944?i=1876370066"
+        }
+      }
+    },
+    {
       "id": "USJ5G2645002",
       "artist": "Phoebe Bridgers",
       "artist_id": "1r1uxoy19fzMxunt3ONAkG",
@@ -1497,115 +1860,118 @@
       }
     },
     {
-      "id": "USUM72512749",
-      "artist": "Grace Ives",
-      "artist_id": "4TZieE5978SbTInJswaay2",
-      "name": "Stupid Bitches",
+      "id": "USUM72605978",
+      "artist": "ADÉLA",
+      "artist_id": "2qanRMyA5bNuTvz1dK45OP",
+      "name": "Ain't In LA",
       "list_count": 8,
       "genres": "Pop",
       "sources": [
         {
-          "name": "Guardian",
+          "name": "Dazed",
+          "rank": 4,
+          "quote": "Expansive and anthemic in its scope ... packs all the punch of a truly timeless pop song"
+        },
+        {
+          "name": "NYT (Zoladz)",
           "rank": 10,
-          "quote": "The synths that open Stupid Bitches feel chilly and euphoric, like a blast of sun on an icy morning",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#grace-ives-stupid-bitches"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 12,
-          "quote": "It’s a line with unreal totemic power on a song that reverberates with an uncommon, thrilling intensity"
-        },
-        {
-          "name": "Paste",
-          "rank": 14,
-          "quote": "It’s an angelic, almost twisted kind of optimism"
-        },
-        {
-          "name": "Slant",
-          "rank": 20,
-          "quote": "glitchy, throaty vocal samples that hypnotically lurch and loop"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 39
+          "quote": "dedicates this billowing pop anthem to the underdogs, the far-flung dreamers and “all of the girls in them unknown cities.”",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-25d614b0"
         },
         {
           "name": "Buzzfeed",
-          "rank": 40,
-          "quote": "My 2026 not-giving-a-shit anthem",
-          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706865"
+          "rank": 19,
+          "quote": "\"Ain't In LA\" is basically a modern day \"We Can't Stop.\"",
+          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706965"
         },
         {
           "name": "Rolling Stone",
-          "rank": 66,
-          "quote": "spiraling, grinding Wall of Sound production",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/grace-ives-stupid-bitches-2-1235657862/"
+          "rank": 21,
+          "quote": "evokes nostalgia without contrived replication",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/adela-aint-in-la-1235657984/"
         },
         {
           "name": "Billboard Staff",
-          "rank": 78,
-          "quote": "[The] euphoric closer to this year’s top-shelf Girlfriend LP levitates with the complicated almost-swagger of someone moving past emotional trauma.",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/grace-ives-stupid-bitches/"
+          "rank": 28,
+          "quote": "Instead, ADÉLA embraces her Slovakian heritage, proving that where you come from doesn’t determine how far you can go.",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/adela-aint-in-la/"
+        },
+        {
+          "name": "NME",
+          "rank": 31,
+          "quote": "combining chopped vocal samples with glitchy drums and synths that will ring out at festivals worldwide for years to come",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#31"
+        },
+        {
+          "name": "FADER",
+          "rank": 47,
+          "quote": "Today, the inspiring pop anthem serves as a collective celebration for anyone hailing from “unknown cities”",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286666"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 64
         }
       ],
       "media": {
         "spotify": {
-          "id": "7vMxPKp4xh7Ii6lQqL6BOS"
+          "id": "6U9VpmP3dEinuezxCJ2Zg9"
         },
         "youtube": {
-          "video_id": "VVgG5ODNjrY",
-          "music_id": "THVHWozqN1w"
+          "video_id": "0ijm2Xui5N8",
+          "music_id": "nyNm-dVBMoo"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/stupid-bitches/1876369944?i=1876370066"
+          "url": "https://geo.music.apple.com/us/album/aint-in-la/6792883860?i=6792884101"
         }
       }
     },
     {
-      "id": "USSUB2675306",
-      "artist": "PISS",
-      "artist_id": "1nGBerMI4y0SI6fZk97uYf",
-      "name": "blocking a scene you can't remember",
+      "id": "GBBKS2600150",
+      "artist": "Fontaines D.C. & ROSALÍA",
+      "artist_id": "3SXwqSqAoBz9WCI9PDQzY6",
+      "name": "Where Is Gone?",
       "list_count": 5,
-      "genres": "Noise Rock · Riot Grrrl",
+      "genres": "Post-Punk",
       "sources": [
         {
-          "name": "Paste",
-          "rank": 1,
-          "quote": "The drums stop keeping time and start keeping score."
+          "name": "Time Out",
+          "rank": 2,
+          "quote": "a moody, Bond-esque ballad with a sublime arrangement of percussion, acoustic guitar and droning strings"
         },
         {
-          "name": "Exclaim!",
-          "rank": 3,
-          "quote": "Her anxious delivery morphs into anger; a true scream."
+          "name": "Guardian",
+          "rank": 4,
+          "quote": "Chatten curling a beckoning finger as he opens a curtain into oblivion",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#fontaines-dc-where-is-gone-ft-rosalia-marianne"
         },
         {
-          "name": "NPR",
-          "rank": 7,
-          "quote": "slow, churning guitar and heavy percussion mirror and support her"
+          "name": "NME",
+          "rank": 4,
+          "quote": "Heartache never sounded more gorgeous.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#4"
         },
         {
-          "name": "Consequence",
-          "rank": 12,
-          "quote": "the sharp inhales, the slight stutter before certain lines, the quiver in her tone",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/piss-blocking-a-scene-you-cant-remember/"
+          "name": "Dazed",
+          "rank": 5,
+          "quote": "a haunting account of loss, painful nostalgia and leaving relationships in the past"
         },
         {
-          "name": "Treble",
-          "rank": 40,
-          "quote": "this is one of the most visceral evocations of sexual violence and its according anguish ever put to record"
+          "name": "Slant",
+          "rank": 29,
+          "quote": "Their voices eventually meet an octave apart, surrounded by swelling strings, echoing guitars, and the eerie hum of a Therevox."
         }
       ],
       "media": {
         "spotify": {
-          "id": "54BSuSRZSQj5RJjn8c6ODv"
+          "id": "79qjt8xBRaIZfBzthXsI4D"
         },
         "youtube": {
-          "video_id": "ShDocSCuiIU",
-          "music_id": "NjHtqH8QvXM"
+          "video_id": "JxS3kEhO4zk",
+          "music_id": "3mb6YrCabso"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/blocking-a-scene-you-cant-remember/6796358325?i=6796358579"
+          "url": "https://geo.music.apple.com/us/album/where-is-gone/6792085051?i=6792085388"
         }
       }
     },
@@ -1662,7 +2028,7 @@
           "music_id": "XPeAXKq3Uv8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/ss26/6841024468?i=6841025213"
+          "url": "https://geo.music.apple.com/us/album/ss26/6789045387?i=6789045558"
         }
       }
     },
@@ -1724,57 +2090,51 @@
       }
     },
     {
-      "id": "USUG12601723",
-      "artist": "Olivia Rodrigo",
-      "artist_id": "1McMsnEElThX1knmY4oliG",
-      "name": "stupid song",
-      "list_count": 6,
-      "genres": "Pop",
+      "id": "QMBZ92614708",
+      "artist": "Belly Gang Kushington & 21 Savage",
+      "artist_id": "7oHPIc7BYAIUhYFF6hSggI",
+      "name": "WTF GOIN (feat. 21 Savage)",
+      "list_count": 5,
+      "genres": "Rap · Hip-Hop",
       "sources": [
         {
-          "name": "Consequence",
-          "rank": 3,
-          "quote": "The drums race and the guitars whine; the harmonies chant and the strings weep.",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/olivia-rodrigo-stupid-song/"
+          "name": "NYT (Caramanica)",
+          "rank": 1,
+          "quote": "a burly record, and a sneakily elegantly constructed one — pugnacious, but fleet",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-2ab0eada"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 13,
+          "quote": "Kushington waxes poetic in a bouncy cadence as he celebrates his hometown’s best exports",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/belly-gang-kushington-feat-21-savage-wtfgoing-1235658005/"
+        },
+        {
+          "name": "Complex",
+          "rank": 13,
+          "quote": "With its slower tempo and spacious production, Kushington has room to swagger around the track"
         },
         {
           "name": "Stereogum",
-          "rank": 13,
-          "quote": "with its feint of a piano overture that gives way to a giddy pop-rock pulse and an ever-ascending headrush of a chorus"
+          "rank": 27,
+          "quote": "a 21 Savage-featuring bop that's simultaneously modern, retro, and a shit ton of fun"
         },
         {
-          "name": "Guardian",
-          "uses_shadow_rank": true,
-          "quote": "a mind-melting crush turns Stupid Song into a teetering layer cake of new-wave guitar, brimming piano and anxiety attack drums",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#olivia-rodrigo-expectations-ft-chappell-roan-the-cure-stupid-song"
-        },
-        {
-          "name": "Crack",
-          "rank": 21,
-          "quote": "its chorus edges upwards with each line, ascending until there is nowhere left to go"
-        },
-        {
-          "name": "Slant",
-          "rank": 21,
-          "quote": "A hunched piano confession gives way to strings and a breathless gallop"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 29,
-          "quote": "beautifully belting over piano one second, chanting over edgy electric guitar the next",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/olivia-rodrigo-stupid-song/"
+          "name": "Pitchfork",
+          "rank": 83,
+          "quote": "blowing out the wispy snap source material to room-filling status"
         }
       ],
       "media": {
         "spotify": {
-          "id": "49j6SvuvWfbEKZKzsHCdLJ"
+          "id": "0a5qYlqZgVqynD4lsGwvPT"
         },
         "youtube": {
-          "video_id": "Rt9tW3cMLhI",
-          "music_id": "P7VgXIZSN_w"
+          "video_id": "xxFjwI1qYmc",
+          "music_id": "YxyHh1llzH8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/stupid-song/1889992111?i=1889992115"
+          "url": "https://geo.music.apple.com/us/album/wtf-goin-feat-21-savage/6801568058?i=6801568064"
         }
       }
     },
@@ -1828,59 +2188,56 @@
       }
     },
     {
-      "id": "USQE92600026",
-      "artist": "underscores",
-      "artist_id": "7HfUJxeVTgrvhk0eWHFzV7",
-      "name": "The Peace",
+      "id": "USAT22600302",
+      "artist": "xaviersobased, Skrillex, & Dylan Brady",
+      "artist_id": "2oM7LMPFu882oC6jSwEqjd",
+      "name": "Party At My Place",
       "list_count": 6,
-      "genres": "Hyperpop",
+      "genres": "Cloud Rap · Underground Hip-Hop · Rage Rap",
       "sources": [
         {
-          "name": "Pitchfork",
-          "rank": 4,
-          "quote": "the track’s mechanical overtones mirror the manic interior world of someone who just wants to bum a smoke from their crush"
-        },
-        {
-          "name": "Consequence",
+          "name": "FADER",
           "rank": 9,
-          "quote": "underscores offers a painful, poignant anecdote about a doomed relationship",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/underscores-the-peace/"
+          "quote": "Xav’s production was always maximal and startlingly clean, but now it’s blown up to IMAX proportions",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286717"
         },
         {
-          "name": "Stereogum",
-          "rank": 22,
-          "quote": "turns April Harper Grey's voice into a hyper-processed choir that hits like an orchestra"
+          "name": "Crack",
+          "rank": 12,
+          "quote": "[It] crushes together footwork, fried techno and careening noise into a monstrous, shape-shifting sound that feels beamed from the future."
         },
         {
-          "name": "Slant",
-          "rank": 24,
-          "quote": "The contrasts at play here give the song a real fire"
+          "name": "Pitchfork",
+          "rank": 13,
+          "quote": "their astute EDM education wraps it in a candy-coated, festival-ready sheen"
         },
         {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "It begins with layered, staccato harmonies and grows fuller with each verse as she recounts a series of smoke breaks in the lyrics.",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-33"
+          "name": "Complex",
+          "rank": 34,
+          "quote": "with the parts flipping back and forth so often the song sounds dizzy"
         },
         {
-          "name": "Treble",
-          "rank": 50,
-          "quote": "Amongst the cybernetic chaos of life in the internet age, here lies a monument to the fragility of human connection"
+          "name": "RA",
+          "rank": 35,
+          "quote": "Xav flows unbothered over a post-jerk beat that proves hip-hop is electronic music through and through."
+        },
+        {
+          "name": "NME",
+          "rank": 38,
+          "quote": "It’s an unruly, ultra-based party starter that barely gives you a second to catch your breath.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#38"
         }
       ],
       "media": {
         "spotify": {
-          "id": "6wm3t4VpTxSFfOUgTMlHZM"
+          "id": "6CtUVW0IkBCejttSw9Bgdi"
         },
         "youtube": {
-          "video_id": "Gf-fCJ6TkRU",
-          "music_id": "CxHxOxMxowQ"
+          "video_id": "qnLZzAL6x60",
+          "music_id": "X1Y6euVxtCk"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-peace/1878382378?i=1878382600"
-        },
-        "bandcamp": {
-          "url": "https://underscores.bandcamp.com/track/the-peace"
+          "url": "https://geo.music.apple.com/us/album/party-at-my-place/1879582785?i=1879583274"
         }
       }
     },
@@ -1934,6 +2291,58 @@
       }
     },
     {
+      "id": "QMV8L2639208",
+      "artist": "L'Rain",
+      "artist_id": "68BVYIej5jGdIh8au5qELn",
+      "name": "soulless cycle",
+      "list_count": 5,
+      "genres": "Neo-Psychedelic · Art Pop",
+      "sources": [
+        {
+          "name": "Stereogum",
+          "rank": 1,
+          "quote": "an onslaught of gorgeous sonic violence that keeps finding more ecstatic ways to erupt"
+        },
+        {
+          "name": "Paste",
+          "rank": 4,
+          "quote": "a song that sneaks up and crashes in with no warning"
+        },
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 7,
+          "quote": "smashes through some depressingly relatable mental feedback loops ... in a sudden fit of thrashing punk catharsis",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-19d05ba6"
+        },
+        {
+          "name": "Treble",
+          "rank": 46,
+          "quote": "The fusion of her delicate voice with pounding drums and peals of guitar feedback is delirium-inducing."
+        },
+        {
+          "name": "Consequence",
+          "rank": 143,
+          "quote": "a remarkable summation of the circular highs and lows that come with being alive",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/lrain-soulless-cycle/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4LPUFzJMPnyAWpKH4U2zNj"
+        },
+        "youtube": {
+          "video_id": "UmPlTst22dE",
+          "music_id": "mDbfrW314qg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/soulless-cycle/6768756916?i=6768757469"
+        },
+        "bandcamp": {
+          "url": "https://lrain.bandcamp.com/track/soulless-cycle"
+        }
+      }
+    },
+    {
       "id": "GBBKS2600144",
       "artist": "Fontaines D.C.",
       "artist_id": "3SXwqSqAoBz9WCI9PDQzY6",
@@ -1978,54 +2387,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/marianne/6792085051?i=6792085056"
-        }
-      }
-    },
-    {
-      "id": "USAT22600302",
-      "artist": "xaviersobased, Skrillex, & Dylan Brady",
-      "artist_id": "2oM7LMPFu882oC6jSwEqjd",
-      "name": "Party At My Place",
-      "list_count": 5,
-      "genres": "Cloud Rap · Underground Hip-Hop · Rage Rap",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 9,
-          "quote": "Xav’s production was always maximal and startlingly clean, but now it’s blown up to IMAX proportions",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286717"
-        },
-        {
-          "name": "Crack",
-          "rank": 12,
-          "quote": "[It] crushes together footwork, fried techno and careening noise into a monstrous, shape-shifting sound that feels beamed from the future."
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 13,
-          "quote": "their astute EDM education wraps it in a candy-coated, festival-ready sheen"
-        },
-        {
-          "name": "Complex",
-          "rank": 34,
-          "quote": "with the parts flipping back and forth so often the song sounds dizzy"
-        },
-        {
-          "name": "RA",
-          "rank": 35,
-          "quote": "Xav flows unbothered over a post-jerk beat that proves hip-hop is electronic music through and through."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6CtUVW0IkBCejttSw9Bgdi"
-        },
-        "youtube": {
-          "video_id": "qnLZzAL6x60",
-          "music_id": "X1Y6euVxtCk"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/party-at-my-place/1879582785?i=1879583274"
         }
       }
     },
@@ -2127,7 +2488,7 @@
           "music_id": "oI-YXwzRi2E"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/everything-in-the-shade/6804420071?i=6804420179"
+          "url": "https://geo.music.apple.com/us/album/everything-in-the-shade/6802673651?i=6802673653"
         }
       }
     },
@@ -2181,93 +2542,102 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/born-again-bonus-track/6828041299?i=6828041905"
+        },
+        "bandcamp": {
+          "url": "https://starmoles.bandcamp.com/track/born-again-bonus-track"
         }
       }
     },
     {
-      "id": "GBBKS2600251",
-      "artist": "300SkullsAndCounting & Jenny Sparks",
-      "artist_id": "7hGgwyIQYX5u1XU8asjH63",
-      "name": "The Ballad of St Nick's Park",
-      "list_count": 4,
-      "genres": "Electronic",
+      "id": "USAT22603057",
+      "artist": "Charli xcx",
+      "artist_id": "25uiPmTg16RbhZWAqwLBy5",
+      "name": "Camera",
+      "list_count": 5,
+      "genres": "Hyperpop · Art Pop",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 3,
-          "quote": "feels like the final boss of a generation increasingly obsessed with DIY, lo-fi sonics"
+          "name": "NME",
+          "rank": 6,
+          "quote": "With its head in today’s diaristic songwriting and its heart in the nostalgic stutter of indie sleaze",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#6"
+        },
+        {
+          "name": "Guardian",
+          "uses_shadow_rank": true,
+          "quote": "Camera is a beautiful, glitching rumination on mid-career reinvention",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#charli-xcx-ss26-camera-wink-wink"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 17,
+          "quote": "jittering guitar, which is why its tossed-off nature only gives “Camera” all the more staying power",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/charli-xcx-camera/"
+        },
+        {
+          "name": "Paste",
+          "rank": 22,
+          "quote": "a talk-singy meditation on the pop star’s recent string of film roles"
+        },
+        {
+          "name": "Treble",
+          "rank": 34,
+          "quote": "With an addictive chorus and a twangy guitar lick, Charli XCX delivers one of her coolest tracks to date"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5Fdj0DtH4ZhymltyN5xEv2"
+        },
+        "youtube": {
+          "video_id": "eO3zsYsDnbI",
+          "music_id": "YFt6aqFboKQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/camera/6835438557?i=6835438558"
+        }
+      }
+    },
+    {
+      "id": "GBUM72603070",
+      "artist": "Westside Cowboy",
+      "artist_id": "5LfO4rbJarBvHjB34mU9m2",
+      "name": "Kick Stones (The Boys)",
+      "list_count": 4,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 8,
+          "quote": "walks an ever-tightening tightrope throughout this nervy rocker that viscerally builds intensity layer by layer",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-4128ea9d"
+        },
+        {
+          "name": "NME",
+          "rank": 8,
+          "quote": "freewheeling interlocking guitars leading to a scintillating crescendo",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#8"
+        },
+        {
+          "name": "Paste",
+          "rank": 8,
+          "quote": "part-choogle, part-backward Bo Diddley, part-Wedding Present jangle"
         },
         {
           "name": "Pitchfork",
-          "rank": 5,
-          "quote": "a bassline like Flubber, a plump melody fit for Age of Empires campaigns, screamo"
-        },
-        {
-          "name": "Guardian",
-          "rank": 13,
-          "quote": "ska punk clashes with bassline house on cheapo software",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#300skullsandcounting-and-jenny-sparks-the-ballad-of-st-nicks-park"
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "3 and a half minutes of screamo bassline, small town nostalgia, trollish internet culture and chiptune sounds.",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#the-ballad-of-st-nicks-park"
+          "rank": 49,
+          "quote": "leaves you breathless, unsure if you want to get off the ride or go around another time"
         }
       ],
       "media": {
         "spotify": {
-          "id": "3pCV00K5AzZ8LtkaNCjiuX"
+          "id": "6l5shPEg84qzJcojS0zMrV"
         },
         "youtube": {
-          "video_id": "xv6j3f65MWs",
-          "music_id": "8YLqSCKNMlc"
+          "music_id": "yv3aOSXbmdk"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-ballad-of-st-nicks-park/6810312248?i=6810312447"
-        }
-      }
-    },
-    {
-      "id": "GBBKS2600150",
-      "artist": "Fontaines D.C. & ROSALÍA",
-      "artist_id": "3SXwqSqAoBz9WCI9PDQzY6",
-      "name": "Where Is Gone?",
-      "list_count": 4,
-      "genres": "Post-Punk",
-      "sources": [
-        {
-          "name": "Time Out",
-          "rank": 2,
-          "quote": "a moody, Bond-esque ballad with a sublime arrangement of percussion, acoustic guitar and droning strings"
-        },
-        {
-          "name": "Guardian",
-          "rank": 4,
-          "quote": "Chatten curling a beckoning finger as he opens a curtain into oblivion",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#fontaines-dc-where-is-gone-ft-rosalia-marianne"
-        },
-        {
-          "name": "Dazed",
-          "rank": 5,
-          "quote": "a haunting account of loss, painful nostalgia and leaving relationships in the past"
-        },
-        {
-          "name": "Slant",
-          "rank": 29,
-          "quote": "Their voices eventually meet an octave apart, surrounded by swelling strings, echoing guitars, and the eerie hum of a Therevox."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "79qjt8xBRaIZfBzthXsI4D"
-        },
-        "youtube": {
-          "video_id": "JxS3kEhO4zk",
-          "music_id": "3mb6YrCabso"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/where-is-gone/6792085051?i=6792085388"
+          "url": "https://geo.music.apple.com/us/album/kick-stones-the-boys/6767652034?i=6767652037"
         }
       }
     },
@@ -2315,7 +2685,7 @@
           "music_id": "qoCsA4XVNVE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/fabienk/1876355936?i=1876355939"
+          "url": "https://geo.music.apple.com/us/album/fabienk/1869739021?i=1869739025"
         }
       }
     },
@@ -2370,57 +2740,107 @@
       }
     },
     {
-      "id": "USUM72605978",
-      "artist": "ADÉLA",
-      "artist_id": "2qanRMyA5bNuTvz1dK45OP",
-      "name": "Ain't In LA",
-      "list_count": 6,
-      "genres": "Pop",
+      "id": "USJ5G2545007",
+      "artist": "Mitski",
+      "artist_id": "2uYWxilOVlUdk4oV9DvwqK",
+      "name": "I'll Change for You",
+      "list_count": 5,
+      "genres": "Alternative",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 4,
-          "quote": "Expansive and anthemic in its scope ... packs all the punch of a truly timeless pop song"
+          "name": "Consequence",
+          "rank": 6,
+          "quote": "the genuine heartbreak behind her lyrics hits harder, mirroring the clear-eyed, numb disintegration of grief",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/mitski-ill-change-for-you/"
         },
         {
-          "name": "Buzzfeed",
-          "rank": 19,
-          "quote": "\"Ain't In LA\" is basically a modern day \"We Can't Stop.\"",
-          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706965"
+          "name": "Slant",
+          "rank": 12,
+          "quote": "its smoky aftertaste and heartrending longing for redemption linger long after it fades to silence"
         },
         {
-          "name": "Rolling Stone",
-          "rank": 21,
-          "quote": "evokes nostalgia without contrived replication",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/adela-aint-in-la-1235657984/"
+          "name": "Stereogum",
+          "rank": 15,
+          "quote": "Mitski graces it with one of the most stunning vocal performances in recent memory"
         },
         {
-          "name": "Billboard Staff",
-          "rank": 28,
-          "quote": "Instead, ADÉLA embraces her Slovakian heritage, proving that where you come from doesn’t determine how far you can go.",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/adela-aint-in-la/"
+          "name": "NME",
+          "rank": 42,
+          "quote": "When she belts “I’ll do anything / For you to love me again”, you hear devastation and determination in equal measure.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#42"
         },
         {
-          "name": "FADER",
-          "rank": 47,
-          "quote": "Today, the inspiring pop anthem serves as a collective celebration for anyone hailing from “unknown cities”",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286666"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 64
+          "name": "Treble",
+          "rank": 48,
+          "quote": "salvation or damnation existing solely in the eye of the observer"
         }
       ],
       "media": {
         "spotify": {
-          "id": "6U9VpmP3dEinuezxCJ2Zg9"
+          "id": "0MRooJn2J6iXQnzFdFSpRR"
         },
         "youtube": {
-          "video_id": "0ijm2Xui5N8",
-          "music_id": "nyNm-dVBMoo"
+          "video_id": "BPy1NIiKKW0",
+          "music_id": "lZ1PzJju9Xg"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/aint-in-la/6792883860?i=6792884101"
+          "url": "https://geo.music.apple.com/us/album/ill-change-for-you/1860622550?i=1860622841"
+        },
+        "bandcamp": {
+          "url": "https://mitski.bandcamp.com/track/i-ll-change-for-you"
+        }
+      }
+    },
+    {
+      "id": "CA5KR2653193",
+      "artist": "daine",
+      "artist_id": "4lyCoxLN0aW7nJy5rec0tG",
+      "name": "PQC",
+      "list_count": 5,
+      "genres": "Hyperpop · Electroclash",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 3,
+          "quote": "Its twinkly and technicolor piano and slightly dissonant chordal harmonies lend this whimsical song a sense of unease",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286723"
+        },
+        {
+          "name": "Dazed",
+          "rank": 15,
+          "quote": "It’s an addictive song with a message that slowly creeps up on you the more you listen."
+        },
+        {
+          "name": "Stereogum",
+          "rank": 33,
+          "quote": "A high-voltage synth line buzzes beneath the surface as daine’s caffeinated vocals push to the front"
+        },
+        {
+          "name": "NME",
+          "rank": 36,
+          "quote": "Blending the earworm optimism of a cheerleading chant with the grudging grace you learn to carry at the bottom of the heap",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#36"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 68,
+          "quote": "Rumbling feedback underscores Daine’s spritely voice",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/daine-pqc-1235657855/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0bP1I4aL8vehpEkXQ3dmgO"
+        },
+        "youtube": {
+          "video_id": "PuQJ4XEKpoU",
+          "music_id": "GK7sHkFrXhE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/pqc/6769934423?i=6769934424"
+        },
+        "bandcamp": {
+          "url": "https://d4ine.bandcamp.com/track/pqc"
         }
       }
     },
@@ -2515,6 +2935,50 @@
       }
     },
     {
+      "id": "QZSYP2536213",
+      "artist": "French Montana & Max B",
+      "artist_id": "6vXTefBL93Dj5IqAWq6OTv",
+      "name": "Ever Since U Left Me (I Went Deaf)",
+      "list_count": 4,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 4,
+          "quote": "usually invokes nostalgia for other eras, but here he does so for the old version of himself",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-fb74a1b"
+        },
+        {
+          "name": "Complex",
+          "rank": 19,
+          "quote": "a retro-sounding mixtape cut that overindexes as a radio hit"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 48,
+          "quote": "an addictive groove reuniting him with longtime collaborator French Montana",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/max-b-and-french-montana-ever-since-you-left-me-i-went-deaf-1235661415/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 68,
+          "quote": "turning its disco strut into a buoyant New York anthem",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/french-montana-max-b-ever-since-u-left-me-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5ehgf6op0j2sE4lqjiTkMY"
+        },
+        "youtube": {
+          "music_id": "Yqb8vZoDfvI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ever-since-u-left-me-i-went-deaf/1870924889?i=1870924890"
+        }
+      }
+    },
+    {
       "id": "GBCVZ2500309",
       "artist": "My New Band Believe",
       "artist_id": "5bPSCPf8wOY03ENKd6Aw9O",
@@ -2600,184 +3064,40 @@
       }
     },
     {
-      "id": "USJ5G2545007",
-      "artist": "Mitski",
-      "artist_id": "2uYWxilOVlUdk4oV9DvwqK",
-      "name": "I'll Change for You",
-      "list_count": 4,
-      "genres": "Alternative",
+      "id": "USUG12601721",
+      "artist": "Olivia Rodrigo",
+      "artist_id": "1McMsnEElThX1knmY4oliG",
+      "name": "drop dead",
+      "list_count": 3,
+      "genres": "Pop",
       "sources": [
         {
-          "name": "Consequence",
-          "rank": 6,
-          "quote": "the genuine heartbreak behind her lyrics hits harder, mirroring the clear-eyed, numb disintegration of grief",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/mitski-ill-change-for-you/"
+          "name": "NYT (Zoladz)",
+          "rank": 5,
+          "quote": "The dreamy, drifting synth textures and Rodrigo’s giddy delivery create the effect that this entire song is taking place in the subjunctive tense",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-36e6ad29"
         },
         {
-          "name": "Slant",
-          "rank": 12,
-          "quote": "its smoky aftertaste and heartrending longing for redemption linger long after it fades to silence"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 15,
-          "quote": "Mitski graces it with one of the most stunning vocal performances in recent memory"
-        },
-        {
-          "name": "Treble",
-          "rank": 48,
-          "quote": "salvation or damnation existing solely in the eye of the observer"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0MRooJn2J6iXQnzFdFSpRR"
-        },
-        "youtube": {
-          "video_id": "BPy1NIiKKW0",
-          "music_id": "lZ1PzJju9Xg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ill-change-for-you/1860622550?i=1860622841"
-        },
-        "bandcamp": {
-          "url": "https://mitski.bandcamp.com/track/i-ll-change-for-you"
-        }
-      }
-    },
-    {
-      "id": "QMBZ92614708",
-      "artist": "Belly Gang Kushington & 21 Savage",
-      "artist_id": "7oHPIc7BYAIUhYFF6hSggI",
-      "name": "WTF GOIN (feat. 21 Savage)",
-      "list_count": 4,
-      "genres": "Rap · Hip-Hop",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 13,
-          "quote": "Kushington waxes poetic in a bouncy cadence as he celebrates his hometown’s best exports",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/belly-gang-kushington-feat-21-savage-wtfgoing-1235658005/"
-        },
-        {
-          "name": "Complex",
-          "rank": 13,
-          "quote": "With its slower tempo and spacious production, Kushington has room to swagger around the track"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 27,
-          "quote": "a 21 Savage-featuring bop that's simultaneously modern, retro, and a shit ton of fun"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 83,
-          "quote": "blowing out the wispy snap source material to room-filling status"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0a5qYlqZgVqynD4lsGwvPT"
-        },
-        "youtube": {
-          "video_id": "xxFjwI1qYmc",
-          "music_id": "YxyHh1llzH8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/wtf-goin-feat-21-savage/6801568058?i=6801568064"
-        }
-      }
-    },
-    {
-      "id": "QMV8L2639208",
-      "artist": "L'Rain",
-      "artist_id": "68BVYIej5jGdIh8au5qELn",
-      "name": "soulless cycle",
-      "list_count": 4,
-      "genres": "Neo-Psychedelic · Art Pop",
-      "sources": [
-        {
-          "name": "Stereogum",
-          "rank": 1,
-          "quote": "an onslaught of gorgeous sonic violence that keeps finding more ecstatic ways to erupt"
+          "name": "Time Out",
+          "rank": 5,
+          "quote": "A giddy, heady crescendo of synthy bass, dreamy strings and melodramatic confessions"
         },
         {
           "name": "Paste",
-          "rank": 4,
-          "quote": "a song that sneaks up and crashes in with no warning"
-        },
-        {
-          "name": "Treble",
-          "rank": 46,
-          "quote": "The fusion of her delicate voice with pounding drums and peals of guitar feedback is delirium-inducing."
-        },
-        {
-          "name": "Consequence",
-          "rank": 143,
-          "quote": "a remarkable summation of the circular highs and lows that come with being alive",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/lrain-soulless-cycle/"
+          "rank": 16,
+          "quote": "She is giddy in her infatuation, preening and prancing across starry-eyed synths and heart-thumping drums."
         }
       ],
       "media": {
         "spotify": {
-          "id": "4LPUFzJMPnyAWpKH4U2zNj"
+          "id": "3fRCAPMMZ8l8P9YKI6OCzD"
         },
         "youtube": {
-          "video_id": "UmPlTst22dE",
-          "music_id": "mDbfrW314qg"
+          "video_id": "78wrful9cVU",
+          "music_id": "wLmLB4Zzyiw"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/soulless-cycle/6768756916?i=6768757469"
-        },
-        "bandcamp": {
-          "url": "https://lrain.bandcamp.com/track/soulless-cycle"
-        }
-      }
-    },
-    {
-      "id": "CA5KR2653193",
-      "artist": "daine",
-      "artist_id": "4lyCoxLN0aW7nJy5rec0tG",
-      "name": "PQC",
-      "list_count": 4,
-      "genres": "Hyperpop · Electroclash",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 3,
-          "quote": "Its twinkly and technicolor piano and slightly dissonant chordal harmonies lend this whimsical song a sense of unease",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286723"
-        },
-        {
-          "name": "Dazed",
-          "rank": 15,
-          "quote": "It’s an addictive song with a message that slowly creeps up on you the more you listen."
-        },
-        {
-          "name": "Stereogum",
-          "rank": 33,
-          "quote": "A high-voltage synth line buzzes beneath the surface as daine’s caffeinated vocals push to the front"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 68,
-          "quote": "Rumbling feedback underscores Daine’s spritely voice",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/daine-pqc-1235657855/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0bP1I4aL8vehpEkXQ3dmgO"
-        },
-        "youtube": {
-          "video_id": "PuQJ4XEKpoU",
-          "music_id": "GK7sHkFrXhE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/pqc/6769934903?i=6769934912"
-        },
-        "bandcamp": {
-          "url": "https://d4ine.bandcamp.com/track/pqc"
+          "url": "https://geo.music.apple.com/us/album/drop-dead/1889992111?i=1889992113"
         }
       }
     },
@@ -3249,50 +3569,6 @@
       }
     },
     {
-      "id": "USAT22603057",
-      "artist": "Charli xcx",
-      "artist_id": "25uiPmTg16RbhZWAqwLBy5",
-      "name": "Camera",
-      "list_count": 4,
-      "genres": "Hyperpop · Art Pop",
-      "sources": [
-        {
-          "name": "Guardian",
-          "uses_shadow_rank": true,
-          "quote": "Camera is a beautiful, glitching rumination on mid-career reinvention",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#charli-xcx-ss26-camera-wink-wink"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 17,
-          "quote": "jittering guitar, which is why its tossed-off nature only gives “Camera” all the more staying power",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/charli-xcx-camera/"
-        },
-        {
-          "name": "Paste",
-          "rank": 22,
-          "quote": "a talk-singy meditation on the pop star’s recent string of film roles"
-        },
-        {
-          "name": "Treble",
-          "rank": 34,
-          "quote": "With an addictive chorus and a twangy guitar lick, Charli XCX delivers one of her coolest tracks to date"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5Fdj0DtH4ZhymltyN5xEv2"
-        },
-        "youtube": {
-          "video_id": "eO3zsYsDnbI",
-          "music_id": "YFt6aqFboKQ"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/camera/6835438557?i=6835438558"
-        }
-      }
-    },
-    {
       "id": "QZZ4J2600026",
       "artist": "fakemink",
       "artist_id": "0qc4BFxcwRFZfevTck4fOi",
@@ -3560,6 +3836,51 @@
       }
     },
     {
+      "id": "USMTD2500353",
+      "artist": "This Is Lorelei",
+      "artist_id": "0GmYGGZZIU8vHbI0bAXZun",
+      "name": "Billy Came Back",
+      "list_count": 4,
+      "genres": "Alt Country",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 14,
+          "quote": "built around a riff that slips into your ear on first listen and worms its way in, good and deep",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#14"
+        },
+        {
+          "name": "Consequence",
+          "rank": 23,
+          "quote": "Mournful as it moves away ... everyone came running back for the voice",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/this-is-lorelei-billy-came-back/"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "Nate Amos writes his songs with a why-didn't-I-think-of-that simplicity, with a freshness that's always so endearing and so fun",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#billy-came-back"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 38,
+          "quote": "Amos’s dopey slacker-rock whine makes everything sound like a ballad"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0lN4BWaZqamALbP1EX3pDi"
+        },
+        "youtube": {
+          "video_id": "LkvqdXBpQss",
+          "music_id": "rpHYQQQKmos"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/billy-came-back/6774172428?i=6774172446"
+        }
+      }
+    },
+    {
       "id": "USUYG1786217",
       "artist": "T.I.",
       "artist_id": "4OBJLual30L7gRl5UkeRcT",
@@ -3635,6 +3956,78 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/boss-trix-bennys-song/6769192019?i=6769192023"
+        }
+      }
+    },
+    {
+      "id": "UK7MC2500275",
+      "artist": "Robyn",
+      "artist_id": "6UE7nl9mha6s8z0wFQFIZ2",
+      "name": "Sexistential",
+      "list_count": 3,
+      "genres": "Swedish Pop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 15,
+          "quote": "her stream of consciousness sits atop springy, synth-loaded beats",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#15"
+        },
+        {
+          "name": "FADER",
+          "rank": 19,
+          "quote": "an exhilarating anthem that will leave you moving on the dance floor with cigarette in hand",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286695"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 26,
+          "quote": "“Sexistential” is absolutely outrageous and an undeniably great time.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/robyn-sexistential-3-1235657997/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2UfXaLBHektuW22kD2HKZF"
+        },
+        "youtube": {
+          "video_id": "OAezWNIUMDM",
+          "music_id": "8tESlc_yk-M"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sexistential/1852752613?i=1852752953"
+        }
+      }
+    },
+    {
+      "id": "USJZA2651403",
+      "artist": "Wendy Eisenberg",
+      "artist_id": "7HrVZurdKyYpQamwyD1gBi",
+      "name": "Old Myth Dying",
+      "list_count": 2,
+      "genres": "Indie Folk · Free Jazz · Alternative Pop",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 4,
+          "quote": "plucked strings and twinkling harmonics spark like sudden epiphanies",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-464f71e1"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 19,
+          "quote": "a fount of the uneasy beauty and beguiling complexity that is inherent in any personal upheaval"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2JXBbM6CJzAKUydVk5BhJz"
+        },
+        "youtube": {
+          "music_id": "SAwXYPoEF74"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/old-myth-dying/1865963435?i=1865963601"
         }
       }
     },
@@ -3898,6 +4291,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/your-ghost-again/6781040477?i=6781040481"
+        }
+      }
+    },
+    {
+      "id": "US6XF2600008",
+      "artist": "Zach John King",
+      "artist_id": "7d00Y5kG1ZIPvWNl8LgHqB",
+      "name": "Get To Drinkin'",
+      "list_count": 2,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 7,
+          "quote": "nimble singing and laser-etched writing about the push and pull between memory and forgetting",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-4e95fa3a"
+        },
+        {
+          "name": "Holler",
+          "rank": 13
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "61fEaMHDhvx2kKBYkuUWD1"
+        },
+        "youtube": {
+          "video_id": "QKqVNr4xFPI",
+          "music_id": "ZuLriKuV2RA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/get-to-drinkin/1871609743?i=1871609753"
         }
       }
     },
@@ -4338,6 +4763,49 @@
       }
     },
     {
+      "id": "GBCFB2500583",
+      "artist": "Fcukers",
+      "artist_id": "3UtzOHYm3lQALkKzVD4wyO",
+      "name": "if you wanna party, come over to my house",
+      "list_count": 3,
+      "genres": "Dance",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 9,
+          "quote": "Can boredom be funky? Can a club anthem be reluctant?",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-a23a13d"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "House, dub and electro packaged up into this seriously bouncy and infectious banger.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#if-you-wanna-party"
+        },
+        {
+          "name": "Consequence",
+          "rank": 65,
+          "quote": "The instructions are clear and the beat is infectious.",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/fcukers-if-you-wanna-party-come-over-to-my-house/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0snzpWpjUj6dxRFrsNQOZs"
+        },
+        "youtube": {
+          "video_id": "yyJat1RGPi4",
+          "music_id": "jLwFKYPFX88"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/if-you-wanna-party-come-over-to-my-house/1861895134?i=1861895281"
+        },
+        "bandcamp": {
+          "url": "https://fcukers.bandcamp.com/track/if-you-wanna-party-come-over-to-my-house-2"
+        }
+      }
+    },
+    {
       "id": "QZZ4J2600248",
       "artist": "BabyChiefDoit",
       "artist_id": "1J1pGfTqp5ReVIX8Z1Wzsg",
@@ -4372,6 +4840,40 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ghetto-love-story/6804867323?i=6804867335"
+        }
+      }
+    },
+    {
+      "id": "GBUM72602229",
+      "artist": "Nia Archives",
+      "artist_id": "7BMR0fwtEvzGtK4rNGdoiQ",
+      "name": "Boys In Blue",
+      "list_count": 2,
+      "genres": "Jungle · Drum and Bass · UK Garage",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 9,
+          "quote": "embraces buoyant, buzzing pop-punk on this song",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-605d991d"
+        },
+        {
+          "name": "NME",
+          "rank": 20,
+          "quote": "Relentlessly fast-paced and angsty from the off, it rapidly rolls into an explosive, elaborately crafted climax",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#20"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5Kg6DLCE0wm08Hxjju6HPY"
+        },
+        "youtube": {
+          "video_id": "VucooXogcZI",
+          "music_id": "WqhoCxirNuc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/boys-in-blue/1892436329?i=1892436920"
         }
       }
     },
@@ -4589,6 +5091,39 @@
       }
     },
     {
+      "id": "USUYG1816322",
+      "artist": "Fenix Flexin & Purps On The Beat",
+      "artist_id": "63GIj2yhFvX1Bzphb9JgVb",
+      "name": "RUBBERZ",
+      "list_count": 2,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 6,
+          "quote": "a new-wave soul song with contemporary rap subject matter",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-23284bee"
+        },
+        {
+          "name": "Complex",
+          "rank": 50,
+          "quote": "his sunny, Smiths-inspired, ’80s-coded bop"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1iTBTk4xtwo4lBMcPVNoPh"
+        },
+        "youtube": {
+          "video_id": "Hl5_Lc6b3AU",
+          "music_id": "A2xkp8KPEvw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/rubberz/6775960749?i=6775960750"
+        }
+      }
+    },
+    {
       "id": "USWB12600226",
       "artist": "Madonna & Sabrina Carpenter",
       "artist_id": "6tbjWDEIzxoDsBA1FuhfPW",
@@ -4624,6 +5159,39 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bring-your-love/1892545087?i=1892545227"
+        }
+      }
+    },
+    {
+      "id": "QZZ8B2595172",
+      "artist": "Madra Salach",
+      "artist_id": "4ndHOxgaVPMt9xqdNzldgp",
+      "name": "The Man Who Seeks Pleasure - Live from Ailfionn Studios",
+      "list_count": 2,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 1,
+          "quote": "[It] is masterfully restrained, its layers growing gently before gradually falling away again",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#1"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "The Man Who Seeks Pleasure is the most beautifully written song I’ve heard in a long time, and a painful paradox that many can relate to.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#the-man-who-seeks-pleasure"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "32msSh7ipShC5euqD5Yc9O"
+        },
+        "youtube": {
+          "music_id": "J4CSU6KPcZY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-man-who-seeks-pleasure/1854407725?i=1854407743"
         }
       }
     },
@@ -4693,6 +5261,86 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/kill-me/6781051268?i=6781051280"
+        }
+      }
+    },
+    {
+      "id": "USUG12606853",
+      "artist": "Troye Sivan",
+      "artist_id": "3WGpXCj9YhhfX11TToZcXP",
+      "name": "She’s the Best",
+      "list_count": 4,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 15,
+          "quote": "then it erupts into a big ol' Tom Petty \"American Girl\"-esque finale",
+          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141707301"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "He barely sings, launching into a spoken-word verse about being obsessed with a partying It girl.",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-18"
+        },
+        {
+          "name": "NME",
+          "rank": 39,
+          "quote": "Mid-tempo trip-hop sounds good on Troye Sivan, who took a left turn with his first single",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#39"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 47,
+          "quote": "The sonic equivalent of a carefree morning strut through Brooklyn with a cigarette between your fingers",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/troye-sivan-shes-the-best-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "75urJZyDYN83FOvUe0p9Pc"
+        },
+        "youtube": {
+          "video_id": "mFA1P8ZzoLw",
+          "music_id": "CRVj9pOqb-Q"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/shes-the-best/6820298773?i=6820298789"
+        }
+      }
+    },
+    {
+      "id": "USUG12510513",
+      "artist": "Kacey Musgraves & Miranda Lambert",
+      "artist_id": "70kkdajctXSbqSMJbQO424",
+      "name": "Horses and Divorces (feat. Miranda Lambert)",
+      "list_count": 2,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 6,
+          "quote": "With wit, humility and satisfyingly simpatico voices, two professed former adversaries work out their differences over a bottle of whiskey",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-6661b828"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 45,
+          "quote": "a long-overdue barroom peace treaty, but that’s strangely touching in its own right",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/kacey-musgraves-feat-miranda-lambert-horses-and-divorces/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "44tr6kkaMRgd2UVG44wqv7"
+        },
+        "youtube": {
+          "video_id": "zMtIHiq4sNQ",
+          "music_id": "0oG4s0JGbKI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/horses-and-divorces/1895778858?i=6764433935"
         }
       }
     },
@@ -4802,6 +5450,40 @@
       }
     },
     {
+      "id": "QZJ842604784",
+      "artist": "Trim",
+      "artist_id": "1xkEwol8vsfO4m2WP8Dyk9",
+      "name": "Coconut Water",
+      "list_count": 2,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 11,
+          "quote": "its perfect girly pop production that I can only describe as part-MUSTARD, part-Gaga",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286715"
+        },
+        {
+          "name": "NME",
+          "rank": 21,
+          "quote": "An internet sensation marked by zest and playful impudence",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#21"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0mgnFP2bLDhkG4NvlIDW41"
+        },
+        "youtube": {
+          "video_id": "s5VG3K05pn8",
+          "music_id": "Jpm6GcYglRM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/coconut-water/1895171238?i=6763122796"
+        }
+      }
+    },
+    {
       "id": "GBBKS2600391",
       "artist": "Lancer",
       "artist_id": "5vRmD7KJ6YTo3tMKaywbbb",
@@ -4876,41 +5558,30 @@
       }
     },
     {
-      "id": "USMTD2500353",
-      "artist": "This Is Lorelei",
-      "artist_id": "0GmYGGZZIU8vHbI0bAXZun",
-      "name": "Billy Came Back",
-      "list_count": 3,
-      "genres": "Alt Country",
+      "id": "QMFMG2564597",
+      "artist": "Bedouine",
+      "artist_id": "6IiZemRMna678qNhiRkYI5",
+      "name": "Always on Time",
+      "list_count": 1,
+      "genres": "Alternative Folk · Singer-Songwriter",
       "sources": [
         {
-          "name": "Consequence",
-          "rank": 23,
-          "quote": "Mournful as it moves away ... everyone came running back for the voice",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/this-is-lorelei-billy-came-back/"
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "Nate Amos writes his songs with a why-didn't-I-think-of-that simplicity, with a freshness that's always so endearing and so fun",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#billy-came-back"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 38,
-          "quote": "Amos’s dopey slacker-rock whine makes everything sound like a ballad"
+          "name": "NYT (Zoladz)",
+          "rank": 1,
+          "quote": "A sparse piano arrangement set to a waltzing tempo",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-3c22b52c"
         }
       ],
       "media": {
         "spotify": {
-          "id": "0lN4BWaZqamALbP1EX3pDi"
+          "id": "0uJkZN1e1wEsFNWNx04xce"
         },
         "youtube": {
-          "video_id": "LkvqdXBpQss",
-          "music_id": "rpHYQQQKmos"
+          "video_id": "f6cLmlYDUl4",
+          "music_id": "MGsV1sC0ZC0"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/billy-came-back/6774172428?i=6774172446"
+          "url": "https://geo.music.apple.com/us/album/always-on-time/1878235124?i=1878235133"
         }
       }
     },
@@ -4975,44 +5646,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/amalfi-coast/6781767022?i=6781767220"
-        }
-      }
-    },
-    {
-      "id": "QZSYP2536213",
-      "artist": "French Montana & Max B",
-      "artist_id": "6vXTefBL93Dj5IqAWq6OTv",
-      "name": "Ever Since U Left Me (I Went Deaf)",
-      "list_count": 3,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 19,
-          "quote": "a retro-sounding mixtape cut that overindexes as a radio hit"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 48,
-          "quote": "an addictive groove reuniting him with longtime collaborator French Montana",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/max-b-and-french-montana-ever-since-you-left-me-i-went-deaf-1235661415/"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 68,
-          "quote": "turning its disco strut into a buoyant New York anthem",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/french-montana-max-b-ever-since-u-left-me-2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5ehgf6op0j2sE4lqjiTkMY"
-        },
-        "youtube": {
-          "music_id": "Yqb8vZoDfvI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ever-since-u-left-me-i-went-deaf/1870924889?i=1870924890"
         }
       }
     },
@@ -5102,6 +5735,62 @@
       }
     },
     {
+      "id": "USQX92605572",
+      "artist": "Slayyyter",
+      "artist_id": "4QM5QCHicznALtX885CnZC",
+      "name": "i think he's got a girl",
+      "list_count": 1,
+      "genres": "Hyperpop",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 2,
+          "quote": "that doubled percussion that hits right before the chorus, or the way her vocal line smears into the edges of a soaring guitar riff",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-7701bf6e"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5KJwFcJc0m1u4F8mVkwT5Y"
+        },
+        "youtube": {
+          "video_id": "fPA28AfG-JY",
+          "music_id": "6IAS2Q9HfeU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-think-hes-got-a-girl/6818244685?i=6818244694"
+        }
+      }
+    },
+    {
+      "id": "USHR22618302",
+      "artist": "Like Roses",
+      "artist_id": "2LbjkSCAPUYlxcZWsNQvcI",
+      "name": "Wrist",
+      "list_count": 1,
+      "genres": "Midwest Emo · Pop Punk",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 2,
+          "quote": "A spectacularly howling emo anthem about the meaning-laden trinkets we leave behind when things come to an end",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-79261022"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7b6lYaVXgvDIRiqsKMZqTx"
+        },
+        "youtube": {
+          "video_id": "RnUkgjALPuY",
+          "music_id": "oPueTlABikY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wrist/6786873262?i=6786873268"
+        }
+      }
+    },
+    {
       "id": "USUM72604058",
       "artist": "Chxrry",
       "artist_id": "6HhmgikznhjpcHnh14n9dJ",
@@ -5170,6 +5859,45 @@
         },
         "bandcamp": {
           "url": "https://hanastretton.bandcamp.com/track/as-it-was-before-this-2"
+        }
+      }
+    },
+    {
+      "id": "GBUM72600516",
+      "artist": "FLO",
+      "artist_id": "0s4kXsjYeH0S1xRyVGN4NO",
+      "name": "Leak It",
+      "list_count": 3,
+      "genres": "UK R&B",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 16,
+          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706860"
+        },
+        {
+          "name": "NME",
+          "rank": 25,
+          "quote": "With a comeback this slinky, sexy and confident",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#25"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 55,
+          "quote": "a track that’s as razor sharp as the stilettos they’re strutting in",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/flo-leak-it-2-1235657894/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2fudERIZrBL0glivkAdzco"
+        },
+        "youtube": {
+          "video_id": "pbIhE3XnmJQ",
+          "music_id": "oHPdz9EkDkU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/leak-it/6811988232?i=6811988244"
         }
       }
     },
@@ -5273,40 +6001,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/smaxk-or-die-feat-playboi-carti/6773498481?i=6773498482"
-        }
-      }
-    },
-    {
-      "id": "UK7MC2500275",
-      "artist": "Robyn",
-      "artist_id": "6UE7nl9mha6s8z0wFQFIZ2",
-      "name": "Sexistential",
-      "list_count": 2,
-      "genres": "Swedish Pop",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 19,
-          "quote": "an exhilarating anthem that will leave you moving on the dance floor with cigarette in hand",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286695"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 26,
-          "quote": "“Sexistential” is absolutely outrageous and an undeniably great time.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/robyn-sexistential-3-1235657997/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2UfXaLBHektuW22kD2HKZF"
-        },
-        "youtube": {
-          "video_id": "OAezWNIUMDM",
-          "music_id": "8tESlc_yk-M"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/sexistential/1852752613?i=1852752953"
         }
       }
     },
@@ -5537,6 +6231,62 @@
       }
     },
     {
+      "id": "USMTD2500358",
+      "artist": "This Is Lorelei",
+      "artist_id": "0GmYGGZZIU8vHbI0bAXZun",
+      "name": "Hey Sarah Is It Gonna Rain Forever",
+      "list_count": 1,
+      "genres": "Alt Country",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 3,
+          "quote": "In that moment, metaphor suddenly falls away, leaving just pure vulnerability and plain-spoken feeling.",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-7643d5d0"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0OxG3KJ1GtzohL9O7cOT8c"
+        },
+        "youtube": {
+          "video_id": "h7LPBVrbkFw",
+          "music_id": "LHPybTFbWAA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hey-sarah-is-it-gonna-rain-forever/6774172428?i=6774172733"
+        }
+      }
+    },
+    {
+      "id": "USUG12607327",
+      "artist": "2hollis",
+      "artist_id": "72NhFAGG5Pt91VbheJeEPG",
+      "name": "Hurt",
+      "list_count": 1,
+      "genres": "Hyperpop · Electroclash",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 3,
+          "quote": "[The track] is an incredible soundtrack for annihilating production expectations, voguing or fumbling toward ecstasy in the darkest room at the club.",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-79ff6172"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2xr5qCaOEyMU47Y6UFuMI8"
+        },
+        "youtube": {
+          "video_id": "8i1HqVArTp0",
+          "music_id": "3m7OqU1iwDQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hurt/6791647900?i=6791647910"
+        }
+      }
+    },
+    {
       "id": "USAT22507759",
       "artist": "Ally Evenson",
       "artist_id": "6UzwpF9cqjxgxXb2N6mb7y",
@@ -5561,37 +6311,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lucky-day/6796493514?i=6796493519"
-        }
-      }
-    },
-    {
-      "id": "USUG12601721",
-      "artist": "Olivia Rodrigo",
-      "artist_id": "1McMsnEElThX1knmY4oliG",
-      "name": "drop dead",
-      "list_count": 2,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Time Out",
-          "rank": 5,
-          "quote": "A giddy, heady crescendo of synthy bass, dreamy strings and melodramatic confessions"
-        },
-        {
-          "name": "Paste",
-          "rank": 16,
-          "quote": "She is giddy in her infatuation, preening and prancing across starry-eyed synths and heart-thumping drums."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3fRCAPMMZ8l8P9YKI6OCzD"
-        },
-        "youtube": {
-          "music_id": "wLmLB4Zzyiw"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/drop-dead/1889992111?i=1889992113"
         }
       }
     },
@@ -5795,7 +6514,7 @@
           "music_id": "Mh5Y8vusknE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/star/1880484160?i=1880484512"
+          "url": "https://geo.music.apple.com/us/album/star/1876633303?i=1876633306"
         }
       }
     },
@@ -5892,6 +6611,67 @@
       }
     },
     {
+      "id": "USBQU2600133",
+      "artist": "Cameron Winter",
+      "artist_id": "0kGweFvHWUfh6oLnookVeO",
+      "name": "It All Fell in the River - Live at Carnegie Hall",
+      "list_count": 2,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 17,
+          "quote": "Cushioned by the congregational hush of Carnegie Hall, his solemn songwriting becomes transcendental and devastating",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#17"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 33,
+          "quote": "Cameron Winter uses simple, poetic imagery to hint at oceans of regret",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/cameron-winter-it-all-fell-in-the-river-1235657826/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6QoOy0hBf3GnUyZiEVCHol"
+        },
+        "youtube": {
+          "music_id": "P-XUpEdR10k"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/it-all-fell-in-the-river-live-at-carnegie-hall/6801645193?i=6801645408"
+        }
+      }
+    },
+    {
+      "id": "USUYG1796115",
+      "artist": "Aluna, Will Sass, & Timbaland",
+      "artist_id": "5ITI6SEoUZMIXXkzCfr4oE",
+      "name": "Houseboy",
+      "list_count": 1,
+      "genres": "Dance · House",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 5,
+          "quote": "A bulbous, pulsing, ecstatic updating of classic house music",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-4a7ce44f"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6SI6m9H51acvV0poAOvGHS"
+        },
+        "youtube": {
+          "video_id": "TOQbfonZOoY",
+          "music_id": "awJvXnl8gWo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/houseboy/1880875372?i=1880875373"
+        }
+      }
+    },
+    {
       "id": "QZR8K2533205",
       "artist": "Andrew Sa",
       "artist_id": "6deCLrQTLyZTG8iNpirQ07",
@@ -5978,37 +6758,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/tell-me-u-want-it/1879508534?i=1879508535"
-        }
-      }
-    },
-    {
-      "id": "GBUM72603070",
-      "artist": "Westside Cowboy",
-      "artist_id": "5LfO4rbJarBvHjB34mU9m2",
-      "name": "Kick Stones (The Boys)",
-      "list_count": 2,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 8,
-          "quote": "part-choogle, part-backward Bo Diddley, part-Wedding Present jangle"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 49,
-          "quote": "leaves you breathless, unsure if you want to get off the ride or go around another time"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6l5shPEg84qzJcojS0zMrV"
-        },
-        "youtube": {
-          "music_id": "yv3aOSXbmdk"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/kick-stones-the-boys/6767652034?i=6767652037"
         }
       }
     },
@@ -6737,42 +7486,29 @@
       }
     },
     {
-      "id": "USUG12606853",
-      "artist": "Troye Sivan",
-      "artist_id": "3WGpXCj9YhhfX11TToZcXP",
-      "name": "She’s the Best",
-      "list_count": 3,
-      "genres": "Pop",
+      "id": "QZNN32501456",
+      "artist": "Miami XO",
+      "artist_id": "3YtYKFoeuIDJs7UVGiFauz",
+      "name": "Bazooka",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 15,
-          "quote": "then it erupts into a big ol' Tom Petty \"American Girl\"-esque finale",
-          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141707301"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "He barely sings, launching into a spoken-word verse about being obsessed with a partying It girl.",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-18"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 47,
-          "quote": "The sonic equivalent of a carefree morning strut through Brooklyn with a cigarette between your fingers",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/troye-sivan-shes-the-best-2/"
+          "name": "NYT (Caramanica)",
+          "rank": 8,
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-7b9ba87"
         }
       ],
       "media": {
         "spotify": {
-          "id": "75urJZyDYN83FOvUe0p9Pc"
+          "id": "28Y6r99oMdMAb4LxwLLKwa"
         },
         "youtube": {
-          "video_id": "mFA1P8ZzoLw",
-          "music_id": "CRVj9pOqb-Q"
+          "video_id": "pCcT7EkYnoE",
+          "music_id": "x8plegt7Kf8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/shes-the-best/6820298773?i=6820298789"
+          "url": "https://geo.music.apple.com/us/album/bazooka/6767019455?i=6767019456"
         }
       }
     },
@@ -7075,6 +7811,39 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/brain-of-the-firm-feat-nina-guo-evelyn-saylor/1880763995?i=1880763999"
+        }
+      }
+    },
+    {
+      "id": "CAWK82600203",
+      "artist": "Angine de Poitrine",
+      "artist_id": "13NmOYYfvONNZ9mn2qn8P2",
+      "name": "Sarniezz",
+      "list_count": 2,
+      "genres": "Math Rock",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 29,
+          "quote": "An enthralling six-minute onslaught of slinking bass, zig-zag grooves and dizzying switch-ups",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#29"
+        },
+        {
+          "name": "FADER",
+          "rank": 30,
+          "quote": "takes the listener on a wild ride through mostly instrumentals until the climax, where we get a tease of a scream",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286683"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6iDKiCR13L8Ba6bkK6cqqt"
+        },
+        "youtube": {
+          "music_id": "ci2SZJPPIUY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sarniezz/1876355936?i=1876355944"
         }
       }
     },
@@ -8303,6 +9072,34 @@
       }
     },
     {
+      "id": "QMDA62625281",
+      "artist": "Ceebo & Wretch 32",
+      "artist_id": "4wtelmF043mIcSEjNs7wWB",
+      "name": "Macbeth's Soliloquy",
+      "list_count": 1,
+      "genres": "Underground Rap · Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 7,
+          "quote": "Introspective, intrepid and potent, ‘Macbeth’s Soliloquy’ marks Ceebo clawing for a place among UK rap’s statesmen.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#7"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5pUceAV9x9O5G6WWNpflyJ"
+        },
+        "youtube": {
+          "video_id": "emZQJMQeVgk",
+          "music_id": "OEjd8QfPupY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/macbeths-soliloquy-feat-wretch-32/6811950565?i=6811951096"
+        }
+      }
+    },
+    {
       "id": "QT9XL2617371",
       "artist": "Suzanne Ciani",
       "artist_id": "6E7hjfR2Qy6392SnUqCnzr",
@@ -8458,30 +9255,34 @@
       }
     },
     {
-      "id": "QZJ842604784",
-      "artist": "Trim",
-      "artist_id": "1xkEwol8vsfO4m2WP8Dyk9",
-      "name": "Coconut Water",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
+      "id": "QM4TW2606899",
+      "artist": "KiiiKiii",
+      "artist_id": "63sat2XSMKdwKfqspmYQKP",
+      "name": "404 (New Era)",
+      "list_count": 2,
+      "genres": "K-Pop",
       "sources": [
         {
-          "name": "FADER",
-          "rank": 11,
-          "quote": "its perfect girly pop production that I can only describe as part-MUSTARD, part-Gaga",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286715"
+          "name": "NME",
+          "rank": 34,
+          "quote": "bouncy beat and coolly spoken verses work more like a virus, worming their way into the back of your mind and making every thought brighter and glossier",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#34"
+        },
+        {
+          "name": "Complex",
+          "rank": 44,
+          "quote": "That pivot from spoken rap straight into full singing is the part you can't stop replaying"
         }
       ],
       "media": {
         "spotify": {
-          "id": "0mgnFP2bLDhkG4NvlIDW41"
+          "id": "24rDDbSlFY9OHrlJb48CRh"
         },
         "youtube": {
-          "video_id": "s5VG3K05pn8",
-          "music_id": "Jpm6GcYglRM"
+          "music_id": "MUny_GDYIDM"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/coconut-water/1895171238?i=6763122796"
+          "url": "https://geo.music.apple.com/us/album/404-new-era/1866860579?i=1866860733"
         }
       }
     },
@@ -9013,39 +9814,6 @@
       }
     },
     {
-      "id": "GBUM72600516",
-      "artist": "FLO",
-      "artist_id": "0s4kXsjYeH0S1xRyVGN4NO",
-      "name": "Leak It",
-      "list_count": 2,
-      "genres": "UK R&B",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 16,
-          "review_url": "https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026#141706860"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 55,
-          "quote": "a track that’s as razor sharp as the stilettos they’re strutting in",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/flo-leak-it-2-1235657894/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2fudERIZrBL0glivkAdzco"
-        },
-        "youtube": {
-          "video_id": "pbIhE3XnmJQ",
-          "music_id": "oHPdz9EkDkU"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/leak-it/6811988232?i=6811988244"
-        }
-      }
-    },
-    {
       "id": "GBCEL2600099",
       "artist": "Ela Minus & Nick León",
       "artist_id": "4rdJkXHNrMgowlwUdQAg8T",
@@ -9506,6 +10274,38 @@
       }
     },
     {
+      "id": "USA2P2654167",
+      "artist": "Junior Mesa",
+      "artist_id": "0tqSrr7nI6j3yOlMZJGCUX",
+      "name": "the cops are coming",
+      "list_count": 2,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 30,
+          "quote": "It’s charged with desire, fear and longing – threaded with a glimmering guitar riff you won’t forget anytime soon.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#30"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 51
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1BlZIQiHakd1k4YmKsymZt"
+        },
+        "youtube": {
+          "video_id": "AAdF9E2XqW0",
+          "music_id": "3ByJpx-GklQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-cops-are-coming/6798064645?i=6798064646"
+        }
+      }
+    },
+    {
       "id": "QM4TW2681478",
       "artist": "Paperclip Minimiser",
       "artist_id": "3glYWXXlVLFW0joS0oTYnC",
@@ -9557,6 +10357,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/man-in-the-box/6815006899?i=6815006905"
+        }
+      }
+    },
+    {
+      "id": "GBBPW2602601",
+      "artist": "Kelela & A. K. Paul",
+      "artist_id": "1U0sIzpRtDkvu1hXXzxh60",
+      "name": "outta time",
+      "list_count": 1,
+      "genres": "Alternative R&B",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 11,
+          "quote": "delivering a vocal masterclass of vulnerability and desire as A.K. Paul matches her energy perfectly",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#11"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6z3rWVilUWpI2uWj8yJu66"
+        },
+        "youtube": {
+          "video_id": "1mLNza10dKs",
+          "music_id": "QTzo6MtJgzo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/outta-time/1888561538?i=1888561544"
         }
       }
     },
@@ -9674,32 +10502,6 @@
       }
     },
     {
-      "id": "USJZA2651403",
-      "artist": "Wendy Eisenberg",
-      "artist_id": "7HrVZurdKyYpQamwyD1gBi",
-      "name": "Old Myth Dying",
-      "list_count": 1,
-      "genres": "Indie Folk · Free Jazz · Alternative Pop",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 19,
-          "quote": "a fount of the uneasy beauty and beguiling complexity that is inherent in any personal upheaval"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2JXBbM6CJzAKUydVk5BhJz"
-        },
-        "youtube": {
-          "music_id": "SAwXYPoEF74"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/old-myth-dying/1865963435?i=1865963601"
-        }
-      }
-    },
-    {
       "id": "USBQU2600140",
       "artist": "Cameron Winter",
       "artist_id": "0kGweFvHWUfh6oLnookVeO",
@@ -9766,6 +10568,40 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/secret-language/6774223660?i=6774223667"
+        }
+      }
+    },
+    {
+      "id": "JPB602600009",
+      "artist": "XG",
+      "artist_id": "0LOK81e9H5lr61HlGGHqwA",
+      "name": "HYPNOTIZE",
+      "list_count": 2,
+      "genres": "K-Pop",
+      "sources": [
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "It kind of grabs hold of you unconsciously and, before you know it, you’re immersed in pure pop euphoria",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-42"
+        },
+        {
+          "name": "NME",
+          "rank": 37,
+          "quote": "opens like a seductive invitation, only to pull you into an upbeat pop fantasia",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#37"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3fEX9NgOeklq816Fw00uoo"
+        },
+        "youtube": {
+          "video_id": "cUfDOS2SINM",
+          "music_id": "0qr0Q2OIsKc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hypnotize/1861009513?i=1861009528"
         }
       }
     },
@@ -9903,6 +10739,34 @@
         },
         "bandcamp": {
           "url": "https://arca1000000.bandcamp.com/track/finisher"
+        }
+      }
+    },
+    {
+      "id": "USJ5G2645004",
+      "artist": "Phoebe Bridgers",
+      "artist_id": "1r1uxoy19fzMxunt3ONAkG",
+      "name": "The Governor’s Waltz",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 12,
+          "quote": "Pulling in listeners to step-slide-step over the debris of a dead romance",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#12"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2hAQCoAswuQ643VhIuRC2p"
+        },
+        "youtube": {
+          "video_id": "FvKlcmPtp5I",
+          "music_id": "WRJSTxxopaE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-governors-waltz/6781051268?i=6781051282"
         }
       }
     },
@@ -10185,32 +11049,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/all-the-love/1888707282?i=1888707290"
-        }
-      }
-    },
-    {
-      "id": "US6XF2600008",
-      "artist": "Zach John King",
-      "artist_id": "7d00Y5kG1ZIPvWNl8LgHqB",
-      "name": "Get To Drinkin'",
-      "list_count": 1,
-      "genres": "Country",
-      "sources": [
-        {
-          "name": "Holler",
-          "rank": 13
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "61fEaMHDhvx2kKBYkuUWD1"
-        },
-        "youtube": {
-          "video_id": "QKqVNr4xFPI",
-          "music_id": "ZuLriKuV2RA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/get-to-drinkin/1871609743?i=1871609753"
         }
       }
     },
@@ -11272,6 +12110,33 @@
       }
     },
     {
+      "id": "KRA302600032",
+      "artist": "Hearts2Hearts",
+      "artist_id": "1ZLU77nRzQIaP23mVSYpCQ",
+      "name": "RUDE!",
+      "list_count": 1,
+      "genres": "K-Pop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 16,
+          "quote": "Fun, playful and attitude-heavy, the song mixes the magic of early-2010s K-pop with contemporary pop sensibilities.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#16"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2bAQsNqdo62T8akkIvWzGl"
+        },
+        "youtube": {
+          "music_id": "Q4AE3ub4nBM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/rude/1875146814?i=1875146815"
+        }
+      }
+    },
+    {
       "id": "USA2P2652930",
       "artist": "heavensouls",
       "artist_id": "4H5ErCSnjrZpJYcwiJobCR",
@@ -11744,43 +12609,6 @@
       }
     },
     {
-      "id": "GBCFB2500583",
-      "artist": "Fcukers",
-      "artist_id": "3UtzOHYm3lQALkKzVD4wyO",
-      "name": "if you wanna party, come over to my house",
-      "list_count": 2,
-      "genres": "Dance",
-      "sources": [
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "House, dub and electro packaged up into this seriously bouncy and infectious banger.",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#if-you-wanna-party"
-        },
-        {
-          "name": "Consequence",
-          "rank": 65,
-          "quote": "The instructions are clear and the beat is infectious.",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/fcukers-if-you-wanna-party-come-over-to-my-house/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0snzpWpjUj6dxRFrsNQOZs"
-        },
-        "youtube": {
-          "video_id": "yyJat1RGPi4",
-          "music_id": "jLwFKYPFX88"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/if-you-wanna-party-come-over-to-my-house/1861895134?i=1861895281"
-        },
-        "bandcamp": {
-          "url": "https://fcukers.bandcamp.com/track/if-you-wanna-party-come-over-to-my-house-2"
-        }
-      }
-    },
-    {
       "id": "QMBZ92670056",
       "artist": "Bricknasty",
       "artist_id": "3BcbwxzJm5f0yppgo2Vatd",
@@ -11999,6 +12827,34 @@
         },
         "bandcamp": {
           "url": "https://mammoworks.bandcamp.com/track/intuitive-portable-easy-to-use"
+        }
+      }
+    },
+    {
+      "id": "USUG12605167",
+      "artist": "Ayra Starr & Theodora",
+      "artist_id": "3ZpEKRjHaHANcpk10u6Ntq",
+      "name": "Ms. Paper (feat. Theodora)",
+      "list_count": 1,
+      "genres": "Afrobeats · Afrobeat · Afropop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 18,
+          "quote": "this kind of easy, enviable chemistry can’t be calculated",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#18"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0e6cXkbHc57qMSN3DwmfSI"
+        },
+        "youtube": {
+          "video_id": "5fCwU7NNdBg",
+          "music_id": "G9E6tUIicw0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ms-paper-feat-theodora/6796539188?i=6796539200"
         }
       }
     },
@@ -13858,33 +14714,6 @@
       }
     },
     {
-      "id": "USBQU2600133",
-      "artist": "Cameron Winter",
-      "artist_id": "0kGweFvHWUfh6oLnookVeO",
-      "name": "It All Fell in the River - Live at Carnegie Hall",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 33,
-          "quote": "Cameron Winter uses simple, poetic imagery to hint at oceans of regret",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/cameron-winter-it-all-fell-in-the-river-1235657826/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6QoOy0hBf3GnUyZiEVCHol"
-        },
-        "youtube": {
-          "music_id": "P-XUpEdR10k"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/it-all-fell-in-the-river-live-at-carnegie-hall/6801645193?i=6801645408"
-        }
-      }
-    },
-    {
       "id": "GBAYC2503267",
       "artist": "Johann Joseph Fux, Jakub Józef Orliński, & Michał Biel",
       "artist_id": "7Msitr7N39gsSU8nDUEWX5",
@@ -13988,6 +14817,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/make-them-cry/6769568449?i=6769568456"
+        }
+      }
+    },
+    {
+      "id": "QZTRX2628299",
+      "artist": "iKeda",
+      "artist_id": "0xP5DJaYjqU3oTOPbP7Skt",
+      "name": "Go!",
+      "list_count": 1,
+      "genres": "Electroclash · Hyperpop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 23,
+          "quote": "the brash, playful and deliciously coy poster child for that sound",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#23"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4lCIrVa8wxC1ItHo7iUpc5"
+        },
+        "youtube": {
+          "video_id": "Nl6whTIGUh8",
+          "music_id": "BUBSJtf_uoA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/go/6787540996?i=6787540997"
         }
       }
     },
@@ -14284,6 +15141,34 @@
       }
     },
     {
+      "id": "USSM12601180",
+      "artist": "Tyla & Zara Larsson",
+      "artist_id": "3SozjO3Lat463tQICI9LcE",
+      "name": "SHE DID IT AGAIN (feat. Zara Larsson)",
+      "list_count": 1,
+      "genres": "Afrobeats",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 24,
+          "quote": "As hypnotic as it is audacious, ‘She Did It Again’ marries Tyla’s seamless genre-bending approach with a Swedish touch",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#24"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3jucj0h0tajme6rUEadmWN"
+        },
+        "youtube": {
+          "video_id": "rtwpk9rb1Dc",
+          "music_id": "rBhjb66Q2xw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/she-did-it-again-feat-zara-larsson/1893706104?i=1893706107"
+        }
+      }
+    },
+    {
       "id": "DEG932506250",
       "artist": "Shackleton",
       "artist_id": "5Mq3CTRRgLcPkMnUue75a3",
@@ -14397,33 +15282,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/free-byrd/6802363860?i=6802363862"
-        }
-      }
-    },
-    {
-      "id": "CAWK82600203",
-      "artist": "Angine de Poitrine",
-      "artist_id": "13NmOYYfvONNZ9mn2qn8P2",
-      "name": "Sarniezz",
-      "list_count": 1,
-      "genres": "Math Rock",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 30,
-          "quote": "takes the listener on a wild ride through mostly instrumentals until the climax, where we get a tease of a scream",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286683"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6iDKiCR13L8Ba6bkK6cqqt"
-        },
-        "youtube": {
-          "music_id": "ci2SZJPPIUY"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/sarniezz/1876355936?i=1876355944"
         }
       }
     },
@@ -15652,6 +16510,34 @@
       }
     },
     {
+      "id": "GBARL2601379",
+      "artist": "Skepta",
+      "artist_id": "2p1fiYHYiXz9qi0JJyxBzN",
+      "name": "Pandora's Box",
+      "list_count": 1,
+      "genres": "Grime · UK Grime",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 28,
+          "quote": "Over ominous drums and pensive strings ... Ironically, the result is intoxicating",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#28"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "71E5zbcDHBvk7Mmqu3BdWO"
+        },
+        "youtube": {
+          "video_id": "QOYlYPPZ5OA",
+          "music_id": "yEL7SrVT7IA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/pandoras-box/6817874931?i=6817875043"
+        }
+      }
+    },
+    {
       "id": "USWB12601338",
       "artist": "Isaiah Rashad",
       "artist_id": "6aaMZ3fcfLv4tEbmY7bjRM",
@@ -16765,6 +17651,33 @@
       }
     },
     {
+      "id": "GBAZP2500234",
+      "artist": "Arctic Monkeys & War Child Records",
+      "artist_id": "7Ln80lUS6He07XvHI8qqHH",
+      "name": "Opening Night",
+      "list_count": 1,
+      "genres": "Indie · Garage Rock",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 32,
+          "quote": "turned into a low-key but full-bodied cinematic gem",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#32"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7HXzuAd8UNJj2yCAS0NWbB"
+        },
+        "youtube": {
+          "music_id": "sR1rgLFnGOE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/opening-night/1870337567?i=1870337570"
+        }
+      }
+    },
+    {
       "id": "GBCEL2600097",
       "artist": "Ela Minus & Nick León",
       "artist_id": "4rdJkXHNrMgowlwUdQAg8T",
@@ -17033,6 +17946,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/firebug/1886488915?i=1886488924"
+        }
+      }
+    },
+    {
+      "id": "USRC12600731",
+      "artist": "The Strokes",
+      "artist_id": "0epOFNiUfyON9EYx7Tpr6V",
+      "name": "Going to Babble On",
+      "list_count": 1,
+      "genres": "Garage Rock · Indie Rock · Alternative Rock",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 33,
+          "quote": "Deceptively bright guitars surge beneath Julian Casablancas",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#33"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2nxsLJwW4eFDwl36fUQJWe"
+        },
+        "youtube": {
+          "video_id": "_K00LBGLGrA",
+          "music_id": "D-gDSAySi_g"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/going-to-babble-on/1891161441?i=1891161449"
         }
       }
     },
@@ -17496,6 +18437,34 @@
       }
     },
     {
+      "id": "QM6P42678382",
+      "artist": "Natanya",
+      "artist_id": "4QlEFh3gBGqmboPVc7AwUp",
+      "name": "CANDYLAND!",
+      "list_count": 1,
+      "genres": "UK R&B",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 35,
+          "quote": "a swirling concoction of pop, soul and R&B, is utterly decadent and playfully puntastic",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#35"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0pns0KC4Y67HNy9ZiTCBpw"
+        },
+        "youtube": {
+          "video_id": "WgCbfWRGBHw",
+          "music_id": "u32HCeCYnTY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/candyland/6766927000?i=6766927008"
+        }
+      }
+    },
+    {
       "id": "QZ8SH2608007",
       "artist": "Wishy",
       "artist_id": "1TkiNxDsrc0PgIWBrATCbe",
@@ -17874,32 +18843,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/is-it-real/1862741866?i=1862742321"
-        }
-      }
-    },
-    {
-      "id": "QM4TW2606899",
-      "artist": "KiiiKiii",
-      "artist_id": "63sat2XSMKdwKfqspmYQKP",
-      "name": "404 (New Era)",
-      "list_count": 1,
-      "genres": "K-Pop",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 44,
-          "quote": "That pivot from spoken rap straight into full singing is the part you can't stop replaying"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "24rDDbSlFY9OHrlJb48CRh"
-        },
-        "youtube": {
-          "music_id": "MUny_GDYIDM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/404-new-era/1866860579?i=1866860733"
         }
       }
     },
@@ -18547,6 +19490,34 @@
       }
     },
     {
+      "id": "USUYG1829716",
+      "artist": "DESTIN CONRAD",
+      "artist_id": "4jwROPSUkTkohLCRiyjiZZ",
+      "name": "CHI CHI",
+      "list_count": 1,
+      "genres": "Alternative R&B",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 40,
+          "quote": "delivering it to a new generation of queer lovers of the Jamaican genre with all the flair, confidence and charisma",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#40"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4AVOscsP8vsP4SbmKoaIxv"
+        },
+        "youtube": {
+          "video_id": "XlLapfW6Dmc",
+          "music_id": "n10avafpyzo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/chi-chi/6800143024?i=6800143046"
+        }
+      }
+    },
+    {
       "id": "GBQLP2600130",
       "artist": "Tristan Arp",
       "artist_id": "5PvxHyYKtHsyyI5XjdqnD9",
@@ -19050,33 +20021,6 @@
       }
     },
     {
-      "id": "USUYG1816322",
-      "artist": "Fenix Flexin & Purps On The Beat",
-      "artist_id": "63GIj2yhFvX1Bzphb9JgVb",
-      "name": "RUBBERZ",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 50,
-          "quote": "his sunny, Smiths-inspired, ’80s-coded bop"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1iTBTk4xtwo4lBMcPVNoPh"
-        },
-        "youtube": {
-          "video_id": "Hl5_Lc6b3AU",
-          "music_id": "A2xkp8KPEvw"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/rubberz/6775960749?i=6775960750"
-        }
-      }
-    },
-    {
       "id": "QM6P42646153",
       "artist": "Julia Wolf",
       "artist_id": "5yvGiZLSWJTPBlZpVbPnEZ",
@@ -19214,6 +20158,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/off-that/6769886510?i=6769886511"
+        }
+      }
+    },
+    {
+      "id": "QZZ7T2684348",
+      "artist": "Che Mario",
+      "artist_id": "1ivNd0gXUD4YnY1HLm6akh",
+      "name": "U Da Cake",
+      "list_count": 1,
+      "genres": "Gqom · Afroswing · Alté",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 43,
+          "quote": "glides over an addictive, busy gqom-infused beat without missing a glamorous step",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#43"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5WCdZoMnxCTFq9WYCrl0VP"
+        },
+        "youtube": {
+          "video_id": "w6MKfrVI5vA",
+          "music_id": "tvakNB77bq4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/u-da-cake/6771582078?i=6771582079"
         }
       }
     },
@@ -19384,6 +20356,34 @@
       }
     },
     {
+      "id": "USC4R2669468",
+      "artist": "Gabriel Jacoby",
+      "artist_id": "05pLxSVIyZiQTqQnR4QQ9H",
+      "name": "let’s talk about it",
+      "list_count": 1,
+      "genres": "R&B · Soul",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 44,
+          "quote": "His Southern drawl, thick and syrupy over twangy, funky melodies, is the addictive ingredient in this irresistible earworm.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#44"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "27cxAnDyoYaR0pCbwTjFwX"
+        },
+        "youtube": {
+          "video_id": "5CUUg8rWGMQ",
+          "music_id": "wIZ4JHxZU9A"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/lets-talk-about-it/6814628610?i=6814628612"
+        }
+      }
+    },
+    {
       "id": "USATO2500440",
       "artist": "Friko",
       "artist_id": "5HViQsHNdOovxKa420CPGR",
@@ -19459,6 +20459,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/apple-juice/6800091133?i=6800091140"
+        }
+      }
+    },
+    {
+      "id": "QM4TW2634483",
+      "artist": "RAYE",
+      "artist_id": "5KKpBU5eC2tJDzf0wmlRp2",
+      "name": "Beware.. The South London Lover Boy.",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 45,
+          "quote": "a gloriously over-the-top showcase of RAYE’s unapologetic theatrical flair",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#45"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "60V50fekMrp2lTges6f28D"
+        },
+        "youtube": {
+          "music_id": "RKCUiEpaahI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/beware-the-south-london-lover-boy/1871085677?i=1871085682"
         }
       }
     },
@@ -19715,6 +20742,34 @@
       }
     },
     {
+      "id": "USSM12600102",
+      "artist": "Harry Styles",
+      "artist_id": "6KImCVD70vtIoJWnq6nGn3",
+      "name": "Season 2 Weight Loss",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 46,
+          "quote": "a skipping drum beat ties it all together in a jittery, restless fashion",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#46"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6GteP2UCnpHRWSZTL63QHe"
+        },
+        "youtube": {
+          "video_id": "qHJS-xRYUsU",
+          "music_id": "g0O9q3ycL7U"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/season-2-weight-loss/1870984032?i=1870984044"
+        }
+      }
+    },
+    {
       "id": "NL8RL2633165",
       "artist": "Momo Boyd & Infinity Song",
       "artist_id": "5gqxLVfjWfNZ6dsKL05NKd",
@@ -19822,6 +20877,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-big-bad-wolf/1887627836?i=1887627937"
+        }
+      }
+    },
+    {
+      "id": "GXED32600020",
+      "artist": "Getdown Services",
+      "artist_id": "4OTD2AbOu5iBqSWk3NfwG5",
+      "name": "The Radiator",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 47,
+          "quote": "a punk-rave banger about smashing up inanimate objects to make yourself feel big and find wins where you can",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#47"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3g6Astr82PPXwupemm4FRR"
+        },
+        "youtube": {
+          "music_id": "bHaO8GHJMjc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-radiator/1883665820?i=1883665821"
         }
       }
     },
@@ -20786,33 +21868,6 @@
       }
     },
     {
-      "id": "QZZ8B2595172",
-      "artist": "Madra Salach",
-      "artist_id": "4ndHOxgaVPMt9xqdNzldgp",
-      "name": "The Man Who Seeks Pleasure - Live from Ailfionn Studios",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "The Man Who Seeks Pleasure is the most beautifully written song I’ve heard in a long time, and a painful paradox that many can relate to.",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#the-man-who-seeks-pleasure"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "32msSh7ipShC5euqD5Yc9O"
-        },
-        "youtube": {
-          "music_id": "J4CSU6KPcZY"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-man-who-seeks-pleasure/1854407725?i=1854407743"
-        }
-      }
-    },
-    {
       "id": "CBEFB2600429",
       "artist": "Officer John",
       "artist_id": "1oiQONBMdImY1DvPQzt7o8",
@@ -21058,6 +22113,34 @@
       }
     },
     {
+      "id": "NL8RL2685114",
+      "artist": "Thoom",
+      "artist_id": "2Tpvy7ryLgM835gDgN2nL5",
+      "name": "I'm Going Back to Lebanon",
+      "list_count": 1,
+      "genres": "Electroclash · Hyperpop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 48,
+          "quote": "It’s an unlikely club track that spills over with emotion, delivered with a hushed, urgent breathiness – a dream and demand all at once.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#48"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5YDkE7W72iz7iN4tHi32SZ"
+        },
+        "youtube": {
+          "video_id": "q9dtFPqD2Qo",
+          "music_id": "Dk3g-RRQrsk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/im-going-back-to-lebanon/6797823317?i=6797823602"
+        }
+      }
+    },
+    {
       "id": "USJE72622008",
       "artist": "Hulder",
       "artist_id": "65vrcJ67suxLePeEhUtLLo",
@@ -21139,6 +22222,34 @@
         },
         "soundcloud": {
           "url": "https://soundcloud.com/jennysparks/forbes-rich-list-jenny-sparks"
+        }
+      }
+    },
+    {
+      "id": "GB6TW2500215",
+      "artist": "Lime Garden",
+      "artist_id": "5GA6j57yIPCBrWk1lTvF9o",
+      "name": "Maybe Not Tonight",
+      "list_count": 1,
+      "genres": "Indie Pop · Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 49,
+          "quote": "Thankfully, she’s got the perfect soundtrack to her bad decisions",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#49"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7bOyVnYY469Zavjtxcf47f"
+        },
+        "youtube": {
+          "video_id": "gV2SHgj601o",
+          "music_id": "YWuW8lTFLsg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/maybe-not-tonight/1856558449?i=1856558793"
         }
       }
     },
@@ -21293,6 +22404,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/whatever-you-wanna/6777975017?i=6777975028"
+        }
+      }
+    },
+    {
+      "id": "GBUM72606253",
+      "artist": "Bluegirl",
+      "artist_id": "0avm7uM7BVbFqihRZjxPGr",
+      "name": "Look At All The Happy People",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 50,
+          "quote": "sets it to skyscraping pop that catapults you to unimaginable highs",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#50"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "18o11AfvD5c8x6LjCSeCYG"
+        },
+        "youtube": {
+          "video_id": "NNVA3l-C0fo",
+          "music_id": "EoAIOvvwuf8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/look-at-all-the-happy-people/6820069423?i=6820069428"
         }
       }
     },
@@ -21870,34 +23009,6 @@
       }
     },
     {
-      "id": "JPB602600009",
-      "artist": "XG",
-      "artist_id": "0LOK81e9H5lr61HlGGHqwA",
-      "name": "HYPNOTIZE",
-      "list_count": 1,
-      "genres": "K-Pop",
-      "sources": [
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "It kind of grabs hold of you unconsciously and, before you know it, you’re immersed in pure pop euphoria",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-42"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3fEX9NgOeklq816Fw00uoo"
-        },
-        "youtube": {
-          "video_id": "cUfDOS2SINM",
-          "music_id": "0qr0Q2OIsKc"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/hypnotize/1861009513?i=1861009528"
-        }
-      }
-    },
-    {
       "id": "USUM72605056",
       "artist": "Carly Rae Jepsen",
       "artist_id": "6sFIWsNpZYqfjUpaCgueju",
@@ -22389,34 +23500,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/faulty/6791675210?i=6791675218"
-        }
-      }
-    },
-    {
-      "id": "USUG12510513",
-      "artist": "Kacey Musgraves & Miranda Lambert",
-      "artist_id": "70kkdajctXSbqSMJbQO424",
-      "name": "Horses and Divorces (feat. Miranda Lambert)",
-      "list_count": 1,
-      "genres": "Country",
-      "sources": [
-        {
-          "name": "Billboard Staff",
-          "rank": 45,
-          "quote": "a long-overdue barroom peace treaty, but that’s strangely touching in its own right",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/kacey-musgraves-feat-miranda-lambert-horses-and-divorces/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "44tr6kkaMRgd2UVG44wqv7"
-        },
-        "youtube": {
-          "video_id": "zMtIHiq4sNQ",
-          "music_id": "0oG4s0JGbKI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/horses-and-divorces/1883176984?i=1883177267"
         }
       }
     },
@@ -23093,32 +24176,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/good-and-bad/6774359718?i=6774359729"
-        }
-      }
-    },
-    {
-      "id": "USA2P2654167",
-      "artist": "Junior Mesa",
-      "artist_id": "0tqSrr7nI6j3yOlMZJGCUX",
-      "name": "the cops are coming",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Spotify Editors",
-          "rank": 51
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1BlZIQiHakd1k4YmKsymZt"
-        },
-        "youtube": {
-          "video_id": "AAdF9E2XqW0",
-          "music_id": "3ByJpx-GklQ"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-cops-are-coming/6826108945?i=6826108953"
         }
       }
     },

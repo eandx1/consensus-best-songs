@@ -74,6 +74,21 @@ WEBSITES: list[dict[str, str]] = [
         "source": "LA Times",
     },
     {
+        "url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html",
+        "filename": "20261214_nytimes_2_lists.html",
+        "source": "New York Times (Jon Caramanica)",
+    },
+    {
+        "url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html",
+        "filename": "20261214_nytimes_2_lists.html",
+        "source": "New York Times (Lindsay Zoladz)",
+    },
+    {
+        "url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405",
+        "filename": "20261214_nme_50_ranked.html",
+        "source": "NME",
+    },
+    {
         "url": "https://www.npr.org/2026/12/08/nx-s1-6060298/npr-music-50-best-songs-2026",
         "filename": "npr_50.html",
         "source": "NPR",
@@ -157,8 +172,6 @@ WEBSITES: list[dict[str, str]] = [
     },
     # --- Pending 2026 publications (uncomment and populate as scrapes arrive) ---
     # {"url": "", "filename": "", "source": "The Independent"},
-    # {"url": "", "filename": "", "source": "New York Times"},
-    # {"url": "", "filename": "", "source": "NME"},              # Expected Dec 14
     # {"url": "", "filename": "", "source": "The Quietus"},      # Not out as of Dec 10
     # {"url": "", "filename": "", "source": "Time"},
     # {"url": "", "filename": "", "source": "Variety"},
@@ -213,6 +226,20 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Critical Authority",
         "expected_count": 20,
     },
+    "New York Times (Jon Caramanica)": {
+        "suffix": "_nyt_caramanica",
+        "weight": 1.0,
+        "short_name": "NYT (Caramanica)",
+        "cluster": "Critical Authority",
+        "expected_count": 10,
+    },
+    "New York Times (Lindsay Zoladz)": {
+        "suffix": "_nyt_zoladz",
+        "weight": 1.0,
+        "short_name": "NYT (Zoladz)",
+        "cluster": "Critical Authority",
+        "expected_count": 10,
+    },
     "NPR": {
         "suffix": "_npr",
         "weight": 1.0,
@@ -263,6 +290,12 @@ SOURCES: dict[str, dict[str, object]] = {
         "short_name": "GvsB",
         "cluster": "Tastemakers",
         "expected_count": 40,
+    },
+    "NME": {
+        "suffix": "_nme",
+        "weight": 0.8,
+        "cluster": "Tastemakers",
+        "expected_count": 50,
     },
     "Paste": {
         "suffix": "_paste",
@@ -395,9 +428,6 @@ SOURCES: dict[str, dict[str, object]] = {
         "expected_count": 12,
     },
     # --- Pending 2026 publications ---
-    # "New York Times (Jon Caramanica)": {"suffix": "_nyt_caramanica", "weight": 1.0, "short_name": "NYT (Caramanica)", "cluster": "Critical Authority"},
-    # "New York Times (Lindsay Zoladz)": {"suffix": "_nyt_zoladz", "weight": 1.0, "short_name": "NYT (Zoladz)", "cluster": "Critical Authority"},
-    # "NME": {"suffix": "_nme", "weight": 0.8, "cluster": "Tastemakers"},
     # "The Independent": {"suffix": "_indep", "weight": 0.6, "short_name": "Independent", "cluster": "Mainstream"},
     # "The Quietus": {"suffix": "_quietus", "weight": 0.7, "short_name": "Quietus", "cluster": "Specialists"},
     # "Time": {"suffix": "_time", "weight": 0.6, "cluster": "Mainstream"},
@@ -411,8 +441,11 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "Billboard (Staff Picks)",
     "Pitchfork",
     "Rolling Stone",
+    "New York Times (Jon Caramanica)",
+    "New York Times (Lindsay Zoladz)",
     "Vulture",
     "Stereogum",
+    "NME",
     "NPR",
     "Entertainment Weekly",
     "LA Times",
