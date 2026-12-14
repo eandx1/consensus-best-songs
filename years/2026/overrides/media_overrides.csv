@@ -1,10 +1,12 @@
 canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,bandcamp_url,soundcloud_url,other_url,genres_override,notes
 GBRKQ2603263,aLex vs aLex,venus & romeo,,,19Fcs4gCfPs,https://alexvsalex.bandcamp.com/track/venus-romeo-2,,,,
+USUYG1796115,"Aluna, Will Sass, & Timbaland",Houseboy,,,TOQbfonZOoY,,,,,Official lyric video on Noir Fever label channel (linked by NYT).
 GBBKS2600038,Arca,Finisher,https://music.apple.com/us/album/finisher/6771049554?i=6771049790,,Z6WZryVTPpA,https://arca1000000.bandcamp.com/track/finisher,,,,I think some slight track misalignment on one of the services but it's the same song. Official music video recovered from Resident Advisor YouTube playlist.
 USUG12607743,AUDREY NUNA & VALORANT,superHuman,,,BUlfV_cymn4,,,,,
 ZZA0Z2601215,Billboard Style,Billboard Style,,,yHh_Hd02G34,https://billboardstyle.bandcamp.com/track/billboard-style,,,,
 US92U2600173,"Blu & Exile, Rome Streetz, & ICECOLDBISHOP",Crumbs,,,oadwKU5aknA,,,,,Official Exile & Blu OMV (auto-accepted before consolidating Blu/Exile/Blu & Exile artist string).
 USREI2600003,Billy Strings,"If You’re Going to Be Dumb, You Gotta Be Tough",,Cq-LlC51qbU,,,,,,
+GBUM72606253,Bluegirl,Look At All The Happy People,,,NNVA3l-C0fo,,,,,Official lyric video on Bluegirl artist channel.
 QZK6Q2681570,Brat Star,Margot Tenenbaum,,,PtshO0nZ6YE,https://bratstar.bandcamp.com/track/margot-tenenbaum,,,,
 USSM12600334,Bruce Springsteen,Streets of Minneapolis,,Z-AvSY1Nw0I,,,,,,
 GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,https://burial.bandcamp.com/track/shy-occult,,,,Looks like the channel (Hyperdub) is the label's.
@@ -23,6 +25,7 @@ GBCVZ2600020,Gilla Band,Placeholder,https://music.apple.com/us/album/placeholder
 QMDA62693127,Harmony Index,Easy Way Out,,,zzoDdvJAUNw,,,,,
 QMDA62693121,Harmony Index,Keep On Calling,,,hRbxsXe8ZRs,,,,,
 USUG12608957,"IDK, Eminem, & J Dilla",WELCOME (feat. Eminem),,,zT104EktdOc,,,,,
+QZTRX2628299,iKeda,Go!,,BUBSJtf_uoA,,,,,,Exact 2:51 original track on YouTube Music (bundled on Go! (O.J.C. Remix) single).
 QZPLR2699326,Jenny Sparks & Cash Kende,Forbes Rich List,,,iNIl2FAFDkc,,,,,
 QM24S2602451,Jesse Welles,Masks Off,,,XCCWjgWCI4g,,,,,
 CBAUX2623201,"Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen",Shattered (feat. Helena Deland & Ross Meen),,,ADSLLY_Zy-0,,,,,Official music video recovered from Resident Advisor YouTube playlist (billed under Patrick Holland's Project Pablo alias).
@@ -52,6 +55,7 @@ DEG932506250,Shackleton,The Unbeliever's Pulse,,,4wh-uaPVjnM,,,,,Official AD 93 
 USUG12508560,SIENNA SPIRO,Die On This Hill,,,5RNy_1odv20,,,,,Looks like the channel (Lyrical Lemonade) is official/label-commissioned.
 GBARL2600783,Silva Bumpa,On 2nite - Extended Mix,,,nyoMG4A9-No,,,,,
 USK112631402,Slippers,Wants For Everyone,,,KbECFrGIiHk,,,,,krecs is K Records' channel.
+USJ5G2641301,Star Moles,Born Again,,YEGe1k1fKU4,,https://starmoles.bandcamp.com/track/born-again-bonus-track,,,,Canonical title kept as Born Again; Apple Music/YTM/Bandcamp label the 3:38 album track Born Again (Bonus Track).
 QZK6N2627920,Station Model Violence,Heat,,none,,,,,,Treble praises the 8:18 debut-album version over the 4:55 single edit; album version is not on YouTube Music.
 USQX92600464,Tame Impala & JENNIE,Dracula (with JENNIE),,,0UPDBODtxzw,,,,,Official lyric video; no regular music video exists.
 USA2P2677394,Thakzin,Antelope,,,lWGW7-hzvS4,,,,,Label channel
@@ -61,5 +65,6 @@ OTHER:https://outofyourheadrecords.bandcamp.com/album/dance-skip-hop,Tomeka Reid
 USK112631701,Tracey Nelson,Hercules,,,i4hOJPsBKLk,,,,,
 JPZ922602463,Trooper Salute,よだか,,,c2Ns7W1uAy0,,,,,
 FRX282576862,Way Dynamic,People Settle Down,,,dd3SFGhWJ3I,,,,,
+USJZA2651403,Wendy Eisenberg,Old Myth Dying,,,none,,,,,Official audio upload on Joyful Noise Recordings is static cover art; official YTM Art Track SAwXYPoEF74 is already in youtube_music_id.
 USA2P2665990,Worldpeace DMT,Ivy,,,_DSYUH6qB1I,,,,,
 QZS7J2646936,Ye & Andre Troutman,ALL THE LOVE (feat. Andre Troutman),,,U2beixNMeWA,,,,,Official Kanye West & Ye OMV (auto-accepted before consolidating Kanye West/Ye artist string).

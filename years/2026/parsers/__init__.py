@@ -26,7 +26,9 @@ from . import (
     holler,
     hotnewhiphop,
     latimes,
+    nme,
     npr,
+    nytimes,
     paste,
     pitchfork,
     resident_advisor,
@@ -60,6 +62,7 @@ _MODULES = (
     holler,
     hotnewhiphop,
     latimes,
+    nme,
     npr,
     paste,
     pitchfork,
@@ -75,7 +78,10 @@ _MODULES = (
     vulture,
 )
 
-PARSERS: dict[str, ParserFunc] = {mod.SOURCE: mod.parse for mod in _MODULES}
+PARSERS: dict[str, ParserFunc] = {
+    **{mod.SOURCE: mod.parse for mod in _MODULES},
+    **nytimes.PARSERS,
+}
 
 YEAR_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_SCRAPES_DIR = YEAR_DIR / "scrapes"

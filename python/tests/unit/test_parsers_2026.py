@@ -317,6 +317,80 @@ def test_fader_uses_parent_content_block_anchor() -> None:
     )
 
 
+def test_nme_handles_mixed_heading_separators_anchors_and_spotify_links() -> None:
+    html = """
+    <main>
+      <article id="2">
+        <p class="text-[0.5rem]">Credit: Jane Doe</p>
+        <hgroup>
+          <h3>2. Fontaines D.C. – ‘Where Is Gone?’ (feat. Rosalía)</h3>
+          <div class="contents"><p>Brooding guitar sweep.</p></div>
+        </hgroup>
+        <aside><a href="https://open.spotify.com/track/18o11AfvD5c8x6LjCSeCYG?si=abc">Full song on Spotify</a></aside>
+      </article>
+      <article id="1">
+        <hgroup>
+          <h3>1. Tinashe, ‘Melatonin’</h3>
+          <div class="contents"><p>Club hypnosis.</p></div>
+        </hgroup>
+        <aside><a href="https://open.spotify.com/track/7bOyVnYY469Zavjtxcf47f">Full song on Spotify</a></aside>
+      </article>
+    </main>
+    """
+    url = "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405"
+    entries = parsers.PARSERS["NME"]([(url, html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (1, "Tinashe", "Melatonin", None),
+        (2, "Fontaines D.C.", "Where Is Gone?", "Rosalía"),
+    ]
+    assert entries[0].review_url == f"{url}#1"
+    assert entries[0].scraped_media == {"spotify": "7bOyVnYY469Zavjtxcf47f"}
+    assert entries[1].review_text == "Brooding guitar sweep."
+    assert entries[1].scraped_media == {"spotify": "18o11AfvD5c8x6LjCSeCYG"}
+
+
+def test_nytimes_splits_caramanica_and_zoladz_and_isolates_listen_links() -> None:
+    html = """
+    <section name="articleBody">
+      <p>Jon Caramanica</p>
+      <h2 id="link-aaa">2. Zach John King ‘Get to Drinkin’’</h2>
+      <p>Country hook.</p>
+      <p>▶ Listen on <a href="https://open.spotify.com/track/0a5qYlqZgVqynD4lsGwvPT">Spotify</a></p>
+      <h2 id="link-bbb">1. Belly Gang Kushington featuring 21 Savage, ‘WTF Goin’</h2>
+      <p>Atlanta bounce.</p>
+      <p>Advertisement</p>
+      <p>▶ Listen on <a href="https://youtu.be/xxFjwI1qYmc">YouTube</a></p>
+      <p>Lindsay Zoladz</p>
+      <h2 id="link-ccc">1. Slayyyter, ‘I Think He’s Got a Girl’</h2>
+      <p>Follows <a href="https://youtu.be/WRONG111111">an earlier single</a>.</p>
+      <p>▶ Listen on <a href="https://open.spotify.com/track/3mDdkv8881MzLmSB7z8Ogy">Spotify</a>, <a href="https://music.apple.com/us/song/test/6791647910">Apple Music</a> or <a href="https://youtu.be/8i1HqVArTp0">YouTube</a></p>
+      <p>Honorable mentions: <a href="https://youtu.be/HONOR111111">Aldous Harding, “Coats”</a></p>
+    </section>
+    """
+    url = "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html"
+    cara = parsers.PARSERS["New York Times (Jon Caramanica)"]([(url, html)])
+    zola = parsers.PARSERS["New York Times (Lindsay Zoladz)"]([(url, html)])
+
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in cara] == [
+        (1, "Belly Gang Kushington", "WTF Goin", "21 Savage"),
+        (2, "Zach John King", "Get to Drinkin’", None),
+    ]
+    assert cara[0].review_url == f"{url}#link-bbb"
+    assert cara[0].review_text == "Atlanta bounce."
+    assert cara[0].scraped_media == {"youtube": "xxFjwI1qYmc"}
+
+    assert [(e.rank, e.artist, e.title) for e in zola] == [
+        (1, "Slayyyter", "I Think He’s Got a Girl"),
+    ]
+    assert zola[0].review_url == f"{url}#link-ccc"
+    assert zola[0].review_text == "Follows an earlier single."
+    assert zola[0].scraped_media == {
+        "spotify": "3mDdkv8881MzLmSB7z8Ogy",
+        "apple_music": "https://music.apple.com/us/song/test/6791647910",
+        "youtube": "8i1HqVArTp0",
+    }
+
+
 
 
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
