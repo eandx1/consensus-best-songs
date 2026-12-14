@@ -981,6 +981,191 @@
     line-height: 1.45;
   }
 
+  /* Tune Modal Ranking Curve Visualizations */
+  .curve-viz-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+  }
+
+  .curve-viz-panel {
+    background-color: var(--bg-card-subtle);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.75rem;
+  }
+
+  @media (max-width: 639px) {
+    .curve-viz-linear {
+      display: none;
+    }
+  }
+
+  .curve-viz-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .curve-viz-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .curve-viz-legend,
+  .curve-viz-note {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .curve-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .curve-legend-item::before {
+    content: "";
+    display: inline-block;
+    width: 0.85rem;
+    height: 0;
+    border-top: 2px dashed var(--text-muted);
+  }
+
+  .curve-legend-conv::before {
+    border-top-color: var(--status-warn);
+  }
+
+  .curve-linear-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .curve-axis-line {
+    stroke: var(--border-default);
+    stroke-width: 1;
+  }
+
+  .curve-grid-line {
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+    opacity: 0.65;
+  }
+
+  .curve-axis-text {
+    fill: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .curve-axis-text-strong {
+    font-weight: 700;
+  }
+
+  .curve-ghost-line {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+
+  .curve-ghost-cons {
+    stroke: var(--text-muted);
+  }
+
+  .curve-ghost-conv {
+    stroke: var(--status-warn);
+  }
+
+  .curve-active-line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .curve-callout-dot {
+    fill: var(--bg-card-subtle);
+    stroke: var(--primary-hover);
+    stroke-width: 2.2;
+  }
+
+  .curve-callout-text {
+    fill: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .curve-eq-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.38rem;
+    padding-top: 0.1rem;
+  }
+
+  .curve-eq-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.28rem;
+  }
+
+  .curve-eq-pct {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .curve-eq-track {
+    position: relative;
+    width: 100%;
+    max-width: 2.25rem;
+    height: 5.5rem;
+    background-color: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .curve-eq-bar {
+    width: 100%;
+    background: linear-gradient(180deg, var(--primary) 0%, var(--primary-solid) 100%);
+    border-top: 1px solid var(--primary-hover);
+  }
+
+  .curve-eq-notch {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed var(--text-secondary);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .curve-eq-rank {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
   .cluster-descriptor {
     font-size: 0.83rem;
     color: var(--text-muted);

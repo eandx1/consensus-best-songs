@@ -1000,9 +1000,246 @@ function showStats(idx) {
   UI.statsModal.showModal();
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const CURVE_EQ_RANKS = [1, 2, 3, 5, 10, 20, 50, 100];
+let updateActiveCurveViz = null;
+
+function formatCurvePct(weight) {
+  const pct = weight * 100;
+  if (pct >= 99.95) return "100%";
+  if (pct >= 9.95) return `${Math.round(pct)}%`;
+  if (pct >= 0.05) return `${pct.toFixed(1)}%`;
+  return "<0.1%";
+}
+
+function createSvgElement(tag, attrs = {}) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+function mountCurveVisualizations(initialCurvePosition) {
+  const svgEl = document.getElementById("tune-linear-curve-svg");
+  const eqEl = document.getElementById("tune-equalizer-bars");
+  if (!svgEl || !eqEl) {
+    updateActiveCurveViz = null;
+    return;
+  }
+
+  // 1. Mount Linear-Axis Decay Curve SVG (#1 to #100) once
+  svgEl.innerHTML = "";
+  const width = 520;
+  const height = 152;
+  const padLeft = 40;
+  const padRight = 24;
+  const padTop = 20;
+  const padBottom = 24;
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+
+  const xForRank = (r) => padLeft + ((r - 1) / 99) * plotW;
+  const yForWeight = (w) => padTop + (1 - clamp(w, 0, 1)) * plotH;
+
+  const sampleRanks = [];
+  for (let r = 1; r <= 20; r += 0.5) sampleRanks.push(r);
+  for (let r = 21; r <= 100; r += 1) sampleRanks.push(r);
+
+  const buildLinePath = (t) =>
+    sampleRanks
+      .map((r, i) => {
+        const x = xForRank(r).toFixed(1);
+        const y = yForWeight(RankingEngine.curveWeight(r, t)).toFixed(1);
+        return `${i === 0 ? "M" : "L"}${x},${y}`;
+      })
+      .join(" ");
+
+  const buildAreaPath = (t) => {
+    const line = buildLinePath(t);
+    const xEnd = xForRank(100).toFixed(1);
+    const xStart = xForRank(1).toFixed(1);
+    const yBase = yForWeight(0).toFixed(1);
+    return `${line} L${xEnd},${yBase} L${xStart},${yBase} Z`;
+  };
+
+  const defs = createSvgElement("defs");
+  const grad = createSvgElement("linearGradient", {
+    id: "tune-curve-area-grad",
+    x1: "0",
+    y1: "0",
+    x2: "0",
+    y2: "1",
+  });
+  grad.appendChild(
+    createSvgElement("stop", {
+      offset: "0%",
+      "stop-color": "var(--primary)",
+      "stop-opacity": "0.32",
+    }),
+  );
+  grad.appendChild(
+    createSvgElement("stop", {
+      offset: "100%",
+      "stop-color": "var(--primary-solid)",
+      "stop-opacity": "0.02",
+    }),
+  );
+  defs.appendChild(grad);
+  svgEl.appendChild(defs);
+
+  for (const yv of [0, 0.5, 1.0]) {
+    const y = yForWeight(yv).toFixed(1);
+    svgEl.appendChild(
+      createSvgElement("line", {
+        x1: padLeft,
+        y1: y,
+        x2: width - padRight,
+        y2: y,
+        class: yv === 0 ? "curve-axis-line" : "curve-grid-line",
+      }),
+    );
+    const lbl = createSvgElement("text", {
+      x: padLeft - 6,
+      y: Number(y) + 3.5,
+      "text-anchor": "end",
+      class: "curve-axis-text",
+    });
+    lbl.textContent = `${Math.round(yv * 100)}%`;
+    svgEl.appendChild(lbl);
+  }
+
+  for (const r of [1, 10, 25, 50, 75, 100]) {
+    const x = xForRank(r).toFixed(1);
+    svgEl.appendChild(
+      createSvgElement("line", {
+        x1: x,
+        y1: padTop,
+        x2: x,
+        y2: padTop + plotH,
+        class: "curve-grid-line",
+      }),
+    );
+    const lbl = createSvgElement("text", {
+      x,
+      y: padTop + plotH + 15,
+      "text-anchor": "middle",
+      class:
+        r === 1 || r === 10 || r === 50 || r === 100
+          ? "curve-axis-text curve-axis-text-strong"
+          : "curve-axis-text",
+    });
+    lbl.textContent = `#${r}`;
+    svgEl.appendChild(lbl);
+  }
+
+  const areaPath = createSvgElement("path", {
+    fill: "url(#tune-curve-area-grad)",
+  });
+  svgEl.appendChild(areaPath);
+
+  const ghostCons = createSvgElement("path", {
+    d: buildLinePath(CONSENSUS_SNAP),
+    class: "curve-ghost-line curve-ghost-cons",
+  });
+  const ghostConv = createSvgElement("path", {
+    d: buildLinePath(CONVICTION_SNAP),
+    class: "curve-ghost-line curve-ghost-conv",
+  });
+  svgEl.appendChild(ghostCons);
+  svgEl.appendChild(ghostConv);
+
+  const activeLine = createSvgElement("path", {
+    class: "curve-active-line",
+  });
+  svgEl.appendChild(activeLine);
+
+  const callouts = [1, 10, 25, 50, 100].map((r) => {
+    const dot = createSvgElement("circle", {
+      cx: xForRank(r).toFixed(1),
+      cy: yForWeight(1).toFixed(1),
+      r: r === 1 ? "3.6" : "4",
+      class: "curve-callout-dot",
+    });
+    const text = createSvgElement("text", {
+      x: xForRank(r).toFixed(1),
+      y: yForWeight(1) - 8,
+      "text-anchor": r === 100 ? "end" : "middle",
+      class: "curve-callout-text",
+    });
+    svgEl.appendChild(dot);
+    svgEl.appendChild(text);
+    return { rank: r, dot, text };
+  });
+
+  // 2. Mount 8-Bar Rank Equalizer once
+  eqEl.innerHTML = "";
+  const eqCols = CURVE_EQ_RANKS.map((rank) => {
+    const basePct = RankingEngine.curveWeight(rank, CONSENSUS_SNAP) * 100;
+    const col = document.createElement("div");
+    col.className = "curve-eq-col";
+    col.dataset.rank = String(rank);
+    col.setAttribute("role", "listitem");
+
+    const pctEl = document.createElement("span");
+    pctEl.className = "curve-eq-pct";
+
+    const track = document.createElement("div");
+    track.className = "curve-eq-track";
+    track.setAttribute("aria-hidden", "true");
+
+    const bar = document.createElement("div");
+    bar.className = "curve-eq-bar";
+
+    track.appendChild(bar);
+    if (rank > 1) {
+      const notch = document.createElement("div");
+      notch.className = "curve-eq-notch";
+      notch.style.bottom = `${basePct.toFixed(1)}%`;
+      track.appendChild(notch);
+    }
+
+    const rankEl = document.createElement("span");
+    rankEl.className = "curve-eq-rank";
+    rankEl.textContent = `#${rank}`;
+
+    col.appendChild(pctEl);
+    col.appendChild(track);
+    col.appendChild(rankEl);
+    eqEl.appendChild(col);
+    return { col, rank, pctEl, bar };
+  });
+
+  updateActiveCurveViz = (curvePosition) => {
+    const t = clamp(Number(curvePosition), 0, 100);
+    areaPath.setAttribute("d", buildAreaPath(t));
+    activeLine.setAttribute("d", buildLinePath(t));
+    ghostCons.style.opacity = Math.abs(t - CONSENSUS_SNAP) < 0.5 ? "0.16" : "0.55";
+    ghostConv.style.opacity = Math.abs(t - CONVICTION_SNAP) < 0.5 ? "0.16" : "0.55";
+
+    for (const c of callouts) {
+      const w = RankingEngine.curveWeight(c.rank, t);
+      const y = yForWeight(w);
+      c.dot.setAttribute("cy", y.toFixed(1));
+      c.text.setAttribute("y", Math.max(12, y - 7.5).toFixed(1));
+      c.text.textContent = c.rank === 1 ? "" : formatCurvePct(w);
+    }
+
+    for (const eq of eqCols) {
+      const w = RankingEngine.curveWeight(eq.rank, t);
+      const pctStr = formatCurvePct(w);
+      eq.pctEl.textContent = pctStr;
+      eq.bar.style.height = `${Math.max(1.5, w * 100).toFixed(1)}%`;
+      eq.col.setAttribute("aria-label", `Rank #${eq.rank}: ${pctStr} of rank #1`);
+    }
+  };
+
+  updateActiveCurveViz(initialCurvePosition);
+}
+
 function buildCurveHelperHtml(curvePosition) {
   const info = RankingEngine.describeCurve(curvePosition);
-  return `<strong>${escapeHtml(info.label)}</strong> · Rank #2 is worth <strong>${info.pct2}%</strong> of #1 · Rank #10 is worth <strong>${info.pct10}%</strong> · Rank #50 is worth <strong>${info.pct50}%</strong>.`;
+  return `Mode: <strong>${escapeHtml(info.label)}</strong>`;
 }
 
 function renderSettingsUI() {
@@ -1103,6 +1340,35 @@ function renderSettingsUI() {
         label: "Curve Position",
         helperHtml: buildCurveHelperHtml(curveVal),
       })}
+      <div class="curve-viz-stack" id="curve-viz-stack">
+        <div class="curve-viz-panel curve-viz-linear" id="curve-viz-linear">
+          <div class="curve-viz-header">
+            <span class="curve-viz-title">Decay Curve (#1–#100)</span>
+            <div class="curve-viz-legend" aria-hidden="true">
+              <span class="curve-legend-item curve-legend-cons">Consensus (30)</span>
+              <span class="curve-legend-item curve-legend-conv">Conviction (75)</span>
+            </div>
+          </div>
+          <svg
+            id="tune-linear-curve-svg"
+            class="curve-linear-svg"
+            viewBox="0 0 520 152"
+            aria-hidden="true"
+          ></svg>
+        </div>
+        <div class="curve-viz-panel curve-viz-equalizer" id="curve-viz-equalizer">
+          <div class="curve-viz-header">
+            <span class="curve-viz-title">Rank Equalizer</span>
+            <span class="curve-viz-note">Dashed line = Consensus (30)</span>
+          </div>
+          <div
+            id="tune-equalizer-bars"
+            class="curve-eq-grid"
+            role="list"
+            aria-label="Relative point value by rank"
+          ></div>
+        </div>
+      </div>
     </section>
   `;
 
@@ -1210,6 +1476,7 @@ function renderSettingsUI() {
   `;
 
   UI.tuneContent.innerHTML = html;
+  mountCurveVisualizations(curveVal);
 }
 
 function updateSetting(category, key, rawValue, idBase = null) {
@@ -1285,6 +1552,7 @@ function updateSetting(category, key, rawValue, idBase = null) {
   if (category === "ranking" && key === "curve_position") {
     const helperEl = document.getElementById(`helper-${targetIdBase}`);
     if (helperEl) helperEl.innerHTML = buildCurveHelperHtml(storedVal);
+    if (updateActiveCurveViz) updateActiveCurveViz(storedVal);
 
     if (UI.tuneContent) {
       UI.tuneContent

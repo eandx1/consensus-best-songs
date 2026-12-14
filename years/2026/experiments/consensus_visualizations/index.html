@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-skin="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consensus vs. Conviction Curve Visualizations — 2026 Experiment</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-title-row">
+          <div>
+            <h1>Ranking Curve Visualization Lab</h1>
+            <p class="lab-subtitle">
+              Drag the single slider below to compare five ways of visualizing the
+              <code>Consensus &leftrightarrow; Conviction</code> decay curve on the Tune screen.
+            </p>
+          </div>
+          <div class="layout-switcher" role="group" aria-label="Preview container width">
+            <button type="button" class="layout-btn active" data-layout="grid">
+              2-Col Grid
+            </button>
+            <button type="button" class="layout-btn" data-layout="modal">
+              Tune Modal (540px)
+            </button>
+            <button type="button" class="layout-btn" data-layout="mobile">
+              Mobile (340px)
+            </button>
+          </div>
+        </div>
+
+        <div class="master-control-card">
+          <div class="master-top-row">
+            <div class="snap-group">
+              <button type="button" class="snap-btn" data-snap="0">0 · Flattest</button>
+              <button type="button" class="snap-btn active" data-snap="30">
+                Consensus (30)
+              </button>
+              <button type="button" class="snap-btn" data-snap="55">55 · Blend</button>
+              <button type="button" class="snap-btn" data-snap="75">
+                Conviction (75)
+              </button>
+              <button type="button" class="snap-btn" data-snap="90">90 · Steep</button>
+              <button type="button" class="snap-btn" data-snap="100">100 · Max #1</button>
+            </div>
+            <div class="regime-readout">
+              <span id="master-regime-label" class="regime-pill">Consensus</span>
+              <kbd id="master-curve-kbd">30</kbd>
+            </div>
+          </div>
+
+          <div class="master-slider-row">
+            <span class="pole-label">Broad Consensus</span>
+            <input
+              type="range"
+              id="master-curve-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="30"
+              aria-label="Master curve position"
+            />
+            <span class="pole-label pole-right">#1 Conviction</span>
+          </div>
+
+          <div id="master-formula-readout" class="formula-bar"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="viz-stage" class="viz-stage layout-grid">
+      <!-- Option 1: Log-Spaced Smooth SVG Curve -->
+      <article class="viz-card">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Option 1 · Recommended</span>
+            <h2>Log-Spaced Decay Curve + Ghost Presets</h2>
+          </div>
+          <div class="ghost-legend" aria-hidden="true">
+            <span class="legend-item legend-cons">Consensus (30)</span>
+            <span class="legend-item legend-conv">Conviction (75)</span>
+          </div>
+        </header>
+        <p class="viz-desc">
+          Logarithmic rank spacing gives top-10 podium slots half the horizontal width so the steep
+          <code>75–100</code> bend stays legible instead of slamming against the left wall.
+        </p>
+        <div class="svg-frame">
+          <svg
+            id="svg-log-curve"
+            viewBox="0 0 480 172"
+            role="img"
+            aria-label="Log-spaced rank value decay curve from rank 1 to rank 100"
+          ></svg>
+        </div>
+        <div id="equiv-caption-1" class="inline-equiv-bar"></div>
+      </article>
+
+      <!-- Option 2: Linear-Axis Smooth SVG Curve -->
+      <article class="viz-card">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Option 2 · Linear Baseline</span>
+            <h2>Linear-Axis Decay Curve (#1 to #100)</h2>
+          </div>
+          <div class="ghost-legend" aria-hidden="true">
+            <span class="legend-item legend-cons">Consensus (30)</span>
+            <span class="legend-item legend-conv">Conviction (75)</span>
+          </div>
+        </header>
+        <p class="viz-desc">
+          True linear rank distance (<code>1..100</code>). Honest to raw list index, though ranks
+          <code>#1–#10</code> compress into the leftmost 10% of pixels at high Conviction.
+        </p>
+        <div class="svg-frame">
+          <svg
+            id="svg-linear-curve"
+            viewBox="0 0 480 172"
+            role="img"
+            aria-label="Linear rank value decay curve from rank 1 to rank 100"
+          ></svg>
+        </div>
+        <div id="equiv-caption-2" class="inline-equiv-bar"></div>
+      </article>
+
+      <!-- Option 3: 8-Bar Rank Equalizer -->
+      <article class="viz-card">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Option 3 · Mobile-First</span>
+            <h2>8-Bar "Rank Equalizer"</h2>
+          </div>
+          <span class="notch-legend">Dashed line = Consensus (30)</span>
+        </header>
+        <p class="viz-desc">
+          Discrete columns at eight landmark ranks. Requires zero axis interpretation—every bar simply
+          answers <em>"What is a pick at this rank worth relative to #1?"</em>
+        </p>
+        <div id="equalizer-bars" class="equalizer-grid" role="list"></div>
+      </article>
+
+      <!-- Option 4: Equivalence Chips + Two-Song Tug-of-War -->
+      <article class="viz-card">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Option 4 · Competitive Intuition</span>
+            <h2>Pick Equivalence &amp; Archetype Crossover</h2>
+          </div>
+        </header>
+        <p class="viz-desc">
+          Translates curve percentages into head-to-head voting power: how many mid-list picks it takes
+          to equal a single <code>#1</code>, plus a live duel between two hypothetical songs.
+        </p>
+        <div id="equiv-blocks" class="equiv-blocks"></div>
+        <div id="duel-box" class="duel-box"></div>
+      </article>
+
+      <!-- Option 5: Real 2026 Archetype Movers -->
+      <article class="viz-card viz-card-wide">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Option 5 · Outcome Preview</span>
+            <h2>Real 2026 Song Movers Across the Curve</h2>
+          </div>
+          <span class="notch-legend">Deltas shown vs. default Consensus (30)</span>
+        </header>
+        <p class="viz-desc">
+          Six real tracks from <code>site/data/2026/data.json</code> with contrasting citation shapes
+          (multi-list consensus without a <code>#1</code> vs. concentrated <code>#1</code> passion),
+          showing their exact 2026 full-board rank (out of 984 songs) at each slider position.
+        </p>
+        <div id="real-movers-list" class="movers-list"></div>
+      </article>
+
+      <!-- Drop-in Tune Modal Mockup -->
+      <article class="viz-card viz-card-wide">
+        <header class="viz-card-header">
+          <div>
+            <span class="option-tag">Drop-In UI Preview</span>
+            <h2>How Option 1 + Equivalence Line Fits Inside the Real "Tune Ranking" Modal</h2>
+          </div>
+        </header>
+        <p class="viz-desc">
+          Simulated <code>540px</code> Tune modal section combining the existing snap buttons and
+          slider with the compact log-spaced curve and a single-line equivalence summary.
+        </p>
+        <div class="tune-mockup-shell">
+          <section class="tune-mockup-section">
+            <div class="tune-mockup-hgroup">
+              <h3>Ranking Curve</h3>
+              <p>Slide smoothly from broad multi-list consensus (0–30) to steep #1 critic passion (75–100).</p>
+            </div>
+            <div class="mockup-snap-bar">
+              <button type="button" class="mockup-snap-btn" data-snap="30" id="mockup-btn-30">
+                Consensus (30)
+              </button>
+              <button type="button" class="mockup-snap-btn" data-snap="75" id="mockup-btn-75">
+                Conviction (75)
+              </button>
+            </div>
+            <div class="mockup-slider-header">
+              <span id="mockup-slider-label">Curve Position</span>
+              <kbd id="mockup-curve-kbd">30</kbd>
+            </div>
+            <input
+              type="range"
+              id="mockup-curve-slider"
+              min="0"
+              max="100"
+              step="1"
+              value="30"
+              aria-label="Mockup Tune modal curve slider"
+            />
+            <div class="svg-frame svg-frame-compact">
+              <svg
+                id="svg-mockup-curve"
+                viewBox="0 0 480 148"
+                role="img"
+                aria-label="Compact Tune modal curve preview"
+              ></svg>
+            </div>
+            <p id="mockup-helper-line" class="mockup-helper"></p>
+          </section>
+        </div>
+      </article>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
