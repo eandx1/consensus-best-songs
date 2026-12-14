@@ -223,7 +223,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
   - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
-  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + visual tests in CI.
+  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility tests on every PR (with Docker Linux visual regression tests on manual `workflow_dispatch` while the UI is actively iterating).
 - **Deferred to v1.1**:
   - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
   - **Multi-Skin Support & Skin Selector** (adding light/editorial/retro skins and the hamburger menu Skin dropdown + `?skin=...` URL param).
@@ -235,6 +235,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - **2025 Backfill** (`/2025/`, `site/data/2025/data.json`, `bestsongs2025.com` redirects, and activating the **Year Selector in the hamburger menu**).
   - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
 - **Deferred to v1.2**:
+  - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
   - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.

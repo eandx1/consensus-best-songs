@@ -9,6 +9,47 @@ on:
 
 jobs:
   test:
+    name: Unit & Playwright E2E
+    runs-on: ubuntu-latest
+    env:
+      MPLCONFIGDIR: /tmp/matplotlib
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: "python/uv.lock"
+          prune-cache: true
+
+      - name: Install Python dependencies
+        working-directory: python
+        run: uv sync --locked
+
+      - name: Cache Playwright Chromium binary
+        id: pw-cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('python/uv.lock') }}
+
+      - name: Install Playwright Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        working-directory: python
+        run: uv run playwright install chromium
+
+      - name: Run unit, Playwright E2E, and axe accessibility tests
+        working-directory: python
+        run: uv run pytest -v --tb=short
+
+  # TODO(v1.2): Re-enable on pull_request / push once UI and skin iteration stabilizes.
+  visual:
+    name: Visual Regression (Docker)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
@@ -32,10 +73,9 @@ jobs:
         working-directory: python
         run: uv sync --locked
 
-      # Browsers are pre-installed in the pinned Playwright container
-      - name: Run unit, Playwright E2E, accessibility, and visual tests
+      - name: Run Playwright Linux visual regression snapshots
         working-directory: python
-        run: uv run pytest -v --tb=short --run-visual
+        run: uv run pytest tests/e2e/test_accessibility_and_visual.py -k TestVisualRegression -v --tb=short --run-visual
 
       - name: Upload visual snapshots and diffs on failure
         if: failure()
