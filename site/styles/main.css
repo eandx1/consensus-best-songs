@@ -57,13 +57,24 @@
 }
 
 @layer base {
+  html {
+    font-size: 115%;
+  }
+
+  @media (min-width: 1025px) {
+    html {
+      font-size: 100%;
+    }
+  }
+
   body {
     min-height: 100vh;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -99,7 +110,6 @@
     font-family: var(--font-mono);
     font-size: 0.82rem;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
     line-height: 1.35;
     color: var(--kbd-color);
     background-color: var(--kbd-bg);
@@ -119,7 +129,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.92rem;
+    font-size: 0.96rem;
   }
 
   th,
@@ -161,12 +171,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
-    padding: 0.72rem 1rem;
+    gap: 0.45rem;
+    padding: 0.75rem 1rem;
     font-family: inherit;
-    font-size: 0.94rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
     color: var(--text-inverse);
     background-color: var(--primary-solid);
     border: 1px solid var(--primary-solid);
@@ -306,8 +316,7 @@
 
   header.site-header {
     position: relative;
-    padding-block: 1.1rem;
-    border-bottom: 1px solid var(--border-subtle);
+    padding-block: 1rem;
     background-color: var(--bg-canvas);
   }
 
@@ -319,11 +328,21 @@
   }
 
   .brand-title {
-    font-size: clamp(1.05rem, 4vw, 1.35rem);
-    font-weight: 800;
+    display: block;
+    font-size: clamp(1rem, 4.5vw, 1.3rem);
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.15;
     color: var(--text-primary);
+    white-space: normal;
+    max-width: 9.8em;
+  }
+
+  @media (min-width: 640px) {
+    .brand-title {
+      max-width: none;
+      white-space: nowrap;
+    }
   }
 
   .nav-actions {
@@ -336,18 +355,25 @@
   }
 
   .nav-actions button {
-    height: 2.35rem;
-    padding: 0.4rem 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  #hamburger-btn {
+    min-width: 2.5rem;
+    padding: 0.45rem 0.65rem;
   }
 
   .nav-actions button svg {
-    width: 1.15em;
-    height: 1.15em;
+    width: 1.22em;
+    height: 1.22em;
     flex-shrink: 0;
   }
 
   main#app {
-    padding-top: 1.5rem;
+    padding-top: 0.35rem;
     padding-bottom: 3.5rem;
   }
 
@@ -468,9 +494,8 @@
   }
 
   .rank-display {
-    font-size: 2.15rem;
+    font-size: 2.5rem;
     font-weight: 800;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
     color: var(--text-muted);
     margin-bottom: -0.35rem;
@@ -562,33 +587,34 @@
   }
 
   .song-info h3 {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.2;
     color: var(--text-primary);
     margin-bottom: 0.2rem;
     overflow-wrap: anywhere;
   }
 
   .song-info h4 {
-    font-size: 1.02rem;
-    font-weight: 500;
+    font-size: 1.25rem;
+    font-weight: 400;
     color: var(--text-secondary);
-    line-height: 1.35;
+    line-height: 1.25;
     overflow-wrap: anywhere;
   }
 
   .song-genres {
     margin-top: 0.25rem;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 400;
     color: var(--text-muted);
   }
 
   .stats-btn {
     flex-shrink: 0;
-    width: 2.15rem;
-    height: 2.15rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -0.25rem -0.25rem 0 0;
     padding: 0;
     border-radius: var(--radius-pill);
     background: transparent;
@@ -603,8 +629,8 @@
   }
 
   .stats-btn svg {
-    width: 1.2rem;
-    height: 1.2rem;
+    width: 1.35rem;
+    height: 1.35rem;
   }
 
   button.song-sources {
@@ -664,11 +690,11 @@
   .listen-nav a {
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
-    padding: 0.32rem 0.5rem;
+    gap: 0.4rem;
+    padding: 0.4rem 0.5rem;
     margin-left: -0.35rem;
     border-radius: var(--radius-sm);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -703,7 +729,7 @@
     .rank-display {
       flex: 0 0 4.25rem;
       text-align: center;
-      font-size: clamp(1.7rem, 2.3vw, 2.2rem);
+      font-size: clamp(1.75rem, 2.5vw, 2.25rem);
       margin-bottom: 0;
     }
 
@@ -808,32 +834,33 @@
   }
 
   dialog > article > header h3 {
-    font-size: 1.2rem;
-    font-weight: 800;
-    line-height: 1.25;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   dialog > article > header hgroup p {
     margin-top: 0.25rem;
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     color: var(--text-muted);
   }
 
   .modal-header-actions {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     flex-shrink: 0;
   }
 
   .modal-header-actions > button:not(.icon-close-btn) {
-    padding: 0.4rem 0.68rem;
-    font-size: 0.82rem;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.88rem;
   }
 
   .icon-close-btn {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: -0.35rem -0.35rem -0.35rem 0;
     padding: 0;
     background: transparent;
     border: 1px solid transparent;
@@ -848,8 +875,8 @@
   }
 
   .icon-close-btn svg {
-    width: 1.2rem;
-    height: 1.2rem;
+    width: 1.35rem;
+    height: 1.35rem;
   }
 
   .modal-body {
@@ -925,13 +952,13 @@
   }
 
   .tune-section > hgroup h4 {
-    font-size: 1.05rem;
+    font-size: 1.25rem;
     font-weight: 700;
     margin-bottom: 0.25rem;
   }
 
   .tune-section > hgroup p {
-    font-size: 0.88rem;
+    font-size: 0.92rem;
     color: var(--text-muted);
   }
 
@@ -944,9 +971,9 @@
 
   .curve-snap-btn {
     width: 100%;
-    padding: 0.68rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: var(--radius-btn);
-    font-size: 0.88rem;
+    font-size: 1rem;
   }
 
   .slider-row {
@@ -963,8 +990,8 @@
     justify-content: space-between;
     gap: 0.75rem;
     margin-bottom: 0.35rem;
-    font-size: 0.92rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 400;
   }
 
   .slider-sublabel {
@@ -1141,7 +1168,6 @@
     font-size: 0.7rem;
     font-weight: 600;
     color: var(--text-secondary);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -1326,7 +1352,6 @@
 
   .num-cell {
     text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   .score-primary-kbd {
@@ -1343,9 +1368,8 @@
   }
 
   .stats-rank-label {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
   }
 
   .cluster-indicator {
@@ -1398,7 +1422,7 @@
   }
 
   .about-section hgroup h4 {
-    font-size: 1.08rem;
+    font-size: 1.25rem;
     font-weight: 700;
   }
 
