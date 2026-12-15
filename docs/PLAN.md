@@ -30,14 +30,14 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 
 ### Domain, Data Isolation, & URL Structure
 - **Single evergreen repo**: `eandx1/consensus-best-songs`.
-- **Single evergreen domain**: e.g., `consensusbestsongs.com` / `bestsongs.fm` / `yearendsongs.com` (see Open Questions).
+- **Single evergreen domain**: **`thestereorecord.com`** (*The Stereo Record* — branding & UI style migration slated right after initial UI polish).
 - **Separate `data.json` per year**:
   - Each year lives in its own isolated payload (`site/data/2026/data.json`, `site/data/2025/data.json`) indexed by a tiny ~100-byte `site/data/years.json` manifest. The browser only ever downloads and parses the active year's JSON.
   - Inside `site/data/2026/data.json`, a top-level `"year": 2026` metadata header self-identifies the payload for Pydantic schema validation and CSV/playlist exports.
 - **Path-based year routing**:
   - `/2026/` -> 2026 edition (with URL query params for curve, weights, and filters).
   - `/` -> Redirects (307/302) or rewrites cleanly to the latest published year (`/2026/`).
-  - `/2025/` *(v1.1)* -> Backfilled 2025 dataset, with `bestsongs2025.com` 301-redirecting to `<newdomain>/2025/`.
+  - `/2025/` *(v1.1)* -> Backfilled 2025 dataset scored under the single-curve engine, with `bestsongs2025.com` 301-redirecting to `https://www.thestereorecord.com/2025/`.
 - **Menu Year Switcher *(v1.1)***: Put the Year selector inside the hamburger menu (`☰`, right alongside the Skin selector) rather than next to the header title—leaving the main page header completely free for a stylized editorial title per skin.
 
 ### Repository Layout
@@ -164,8 +164,8 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 5. **Data-Driven Publication Grouping & Source Weights:**
    - Run hierarchical clustering on the 2026 Song + Artist Overlap Matrix (`consensus_songs/analysis/overlap.py`) to group sources into empirical categories (used as clean visual headers & optional category-level weight multipliers in the Source Weights drawer, without a separate Cluster Boost formula) and sanity-check default weights (e.g., multi-critic splits or 200-song lists).
 
-6. **Artist Multi-Track Handling *(Deferred to v1.1)***:
-   - Evaluate **"One Song Per Artist" filter** vs. **"Artist Acclaim Boost"** together in v1.1 once we inspect multi-track artist vote-splitting in the 2026 dataset.
+6. **Artist Multi-Track Handling / Artist Boost *(v1.1)***:
+   - Evaluate and implement an optional **Artist Boost** control (1:1 Python + JS parity) that rewards artists placing multiple tracks across year-end lists—comparing a lead-song boost vs. a decaying cross-catalog boost curve across an artist's songs (alongside an optional **"One Song Per Artist"** filter), calibrated against 2026 multi-track vote-splitting analyses.
 
 ---
 
@@ -224,16 +224,18 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
   - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
   - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility tests on every PR (with Docker Linux visual regression tests on manual `workflow_dispatch` while the UI is actively iterating).
-- **Deferred to v1.1**:
-  - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
-  - **Multi-Skin Support & Skin Selector** (adding light/editorial/retro skins and the hamburger menu Skin dropdown + `?skin=...` URL param).
-  - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
-  - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
-  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default `t = 30` Consensus while tuning).
-  - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter** (*Balanced*, *Major Critics*, *Pop & Mainstream*, *Indie / Esoteric*).
-  - **Artist Multi-Track Options** (**"One Song Per Artist" filter** vs. **"Artist Acclaim Boost"**).
-  - **2025 Backfill** (`/2025/`, `site/data/2025/data.json`, `bestsongs2025.com` redirects, and activating the **Year Selector in the hamburger menu**).
-  - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+- **Next Up / v1.1 Roadmap (Ordered Priority)**:
+  1. **Category & Shadow-Rank Visual Symbols + UI/Copy Polish**: Scannable symbols for the 4 publication categories and shadow-ranked picks, copy tweaks, secondary button contrast review, and minor `axe` best-practice cleanups.
+  2. **`thestereorecord.com` Branding & Multi-Skin UI Exploration**: Visual identity & UI look prototypes for **The Stereo Record**, domain/canonical/OG cutover to `thestereorecord.com`, and **Multi-Skin Support & Skin Selector** (`?skin=...`).
+  3. **Expanded 2026 Repo Analyses & Artist Boost**: Deep-dive 2025-style analyses in `years/2026/analysis/` (artist acclaim & vote-splitting, genre/cluster breakdowns, year write-up) paired with the configurable **Artist Boost** (top-song or decaying cross-catalog boost curve; plus optional **"One Song Per Artist"** filter).
+  4. **2025 Backfill & Multi-Year Switcher**: Port 2025 to `site/data/2025/data.json` on the new ranking engine (`/2025/`), activate the hamburger menu **Year Selector**, and redirect `bestsongs2025.com` -> `thestereorecord.com/2025/`.
+  5. **Additional v1.1 Browsing & Tuning Enhancements**:
+     - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter** (*Balanced*, *Major Critics*, *Pop & Mainstream*, *Indie / Esoteric*).
+     - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
+     - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default `t = 30` Consensus while tuning).
+     - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
+     - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
+     - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
 - **Deferred to v1.2**:
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
@@ -244,6 +246,6 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
 
 ## 7. Remaining Open Questions
 
-1. **Evergreen Domain Name**: Any favorite among `consensusbestsongs.com`, `bestsongs.fm`, `criticalconsensus.fm`, or another domain?
+1. **Evergreen Domain & Branding (`thestereorecord.com`)**: Domain selected (`thestereorecord.com` — *The Stereo Record*); next explore branding and UI look prototypes before cutting over metadata and skins.
 2. **2026 Source Roster**: Finalize borderline lists (e.g., *USA Today* 12-hit-songs list vs. year-end best list, second *BuzzFeed* list) and whether to keep 2025-release carryovers placed on 2026 lists as-published.
 3. **Visual Skins**: Choose which 3–4 skins from Section 6 to ship in v1.0.

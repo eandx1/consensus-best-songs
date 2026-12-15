@@ -225,6 +225,85 @@
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />
       </symbol>
+
+      <symbol
+        id="icon-cat-authority"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon fill="var(--cat-authority-fill-top)" stroke="none" points="12 2 20 7 4 7" />
+        <rect fill="var(--cat-authority-fill-bay)" stroke="none" x="5" y="7" width="14" height="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="6" x2="6" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="10" x2="10" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="14" x2="14" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="18" x2="18" y1="18" y2="11" />
+        <polygon stroke="var(--cat-authority-primary)" fill="none" points="12 2 20 7 4 7" />
+        <line stroke="var(--cat-authority-primary)" x1="4" x2="20" y1="18" y2="18" />
+        <line stroke="var(--cat-authority-primary)" x1="3" x2="21" y1="22" y2="22" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-tastemakers"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-tastemaker-fill)" stroke="var(--cat-tastemaker-primary)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-mainstream"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="m8.5 22 3.5-11 3.5 11" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="M9.5 19h5" />
+        <circle fill="var(--cat-mainstream-tower-fill)" stroke="var(--cat-mainstream-tower)" cx="12" cy="9" r="2" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-specialists"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-specialist-fluid-fill)" stroke="none" d="M7 16h10l2.28 4.55a1 1 0 0 1-.9 1.45H5.62a1 1 0 0 1-.9-1.45Z" />
+        <path stroke="var(--cat-specialist-fluid)" fill="none" d="M7 16h10" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M8.5 2h7" />
+      </symbol>
+
+      <symbol
+        id="icon-ghost"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-ghost-fill)" stroke="var(--cat-ghost-primary)" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M9 10h.01" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M15 10h.01" />
+      </symbol>
     </svg>
 
     <header class="site-header">
@@ -323,13 +402,13 @@
           <button
             type="button"
             id="live-tune-expand"
-            class="outline"
+            class="icon-chrome-btn"
             aria-label="Expand Tune Ranking modal"
+            title="Expand Tune Ranking modal"
           >
-            <svg width="14" height="14" aria-hidden="true">
+            <svg width="15" height="15" aria-hidden="true">
               <use href="#icon-expand"></use>
             </svg>
-            Expand
           </button>
           <button
             type="button"
@@ -358,14 +437,14 @@
           <div class="modal-header-actions">
             <button
               type="button"
-              class="outline secondary"
+              class="icon-chrome-btn"
               data-action="minimize-tune"
+              aria-label="Minimize to live tuning bar"
               title="Dock compact curve slider at bottom of screen"
             >
-              <svg width="15" height="15" aria-hidden="true">
+              <svg width="16" height="16" aria-hidden="true">
                 <use href="#icon-minimize"></use>
               </svg>
-              Minimize
             </button>
             <button
               type="button"

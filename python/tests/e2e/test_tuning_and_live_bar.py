@@ -55,6 +55,34 @@ def test_tune_modal_layout_single_scrollbar_and_single_column_weights(
     assert synthetic_page.locator("#setting-source_shadow-rough_trade").count() == 1
     assert synthetic_page.locator("#setting-source_shadow-ap").count() == 1
 
+    # Category icons in cluster legends + flush left-alignment with fieldset contents
+    assert synthetic_page.locator("#tune-content fieldset > legend svg.cat-icon").count() == 4
+    legend_alignment = synthetic_page.evaluate(
+        """() => {
+            const fs = document.querySelector('#tune-content fieldset');
+            const icon = fs.querySelector('legend svg.cat-icon');
+            const desc = fs.querySelector('.cluster-descriptor');
+            return Math.abs(icon.getBoundingClientRect().left - desc.getBoundingClientRect().left);
+        }"""
+    )
+    assert legend_alignment < 2.0
+
+    # Ghost icon on Shadow Ranks heading + borderless icon-only header Minimize button
+    shadow_heading = synthetic_page.locator("#tune-content .shadow-ranks-heading")
+    assert shadow_heading.locator("svg.ghost-icon").count() == 1
+    expect(shadow_heading).to_have_text("Shadow Ranks")
+    header_min_btn = synthetic_page.locator("#modal-tune header [data-action='minimize-tune']")
+    assert header_min_btn.get_attribute("aria-label") == "Minimize to live tuning bar"
+    assert header_min_btn.inner_text().strip() == ""
+    header_min_styles = header_min_btn.evaluate(
+        """(el) => {
+            const s = getComputedStyle(el);
+            return { bg: s.backgroundColor, border: s.borderTopColor };
+        }"""
+    )
+    assert header_min_styles["bg"] == "rgba(0, 0, 0, 0)"
+    assert header_min_styles["border"] == "rgba(0, 0, 0, 0)"
+
 
 def test_curve_snap_weights_filters_empty_state_and_reset(
     synthetic_page: Page, server_url: str
@@ -143,27 +171,108 @@ def test_minimized_live_tuning_bar_lifecycle(
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
 
-    # Click Conviction snap pill on live bar -> updates label, shows Reset, and syncs URL
-    live_bar.locator("[data-action='snap-curve'][data-curve='75']").click()
+    # Click Conviction snap pill on live bar -> updates label, shows Reset, syncs URL, and applies Conviction yellow
+    live_conv_btn = live_bar.locator("[data-action='snap-curve'][data-curve='75']")
+    live_conv_btn.click()
+    synthetic_page.mouse.move(0, 0)
     expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
+    expect(live_conv_btn).to_have_css("color", "rgb(251, 191, 36)")
+    expect(live_conv_btn).to_have_css("border-top-color", "rgb(251, 191, 36)")
+    expect(live_conv_btn).to_have_css("background-color", "rgba(251, 191, 36, 0.14)")
 
-    # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1)
+    # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1) and deactivates Conviction pill
     synthetic_page.locator("#live-curve-slider").fill("95")
     synthetic_page.locator("#live-curve-slider").dispatch_event("input")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Pure #1 Obsession")
     expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
         "Obsidian Crown"
     )
+    assert "secondary" in (live_conv_btn.get_attribute("class") or "")
 
-    # Expand back to full Tune modal, then minimize again and close
-    synthetic_page.locator("#live-tune-expand").click()
+    # Expand back to full Tune modal (borderless icon-only button), check Conviction active yellow, then minimize and close
+    expand_btn = synthetic_page.locator("#live-tune-expand")
+    assert expand_btn.get_attribute("aria-label") == "Expand Tune Ranking modal"
+    assert expand_btn.inner_text().strip() == ""
+    expect(expand_btn).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    expect(expand_btn).to_have_css("border-top-color", "rgba(0, 0, 0, 0)")
+    expand_btn.click()
     expect(live_bar).to_be_hidden()
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+
+    modal_conv_btn = synthetic_page.locator("#modal-tune .curve-snap-btn[data-curve='75']")
+    modal_conv_btn.click()
+    synthetic_page.mouse.move(0, 0)
+    expect(modal_conv_btn).to_have_css("background-color", "rgb(251, 191, 36)")
+    expect(modal_conv_btn).to_have_css("border-top-color", "rgb(251, 191, 36)")
+    expect(modal_conv_btn).to_have_css("color", "rgb(15, 23, 42)")
+
+    # Moving slider off 75 restores outline secondary styling live
+    curve_slider = synthetic_page.locator("#setting-ranking-curve_position")
+    curve_slider.fill("50")
+    curve_slider.dispatch_event("input")
+    modal_conv_cls = modal_conv_btn.get_attribute("class") or ""
+    assert "outline" in modal_conv_cls
+    assert "secondary" in modal_conv_cls
+
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
     synthetic_page.locator("#live-tune-close").click()
     expect(live_bar).to_be_hidden()
+
+
+def test_minimized_live_tuning_bar_mobile_compact_layout(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """On mobile (<640px), minimized Live-Tuning Bar hides snap pills & numeric badge, spans slider across Row 1, and places summary left + actions right on Row 2."""
+    synthetic_page.set_viewport_size({"width": 375, "height": 667})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    synthetic_page.locator("#open-tune").click()
+    synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
+
+    live_bar = synthetic_page.locator("#live-tune-bar")
+    expect(live_bar).to_be_visible()
+    expect(live_bar.locator(".live-snap-pill").nth(0)).to_be_hidden()
+    expect(live_bar.locator(".live-snap-pill").nth(1)).to_be_hidden()
+    expect(synthetic_page.locator("#live-curve-val")).to_be_hidden()
+    expect(synthetic_page.locator("#live-curve-slider")).to_be_visible()
+    expect(synthetic_page.locator("#live-curve-summary")).to_be_visible()
+    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
+
+    # Slide to 75 -> Reset becomes visible alongside Expand and Close without overlapping summary
+    synthetic_page.locator("#live-curve-slider").fill("75")
+    synthetic_page.locator("#live-curve-slider").dispatch_event("input")
+    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
+    expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
+
+    geometry = synthetic_page.evaluate(
+        """() => {
+            const inner = document.querySelector('#live-tune-bar .live-tune-inner').getBoundingClientRect();
+            const slider = document.getElementById('live-curve-slider').getBoundingClientRect();
+            const summary = document.getElementById('live-curve-summary').getBoundingClientRect();
+            const actions = document.querySelector('#live-tune-bar .live-tune-actions').getBoundingClientRect();
+            return {
+                innerWidth: inner.width,
+                innerRight: inner.right,
+                sliderWidth: slider.width,
+                sliderBottom: slider.bottom,
+                summaryTop: summary.top,
+                summaryLeft: summary.left,
+                summaryRight: summary.right,
+                actionsTop: actions.top,
+                actionsLeft: actions.left,
+                actionsRight: actions.right,
+            };
+        }"""
+    )
+    assert geometry["sliderWidth"] > geometry["innerWidth"] * 0.92
+    assert geometry["summaryTop"] >= geometry["sliderBottom"] - 1
+    assert geometry["actionsTop"] >= geometry["sliderBottom"] - 1
+    assert geometry["summaryLeft"] < geometry["actionsLeft"]
+    assert geometry["summaryRight"] <= geometry["actionsLeft"] + 1
+    assert geometry["actionsRight"] >= geometry["innerRight"] - 2
 
 
 def test_curve_visualizations_responsive_and_live_updates(

@@ -32,6 +32,7 @@ const STATE = {
   config: null,
   songs: [],
   totalSongs: 0,
+  maxRankedSlot: {},
   displayLimit: INITIAL_DISPLAY_LIMIT,
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
@@ -156,6 +157,35 @@ function formatCurveNumber(val) {
 
 function cloneConfig(cfg) {
   return JSON.parse(JSON.stringify(cfg));
+}
+
+const CLUSTER_ICON_IDS = {
+  "Critical Authority": "icon-cat-authority",
+  Tastemakers: "icon-cat-tastemakers",
+  Mainstream: "icon-cat-mainstream",
+  Specialists: "icon-cat-specialists",
+};
+
+function getClusterIconId(clusterKey) {
+  return CLUSTER_ICON_IDS[clusterKey] || "";
+}
+
+function renderClusterIcon(clusterKey) {
+  const iconId = getClusterIconId(clusterKey);
+  if (!iconId) return "";
+  return `<svg class="cat-icon" aria-hidden="true"><use href="#${iconId}"></use></svg>`;
+}
+
+function renderGhostIcon() {
+  return `<svg class="ghost-icon" aria-hidden="true"><use href="#icon-ghost"></use></svg>`;
+}
+
+function closeOpenTooltips(except = null) {
+  document.querySelectorAll("[data-tooltip-open='true']").forEach((el) => {
+    if (el !== except) {
+      el.removeAttribute("data-tooltip-open");
+    }
+  });
 }
 
 // ============================================================================
@@ -588,10 +618,10 @@ function formatCardCitation(citation) {
   if (!usesShadow) {
     return `<span>${label}#${citation.rank}</span>`;
   }
-  if (srcCfg.type === "unranked") {
-    return `<span>${label} (Top ${srcCfg.song_count})</span>`;
-  }
-  return `<span>${label} (Unranked)</span>`;
+  const maxSlot = STATE.maxRankedSlot?.[citation.name];
+  const topN =
+    srcCfg.type === "unranked" ? srcCfg.song_count : maxSlot || srcCfg.song_count;
+  return `<span>${label} (Top ${topN})</span>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -876,10 +906,9 @@ function showReviews(idx) {
       if (!srcCfg) return "";
 
       const displayName = srcCfg.full_name || cit.name;
+      const clusterKey = srcCfg.cluster || "";
       const clusterName =
-        APP_DATA.config.clusters?.[srcCfg.cluster]?.name ||
-        srcCfg.cluster ||
-        "";
+        APP_DATA.config.clusters?.[clusterKey]?.name || clusterKey;
       const usesShadow = Boolean(cit.uses_shadow_rank);
       const badgeText = usesShadow
         ? `UNRANKED · ${Number(srcCfg.shadow_rank).toFixed(1)}`
@@ -901,7 +930,7 @@ function showReviews(idx) {
           <header class="review-entry-header">
             <div>
               <h4>${escapeHtml(displayName)}</h4>
-              ${clusterName ? `<p class="review-cluster-label">${escapeHtml(clusterName)}</p>` : ""}
+              ${clusterName ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}</span></p>` : ""}
             </div>
             <kbd>${escapeHtml(badgeText)}</kbd>
           </header>
@@ -930,9 +959,13 @@ function showStats(idx) {
     .map((sd) => {
       const clusterName =
         clustersMeta[sd.cluster]?.name || sd.cluster || "";
-      const clusterDesc = clustersMeta[sd.cluster]?.descriptor || clusterName;
+      const clusterIcon = sd.cluster ? renderClusterIcon(sd.cluster) : "";
+      const clusterIconHtml =
+        clusterName && clusterIcon
+          ? `<abbr class="cluster-indicator icon-tooltip" data-cluster="${escapeHtml(sd.cluster)}" tabindex="0" data-tooltip="${escapeHtml(clusterName)}" data-placement="right">${clusterIcon}<span class="sr-only">${escapeHtml(clusterName)}</span></abbr>`
+          : "";
       const rankHtml = sd.uses_shadow_rank
-        ? `<span class="stats-rank-label" title="Shadow Rank (unranked citation)">~${sd.rank.toFixed(1)}</span>`
+        ? `<abbr class="icon-tooltip stats-rank-label is-shadow" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-start">${renderGhostIcon()} <span>${sd.rank.toFixed(1)}</span></abbr>`
         : `<span class="stats-rank-label">#${sd.rank}</span>`;
       const contribText = sd.filtered
         ? "0.00"
@@ -942,13 +975,9 @@ function showStats(idx) {
         <tr>
           <td>
             <div class="stats-source-cell">
+              ${clusterIconHtml}
               <strong>${escapeHtml(sd.name)}</strong>
               ${rankHtml}
-              ${
-                clusterName
-                  ? `<span class="cluster-indicator" data-cluster="${escapeHtml(sd.cluster)}" title="${escapeHtml(clusterDesc)}">${escapeHtml(clusterName)}</span>`
-                  : ""
-              }
             </div>
           </td>
           <td class="num-cell"><kbd>${escapeHtml(contribText)}</kbd></td>
@@ -1409,7 +1438,7 @@ function renderSettingsUI() {
     const desc = meta.descriptor || "";
     html += `
       <fieldset>
-        <legend>${escapeHtml(title)}</legend>
+        <legend>${renderClusterIcon(clusterKey)}<span>${escapeHtml(title)}</span></legend>
         ${desc ? `<p class="cluster-descriptor">${escapeHtml(desc)}</p>` : ""}
         <div class="source-sliders-grid">
           ${byCluster[clusterKey]
@@ -1439,7 +1468,7 @@ function renderSettingsUI() {
     html += `
       <section class="tune-section">
         <hgroup>
-          <h4>Shadow Ranks</h4>
+          <h4 class="shadow-ranks-heading">${renderGhostIcon()}<span>Shadow Ranks</span></h4>
           <p>Effective rank assigned to unranked lists and bundled unnumbered picks on hybrid lists.</p>
         </hgroup>
         <div class="source-sliders-grid">
@@ -1817,17 +1846,20 @@ window.showStats = showStats;
 function populateSourcesTables() {
   if (!APP_DATA?.config?.sources) return;
   const sources = APP_DATA.config.sources;
+  const clustersMeta = APP_DATA.config.clusters || {};
 
   const ranked = [];
   const unranked = [];
 
   for (const [key, src] of Object.entries(sources)) {
+    const cluster = src.cluster || "";
     const item = {
       key,
       name: src.full_name || key,
       url: safeExternalUrl(src.url),
       songCount: src.song_count || 0,
-      cluster: src.cluster || "",
+      cluster,
+      clusterName: clustersMeta[cluster]?.name || cluster,
     };
     if (src.type === "unranked") unranked.push(item);
     else ranked.push(item);
@@ -1841,15 +1873,27 @@ function populateSourcesTables() {
   ranked.sort(cmpSource);
   unranked.sort(cmpSource);
 
-  const renderRow = (s) => `
-    <tr>
-      <td>
-        ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>` : escapeHtml(s.name)}
-        ${s.cluster ? `<span class="source-cluster-tag">${escapeHtml(s.cluster)}</span>` : ""}
-      </td>
-      <td class="num-cell">${s.songCount}</td>
-    </tr>
-  `;
+  const renderRow = (s) => {
+    const iconSvg = s.cluster ? renderClusterIcon(s.cluster) : "";
+    const clusterIconHtml =
+      iconSvg && s.clusterName
+        ? `<abbr class="source-cluster-icon icon-tooltip" tabindex="0" data-tooltip="${escapeHtml(s.clusterName)}" data-placement="right">${iconSvg}<span class="sr-only">${escapeHtml(s.clusterName)}</span></abbr>`
+        : "";
+    const nameHtml = s.url
+      ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>`
+      : escapeHtml(s.name);
+    return `
+      <tr>
+        <td>
+          <div class="about-source-cell">
+            ${clusterIconHtml}
+            ${nameHtml}
+          </div>
+        </td>
+        <td class="num-cell">${s.songCount}</td>
+      </tr>
+    `;
+  };
 
   const rankedBody = document.querySelector("#ranked-sources-table tbody");
   if (rankedBody) {
@@ -1948,12 +1992,31 @@ function wireEvents() {
       const scrollTarget = dialogArticle || window;
       scrollTarget.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    const tooltipEl = e.target.closest("[data-tooltip]");
+    if (tooltipEl) {
+      const wasOpen = tooltipEl.getAttribute("data-tooltip-open") === "true";
+      closeOpenTooltips(tooltipEl);
+      if (wasOpen) {
+        tooltipEl.removeAttribute("data-tooltip-open");
+        if (document.activeElement === tooltipEl) {
+          tooltipEl.blur();
+        }
+      } else {
+        tooltipEl.setAttribute("data-tooltip-open", "true");
+      }
+    } else {
+      closeOpenTooltips();
+    }
   });
 
-  // Close <dialog> on backdrop click
+  // Close <dialog> on backdrop click & clear tooltips on dialog close
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener("close", () => {
+      closeOpenTooltips();
     });
   });
 
@@ -2100,6 +2163,12 @@ function wireEvents() {
 // Track keyboard usage so focus rings appear only during keyboard navigation
 document.addEventListener("keydown", (e) => {
   if (e.key === "Tab") document.body.classList.add("using-keyboard");
+  if (e.key === "Escape") {
+    closeOpenTooltips();
+    if (document.activeElement?.matches?.("[data-tooltip]")) {
+      document.activeElement.blur();
+    }
+  }
 });
 document.addEventListener("mousedown", () => {
   document.body.classList.remove("using-keyboard");
@@ -2135,6 +2204,22 @@ async function init() {
       Object.keys(APP_DATA.config.sources).length,
     );
   }
+
+  const maxRankedSlot = {};
+  for (const song of APP_DATA.songs || []) {
+    for (const cit of song.sources || []) {
+      if (
+        !cit.uses_shadow_rank &&
+        typeof cit.rank === "number" &&
+        Number.isInteger(cit.rank)
+      ) {
+        if (!maxRankedSlot[cit.name] || cit.rank > maxRankedSlot[cit.name]) {
+          maxRankedSlot[cit.name] = cit.rank;
+        }
+      }
+    }
+  }
+  STATE.maxRankedSlot = maxRankedSlot;
 
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();

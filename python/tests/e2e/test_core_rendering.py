@@ -61,7 +61,7 @@ def test_video_embed_priority_music_fallback_and_placeholder(
 def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Cards render `#rank`, `(Top N)`, and hybrid `(Unranked)` badges plus all 7 first-tier Listen links."""
+    """Cards render `#rank`, `(Top N)` for unranked/hybrid shadow citations, and all 7 first-tier Listen links."""
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
 
@@ -88,9 +88,9 @@ def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
         assert link.get_attribute("target") == "_blank"
         assert link.get_attribute("rel") == "noopener noreferrer"
 
-    # Hybrid Guardian unnumbered citation renders as `Guardian (Unranked)`
+    # Hybrid Guardian unnumbered citation renders as `Guardian (Top N)` using max ranked slot (3 in fixture)
     card_hybrid = synthetic_page.locator("article.song-card[data-song-id='USRC12600003']")
-    assert "Guardian (Unranked)" in card_hybrid.locator("button.song-sources").inner_text()
+    assert "Guardian (Top 3)" in card_hybrid.locator("button.song-sources").inner_text()
 
 
 def test_xss_escaping_in_song_cards_and_modals(
