@@ -965,7 +965,7 @@ function showStats(idx) {
           ? `<abbr class="cluster-indicator icon-tooltip" data-cluster="${escapeHtml(sd.cluster)}" tabindex="0" data-tooltip="${escapeHtml(clusterName)}" data-placement="right">${clusterIcon}<span class="sr-only">${escapeHtml(clusterName)}</span></abbr>`
           : "";
       const rankHtml = sd.uses_shadow_rank
-        ? `<abbr class="icon-tooltip stats-rank-label is-shadow" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top">${renderGhostIcon()} <span>${sd.rank.toFixed(1)}</span></abbr>`
+        ? `<abbr class="icon-tooltip stats-rank-label is-shadow" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-start">${renderGhostIcon()} <span>${sd.rank.toFixed(1)}</span></abbr>`
         : `<span class="stats-rank-label">#${sd.rank}</span>`;
       const contribText = sd.filtered
         ? "0.00"

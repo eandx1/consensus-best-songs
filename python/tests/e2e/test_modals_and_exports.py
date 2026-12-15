@@ -85,7 +85,7 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
     assert first_indicator.get_attribute("data-placement") == "right"
     expect(first_indicator.locator(".sr-only")).to_have_text("Critical Authority")
 
-    # Shadow-ranked source displays ghost icon + tooltip + numeric shadow rank
+    # Shadow-ranked source displays ghost icon + tooltip (top-start) + numeric shadow rank
     shadow_label = modal.locator(".stats-rank-label.is-shadow")
     assert shadow_label.count() == 1
     assert shadow_label.locator("svg.ghost-icon").count() == 1
@@ -94,6 +94,14 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
         shadow_label.get_attribute("data-tooltip")
         == "Shadow Rank (from Settings since source is unranked)"
     )
+    assert shadow_label.get_attribute("data-placement") == "top-start"
+    tooltip_left = synthetic_page.evaluate(
+        """() => {
+            const el = document.querySelector('#modal-stats .stats-rank-label.is-shadow');
+            return getComputedStyle(el, '::after').left;
+        }"""
+    )
+    assert tooltip_left == "0px"
 
     # Touch/click tooltip toggle opens and outside click dismisses
     first_indicator.click()

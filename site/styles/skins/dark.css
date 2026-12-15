@@ -48,6 +48,14 @@
     --status-warn: #fbbf24;
     --status-danger: #f87171;
 
+    /* Conviction Accent (matches --status-warn on Conviction graph line) */
+    --conviction-accent: #fbbf24;
+    --conviction-accent-hover: #f59e0b;
+    --conviction-accent-soft: rgba(251, 191, 36, 0.14);
+    --conviction-accent-soft-hover: rgba(251, 191, 36, 0.22);
+    --conviction-accent-outline-hover: #fde047;
+    --conviction-on-solid: #0f172a;
+
     /* Secondary Button Tokens */
     --btn-secondary-bg: #475569;
     --btn-secondary-border: #475569;
