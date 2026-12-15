@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Regenerate Linux visual baseline PNGs and upload as artifact"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   test:
@@ -75,10 +81,15 @@ jobs:
 
       - name: Run Playwright Linux visual regression snapshots
         working-directory: python
-        run: uv run pytest tests/e2e/test_accessibility_and_visual.py -k TestVisualRegression -v --tb=short --run-visual
+        run: |
+          if [ "${{ inputs.update_snapshots }}" = "true" ]; then
+            uv run pytest tests/e2e/test_accessibility_and_visual.py -k TestVisualRegression -v --tb=short --run-visual --update-snapshots
+          else
+            uv run pytest tests/e2e/test_accessibility_and_visual.py -k TestVisualRegression -v --tb=short --run-visual
+          fi
 
       - name: Upload visual snapshots and diffs on failure
-        if: failure()
+        if: failure() || inputs.update_snapshots == true
         uses: actions/upload-artifact@v7
         with:
           name: visual-snapshots
