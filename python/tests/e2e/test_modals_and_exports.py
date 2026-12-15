@@ -102,6 +102,10 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
         }"""
     )
     assert tooltip_left == "0px"
+    number_border_style = shadow_label.locator("span").evaluate(
+        "el => getComputedStyle(el).borderBottomStyle"
+    )
+    assert number_border_style == "dotted"
 
     # Touch/click tooltip toggle opens and outside click dismisses
     first_indicator.click()

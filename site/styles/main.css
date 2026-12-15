@@ -1516,6 +1516,11 @@
     gap: 0.25rem;
   }
 
+  .stats-rank-label.is-shadow > span {
+    border-bottom: 1px dotted var(--border-strong);
+    line-height: 1.15;
+  }
+
   .cluster-indicator {
     display: inline-flex;
     align-items: center;
