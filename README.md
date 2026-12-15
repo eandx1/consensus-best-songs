@@ -94,6 +94,11 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 ## TODOs
 
+- [ ] **Finalize domain name & site branding**: Update `<link rel="canonical">`, `og:url` / `og:image`, and branding copy in [`site/index.html`](site/index.html) and [`site/site.webmanifest`](site/site.webmanifest), then refresh [`site/og-image.png`](site/og-image.png) and Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
+- [ ] **Review solid vs. outlined secondary button contrast**: Decide whether to lighten solid `button.secondary` (`Close` / `Reset` in modal footers, currently `--bg-control: #252f40` against `--bg-elevated: #1f2735` in [`site/styles/skins/dark.css`](site/styles/skins/dark.css)) closer to 2025's slate `#475569` so solid buttons stand apart more clearly from outlined `Back to top` / `Minimize` buttons.
+- [ ] **Clear the two `moderate` `axe` accessibility notices**:
+  - `page-has-heading-one`: Change `#site-title` in [`site/index.html`](site/index.html) from `<strong>` to `<h1>` (styled identically via `.brand-title`).
+  - `landmark-unique`: Change per-card `<nav class="listen-nav" aria-label="Listen links">` in [`site/app.js`](site/app.js) to a `<div>` (or give each card a unique per-song `aria-label`).
 - [ ] **Rebalance category & source weights once remaining December lists arrive**: Re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`) after adding any remaining late-December lists (*Time*, *The Independent*, *Anthony Fantano / The Needle Drop*, and any additional hip-hop specialist such as *Okayplayer*) to check `Tastemakers`' overall voting share against `Critical Authority`, `Mainstream`, and `Specialists`.
 - [ ] **Revisit songs missing genres**: Review the 13 non-Spotify / non-Apple Music tracks with empty `genres` (`audits["missing_genres"]` in `years/2026/notebooks/03_media_hydration.ipynb` / blank `genres` in `years/2026/checkpoints/03_media.csv`) and decide whether to assign `genres_override` values in `years/2026/overrides/media_overrides.csv`.
 - [ ] **Backfill additional Bandcamp links**: Find and add more `bandcamp_url` entries in `years/2026/overrides/media_overrides.csv` for independent/electronic releases where publications didn't embed a Bandcamp player.
