@@ -48,6 +48,43 @@
     --status-warn: #fbbf24;
     --status-danger: #f87171;
 
+    /* Conviction Accent (matches --status-warn on Conviction graph line) */
+    --conviction-accent: #fbbf24;
+    --conviction-accent-hover: #f59e0b;
+    --conviction-accent-soft: rgba(251, 191, 36, 0.14);
+    --conviction-accent-soft-hover: rgba(251, 191, 36, 0.22);
+    --conviction-accent-outline-hover: #fde047;
+    --conviction-on-solid: #0f172a;
+
+    /* Secondary Button Tokens */
+    --btn-secondary-bg: #475569;
+    --btn-secondary-border: #475569;
+    --btn-secondary-text: #ffffff;
+    --btn-secondary-hover-bg: #5b6b82;
+    --btn-secondary-hover-border: #64748b;
+    --btn-secondary-outline-border: #94a3b8;
+    --btn-secondary-outline-text: #cbd5e1;
+    --btn-secondary-outline-hover-bg: rgba(148, 163, 184, 0.14);
+    --btn-secondary-outline-hover-border: #cbd5e1;
+
+    /* Category & Shadow-Rank SVG Icon Palette */
+    --cat-authority-primary: #cbd5e1;
+    --cat-authority-secondary: #94a3b8;
+    --cat-authority-fill-top: rgba(148, 163, 184, 0.35);
+    --cat-authority-fill-bay: rgba(100, 116, 139, 0.20);
+    --cat-tastemaker-primary: #facc15;
+    --cat-tastemaker-fill: rgba(250, 204, 21, 0.34);
+    --cat-mainstream-wave-outer: #38bdf8;
+    --cat-mainstream-wave-inner: #7dd3fc;
+    --cat-mainstream-tower: #cbd5e1;
+    --cat-mainstream-tower-fill: rgba(203, 213, 225, 0.45);
+    --cat-specialist-glass: #cbd5e1;
+    --cat-specialist-fluid: #4ade80;
+    --cat-specialist-fluid-fill: rgba(74, 222, 128, 0.52);
+    --cat-ghost-primary: #c4b5fd;
+    --cat-ghost-fill: rgba(196, 181, 253, 0.30);
+    --cat-ghost-eyes: #fef08a;
+
     /* Geometry & Rhythm */
     --radius-btn: 0.25rem;
     --radius-sm: 0.25rem;
