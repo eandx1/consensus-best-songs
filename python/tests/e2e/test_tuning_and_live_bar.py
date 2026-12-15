@@ -55,6 +55,26 @@ def test_tune_modal_layout_single_scrollbar_and_single_column_weights(
     assert synthetic_page.locator("#setting-source_shadow-rough_trade").count() == 1
     assert synthetic_page.locator("#setting-source_shadow-ap").count() == 1
 
+    # Category icons in cluster legends + flush left-alignment with fieldset contents
+    assert synthetic_page.locator("#tune-content fieldset > legend svg.cat-icon").count() == 4
+    legend_alignment = synthetic_page.evaluate(
+        """() => {
+            const fs = document.querySelector('#tune-content fieldset');
+            const icon = fs.querySelector('legend svg.cat-icon');
+            const desc = fs.querySelector('.cluster-descriptor');
+            return Math.abs(icon.getBoundingClientRect().left - desc.getBoundingClientRect().left);
+        }"""
+    )
+    assert legend_alignment < 2.0
+
+    # Ghost icon on Shadow Ranks heading + icon-only header Minimize button
+    shadow_heading = synthetic_page.locator("#tune-content .shadow-ranks-heading")
+    assert shadow_heading.locator("svg.ghost-icon").count() == 1
+    expect(shadow_heading).to_have_text("Shadow Ranks")
+    header_min_btn = synthetic_page.locator("#modal-tune header [data-action='minimize-tune']")
+    assert header_min_btn.get_attribute("aria-label") == "Minimize to live tuning bar"
+    assert header_min_btn.inner_text().strip() == ""
+
 
 def test_curve_snap_weights_filters_empty_state_and_reset(
     synthetic_page: Page, server_url: str
@@ -157,8 +177,11 @@ def test_minimized_live_tuning_bar_lifecycle(
         "Obsidian Crown"
     )
 
-    # Expand back to full Tune modal, then minimize again and close
-    synthetic_page.locator("#live-tune-expand").click()
+    # Expand back to full Tune modal (icon-only button), then minimize again and close
+    expand_btn = synthetic_page.locator("#live-tune-expand")
+    assert expand_btn.get_attribute("aria-label") == "Expand Tune Ranking modal"
+    assert expand_btn.inner_text().strip() == ""
+    expand_btn.click()
     expect(live_bar).to_be_hidden()
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()

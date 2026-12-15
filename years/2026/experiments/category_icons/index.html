@@ -1,0 +1,1400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Category &amp; Shadow Rank Icon Lab — The Stereo Record</title>
+    <style>
+      @font-face {
+        font-family: "Sora";
+        src: url("../../../../site/fonts/Sora-latin.woff2") format("woff2");
+        font-weight: 400 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("../../../../site/fonts/Inter-latin.woff2") format("woff2");
+        font-weight: 400 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../../../../site/fonts/JetBrainsMono-latin.woff2") format("woff2");
+        font-weight: 400 600;
+        font-display: swap;
+      }
+
+      :root {
+        --bg-page: #13171f;
+        --bg-card: #19202b;
+        --bg-elevated: #1f2735;
+        --bg-control: #252f40;
+        --border: #2c374b;
+        --border-bright: #3d4d68;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --text-dim: #64748b;
+        --accent: #38bdf8;
+        --kbd-bg: #cbd5e1;
+        --kbd-text: #0f172a;
+
+        /* Default Palette: Vivid 2025 Callback (Marble Landmark + Pure Yellow Zap) */
+        --c-authority: #cbd5e1;
+        --c-authority-2: #94a3b8;
+        --c-authority-bg: rgba(203, 213, 225, 0.15);
+        --c-authority-sub: #94a3b8;
+
+        --c-tastemaker: #facc15;
+        --c-tastemaker-2: #fde047;
+        --c-tastemaker-bg: rgba(250, 204, 21, 0.16);
+        --c-tastemaker-sub: #fef08a;
+
+        --c-mainstream: #38bdf8;
+        --c-mainstream-2: #7dd3fc;
+        --c-mainstream-bg: rgba(56, 189, 248, 0.16);
+        --c-mainstream-sub: #cbd5e1;
+
+        --c-specialist: #34d399;
+        --c-specialist-2: #a7f3d0;
+        --c-specialist-bg: rgba(52, 211, 153, 0.16);
+        --c-specialist-sub: #94a3b8;
+
+        --c-ghost: #c4b5fd;
+        --c-ghost-2: #e9d5ff;
+        --c-ghost-bg: rgba(196, 181, 253, 0.17);
+        --c-ghost-sub: #0f172a;
+      }
+
+      [data-palette="hifi"] {
+        --c-authority: #94a3b8;
+        --c-authority-2: #cbd5e1;
+        --c-authority-bg: rgba(148, 163, 184, 0.16);
+        --c-authority-sub: #cbd5e1;
+
+        --c-tastemaker: #eab308;
+        --c-tastemaker-2: #fde047;
+        --c-tastemaker-bg: rgba(234, 179, 8, 0.16);
+        --c-tastemaker-sub: #fef08a;
+
+        --c-mainstream: #38bdf8;
+        --c-mainstream-2: #7dd3fc;
+        --c-mainstream-bg: rgba(56, 189, 248, 0.16);
+        --c-mainstream-sub: #fde047;
+
+        --c-specialist: #2dd4bf;
+        --c-specialist-2: #99f6e4;
+        --c-specialist-bg: rgba(45, 212, 191, 0.16);
+        --c-specialist-sub: #cbd5e1;
+
+        --c-ghost: #a5b4fc;
+        --c-ghost-2: #e0e7ff;
+        --c-ghost-bg: rgba(165, 180, 252, 0.16);
+        --c-ghost-sub: #0f172a;
+      }
+
+      [data-palette="vinyl"] {
+        --c-authority: #d6d3d1;
+        --c-authority-2: #a8a29e;
+        --c-authority-bg: rgba(214, 211, 209, 0.15);
+        --c-authority-sub: #a8a29e;
+
+        --c-tastemaker: #f59e0b;
+        --c-tastemaker-2: #fde047;
+        --c-tastemaker-bg: rgba(245, 158, 11, 0.16);
+        --c-tastemaker-sub: #fef08a;
+
+        --c-mainstream: #ec4899;
+        --c-mainstream-2: #fbcfe8;
+        --c-mainstream-bg: rgba(236, 72, 153, 0.16);
+        --c-mainstream-sub: #fde047;
+
+        --c-specialist: #10b981;
+        --c-specialist-2: #6ee7b7;
+        --c-specialist-bg: rgba(16, 185, 129, 0.16);
+        --c-specialist-sub: #cbd5e1;
+
+        --c-ghost: #d8b4fe;
+        --c-ghost-2: #f3e8ff;
+        --c-ghost-bg: rgba(216, 180, 254, 0.16);
+        --c-ghost-sub: #0f172a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 28px 20px 72px;
+        background: var(--bg-page);
+        color: var(--text-main);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 1140px;
+        margin: 0 auto;
+      }
+
+      h1, h2, h3, h4 {
+        font-family: "Sora", -apple-system, BlinkMacSystemFont, sans-serif;
+        margin: 0;
+      }
+
+      header.lab-header {
+        margin-bottom: 24px;
+      }
+
+      header.lab-header h1 {
+        font-size: 1.55rem;
+        margin-bottom: 6px;
+      }
+
+      header.lab-header p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      /* Sticky Control Toolbar */
+      .toolbar {
+        position: sticky;
+        top: 12px;
+        z-index: 30;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 24px;
+        align-items: center;
+        padding: 14px 18px;
+        margin-bottom: 28px;
+        background: rgba(25, 32, 43, 0.94);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-bright);
+        border-radius: 10px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .control-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-right: 2px;
+      }
+
+      .pill-btn {
+        background: var(--bg-control);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        font-family: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+
+      .pill-btn:hover {
+        color: var(--text-main);
+        border-color: var(--border-bright);
+      }
+
+      .pill-btn.active {
+        background: #0284c7;
+        color: #ffffff;
+        border-color: #38bdf8;
+      }
+
+      /* Style Comparison Strip */
+      .section-title {
+        font-size: 1.12rem;
+        margin: 30px 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .section-sub {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-family: "Inter", sans-serif;
+        font-weight: 400;
+      }
+
+      .style-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 28px;
+      }
+
+      .style-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, transform 0.12s ease;
+      }
+
+      .style-card:hover {
+        border-color: var(--border-bright);
+      }
+
+      .style-card.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+
+      .style-card h3 {
+        font-size: 0.86rem;
+        margin-bottom: 4px;
+      }
+
+      .style-card p {
+        font-size: 0.76rem;
+        color: var(--text-muted);
+        margin: 0 0 12px;
+        min-height: 2.3em;
+      }
+
+      .style-sample-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      /* Category Picker Grid */
+      .category-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .cat-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+
+      .cat-panel-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .cat-panel-header h3 {
+        font-size: 0.98rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .cat-sources-note {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .candidates-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 10px;
+      }
+
+      .cand-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        text-align: left;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 11px 12px;
+        color: var(--text-main);
+        cursor: pointer;
+        font-family: inherit;
+        transition: border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .cand-btn:hover {
+        border-color: var(--border-bright);
+        background: #232d3d;
+      }
+
+      .cand-btn.selected {
+        border-color: var(--accent);
+        background: rgba(56, 189, 248, 0.08);
+      }
+
+      .cand-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .cand-preview-pair {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .size-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.68rem;
+        color: var(--text-dim);
+      }
+
+      .cand-name {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .rec-badge {
+        font-size: 0.66rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(52, 211, 153, 0.16);
+        color: #6ee7b7;
+        font-weight: 600;
+      }
+
+      .cand-note {
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        line-height: 1.35;
+      }
+
+      /* Icon Rendering System */
+      .cat-icon-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        vertical-align: -0.16em;
+        line-height: 1;
+      }
+
+      .cat-icon-wrap svg {
+        display: block;
+        width: var(--icon-sz, 16px);
+        height: var(--icon-sz, 16px);
+        overflow: visible;
+      }
+
+      .cat-icon-wrap[data-cat="authority"] {
+        --ic-main: var(--c-authority);
+        --ic-bright: var(--c-authority-2);
+        --ic-bg: var(--c-authority-bg);
+        --ic-sub: var(--c-authority-sub);
+      }
+      .cat-icon-wrap[data-cat="tastemaker"] {
+        --ic-main: var(--c-tastemaker);
+        --ic-bright: var(--c-tastemaker-2);
+        --ic-bg: var(--c-tastemaker-bg);
+        --ic-sub: var(--c-tastemaker-sub);
+      }
+      .cat-icon-wrap[data-cat="mainstream"] {
+        --ic-main: var(--c-mainstream);
+        --ic-bright: var(--c-mainstream-2);
+        --ic-bg: var(--c-mainstream-bg);
+        --ic-sub: var(--c-mainstream-sub);
+      }
+      .cat-icon-wrap[data-cat="specialist"] {
+        --ic-main: var(--c-specialist);
+        --ic-bright: var(--c-specialist-2);
+        --ic-bg: var(--c-specialist-bg);
+        --ic-sub: var(--c-specialist-sub);
+      }
+      .cat-icon-wrap[data-cat="ghost"] {
+        --ic-main: var(--c-ghost);
+        --ic-bright: var(--c-ghost-2);
+        --ic-bg: var(--c-ghost-bg);
+        --ic-sub: var(--c-ghost-sub);
+      }
+
+      /* Style Mode Rules */
+      /* 1. Line only */
+      [data-render-mode="line"] .cat-icon-wrap svg .p-fill,
+      [data-render-mode="chip"] .cat-icon-wrap svg .p-fill {
+        display: none;
+      }
+      [data-render-mode="line"] .cat-icon-wrap svg .p-solid-accent,
+      [data-render-mode="chip"] .cat-icon-wrap svg .p-solid-accent,
+      [data-render-mode="duotone"] .cat-icon-wrap svg .p-solid-accent {
+        fill: var(--ic-main);
+        stroke: var(--ic-main);
+      }
+      [data-render-mode="line"] .cat-icon-wrap svg .p-primary,
+      [data-render-mode="line"] .cat-icon-wrap svg .p-secondary,
+      [data-render-mode="chip"] .cat-icon-wrap svg .p-primary,
+      [data-render-mode="chip"] .cat-icon-wrap svg .p-secondary {
+        stroke: var(--ic-main);
+        fill: none;
+      }
+
+      /* Chip wrapper */
+      [data-render-mode="chip"] .cat-icon-wrap {
+        background: var(--ic-bg);
+        border: 1px solid color-mix(in srgb, var(--ic-main) 32%, transparent);
+        padding: 4px;
+        border-radius: 6px;
+      }
+
+      /* 2. Duotone */
+      [data-render-mode="duotone"] .cat-icon-wrap svg .p-fill {
+        fill: var(--ic-main);
+        fill-opacity: 0.25;
+        stroke: none;
+      }
+      [data-render-mode="duotone"] .cat-icon-wrap svg .p-primary,
+      [data-render-mode="duotone"] .cat-icon-wrap svg .p-secondary {
+        stroke: var(--ic-main);
+        fill: none;
+      }
+
+      /* 3. Multi-color illustrated */
+      [data-render-mode="multicolor"] .cat-icon-wrap svg .p-fill {
+        fill: var(--ic-sub-fill, var(--ic-main));
+        fill-opacity: var(--ic-fill-alpha, 0.34);
+        stroke: none;
+      }
+      [data-render-mode="multicolor"] .cat-icon-wrap svg .p-primary {
+        stroke: var(--ic-primary-stroke, var(--ic-main));
+        fill: none;
+      }
+      [data-render-mode="multicolor"] .cat-icon-wrap svg .p-secondary {
+        stroke: var(--ic-secondary-stroke, var(--ic-sub));
+        fill: none;
+      }
+      [data-render-mode="multicolor"] .cat-icon-wrap svg .p-solid-accent {
+        fill: var(--ic-accent-fill, var(--ic-main));
+        stroke: none;
+      }
+
+      /* Live Site Mockups */
+      .mockups-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 16px;
+        margin-top: 14px;
+      }
+
+      .mock-box {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+      }
+
+      .mock-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-dim);
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+
+      /* Mock 1: Ranking Details Table */
+      .stats-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .stats-table tr {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stats-table tr:last-child {
+        border-bottom: none;
+      }
+
+      .stats-table td {
+        padding: 8px 4px;
+      }
+
+      .src-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rank-muted {
+        color: var(--text-muted);
+        font-size: 0.83rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      kbd.inv {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--kbd-bg);
+        color: var(--kbd-text);
+        padding: 2px 7px;
+        border-radius: 4px;
+      }
+
+      /* Mock 2: Reviews Card */
+      .review-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+      }
+
+      .review-card:last-child {
+        margin-bottom: 0;
+      }
+
+      .review-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .review-pub {
+        font-family: "Sora", sans-serif;
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .review-quote {
+        margin: 0;
+        padding-left: 10px;
+        border-left: 2px solid var(--border-bright);
+        color: #cbd5e1;
+        font-size: 0.85rem;
+        font-style: italic;
+      }
+
+      /* Mock 3: Tune Fieldsets + Song Card Sources Line */
+      .tune-fieldset {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+
+      .tune-legend {
+        font-family: "Sora", sans-serif;
+        font-size: 0.86rem;
+        font-weight: 600;
+        padding: 0 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .slider-mock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+        padding: 4px 2px;
+      }
+
+      .song-card-mock {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 13px 14px;
+      }
+
+      .song-title-mock {
+        font-family: "Sora", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+      }
+
+      .song-artist-mock {
+        color: var(--text-muted);
+        font-size: 0.88rem;
+        margin-bottom: 8px;
+      }
+
+      .sources-line-mock {
+        font-size: 0.83rem;
+        color: #cbd5e1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px 8px;
+        padding: 7px 9px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+
+      .dot-sep {
+        color: var(--text-dim);
+      }
+    </style>
+  </head>
+  <body data-palette="vivid">
+    <div class="container">
+      <header class="lab-header">
+        <h1>Category &amp; Shadow Rank Icon Lab</h1>
+        <p>
+          Click any coloring mode, color palette, size, or candidate Lucide icon below to test how they read at real UI scale.
+        </p>
+      </header>
+
+      <!-- Sticky Controls -->
+      <div class="toolbar">
+        <div class="control-group" id="mode-controls">
+          <span class="control-label">Color Style:</span>
+          <button class="pill-btn active" data-mode="multicolor">1. Multi-Color SVG</button>
+          <button class="pill-btn" data-mode="duotone">2. Duotone Fill</button>
+          <button class="pill-btn" data-mode="chip">3. Tinted Chip</button>
+          <button class="pill-btn" data-mode="line">4. Colored Line</button>
+          <button class="pill-btn" data-mode="emoji">5. 2025 OS Emoji</button>
+        </div>
+
+        <div class="control-group" id="palette-controls">
+          <span class="control-label">Palette:</span>
+          <button class="pill-btn active" data-pal="vivid">Vivid 2025</button>
+          <button class="pill-btn" data-pal="hifi">Studio Hi-Fi</button>
+          <button class="pill-btn" data-pal="vinyl">Warm Vinyl</button>
+        </div>
+
+        <div class="control-group" id="size-controls">
+          <span class="control-label">Mockup Icon Size:</span>
+          <button class="pill-btn" data-sz="14">14px (Compact)</button>
+          <button class="pill-btn active" data-sz="16">16px (Default)</button>
+          <button class="pill-btn" data-sz="20">20px (Large)</button>
+        </div>
+      </div>
+
+      <!-- Side-by-side 5 Style Strip -->
+      <h2 class="section-title">
+        All 5 Coloring Styles Side-by-Side
+        <span class="section-sub">Showing your active icon selections across every rendering style simultaneously</span>
+      </h2>
+      <div class="style-strip" id="style-strip"></div>
+
+      <!-- Live UI Mockups -->
+      <h2 class="section-title">
+        Live 2026 UI Context Mockups
+        <span class="section-sub">Updates immediately as you swap icons or styles</span>
+      </h2>
+      <div class="mockups-grid" id="live-mockups" data-render-mode="multicolor">
+        <!-- Mock 1: Ranking Details -->
+        <div class="mock-box">
+          <div class="mock-label">Ranking Details — Source Contributions</div>
+          <table class="stats-table" id="mock-stats-table"></table>
+        </div>
+
+        <!-- Mock 2: Reviews Modal -->
+        <div class="mock-box">
+          <div class="mock-label">Reviews Modal — Critic Quote Cards</div>
+          <div id="mock-reviews"></div>
+        </div>
+
+        <!-- Mock 3: Tune & Song Card -->
+        <div class="mock-box">
+          <div class="mock-label">Tune Modal Fieldsets &amp; Song Card Citation Line</div>
+          <div id="mock-tune-and-card"></div>
+        </div>
+      </div>
+
+      <!-- Candidate Icon Pickers -->
+      <h2 class="section-title">
+        Candidate Lucide Icons by Category
+        <span class="section-sub">Each tile shows 14px + 22px side-by-side so small-scale legibility is obvious</span>
+      </h2>
+      <div class="category-grid" id="candidate-pickers" data-render-mode="multicolor"></div>
+    </div>
+
+    <script>
+      // 100% authentic 24x24 Lucide vector geometry, partitioned into semantic sub-paths
+      // (.p-fill = translucent/colored inner shape, .p-primary = primary stroke, .p-secondary = secondary colored stroke)
+      const ICONS = {
+        // --- SHADOW RANK ---
+        ghost: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-ghost); --ic-fill-alpha: 0.30" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+            <path class="p-primary" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #fef08a" d="M9 10h.01" stroke-width="2.6" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #fef08a" d="M15 10h.01" stroke-width="2.6" />
+          `,
+        },
+        eclipse: {
+          svg: `
+            <circle class="p-fill" cx="12" cy="12" r="10" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #6366f1" d="M12 2a7 7 0 1 0 10 10" />
+            <circle class="p-primary" cx="12" cy="12" r="10" />
+          `,
+        },
+
+        // --- CRITICAL AUTHORITY ---
+        landmark: {
+          svg: `
+            <polygon class="p-fill" style="--ic-sub-fill: #94a3b8; --ic-fill-alpha: 0.35" points="12 2 20 7 4 7" />
+            <rect class="p-fill" style="--ic-sub-fill: #64748b; --ic-fill-alpha: 0.20" x="5" y="7" width="14" height="11" />
+            <line class="p-secondary" style="--ic-secondary-stroke: var(--c-authority-2)" x1="6" x2="6" y1="18" y2="11" />
+            <line class="p-secondary" style="--ic-secondary-stroke: var(--c-authority-2)" x1="10" x2="10" y1="18" y2="11" />
+            <line class="p-secondary" style="--ic-secondary-stroke: var(--c-authority-2)" x1="14" x2="14" y1="18" y2="11" />
+            <line class="p-secondary" style="--ic-secondary-stroke: var(--c-authority-2)" x1="18" x2="18" y1="18" y2="11" />
+            <polygon class="p-primary" style="--ic-primary-stroke: var(--c-authority)" points="12 2 20 7 4 7" />
+            <line class="p-primary" style="--ic-primary-stroke: var(--c-authority)" x1="4" x2="20" y1="18" y2="18" />
+            <line class="p-primary" style="--ic-primary-stroke: var(--c-authority)" x1="3" x2="21" y1="22" y2="22" />
+          `,
+        },
+        award: {
+          svg: `
+            <circle class="p-fill" style="--ic-sub-fill: var(--c-authority); --ic-fill-alpha: 0.32" cx="12" cy="8" r="6" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #94a3b8" d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+            <circle class="p-primary" cx="12" cy="8" r="6" />
+          `,
+        },
+        crown: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-authority); --ic-fill-alpha: 0.30" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+            <path class="p-primary" d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #94a3b8" d="M5 21h14" />
+          `,
+        },
+
+        // --- TASTEMAKERS ---
+        "zap-filled": {
+          svg: `
+            <path class="p-solid-accent" style="--ic-accent-fill: var(--c-tastemaker)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+            <path class="p-primary" style="--ic-primary-stroke: var(--c-tastemaker-2)" stroke-width="1.2" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+          `,
+        },
+        zap: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-tastemaker); --ic-fill-alpha: 0.34" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+            <path class="p-primary" style="--ic-primary-stroke: var(--c-tastemaker)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+          `,
+        },
+        "zap-outline": {
+          svg: `
+            <path class="p-primary" style="--ic-primary-stroke: var(--c-tastemaker)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+          `,
+        },
+        sparkles: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-tastemaker); --ic-fill-alpha: 0.34" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path class="p-primary" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #fde047" d="M20 3v4" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #fde047" d="M22 5h-4" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #f472b6" d="M4 17v2" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #f472b6" d="M5 18H3" />
+          `,
+        },
+        compass: {
+          svg: `
+            <circle class="p-fill" cx="12" cy="12" r="10" />
+            <circle class="p-primary" cx="12" cy="12" r="10" />
+            <polygon class="p-secondary" style="--ic-secondary-stroke: #fb7185" points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+          `,
+        },
+        flame: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: #fb923c; --ic-fill-alpha: 0.38" d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+            <path class="p-primary" d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+          `,
+        },
+
+        // --- MAINSTREAM & POP ---
+        "radio-tower": {
+          // Tower-colored transmitter circle (#cbd5e1) + Electric Sky Blue waves (--c-mainstream: #38bdf8)
+          svg: `
+            <path class="p-primary" style="--ic-primary-stroke: #38bdf8" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+            <path class="p-primary" style="--ic-primary-stroke: #38bdf8" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+            <path class="p-primary" style="--ic-primary-stroke: #7dd3fc" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+            <path class="p-primary" style="--ic-primary-stroke: #7dd3fc" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="m8.5 22 3.5-11 3.5 11" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M9.5 19h5" />
+            <circle class="p-fill" style="--ic-sub-fill: #cbd5e1; --ic-fill-alpha: 0.45" cx="12" cy="9" r="2" />
+            <circle class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" cx="12" cy="9" r="2" />
+          `,
+        },
+        "radio-tower-wave-tip": {
+          // Wave-colored glowing transmitter circle (#38bdf8) + silver legs (#cbd5e1)
+          svg: `
+            <path class="p-primary" style="--ic-primary-stroke: #38bdf8" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+            <path class="p-primary" style="--ic-primary-stroke: #38bdf8" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+            <path class="p-primary" style="--ic-primary-stroke: #7dd3fc" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+            <path class="p-primary" style="--ic-primary-stroke: #7dd3fc" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="m8.5 22 3.5-11 3.5 11" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M9.5 19h5" />
+            <circle class="p-fill" style="--ic-sub-fill: #38bdf8; --ic-fill-alpha: 0.45" cx="12" cy="9" r="2" />
+            <circle class="p-primary" style="--ic-primary-stroke: #38bdf8" cx="12" cy="9" r="2" />
+          `,
+        },
+        "radio-tower-cyan": {
+          // Tower-colored circle (#cbd5e1) + Bright Cyan waves (#22d3ee)
+          svg: `
+            <path class="p-primary" style="--ic-primary-stroke: #22d3ee" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+            <path class="p-primary" style="--ic-primary-stroke: #22d3ee" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+            <path class="p-primary" style="--ic-primary-stroke: #67e8f9" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+            <path class="p-primary" style="--ic-primary-stroke: #67e8f9" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="m8.5 22 3.5-11 3.5 11" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M9.5 19h5" />
+            <circle class="p-fill" style="--ic-sub-fill: #cbd5e1; --ic-fill-alpha: 0.45" cx="12" cy="9" r="2" />
+            <circle class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" cx="12" cy="9" r="2" />
+          `,
+        },
+        megaphone: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-mainstream); --ic-fill-alpha: 0.35" d="m3 11 18-5v12L3 14v-3z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+            <path class="p-primary" d="m3 11 18-5v12L3 14v-3z" />
+          `,
+        },
+        tv: {
+          svg: `
+            <rect class="p-fill" style="--ic-sub-fill: #38bdf8; --ic-fill-alpha: 0.25" width="20" height="15" x="2" y="7" rx="2" ry="2" />
+            <polyline class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" points="17 2 12 7 7 2" />
+            <rect class="p-primary" width="20" height="15" x="2" y="7" rx="2" ry="2" />
+          `,
+        },
+        popcorn: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: #fde047; --ic-fill-alpha: 0.65" d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4Z" />
+            <path class="p-fill" style="--ic-sub-fill: var(--c-mainstream); --ic-fill-alpha: 0.36" d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #fde047" d="M18 8a2 2 0 0 0 0-4 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0-4 0 2 2 0 0 0 0 4" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #f8fafc" d="M10 22 9 8" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #f8fafc" d="m14 22 1-14" />
+            <path class="p-primary" d="M20 8c.5 0 .9.4.8 1l-2.6 12c-.1.5-.7 1-1.2 1H7c-.6 0-1.1-.4-1.2-1L3.2 9c-.1-.6.3-1 .8-1Z" />
+          `,
+        },
+        globe: {
+          svg: `
+            <circle class="p-fill" style="--ic-sub-fill: #38bdf8; --ic-fill-alpha: 0.24" cx="12" cy="12" r="10" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #34d399" d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #34d399" d="M2 12h20" />
+            <circle class="p-primary" cx="12" cy="12" r="10" />
+          `,
+        },
+        "satellite-dish": {
+          svg: `
+            <path class="p-fill" d="M4 10a7.31 7.31 0 0 0 10 10Z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M4 10a7.31 7.31 0 0 0 10 10Z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="m9 15 3-3" />
+            <path class="p-primary" d="M17 13a6 6 0 0 0-6-6" />
+            <path class="p-primary" d="M21 13A10 10 0 0 0 11 3" />
+          `,
+        },
+        "trending-up": {
+          svg: `
+            <polyline class="p-primary" points="22 7 13.5 15.5 8.5 10.5 2 17" />
+            <polyline class="p-secondary" style="--ic-secondary-stroke: #fde047" points="16 7 22 7 22 13" />
+          `,
+        },
+
+        // --- SPECIALISTS ---
+        "flask-conical": {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: #4ade80; --ic-fill-alpha: 0.52" d="M7 16h10l2.28 4.55a1 1 0 0 1-.9 1.45H5.62a1 1 0 0 1-.9-1.45Z" />
+            <path class="p-primary" style="--ic-primary-stroke: #4ade80" d="M7 16h10" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M8.5 2h7" />
+          `,
+        },
+        "test-tube-diagonal": {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: #4ade80; --ic-fill-alpha: 0.55" d="M12 16H4l-1.17 1.17a2.83 2.83 0 0 0 0 4 2.83 2.83 0 0 0 3.99.01Z" />
+            <path class="p-primary" style="--ic-primary-stroke: #4ade80" d="M12 16H4" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01a2.83 2.83 0 0 1 0-4L17 3" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="m16 2 6 6" />
+          `,
+        },
+        gem: {
+          svg: `
+            <path class="p-fill" style="--ic-sub-fill: var(--c-specialist); --ic-fill-alpha: 0.34" d="M6 3h12l4 6-10 13L2 9Z" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #a7f3d0" d="M11 3 8 9l4 13 4-13-3-6" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #a7f3d0" d="M2 9h20" />
+            <path class="p-primary" d="M6 3h12l4 6-10 13L2 9Z" />
+          `,
+        },
+        "disc-3": {
+          svg: `
+            <circle class="p-fill" style="--ic-sub-fill: var(--c-specialist); --ic-fill-alpha: 0.22" cx="12" cy="12" r="10" />
+            <circle class="p-secondary" style="--ic-secondary-stroke: #94a3b8" cx="12" cy="12" r="10" />
+            <path class="p-primary" d="M6 12c0-1.7.7-3.2 1.8-4.2" />
+            <path class="p-primary" d="M18 12c0 1.7-.7 3.2-1.8 4.2" />
+            <circle class="p-primary" cx="12" cy="12" r="2.2" />
+          `,
+        },
+        target: {
+          svg: `
+            <circle class="p-fill" cx="12" cy="12" r="10" />
+            <circle class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" cx="12" cy="12" r="10" />
+            <circle class="p-primary" cx="12" cy="12" r="6" />
+            <circle class="p-secondary" style="--ic-secondary-stroke: #fb7185" cx="12" cy="12" r="2" />
+          `,
+        },
+        microscope: {
+          svg: `
+            <rect class="p-fill" x="7" y="6" width="6" height="6" rx="1" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M6 18h8" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M3 22h18" />
+            <path class="p-secondary" style="--ic-secondary-stroke: #cbd5e1" d="M14 22a7 7 0 1 0 0-14h-1" />
+            <path class="p-primary" d="M9 14h2" />
+            <path class="p-primary" d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+            <path class="p-primary" d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+          `,
+        },
+      };
+
+      const CATEGORIES = [
+        {
+          id: "authority",
+          label: "Critical Authority",
+          emoji: "🏛️",
+          sources: "Pitchfork, The Guardian, NYT, Rolling Stone, NPR",
+          candidates: [
+            {
+              key: "landmark",
+              rec: true,
+              note: "Cool marble/alabaster stone grays (#cbd5e1 pediment + #94a3b8 columns)—zero yellow collision with Tastemakers!",
+            },
+            {
+              key: "award",
+              rec: false,
+              note: "Gold medal + crimson ribbon tails. Great 2-color contrast, slightly more 'grammy/prize' than 'institution'.",
+            },
+            {
+              key: "crown",
+              rec: false,
+              note: "Clean silhouette at small sizes; reads as 'prestige/royalty'.",
+            },
+          ],
+        },
+        {
+          id: "tastemaker",
+          label: "Tastemakers",
+          emoji: "⚡",
+          sources: "Stereogum, Gorilla vs. Bear, The FADER, Dazed, NME, Consequence",
+          candidates: [
+            {
+              key: "zap",
+              rec: true,
+              note: "Pure yellow lightning bolt (bright yellow outline + soft 34% yellow glow fill—matches flask/landmark visual weight).",
+            },
+            {
+              key: "zap-filled",
+              rec: true,
+              note: "Solid filled yellow lightning bolt (closest to the solid ⚡ emoji).",
+            },
+            {
+              key: "zap-outline",
+              rec: false,
+              note: "Unfilled pure yellow 2px outline lightning bolt.",
+            },
+            {
+              key: "sparkles",
+              rec: false,
+              note: "Freshness / discovery vibe; 3-star cluster takes multi-color accents nicely.",
+            },
+            {
+              key: "compass",
+              rec: false,
+              note: "Literally 'setting taste direction', though slightly busy inside a 14px circle.",
+            },
+            {
+              key: "flame",
+              rec: false,
+              note: "High-contrast silhouette, leans slightly 'hot/viral'.",
+            },
+          ],
+        },
+        {
+          id: "mainstream",
+          label: "Mainstream & Pop",
+          emoji: "📡",
+          sources: "Billboard, Spotify Editors, Apple Music, Associated Press, Complex",
+          candidates: [
+            {
+              key: "radio-tower",
+              rec: true,
+              note: "Tower-colored silver top circle (#cbd5e1) + Electric Sky Blue waves (#38bdf8). Mast reads as one solid physical tower!",
+            },
+            {
+              key: "radio-tower-wave-tip",
+              rec: false,
+              note: "Wave-colored blue top circle (#38bdf8) + silver legs. Makes the tip look like the glowing wave source, slightly less attached to legs.",
+            },
+            {
+              key: "radio-tower-cyan",
+              rec: true,
+              note: "Tower-colored silver top circle + Bright Cyan waves (#22d3ee).",
+            },
+            {
+              key: "megaphone",
+              rec: true,
+              note: "Runner-up: punchy asymmetric horn, super legible at 14px, clear 'mass amplification' meaning.",
+            },
+            {
+              key: "popcorn",
+              rec: false,
+              note: "Fun 'Pop' pun! Needs Multi-Color mode (golden kernels + red bucket) so it doesn't look like a cloud.",
+            },
+            {
+              key: "tv",
+              rec: false,
+              note: "Rabbit-ear retro TV is charming and recognizable at small sizes.",
+            },
+            {
+              key: "globe",
+              rec: false,
+              note: "Blue/green Earth reads as 'ubiquitous global pop', though monochrome looks like a generic web link.",
+            },
+            {
+              key: "trending-up",
+              rec: false,
+              note: "Clean 'Billboard chart climb' arrow, though slightly financial-dashboard adjacent.",
+            },
+            {
+              key: "satellite-dish",
+              rec: false,
+              note: "Closest to 📡 on paper, but at 14px looks like a tilted Wi-Fi icon.",
+            },
+          ],
+        },
+        {
+          id: "specialist",
+          label: "Specialists",
+          emoji: "🧪",
+          sources: "Resident Advisor, HNHH, Holler, Bandcamp Daily, Kerrang!",
+          candidates: [
+            {
+              key: "flask-conical",
+              rec: true,
+              note: "Wider lab flask base lets the bright neon-green liquid fill pop way stronger at 14px than a skinny tube!",
+            },
+            {
+              key: "test-tube-diagonal",
+              rec: true,
+              note: "Closest literal match to 🧪—with the green liquid fill added below the meniscus line, it really works.",
+            },
+            {
+              key: "gem",
+              rec: false,
+              note: "Great 'hidden gem / deep-cut crate digging' metaphor; bold facets stay crisp at small sizes.",
+            },
+            {
+              key: "disc-3",
+              rec: false,
+              note: "Crate-digger vinyl record—ties directly into The Stereo Record brand.",
+            },
+            {
+              key: "target",
+              rec: false,
+              note: "Bullseye precision (closest Lucide equivalent to dartboard), though rings get tight at 14px.",
+            },
+            {
+              key: "microscope",
+              rec: false,
+              note: "Cool lab concept at 24px, but too many tiny line segments at 14px.",
+            },
+          ],
+        },
+        {
+          id: "ghost",
+          label: "Shadow Rank (Unranked / Hybrid)",
+          emoji: "👻",
+          sources: "NPR, Apple Music, Spotify Editors, Bandcamp Daily, Guardian overflow",
+          candidates: [
+            {
+              key: "ghost",
+              rec: true,
+              note: "Unbeatable callback to 2025's 👻 'Shadow Rank'—playful, memorable, and crystal clear at 13–16px.",
+            },
+            {
+              key: "eclipse",
+              rec: false,
+              note: "Sleek editorial 'shadow' alternative if you ever want a serious/non-whimsical skin variant.",
+            },
+          ],
+        },
+      ];
+
+      const state = {
+        mode: "multicolor",
+        palette: "vivid",
+        size: 16,
+        selected: {
+          authority: "landmark",
+          tastemaker: "zap",
+          mainstream: "radio-tower",
+          specialist: "flask-conical",
+          ghost: "ghost",
+        },
+      };
+
+      function renderIcon(catId, iconKey, sizePx, overrideMode) {
+        const mode = overrideMode || state.mode;
+        const cat = CATEGORIES.find((c) => c.id === catId);
+        if (mode === "emoji") {
+          return `<span class="cat-icon-wrap" style="font-size:${sizePx}px" title="${cat.label}">${cat.emoji}</span>`;
+        }
+        const def = ICONS[iconKey];
+        return `
+          <span class="cat-icon-wrap" data-cat="${catId}" style="--icon-sz:${sizePx}px" title="${cat.label} (${iconKey})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              ${def.svg}
+            </svg>
+          </span>
+        `;
+      }
+
+      const MODES_META = [
+        { id: "multicolor", title: "1. Multi-Color SVG", desc: "2–3 colors per icon (e.g. green fluid in glass flask, gold pediment + marble columns)." },
+        { id: "duotone", title: "2. Duotone Fill", desc: "Single category accent stroke + soft 25% inner fill on closed shapes." },
+        { id: "chip", title: "3. Tinted Chip", desc: "Colored line icon inside a soft 16% translucent rounded badge." },
+        { id: "line", title: "4. Colored Line", desc: "Minimalist 2px colored Lucide stroke with no fill or backdrop." },
+        { id: "emoji", title: "5. 2025 OS Emoji", desc: "Native Apple/OS bitmap emojis from bestsongs2025.com for baseline comparison." },
+      ];
+
+      function renderStyleStrip() {
+        const el = document.getElementById("style-strip");
+        el.innerHTML = MODES_META.map((m) => {
+          const iconsHtml = CATEGORIES.map((c) =>
+            renderIcon(c.id, state.selected[c.id], 20, m.id)
+          ).join("");
+          return `
+            <div class="style-card ${state.mode === m.id ? "active" : ""}" data-pick-mode="${m.id}">
+              <h3>${m.title}</h3>
+              <p>${m.desc}</p>
+              <div class="style-sample-row" data-render-mode="${m.id}">
+                ${iconsHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        el.querySelectorAll("[data-pick-mode]").forEach((card) => {
+          card.addEventListener("click", () => setMode(card.dataset.pickMode));
+        });
+      }
+
+      function renderMockups() {
+        const container = document.getElementById("live-mockups");
+        container.dataset.renderMode = state.mode;
+        const sz = state.size;
+        const sm = Math.max(13, sz - 2);
+
+        // 1. Stats Table
+        const statsRows = [
+          { pub: "Pitchfork", cat: "authority", rank: "#1", shadow: false, pts: "+1.00" },
+          { pub: "Stereogum", cat: "tastemaker", rank: "#3", shadow: false, pts: "+0.73" },
+          { pub: "Resident Advisor", cat: "specialist", rank: "#4", shadow: false, pts: "+0.70" },
+          { pub: "Billboard", cat: "mainstream", rank: "#9", shadow: false, pts: "+0.58" },
+          { pub: "NPR", cat: "authority", rank: "13.0", shadow: true, pts: "+0.64" },
+        ];
+        document.getElementById("mock-stats-table").innerHTML = statsRows
+          .map(
+            (r) => `
+            <tr>
+              <td>
+                <div class="src-cell">
+                  ${renderIcon(r.cat, state.selected[r.cat], sz)}
+                  <span>${r.pub}</span>
+                  <span class="rank-muted">
+                    ${r.shadow ? renderIcon("ghost", state.selected.ghost, sm) : ""}
+                    ${r.rank}
+                  </span>
+                </div>
+              </td>
+              <td style="text-align:right"><kbd class="inv">${r.pts}</kbd></td>
+            </tr>
+          `
+          )
+          .join("");
+
+        // 2. Reviews Cards
+        document.getElementById("mock-reviews").innerHTML = `
+          <div class="review-card">
+            <div class="review-top">
+              <span class="review-pub">
+                ${renderIcon("specialist", state.selected.specialist, sz)}
+                HotNewHipHop
+              </span>
+              <kbd class="inv">#2</kbd>
+            </div>
+            <blockquote class="review-quote">
+              "A hypnotic, bass-heavy victory lap that sounded huge out of every car window all summer."
+            </blockquote>
+          </div>
+          <div class="review-card">
+            <div class="review-top">
+              <span class="review-pub">
+                ${renderIcon("mainstream", state.selected.mainstream, sz)}
+                Spotify Editors
+              </span>
+              <span class="rank-muted">
+                ${renderIcon("ghost", state.selected.ghost, sz)}
+                <kbd class="inv">Top 50 · 25.5</kbd>
+              </span>
+            </div>
+            <blockquote class="review-quote">
+              "Unranked year-end editors' pick scored at its 25.5 midpoint shadow rank."
+            </blockquote>
+          </div>
+        `;
+
+        // 3. Tune Fieldset + Song Card
+        document.getElementById("mock-tune-and-card").innerHTML = `
+          <fieldset class="tune-fieldset">
+            <legend class="tune-legend">
+              ${renderIcon("tastemaker", state.selected.tastemaker, sz)}
+              Tastemakers
+            </legend>
+            <div class="slider-mock">
+              <span>Stereogum</span>
+              <kbd class="inv">0.80×</kbd>
+            </div>
+            <div class="slider-mock">
+              <span>Gorilla vs. Bear</span>
+              <kbd class="inv">0.75×</kbd>
+            </div>
+          </fieldset>
+
+          <div class="song-card-mock">
+            <div class="song-title-mock">#1 · Melatonin</div>
+            <div class="song-artist-mock">Fcukers</div>
+            <div class="sources-line-mock">
+              <span>Pitchfork <strong>#2</strong></span>
+              <span class="dot-sep">·</span>
+              <span>Gorilla vs. Bear <strong>#1</strong></span>
+              <span class="dot-sep">·</span>
+              <span style="display:inline-flex;align-items:center;gap:4px">
+                NPR ${renderIcon("ghost", state.selected.ghost, sm)}
+              </span>
+              <span class="dot-sep">·</span>
+              <span style="display:inline-flex;align-items:center;gap:4px">
+                Guardian ${renderIcon("ghost", state.selected.ghost, sm)}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPickers() {
+        const el = document.getElementById("candidate-pickers");
+        el.dataset.renderMode = state.mode;
+        el.innerHTML = CATEGORIES.map((cat) => {
+          const cards = cat.candidates
+            .map((cand) => {
+              const isSel = state.selected[cat.id] === cand.key;
+              return `
+                <button class="cand-btn ${isSel ? "selected" : ""}" data-cat-pick="${cat.id}" data-icon-pick="${cand.key}">
+                  <div class="cand-top">
+                    <div class="cand-preview-pair">
+                      ${renderIcon(cat.id, cand.key, 14)}
+                      <span class="size-tag">14px</span>
+                      ${renderIcon(cat.id, cand.key, 22)}
+                      <span class="size-tag">22px</span>
+                    </div>
+                    ${cand.rec ? `<span class="rec-badge">Top Pick</span>` : ""}
+                  </div>
+                  <div class="cand-name">${cand.key}</div>
+                  <div class="cand-note">${cand.note}</div>
+                </button>
+              `;
+            })
+            .join("");
+
+          return `
+            <div class="cat-panel">
+              <div class="cat-panel-header">
+                <h3>
+                  ${renderIcon(cat.id, state.selected[cat.id], 18)}
+                  ${cat.label}
+                  <span style="font-weight:400;color:var(--text-dim);font-size:0.84rem">(2025: ${cat.emoji})</span>
+                </h3>
+                <span class="cat-sources-note">${cat.sources}</span>
+              </div>
+              <div class="candidates-row">${cards}</div>
+            </div>
+          `;
+        }).join("");
+
+        el.querySelectorAll("[data-cat-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selected[btn.dataset.catPick] = btn.dataset.iconPick;
+            renderAll();
+          });
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll("#mode-controls .pill-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
+        renderAll();
+      }
+
+      document.querySelectorAll("#mode-controls .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      document.querySelectorAll("#palette-controls .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.palette = btn.dataset.pal;
+          document.body.dataset.palette = state.palette;
+          document.querySelectorAll("#palette-controls .pill-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.pal === state.palette);
+          });
+        });
+      });
+
+      document.querySelectorAll("#size-controls .pill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.size = Number(btn.dataset.sz);
+          document.querySelectorAll("#size-controls .pill-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.sz) === state.size);
+          });
+          renderMockups();
+        });
+      });
+
+      function renderAll() {
+        renderStyleStrip();
+        renderMockups();
+        renderPickers();
+      }
+
+      renderAll();
+    </script>
+  </body>
+</html>

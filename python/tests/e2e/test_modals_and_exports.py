@@ -26,6 +26,8 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
     # Pitchfork has no per-song review_url -> falls back to source.url
     pf_entry = entries.nth(0)
     expect(pf_entry.locator("h4")).to_have_text("Pitchfork")
+    expect(pf_entry.locator(".review-cluster-label")).to_have_text("Critical Authority")
+    assert pf_entry.locator(".review-cluster-label svg.cat-icon use").get_attribute("href") == "#icon-cat-authority"
     expect(pf_entry.locator("kbd")).to_have_text("#4")
     expect(pf_entry.locator("blockquote")).to_contain_text("crystalline midnight rush")
     expect(pf_entry.locator("footer a")).to_have_attribute(
@@ -76,6 +78,28 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
     contrib_rows = modal.locator(".stats-section").nth(1).locator("tbody tr")
     assert contrib_rows.count() == 5
     assert modal.locator(".cluster-indicator").count() == 5
+    assert modal.locator(".cluster-indicator svg.cat-icon").count() == 5
+
+    first_indicator = modal.locator(".cluster-indicator").first
+    assert first_indicator.get_attribute("data-tooltip") == "Critical Authority"
+    assert first_indicator.get_attribute("data-placement") == "right"
+    expect(first_indicator.locator(".sr-only")).to_have_text("Critical Authority")
+
+    # Shadow-ranked source displays ghost icon + tooltip + numeric shadow rank
+    shadow_label = modal.locator(".stats-rank-label.is-shadow")
+    assert shadow_label.count() == 1
+    assert shadow_label.locator("svg.ghost-icon").count() == 1
+    expect(shadow_label).to_contain_text("30.5")
+    assert (
+        shadow_label.get_attribute("data-tooltip")
+        == "Shadow Rank (from Settings since source is unranked)"
+    )
+
+    # Touch/click tooltip toggle opens and outside click dismisses
+    first_indicator.click()
+    expect(first_indicator).to_have_attribute("data-tooltip-open", "true")
+    modal.locator("#stats-title").click()
+    assert first_indicator.get_attribute("data-tooltip-open") is None
 
 
 def test_youtube_playlist_modal_preferences_and_missing_warning(
@@ -185,3 +209,9 @@ def test_about_modal_dynamic_counts_and_source_tables(
     expect(modal.locator("#total-sources-count")).to_have_text("8")
     assert modal.locator("#ranked-sources-table tbody tr").count() == 6
     assert modal.locator("#unranked-sources-table tbody tr").count() == 2
+    assert modal.locator("#ranked-sources-table .source-cluster-icon svg.cat-icon").count() == 6
+    assert modal.locator("#unranked-sources-table .source-cluster-icon svg.cat-icon").count() == 2
+    assert modal.locator(".source-cluster-tag").count() == 0
+    first_about_icon = modal.locator("#ranked-sources-table .source-cluster-icon").first
+    assert first_about_icon.get_attribute("data-placement") == "right"
+    assert first_about_icon.get_attribute("data-tooltip")
