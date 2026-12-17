@@ -48,9 +48,23 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
         "href", "https://www.billboard.com/lists/best-songs-2026/neon-velvet-aurora-borealis/"
     )
 
-    # Rough Trade is unranked -> displays `UNRANKED · 30.5`
+    # Rough Trade is unranked -> displays ghost icon + tooltip (top-end) + underlined shadow rank inside kbd
     rt_entry = entries.nth(4)
-    expect(rt_entry.locator("kbd")).to_have_text("UNRANKED · 30.5")
+    rt_shadow = rt_entry.locator(".review-shadow-badge")
+    assert rt_shadow.count() == 1
+    assert rt_shadow.locator("svg.ghost-icon").count() == 1
+    expect(rt_shadow.locator("kbd")).to_have_text("30.5")
+    assert (
+        rt_shadow.get_attribute("data-tooltip")
+        == "Shadow Rank (from Settings since source is unranked)"
+    )
+    assert rt_shadow.get_attribute("data-placement") == "top-end"
+    assert (
+        rt_shadow.locator("kbd > span").evaluate("el => getComputedStyle(el).borderBottomStyle")
+        == "dotted"
+    )
+    rt_shadow.click()
+    expect(rt_shadow).to_have_attribute("data-tooltip-open", "true")
 
 
 def test_ranking_details_modal_simplified_scoring_and_category_indicators(

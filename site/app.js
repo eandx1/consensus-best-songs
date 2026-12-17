@@ -910,9 +910,9 @@ function showReviews(idx) {
       const clusterName =
         APP_DATA.config.clusters?.[clusterKey]?.name || clusterKey;
       const usesShadow = Boolean(cit.uses_shadow_rank);
-      const badgeText = usesShadow
-        ? `UNRANKED · ${Number(srcCfg.shadow_rank).toFixed(1)}`
-        : `#${cit.rank}`;
+      const badgeHtml = usesShadow
+        ? `<abbr class="icon-tooltip review-shadow-badge" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-end">${renderGhostIcon()}<kbd><span>${Number(srcCfg.shadow_rank).toFixed(1)}</span></kbd></abbr>`
+        : `<kbd>${escapeHtml(`#${cit.rank}`)}</kbd>`;
 
       const reviewHref =
         safeExternalUrl(cit.review_url) || safeExternalUrl(srcCfg.url);
@@ -932,7 +932,7 @@ function showReviews(idx) {
               <h4>${escapeHtml(displayName)}</h4>
               ${clusterName ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}</span></p>` : ""}
             </div>
-            <kbd>${escapeHtml(badgeText)}</kbd>
+            ${badgeHtml}
           </header>
           ${quoteHtml}
           ${linkHtml}
