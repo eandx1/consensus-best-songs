@@ -151,6 +151,11 @@ WEBSITES: list[dict[str, str]] = [
         "source": "The Guardian",
     },
     {
+        "url": "https://www.the-independent.com/arts-entertainment/music/features/songs-of-the-year-2026-slayyyter-tinashe-b3103063.html",
+        "filename": "20261217_the_independent_best_10.html",
+        "source": "The Independent",
+    },
+    {
         "url": "https://www.timeout.com/music/best-songs-of-2026",
         "filename": "20261206_timeout_best.html",
         "source": "Time Out",
@@ -161,9 +166,9 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Treble",
     },
     {
-        "url": "https://www.usatoday.com/story/entertainment/music/2026/12/08/biggest-hit-songs-2026-adela-slayyyter-katseye-zara-larsson/92855760007/",
-        "filename": "usa_today_unranked_12.html",
-        "source": "USA Today",
+        "url": "https://variety.com/lists/best-songs-of-2026/",
+        "filename": "20261217_variety_best_70.html",
+        "source": "Variety",
     },
     {
         "url": "https://www.vulture.com/article/the-best-songs-of-2026.html",
@@ -171,10 +176,8 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Vulture",
     },
     # --- Pending 2026 publications (uncomment and populate as scrapes arrive) ---
-    # {"url": "", "filename": "", "source": "The Independent"},
     # {"url": "", "filename": "", "source": "The Quietus"},      # Not out as of Dec 10
     # {"url": "", "filename": "", "source": "Time"},
-    # {"url": "", "filename": "", "source": "Variety"},
 ]
 
 
@@ -183,7 +186,8 @@ UNRANKED_SOURCES: frozenset[str] = frozenset(
         "Associated Press",
         "ELLE",
         "Rough Trade",
-        "USA Today",
+        "The Independent",
+        "Variety",
     }
 )
 
@@ -191,7 +195,8 @@ SHADOW_RANKS: dict[str, float] = {
     "Associated Press": (1 + 10) / 2.0,
     "ELLE": (1 + 50) / 2.0,
     "Rough Trade": (1 + 60) / 2.0,
-    "USA Today": (1 + 12) / 2.0,
+    "The Independent": (1 + 10) / 2.0,
+    "Variety": (1 + 72) / 2.0,
     # The Guardian ranks 20 primary tracks (1..20) and bundles 7 additional Top-20 tracks by
     # repeat artists without individual rank numbers; those 7 citations use a back-half shadow rank.
     "The Guardian": (11 + 20) / 2.0,
@@ -415,23 +420,28 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Mainstream",
         "expected_count": 100,
     },
+    "The Independent": {
+        "suffix": "_indep",
+        "weight": 0.6,
+        "short_name": "Independent",
+        "cluster": "Mainstream",
+        "expected_count": 10,
+    },
     "Time Out": {
         "suffix": "_timeout",
         "weight": 0.6,
         "cluster": "Mainstream",
         "expected_count": 21,
     },
-    "USA Today": {
-        "suffix": "_usatoday",
+    "Variety": {
+        "suffix": "_variety",
         "weight": 0.5,
         "cluster": "Mainstream",
-        "expected_count": 12,
+        "expected_count": 72,
     },
     # --- Pending 2026 publications ---
-    # "The Independent": {"suffix": "_indep", "weight": 0.6, "short_name": "Independent", "cluster": "Mainstream"},
     # "The Quietus": {"suffix": "_quietus", "weight": 0.7, "short_name": "Quietus", "cluster": "Specialists"},
     # "Time": {"suffix": "_time", "weight": 0.6, "cluster": "Mainstream"},
-    # "Variety": {"suffix": "_variety", "weight": 0.5, "cluster": "Mainstream"},
 }
 
 
@@ -448,9 +458,10 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "NME",
     "NPR",
     "Entertainment Weekly",
+    "Variety",
     "LA Times",
-    "USA Today",
     "Associated Press",
+    "The Independent",
     "The Guardian",
     "Time Out",
     "Paste",
