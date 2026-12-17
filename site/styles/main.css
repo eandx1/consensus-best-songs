@@ -1050,6 +1050,14 @@
     max-width: min(14.5rem, 58vw);
   }
 
+  [data-tooltip][data-placement="top-end"]::after {
+    right: 0;
+    left: auto;
+    bottom: calc(100% + 7px);
+    transform: translateY(4px);
+    max-width: min(14.5rem, 58vw);
+  }
+
   [data-tooltip][data-placement="right"]::after {
     left: calc(100% + 8px);
     bottom: auto;
@@ -1069,7 +1077,11 @@
   [data-tooltip][data-placement="top-start"]:hover::after,
   [data-tooltip][data-placement="top-start"]:focus::after,
   [data-tooltip][data-placement="top-start"]:focus-visible::after,
-  [data-tooltip][data-placement="top-start"][data-tooltip-open="true"]::after {
+  [data-tooltip][data-placement="top-start"][data-tooltip-open="true"]::after,
+  [data-tooltip][data-placement="top-end"]:hover::after,
+  [data-tooltip][data-placement="top-end"]:focus::after,
+  [data-tooltip][data-placement="top-end"]:focus-visible::after,
+  [data-tooltip][data-placement="top-end"][data-tooltip-open="true"]::after {
     transform: translateY(0);
   }
 
@@ -1449,6 +1461,23 @@
     font-size: 0.78rem;
     color: var(--text-muted);
     margin-top: 0.15rem;
+  }
+
+  .review-shadow-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    flex-shrink: 0;
+  }
+
+  .review-shadow-badge .ghost-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .review-shadow-badge kbd > span {
+    border-bottom: 1.5px dotted var(--kbd-underline, currentColor);
+    padding-bottom: 0.5px;
   }
 
   .review-entry blockquote,
