@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>04 · Archival Liner Notes (Clean Editorial Paper) — The Stereo Record</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+
+      @font-face {
+        font-family: "Sora";
+        src: url("../../../../site/fonts/Sora-latin-ext.woff2") format("woff2");
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7,
+          U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+          U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+          U+A720-A7FF;
+      }
+      @font-face {
+        font-family: "Sora";
+        src: url("../../../../site/fonts/Sora-latin.woff2") format("woff2");
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+          U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+          U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      .exp-bar {
+        background: #08090c;
+        color: #cbd5e1;
+        border-bottom: 1px solid #242936;
+        padding: 0.45rem 1rem;
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 0.72rem;
+      }
+      .exp-bar-inner {
+        max-width: 1260px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .exp-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.28rem;
+      }
+      .exp-links a {
+        color: #94a3b8;
+        text-decoration: none;
+        padding: 0.2rem 0.44rem;
+        border-radius: 3px;
+        border: 1px solid #232a36;
+        background: #11141b;
+        transition: all 0.12s ease;
+      }
+      .exp-links a:hover { color: #fff; border-color: #475569; }
+      .exp-links a.active {
+        color: #090a0f;
+        background: #f8fafc;
+        border-color: #f8fafc;
+        font-weight: 700;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body, h1, h2, h3, h4, p, figure, blockquote, ul { margin: 0; }
+
+      body {
+        min-height: 100vh;
+        background: var(--bg-canvas-grad, var(--bg-canvas));
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: 5.2rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+      }
+
+      .concept-note {
+        margin-top: 0.9rem;
+        margin-bottom: 0.35rem;
+        padding: 0.65rem 1rem;
+        background: var(--bg-card-subtle);
+        border: var(--card-border-width, 1px) solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+      }
+      .swatches { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+      .swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.32rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        padding: 0.14rem 0.42rem 0.14rem 0.2rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        background: var(--bg-card);
+      }
+      .swatch i {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border-radius: 2px;
+        border: 1px solid rgba(128,128,128,0.35);
+      }
+
+      header.site-header {
+        padding-block: 1.15rem 1rem;
+        border-bottom: var(--header-border, none);
+        margin-bottom: 0.85rem;
+      }
+      .header-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+      .brand-mark {
+        width: 3.35rem;
+        height: 2.88rem;
+        flex-shrink: 0;
+        filter: var(--seal-shadow, none);
+      }
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.14rem;
+      }
+      .brand-title {
+        font-family: var(--font-display, var(--font-sans));
+        font-size: var(--title-size, clamp(1.28rem, 3.1vw, 1.65rem));
+        font-weight: var(--title-weight, 800);
+        letter-spacing: var(--title-tracking, -0.02em);
+        line-height: 1.08;
+        color: var(--text-primary);
+        text-transform: var(--title-case, none);
+      }
+      .brand-subtitle {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        font-family: var(--font-sub, var(--font-sans));
+        font-size: 0.86rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        letter-spacing: var(--sub-tracking, 0.01em);
+        text-transform: var(--sub-case, none);
+      }
+      .year-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.08rem 0.5rem;
+        border-radius: var(--radius-pill-year, var(--radius-sm));
+        background: var(--year-pill-bg);
+        color: var(--year-pill-text);
+        border: var(--btn-border-width, 1px) solid var(--year-pill-border);
+        box-shadow: var(--pill-shadow, none);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+      }
+      button, .btn {
+        font-family: var(--font-btn, var(--font-sans));
+        font-size: 0.94rem;
+        font-weight: 600;
+        line-height: 1.2;
+        min-height: 2.5rem;
+        padding: 0.48rem 0.88rem;
+        border-radius: var(--radius-btn);
+        border: var(--btn-border-width, 1px) solid var(--border-default);
+        background: var(--bg-control);
+        color: var(--text-primary);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        box-shadow: var(--btn-shadow, none);
+        text-transform: var(--btn-case, none);
+        letter-spacing: var(--btn-tracking, 0);
+      }
+      button svg { width: 1.15em; height: 1.15em; }
+      .btn-outline {
+        background: var(--btn-outline-bg, transparent);
+        border-color: var(--btn-secondary-outline-border);
+        color: var(--btn-secondary-outline-text);
+      }
+      .btn-tuned {
+        color: var(--tuned-fg, var(--primary));
+        border-color: var(--tuned-border, var(--primary));
+        background: var(--primary-soft);
+      }
+      .btn-primary-solid {
+        background: var(--primary-solid);
+        border-color: var(--primary-solid-border, var(--primary-solid));
+        color: var(--primary-on-solid, #ffffff);
+      }
+      .btn-conviction-solid {
+        background: var(--conviction-accent);
+        border-color: var(--conviction-border, var(--conviction-accent));
+        color: var(--conviction-on-solid);
+      }
+      .btn-secondary-solid {
+        background: var(--btn-secondary-bg);
+        border-color: var(--btn-secondary-border);
+        color: var(--btn-secondary-text);
+      }
+
+      .edition-strip {
+        display: var(--edition-strip-display, none);
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.42rem 0;
+        margin-bottom: 1.1rem;
+        border-top: 1px solid var(--border-strong);
+        border-bottom: 1px solid var(--border-subtle);
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      article.song-card {
+        background: var(--bg-card-grad, var(--bg-card));
+        background-color: var(--bg-card);
+        border: var(--card-border-width, 1px) solid var(--border-subtle);
+        border-left: var(--card-accent-left, var(--card-border-width, 1px) solid var(--border-subtle));
+        border-radius: var(--radius-lg);
+        padding: 1.3rem 1.45rem;
+        margin-bottom: 1.25rem;
+        box-shadow: var(--shadow-card);
+        position: relative;
+      }
+      .song-card-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+      }
+      @media (min-width: 820px) {
+        .song-card-layout {
+          flex-direction: row;
+          align-items: center;
+          gap: 1.35rem;
+        }
+      }
+      .rank-display {
+        flex: 0 0 3.8rem;
+        text-align: center;
+        font-family: var(--font-rank, var(--font-sans));
+        font-size: var(--rank-size, 2.2rem);
+        font-weight: var(--rank-weight, 800);
+        line-height: 1;
+        color: var(--rank-color, var(--text-muted));
+        background: var(--rank-bg, transparent);
+        border: var(--rank-border, none);
+        border-radius: var(--rank-radius, 0);
+        padding: var(--rank-pad, 0);
+        box-shadow: var(--rank-shadow, none);
+        transform: var(--rank-transform, none);
+      }
+      .video-mock {
+        flex: 0 0 310px;
+        width: 100%;
+        max-width: 340px;
+        aspect-ratio: 16 / 9;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        position: relative;
+        background: #0d0f12;
+        border: var(--card-border-width, 1px) solid var(--video-border, var(--border-subtle));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--video-shadow, none);
+      }
+      .video-mock img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+        display: block;
+      }
+      .video-play-pill {
+        position: absolute;
+        width: 54px;
+        height: 38px;
+        border-radius: 8px;
+        background: rgba(12, 12, 14, 0.8);
+        border: 1px solid rgba(255,255,255,0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .video-play-pill::after {
+        content: "";
+        border-style: solid;
+        border-width: 7px 0 7px 12px;
+        border-color: transparent transparent transparent #ffffff;
+        margin-left: 2px;
+      }
+      .song-info { flex: 1; min-width: 0; }
+      .song-info-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .song-title {
+        font-family: var(--font-song-title, var(--font-display, var(--font-sans)));
+        font-size: var(--song-title-size, 1.5rem);
+        font-weight: var(--song-title-weight, 800);
+        letter-spacing: var(--song-title-tracking, -0.015em);
+        line-height: 1.18;
+        color: var(--text-primary);
+        margin-bottom: 0.18rem;
+      }
+      .song-artist {
+        font-family: var(--font-artist, var(--font-sans));
+        font-size: 1.18rem;
+        font-weight: var(--artist-weight, 400);
+        color: var(--text-secondary);
+        line-height: 1.25;
+      }
+      .song-genres {
+        display: inline-block;
+        margin-top: 0.28rem;
+        font-size: var(--genre-size, 0.84rem);
+        color: var(--genre-fg, var(--text-muted));
+        font-family: var(--font-genre, var(--font-sans));
+        background: var(--genre-bg, transparent);
+        border: var(--genre-border, none);
+        padding: var(--genre-pad, 0);
+        border-radius: var(--radius-sm);
+        text-transform: var(--genre-case, none);
+        letter-spacing: var(--genre-tracking, 0);
+      }
+      .stats-icon-btn {
+        width: 2.35rem;
+        height: 2.35rem;
+        min-height: 2.35rem;
+        padding: 0;
+        border-radius: var(--radius-pill);
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-muted);
+        box-shadow: none;
+      }
+      .song-sources {
+        margin: 0.65rem 0 0.85rem;
+        font-size: 0.84rem;
+        line-height: 1.72;
+        color: var(--text-muted);
+      }
+      .listen-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem 0.85rem;
+        list-style: none;
+        padding: 0;
+      }
+      .listen-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        font-family: var(--font-btn, var(--font-sans));
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--listen-fg, var(--text-secondary));
+        background: var(--listen-bg, transparent);
+        border: var(--listen-border, none);
+        padding: var(--listen-pad, 0.25rem 0.4rem);
+        margin-left: var(--listen-ml, -0.4rem);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--listen-shadow, none);
+      }
+      .listen-links a svg {
+        width: 0.96em;
+        height: 0.96em;
+        fill: currentColor;
+      }
+
+      .preview-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        margin-top: 1.75rem;
+      }
+      @media (min-width: 900px) {
+        .preview-grid { grid-template-columns: 1.1fr 0.9fr; }
+      }
+      .panel-card {
+        background: var(--bg-card);
+        border: var(--card-border-width, 1px) solid var(--border-default);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem 1.35rem;
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .panel-winbar {
+        display: var(--winbar-display, none);
+        align-items: center;
+        justify-content: space-between;
+        background: var(--winbar-bg, #110b29);
+        color: var(--winbar-fg, #fff);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        padding: 0.38rem 0.85rem;
+        margin: -1.25rem -1.35rem 1rem;
+        border-bottom: var(--card-border-width, 1px) solid var(--border-default);
+      }
+      .panel-title {
+        font-family: var(--font-display, var(--font-sans));
+        font-size: 1.08rem;
+        font-weight: 700;
+        margin-bottom: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--text-primary);
+      }
+      kbd {
+        display: inline-block;
+        padding: 0.16rem 0.46rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: var(--kbd-color);
+        background-color: var(--kbd-bg);
+        border: 1px solid var(--kbd-border);
+        border-radius: var(--radius-sm);
+      }
+      .snap-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+        margin-bottom: 0.95rem;
+      }
+      .meter-box {
+        background: var(--meter-bg, var(--bg-card-subtle));
+        color: var(--meter-text, var(--text-primary));
+        border: var(--card-border-width, 1px) solid var(--meter-border, var(--border-subtle));
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        margin-bottom: 1rem;
+      }
+      .eq-bars {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 0.45rem;
+        align-items: end;
+        height: 86px;
+        padding-top: 0.5rem;
+      }
+      .eq-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.28rem;
+        height: 100%;
+        justify-content: flex-end;
+      }
+      .eq-track {
+        width: 100%;
+        height: 58px;
+        background: var(--eq-track-bg, rgba(128,128,128,0.15));
+        border-radius: 2px;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+      }
+      .eq-fill {
+        width: 100%;
+        background: var(--eq-bar-color, var(--primary));
+        border-radius: 2px 2px 0 0;
+      }
+      .eq-fill.conv { background: var(--conviction-accent); }
+      .eq-lbl {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--meter-muted, var(--text-muted));
+      }
+      .cat-chips {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.55rem;
+      }
+      .cat-chip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.65rem;
+        background: var(--bg-card-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        font-size: 0.83rem;
+        font-weight: 600;
+      }
+      .cat-chip-left { display: inline-flex; align-items: center; gap: 0.45rem; }
+      .cat-icon { width: 1.15rem; height: 1.15rem; flex-shrink: 0; }
+      .mini-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-bottom: 1rem; }
+      .mini-table th, .mini-table td {
+        padding: 0.5rem 0.4rem;
+        border-bottom: 1px solid var(--border-subtle);
+        text-align: left;
+      }
+      .mini-table th {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+      .shadow-num { border-bottom: 1px dotted var(--border-strong); }
+      blockquote.review-quote {
+        padding: 0.75rem 1rem;
+        border-left: 3px solid var(--quote-border, var(--primary));
+        background: var(--bg-card-subtle);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        color: var(--text-secondary);
+        font-family: var(--font-quote, var(--font-sans));
+        font-style: italic;
+        font-size: 0.92rem;
+        margin-bottom: 1rem;
+      }
+      .modal-btn-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
+      }
+      .live-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: var(--live-bar-bg, var(--bg-elevated));
+        border-top: var(--card-border-width, 1px) solid var(--border-default);
+        padding: 0.55rem 1.25rem;
+        box-shadow: 0 -8px 24px rgba(0,0,0,0.18);
+        z-index: 50;
+      }
+      .live-bar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.84rem;
+      }
+      .fake-slider {
+        flex: 1;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--border-default);
+        position: relative;
+        max-width: 420px;
+      }
+      .fake-slider-fill {
+        width: 30%;
+        height: 100%;
+        border-radius: 999px;
+        background: var(--primary);
+      }
+      .fake-slider-thumb {
+        position: absolute;
+        left: 30%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 17px;
+        height: 17px;
+        border-radius: var(--thumb-radius, 50%);
+        background: var(--primary);
+        border: 2px solid var(--bg-card);
+      }
+
+      .song-sources span { white-space: nowrap; }
+
+
+      :root {
+        --font-display: "Newsreader", Georgia, serif;
+        --font-song-title: "Newsreader", Georgia, serif;
+        --font-quote: "Newsreader", Georgia, serif;
+        --font-rank: "Plus Jakarta Sans", -apple-system, sans-serif;
+        --font-sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+
+        --title-weight: 700;
+        --title-tracking: -0.02em;
+        --title-size: clamp(1.48rem, 3.5vw, 2rem);
+        --song-title-weight: 700;
+        --song-title-size: 1.62rem;
+        --rank-size: 2.1rem;
+        --rank-weight: 800;
+        --edition-strip-display: flex;
+
+        --bg-canvas: #f4f0e6;
+        --bg-card: #faf8f2;
+        --bg-card-subtle: #ede7da;
+        --bg-elevated: #faf8f2;
+        --bg-control: #ebe4d6;
+        --border-subtle: #d6cebe;
+        --border-default: #b8ae9b;
+        --border-strong: #1c1b18;
+
+        --text-primary: #181715;
+        --text-secondary: #3d3a34;
+        --text-muted: #666055;
+        --rank-color: #4a453c;
+
+        --kbd-bg: #23211e;
+        --kbd-color: #faf8f2;
+        --kbd-border: #181715;
+
+        --primary: #1b365d;
+        --primary-solid: #1b365d;
+        --primary-on-solid: #faf8f2;
+        --primary-soft: rgba(27, 54, 93, 0.10);
+        --conviction-accent: #d95d39;
+        --conviction-on-solid: #ffffff;
+        --quote-border: #d95d39;
+
+        --year-pill-bg: #181715;
+        --year-pill-text: #faf8f2;
+        --year-pill-border: #181715;
+
+        /* B3 Boombox Tokens */
+        --boom-handle: #181715;
+        --boom-body: #181715;
+        --boom-stroke: #181715;
+        --boom-tuner-track: #6e685d;
+        --boom-tuner-needle: #d95d39;
+        --boom-cone-ring: #faf8f2;
+        --boom-cone-l: #d95d39;
+        --boom-cone-r: #4a7c9b;
+        --boom-tape-bg: #faf8f2;
+        --boom-tape-reel: #181715;
+
+        --btn-secondary-bg: #262420;
+        --btn-secondary-border: #181715;
+        --btn-secondary-text: #faf8f2;
+        --btn-secondary-outline-border: #6e685d;
+        --btn-secondary-outline-text: #262420;
+
+        --cat-authority-primary: #334155; --cat-authority-secondary: #64748b;
+        --cat-authority-fill-top: rgba(51,65,85,0.22); --cat-authority-fill-bay: rgba(100,116,139,0.16);
+        --cat-tastemaker-primary: #ca8a04; --cat-tastemaker-fill: rgba(250,204,21,0.45);
+        --cat-mainstream-wave-outer: #0284c7; --cat-mainstream-wave-inner: #0ea5e9;
+        --cat-mainstream-tower: #334155; --cat-mainstream-tower-fill: rgba(51,65,85,0.25);
+        --cat-specialist-glass: #334155; --cat-specialist-fluid: #16a34a; --cat-specialist-fluid-fill: rgba(34,197,94,0.38);
+        --cat-ghost-primary: #6d28d9; --cat-ghost-fill: rgba(139,92,246,0.25); --cat-ghost-eyes: #181715;
+
+        --radius-btn: 0.18rem; --radius-sm: 0.18rem; --radius-md: 0.22rem; --radius-lg: 0.25rem; --radius-pill: 9999px;
+        --shadow-card: 0 2px 0 rgba(24,23,21,0.06);
+      }
+      header.site-header { padding-bottom: 0.65rem; margin-bottom: 0; }
+      .brand-lockup { flex-direction: row-reverse; }
+      .brand-lockup.icon-left { flex-direction: row; }
+      .brand-lockup.icon-none .brand-mark { display: none; }
+      .inline-toggles { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; margin-left: 0.35rem; vertical-align: middle; }
+      button.mini-tog {
+        min-height: 0;
+        padding: 0.2rem 0.48rem;
+        font-size: 0.73rem;
+        font-weight: 700;
+        border-radius: 3px;
+        background: #faf8f2;
+        border: 1px solid #b8ae9b;
+        color: #3d3a34;
+      }
+      button.mini-tog.active {
+        background: #181715;
+        border-color: #181715;
+        color: #faf8f2;
+      }
+
+      /* Hide outer two-line brand-mark on Liner Notes; render inline inside h1.brand-title instead! */
+      .brand-lockup > .brand-mark { display: none !important; }
+      .brand-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.42em;
+      }
+      .brand-title.inline-left {
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+      }
+      .brand-title.inline-none .inline-title-mark {
+        display: none;
+      }
+      .inline-title-mark {
+        width: 1.14em;
+        height: 0.98em;
+        flex-shrink: 0;
+        transform: translateY(-0.04em);
+      }
+
+      :root {
+        --mark-l: #d95d39;
+        --mark-r: #1b365d;
+        --mark-mid: #181715;
+        --mark-surface: #faf8f2;
+        --mark-band-fg: #181715;
+        --mark-frame: #181715;
+        --mark-disc: #181715;
+        --mark-groove: #8c8475;
+      }
+      .inline-title-mark {
+        width: 1.05em;
+        height: 1.05em;
+      }
+
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" hidden style="display:none" aria-hidden="true">
+
+      <!-- B3: Classic Street Tape-Deck Boombox Logo -->
+      <symbol id="icon-boom-b3" viewBox="0 0 116 100">
+        <!-- Molded Grip Handle (no cramped top buttons!) -->
+        <path d="M 24,34 V 19 A 6,6 0 0,1 30,13 H 86 A 6,6 0 0,1 92,19 V 34"
+              fill="none" stroke="var(--boom-handle)" stroke-width="6.5" stroke-linecap="round" />
+        <!-- Wide Stereo Cabinet -->
+        <rect x="6" y="32" width="104" height="54" rx="9" fill="var(--boom-body)" stroke="var(--boom-stroke)" stroke-width="4.5" />
+        <!-- Top Tuner Rule & Dial Highlight -->
+        <line x1="20" y1="42" x2="96" y2="42" stroke="var(--boom-tuner-track)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="48" y1="42" x2="64" y2="42" stroke="var(--boom-tuner-needle)" stroke-width="3.6" stroke-linecap="round" />
+        <!-- Left Woofer -->
+        <circle cx="27" cy="63" r="14" fill="none" stroke="var(--boom-cone-ring)" stroke-width="3.8" />
+        <circle cx="27" cy="63" r="5" fill="var(--boom-cone-l)" />
+        <!-- Center Cassette Deck Window -->
+        <rect x="47" y="53" width="22" height="19" rx="3" fill="var(--boom-tape-bg)" />
+        <circle cx="53.5" cy="62.5" r="3" fill="var(--boom-tape-reel)" />
+        <circle cx="62.5" cy="62.5" r="3" fill="var(--boom-tape-reel)" />
+        <!-- Right Woofer -->
+        <circle cx="89" cy="63" r="14" fill="none" stroke="var(--boom-cone-ring)" stroke-width="3.8" />
+        <circle cx="89" cy="63" r="5" fill="var(--boom-cone-r)" />
+      </symbol>
+
+      <!-- B1: Simpler De-cluttered Boombox (just handle + body + 2 stereo cones) -->
+      <symbol id="icon-boom-b1" viewBox="0 0 104 100">
+        <path d="M 24,35 V 20 A 7,7 0 0,1 31,13 H 73 A 7,7 0 0,1 80,20 V 35"
+              fill="none" stroke="var(--boom-handle)" stroke-width="6.5" stroke-linecap="round" />
+        <rect x="8" y="33" width="88" height="54" rx="10" fill="var(--boom-body)" stroke="var(--boom-stroke)" stroke-width="4.5" />
+        <circle cx="32" cy="60" r="15.5" fill="none" stroke="var(--boom-cone-ring)" stroke-width="4.2" />
+        <circle cx="32" cy="60" r="5.8" fill="var(--boom-cone-l)" />
+        <circle cx="72" cy="60" r="15.5" fill="none" stroke="var(--boom-cone-ring)" stroke-width="4.2" />
+        <circle cx="72" cy="60" r="5.8" fill="var(--boom-cone-r)" />
+      </symbol>
+
+      <!-- Clean Bordered Vinyl Record (No Text) -->
+      <symbol id="icon-vinyl-clean" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46" fill="var(--bg-card)" stroke="var(--boom-stroke)" stroke-width="3.2" />
+        <circle cx="50" cy="50" r="39" fill="var(--boom-body)" />
+        <path d="M 21,50 A 29,29 0 0,1 50,21" fill="none" stroke="var(--boom-tuner-track)" stroke-width="2.4" stroke-linecap="round" />
+        <path d="M 79,50 A 29,29 0 0,1 50,79" fill="none" stroke="var(--boom-tuner-track)" stroke-width="2.4" stroke-linecap="round" />
+        <g transform="rotate(-45 50 50)">
+          <path d="M 50,35 A 15,15 0 0,0 50,65 Z" fill="var(--boom-cone-l)" />
+          <path d="M 50,35 A 15,15 0 0,1 50,65 Z" fill="var(--boom-cone-r)" />
+        </g>
+        <circle cx="50" cy="50" r="4.2" fill="var(--boom-tape-bg)" />
+      </symbol>
+
+      <symbol id="icon-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" />
+        <line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
+      </symbol>
+      <symbol id="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+      </symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+      </symbol>
+      <symbol id="icon-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 15l-6-6-6 6" />
+      </symbol>
+      <symbol id="icon-spotify" viewBox="0 0 24 24">
+        <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+      </symbol>
+      <symbol id="icon-youtube" viewBox="0 0 24 24">
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+      </symbol>
+      <symbol id="icon-apple" viewBox="0 0 24 24">
+        <path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/>
+      </symbol>
+      <symbol id="icon-bandcamp" viewBox="0 0 24 24">
+        <path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z" />
+      </symbol>
+
+      <!-- Multi-Color Category & Ghost Icons -->
+      <symbol id="icon-cat-authority" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon fill="var(--cat-authority-fill-top)" stroke="none" points="12 2 20 7 4 7" />
+        <rect fill="var(--cat-authority-fill-bay)" stroke="none" x="5" y="7" width="14" height="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="6" x2="6" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="10" x2="10" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="14" x2="14" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="18" x2="18" y1="18" y2="11" />
+        <polygon stroke="var(--cat-authority-primary)" fill="none" points="12 2 20 7 4 7" />
+        <line stroke="var(--cat-authority-primary)" x1="4" x2="20" y1="18" y2="18" />
+        <line stroke="var(--cat-authority-primary)" x1="3" x2="21" y1="22" y2="22" />
+      </symbol>
+      <symbol id="icon-cat-tastemakers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--cat-tastemaker-fill)" stroke="var(--cat-tastemaker-primary)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+      </symbol>
+      <symbol id="icon-cat-mainstream" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="m8.5 22 3.5-11 3.5 11" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="M9.5 19h5" />
+        <circle fill="var(--cat-mainstream-tower-fill)" stroke="var(--cat-mainstream-tower)" cx="12" cy="9" r="2" />
+      </symbol>
+      <symbol id="icon-cat-specialists" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--cat-specialist-fluid-fill)" stroke="none" d="M7 16h10l2.28 4.55a1 1 0 0 1-.9 1.45H5.62a1 1 0 0 1-.9-1.45Z" />
+        <path stroke="var(--cat-specialist-fluid)" fill="none" d="M7 16h10" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M8.5 2h7" />
+      </symbol>
+      <symbol id="icon-ghost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--cat-ghost-fill)" stroke="var(--cat-ghost-primary)" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M9 10h.01" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M15 10h.01" />
+      </symbol>
+
+      <defs>
+        <path id="v1-arc-top" d="M 12,50 A 38,38 0 1,1 88,50" />
+        <path id="v1-arc-bot" d="M 6.5,50 A 43.5,43.5 0 0,0 93.5,50" />
+      </defs>
+
+      <!-- W1: Baseline Lucide 'audio-lines' [17%, 61%, 100% | 39%, 72%, 17%] -->
+      <symbol id="logo-sel-w1" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+        <path d="M2 10v3" stroke="var(--mark-l)" />
+        <path d="M6 6v11" stroke="var(--mark-l)" />
+        <path d="M10 3v18" stroke="var(--mark-l)" />
+        <path d="M14 8v7" stroke="var(--mark-r)" />
+        <path d="M18 5v13" stroke="var(--mark-r)" />
+        <path d="M22 10v3" stroke="var(--mark-r)" />
+      </symbol>
+
+      <!-- W1-R1: Pure W1 in a Clean Circular Ring (no grooves!) -->
+      <symbol id="logo-sel-w1-ring" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="var(--mark-frame)" stroke-width="4.5" />
+        <g stroke-width="6.4" stroke-linecap="round">
+          <line x1="22.5" y1="45" x2="22.5" y2="55" stroke="var(--mark-l)" />
+          <line x1="33.5" y1="33" x2="33.5" y2="67" stroke="var(--mark-l)" />
+          <line x1="44.5" y1="22" x2="44.5" y2="78" stroke="var(--mark-l)" />
+          <line x1="55.5" y1="38" x2="55.5" y2="62" stroke="var(--mark-r)" />
+          <line x1="66.5" y1="29" x2="66.5" y2="71" stroke="var(--mark-r)" />
+          <line x1="77.5" y1="45" x2="77.5" y2="55" stroke="var(--mark-r)" />
+        </g>
+      </symbol>
+
+      <!-- W1-P1: Custom 7-Bar 'Twin-Beat' Cadence -->
+      <symbol id="logo-sel-w1-beat" viewBox="0 0 28 24" fill="none" stroke-width="2.25" stroke-linecap="round">
+        <path d="M2 10.5v3" stroke="var(--mark-l)" />
+        <path d="M6 5.5v13" stroke="var(--mark-l)" />
+        <path d="M10 8.5v7" stroke="var(--mark-l)" />
+        <path d="M14 2.5v19" stroke="var(--mark-mid, var(--mark-frame))" />
+        <path d="M18 9v6" stroke="var(--mark-r)" />
+        <path d="M22 4.5v15" stroke="var(--mark-r)" />
+        <path d="M26 9.5v5" stroke="var(--mark-r)" />
+      </symbol>
+
+      <!-- W1-TSR: Spoken "The · STER · e · o · REC · ord" (6 Syllables: [24%, 100%, 40%, 62%, 86%, 32%]) -->
+      <symbol id="logo-sel-speech-tsr" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+        <!-- "The" (24%), "STER-" (100%), "-e-" (40%), "-o" (62%) | "REC-" (86%), "-ord" (32%) -->
+        <path d="M2 9.8v4.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 8.4v7.2" stroke="var(--mark-l)" />
+        <path d="M14 6.4v11.2" stroke="var(--mark-l)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 9.1v5.8" stroke="var(--mark-r)" />
+      </symbol>
+
+      <!-- W1-TSR-Ring: Spoken "The · STER · e · o · REC · ord" Inside Pure Ring -->
+      <symbol id="logo-sel-speech-tsr-ring" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="var(--mark-frame)" stroke-width="4.5" />
+        <g stroke-width="6.4" stroke-linecap="round">
+          <line x1="22.5" y1="43.5" x2="22.5" y2="56.5" stroke="var(--mark-l)" />
+          <line x1="33.5" y1="22" x2="33.5" y2="78" stroke="var(--mark-l)" />
+          <line x1="44.5" y1="39" x2="44.5" y2="61" stroke="var(--mark-l)" />
+          <line x1="55.5" y1="33" x2="55.5" y2="67" stroke="var(--mark-l)" />
+          <line x1="66.5" y1="26" x2="66.5" y2="74" stroke="var(--mark-r)" />
+          <line x1="77.5" y1="41" x2="77.5" y2="59" stroke="var(--mark-r)" />
+        </g>
+      </symbol>
+
+      <!-- W1-SR: Spoken "STER-e-o | REC-ord" (6 Time-Slices, 3 Left Word + 3 Right Word: [52%, 100%, 60% | 24%, 86%, 34%]) -->
+      <symbol id="logo-sel-speech-sr" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+        <!-- Word 1 "STEREO" (3 bars, Channel L) -->
+        <path d="M2 7.3v9.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 6.6v10.8" stroke="var(--mark-l)" />
+        <!-- Word 2 "RECORD" (3 bars: inter-word consonant dip + REC peak + -ord coda, Channel R) -->
+        <path d="M14 9.8v4.4" stroke="var(--mark-r)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 8.9v6.2" stroke="var(--mark-r)" />
+      </symbol>
+
+      <!-- V1: Classic Outer Band Vinyl Seal -->
+      <symbol id="logo-sel-v1" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="var(--mark-surface)" stroke="var(--mark-frame)" stroke-width="2.4" />
+        <text fill="var(--mark-band-fg)" font-family="var(--font-sans)" font-size="7.3" font-weight="800" letter-spacing="1.3">
+          <textPath href="#v1-arc-top" startOffset="50%" text-anchor="middle">THE STEREO RECORD</textPath>
+        </text>
+        <text fill="var(--mark-band-fg)" font-family="var(--font-sans)" font-size="7.1" font-weight="800" letter-spacing="1.9">
+          <textPath href="#v1-arc-bot" startOffset="50%" text-anchor="middle">★  BEST SONGS  ★</textPath>
+        </text>
+        <circle cx="50" cy="50" r="32.5" fill="var(--mark-disc)" stroke="var(--mark-frame)" stroke-width="1.5" />
+        <path d="M 24,50 A 26,26 0 0,1 50,24" fill="none" stroke="var(--mark-groove)" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M 76,50 A 26,26 0 0,1 50,76" fill="none" stroke="var(--mark-groove)" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="50" cy="50" r="11.8" fill="var(--mark-l)" />
+        <circle cx="50" cy="50" r="3.5" fill="var(--mark-surface)" />
+      </symbol>
+
+      <!-- W10: Spoken 'The Stereo | Record' (50/50 3+3 Waveform Base: [30, 100, 60% | 36, 86, 32%]) -->
+      <symbol id="logo-w10" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+        <path d="M2 9.3v5.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 6.6v10.8" stroke="var(--mark-l)" />
+        <path d="M14 8.7v6.6" stroke="var(--mark-r)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 9.1v5.8" stroke="var(--mark-r)" />
+      </symbol>
+
+      <!-- W10-R1: W10 Inside Pure Groove-Free Circle Ring -->
+      <symbol id="logo-w10-r1" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="var(--mark-frame)" stroke-width="4.5" />
+        <g stroke-width="6.4" stroke-linecap="round">
+          <line x1="22.5" y1="41.5" x2="22.5" y2="58.5" stroke="var(--mark-l)" />
+          <line x1="33.5" y1="22" x2="33.5" y2="78" stroke="var(--mark-l)" />
+          <line x1="44.5" y1="33" x2="44.5" y2="67" stroke="var(--mark-l)" />
+          <line x1="55.5" y1="40" x2="55.5" y2="60" stroke="var(--mark-r)" />
+          <line x1="66.5" y1="26" x2="66.5" y2="74" stroke="var(--mark-r)" />
+          <line x1="77.5" y1="41" x2="77.5" y2="59" stroke="var(--mark-r)" />
+        </g>
+      </symbol>
+
+    </svg>
+
+    <div class="exp-bar">
+      <div class="exp-bar-inner">
+        <span>BRAND LAB (keys 0–8):</span>
+        <div class="exp-links">
+          <a href="00-logo-variations.html" class="">00 · Logo Lab</a>
+          <a href="01-listening-room.html" class="">01 · Listening Room</a>
+          <a href="02-midnight-blue-note.html" class="">02 · Midnight Blue</a>
+          <a href="03-braun-graphite.html" class="">03 · Braun Graphite</a>
+          <a href="04-archival-liner-notes.html" class="active">04 · Liner Notes</a>
+          <a href="05-teenage-engineering.html" class="">05 · TE Light (OP-1)</a>
+          <a href="06-hyperpop-chrome-acid.html" class="">06 · Hyperpop Acid</a>
+          <a href="07-hyperpop-y2k-brutalist.html" class="">07 · Hyperpop Y2K</a>
+          <a href="08-teenage-engineering-dark.html" class="">08 · TE Dark (OP-XY)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="concept-note">
+        <div><div><strong>04 · Archival Liner Notes</strong> — Inline logo right of <em>The Stereo Record</em>. Logo:<div class="inline-toggles" style="margin-top:0.4rem;margin-left:0"><button type="button" data-inline-logo="logo-w10" class="mini-tog active">W10 · Spoken Wave</button><button type="button" data-inline-logo="logo-w10-r1" class="mini-tog">W10-R1 · W10 in Ring</button><button type="button" data-inline-logo="logo-sel-v1" class="mini-tog">V1 · Vinyl Band Seal</button><button type="button" data-inline-logo="logo-sel-w1" class="mini-tog">W1 · Lucide Ref</button><button type="button" id="flip-inline-side" class="mini-tog" style="margin-left:0.25rem">Side: Right ⇄</button></div></div></div>
+        <div class="swatches">
+          <span class="swatch"><i style="background:#F4F0E6"></i>#F4F0E6</span>
+          <span class="swatch"><i style="background:#FAF8F2"></i>#FAF8F2</span>
+          <span class="swatch"><i style="background:#181715"></i>#181715</span>
+          <span class="swatch"><i style="background:#1B365D"></i>#1B365D</span>
+          <span class="swatch"><i style="background:#D95D39"></i>#D95D39</span>
+        </div>
+      </div>
+    </div>
+
+    <header class="site-header">
+      <div class="container header-nav">
+        <div class="brand-lockup">
+          <svg class="brand-mark" aria-hidden="true">
+            <use href="#icon-boom-b3"></use>
+          </svg>
+          <div class="brand-text">
+            <h1 class="brand-title"><span>The Stereo Record</span><svg class="inline-title-mark" aria-hidden="true"><use href="#logo-w10"></use></svg></h1>
+            <div class="brand-subtitle">
+              <span>Best Songs</span>
+              <span class="year-pill">2026 ▾</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="nav-actions">
+          <li>
+            <button type="button" class="btn-outline">
+              <svg aria-hidden="true"><use href="#icon-sliders"></use></svg>
+              <span>Tune</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn-tuned" title="Example when customized">
+              <svg aria-hidden="true"><use href="#icon-sliders"></use></svg>
+              <span>Tune (75)</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="btn-outline" aria-label="Menu">
+              <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="edition-strip">
+        <span>ISSUE NO. 02 · ANNUAL CRITIC AGGREGATION</span>
+        <span>32 PUBLICATIONS · 1,012 CANONICAL TRACKS</span>
+        <span>CURVE: BALANCED CONSENSUS (30)</span>
+      </div>
+
+      <!-- Song #1 -->
+      <article class="song-card">
+        <div class="song-card-layout">
+          <div class="rank-display">1.</div>
+          <figure class="video-mock">
+            <img src="https://i.ytimg.com/vi/wTfyWa38hro/hqdefault.jpg" alt="Tinashe — Melatonin video preview" onerror="this.style.display='none'" />
+            <div class="video-play-pill" aria-hidden="true"></div>
+          </figure>
+          <div class="song-info">
+            <div class="song-info-header">
+              <div>
+                <h3 class="song-title">Melatonin</h3>
+                <h4 class="song-artist">Tinashe</h4>
+                <span class="song-genres">Alternative R&amp;B</span>
+              </div>
+              <button type="button" class="stats-icon-btn" aria-label="Ranking Details">
+                <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+              </button>
+            </div>
+            <div class="song-sources">
+              <span>Rolling Stone#1</span> &middot; <span>Pitchfork#3</span> &middot; <span>FADER#2</span> &middot; <span>Guardian#2</span> &middot; <span>NME#3</span> &middot; <span>Slant#1</span> &middot; <span>Stereogum#5</span> &middot; <span>Exclaim!#4</span> &middot; <span>Complex#11</span> &middot; <span>RA#8</span> &middot; <span>Dazed#1</span> &middot; <span>Billboard Staff#5</span> &middot; <span>Paste#7</span> &middot; <span>EW#7</span> &middot; <span>Time Out#15</span> &middot; <span>Rough Trade (Top 60)</span> &middot; <span>ELLE (Top 50)</span> &middot; <span>Consequence#114</span>
+            </div>
+            <ul class="listen-links">
+              <li><a href="#!"><svg><use href="#icon-spotify"></use></svg>Spotify</a></li>
+              <li><a href="#!"><svg><use href="#icon-youtube"></use></svg>YouTube</a></li>
+              <li><a href="#!"><svg><use href="#icon-apple"></use></svg>Apple Music</a></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Song #2 -->
+      <article class="song-card">
+        <div class="song-card-layout">
+          <div class="rank-display">2.</div>
+          <figure class="video-mock">
+            <img src="https://i.ytimg.com/vi/oQfWa3WQXqg/hqdefault.jpg" alt="Slayyyter — brand new chanel$ video preview" onerror="this.style.display='none'" />
+            <div class="video-play-pill" aria-hidden="true"></div>
+          </figure>
+          <div class="song-info">
+            <div class="song-info-header">
+              <div>
+                <h3 class="song-title">brand new chanel$</h3>
+                <h4 class="song-artist">Slayyyter</h4>
+                <span class="song-genres">Hyperpop</span>
+              </div>
+              <button type="button" class="stats-icon-btn" aria-label="Ranking Details">
+                <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+              </button>
+            </div>
+            <div class="song-sources">
+              <span>FADER#7</span> &middot; <span>Paste#2</span> &middot; <span>Slant#2</span> &middot; <span>Spotify Editors#2</span> &middot; <span>Guardian#9</span> &middot; <span>Rolling Stone#14</span> &middot; <span>Time Out#1</span> &middot; <span>Exclaim!#5</span> &middot; <span>NME#10</span> &middot; <span>Buzzfeed#3</span> &middot; <span>Consequence#30</span> &middot; <span>ELLE (Top 50)</span> &middot; <span>Billboard Staff#46</span>
+            </div>
+            <ul class="listen-links">
+              <li><a href="#!"><svg><use href="#icon-spotify"></use></svg>Spotify</a></li>
+              <li><a href="#!"><svg><use href="#icon-youtube"></use></svg>YouTube</a></li>
+              <li><a href="#!"><svg><use href="#icon-apple"></use></svg>Apple Music</a></li>
+              <li><a href="#!"><svg><use href="#icon-bandcamp"></use></svg>Bandcamp</a></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Song #3 -->
+      <article class="song-card">
+        <div class="song-card-layout">
+          <div class="rank-display">3.</div>
+          <figure class="video-mock">
+            <img src="https://i.ytimg.com/vi/3sB4Iv_tM7U/hqdefault.jpg" alt="ADÉLA — Nicole Kidman video preview" onerror="this.style.display='none'" />
+            <div class="video-play-pill" aria-hidden="true"></div>
+          </figure>
+          <div class="song-info">
+            <div class="song-info-header">
+              <div>
+                <h3 class="song-title">Nicole Kidman</h3>
+                <h4 class="song-artist">ADÉLA</h4>
+                <span class="song-genres">Pop</span>
+              </div>
+              <button type="button" class="stats-icon-btn" aria-label="Ranking Details">
+                <svg aria-hidden="true"><use href="#icon-info"></use></svg>
+              </button>
+            </div>
+            <div class="song-sources">
+              <span>LA Times#1</span> &middot; <span>Complex#6</span> &middot; <span>Billboard Staff#1</span> &middot; <span>Guardian#8</span> &middot; <span>AP (Top 10)</span> &middot; <span>EW#3</span> &middot; <span>Time Out#8</span> &middot; <span>Crack#14</span> &middot; <span>USA Today (Top 12)</span> &middot; <span>ELLE (Top 50)</span> &middot; <span>Slant#45</span> &middot; <span>Pitchfork#100</span>
+            </div>
+            <ul class="listen-links">
+              <li><a href="#!"><svg><use href="#icon-spotify"></use></svg>Spotify</a></li>
+              <li><a href="#!"><svg><use href="#icon-youtube"></use></svg>YouTube</a></li>
+              <li><a href="#!"><svg><use href="#icon-apple"></use></svg>Apple Music</a></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <section class="preview-grid" aria-label="Component styling samples">
+        <div class="panel-card">
+          <div class="panel-winbar"><span>STEREO_EQUALIZER.EXE</span><span>[—] [□] [×]</span></div>
+          <div class="panel-title">
+            <span>Tune &amp; Stereo Curve</span>
+            <kbd>30 / 100</kbd>
+          </div>
+          <div class="snap-grid">
+            <button type="button" class="btn-primary-solid">Consensus (30)</button>
+            <button type="button" class="btn-conviction-solid">Conviction (75)</button>
+          </div>
+          <div class="meter-box">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:0.2rem;font-family:var(--font-mono);">
+              <span>8-BAR RANK EQUALIZER</span>
+              <span>BALANCED CONSENSUS</span>
+            </div>
+            <div class="eq-bars">
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill" style="height:100%"></div></div><span class="eq-lbl">#1</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill" style="height:88%"></div></div><span class="eq-lbl">#3</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill" style="height:79%"></div></div><span class="eq-lbl">#5</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill" style="height:64%"></div></div><span class="eq-lbl">#10</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill" style="height:49%"></div></div><span class="eq-lbl">#20</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill conv" style="height:37%"></div></div><span class="eq-lbl">#30</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill conv" style="height:24%"></div></div><span class="eq-lbl">#50</span></div>
+              <div class="eq-col"><div class="eq-track"><div class="eq-fill conv" style="height:12%"></div></div><span class="eq-lbl">#100</span></div>
+            </div>
+          </div>
+          <div class="cat-chips">
+            <div class="cat-chip">
+              <span class="cat-chip-left"><svg class="cat-icon"><use href="#icon-cat-authority"></use></svg>Critical Authority</span>
+              <kbd>1.0x</kbd>
+            </div>
+            <div class="cat-chip">
+              <span class="cat-chip-left"><svg class="cat-icon"><use href="#icon-cat-tastemakers"></use></svg>Tastemakers</span>
+              <kbd>0.9x</kbd>
+            </div>
+            <div class="cat-chip">
+              <span class="cat-chip-left"><svg class="cat-icon"><use href="#icon-cat-mainstream"></use></svg>Mainstream</span>
+              <kbd>0.7x</kbd>
+            </div>
+            <div class="cat-chip">
+              <span class="cat-chip-left"><svg class="cat-icon"><use href="#icon-cat-specialists"></use></svg>Specialists</span>
+              <kbd>0.8x</kbd>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-winbar"><span>RANKING_LEDGER.DAT</span><span>18 CITATIONS</span></div>
+          <div class="panel-title">
+            <span>Ranking Details &amp; Reviews</span>
+            <kbd>18 Lists</kbd>
+          </div>
+          <table class="mini-table">
+            <thead>
+              <tr><th>Publication</th><th>Rank</th><th style="text-align:right">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><svg class="cat-icon" style="vertical-align:-0.22em;margin-right:0.35rem"><use href="#icon-cat-authority"></use></svg>Rolling Stone</td>
+                <td>#1</td>
+                <td style="text-align:right"><kbd>1.00</kbd></td>
+              </tr>
+              <tr>
+                <td><svg class="cat-icon" style="vertical-align:-0.22em;margin-right:0.35rem"><use href="#icon-cat-tastemakers"></use></svg>Pitchfork</td>
+                <td>#3</td>
+                <td style="text-align:right"><kbd>0.84</kbd></td>
+              </tr>
+              <tr>
+                <td><svg class="cat-icon" style="vertical-align:-0.22em;margin-right:0.35rem"><use href="#icon-cat-authority"></use></svg>The Guardian</td>
+                <td><svg class="cat-icon" style="vertical-align:-0.22em;margin-right:0.2rem"><use href="#icon-ghost"></use></svg><span class="shadow-num">15.5</span></td>
+                <td style="text-align:right"><kbd>0.52</kbd></td>
+              </tr>
+            </tbody>
+          </table>
+          <blockquote class="review-quote">
+            “There’s a hypnotic quality to the record, which squeaks, crackles, and bounces as it builds up to an explosive chorus.”
+          </blockquote>
+          <div class="modal-btn-pair">
+            <button type="button" class="btn-outline">
+              <svg aria-hidden="true"><use href="#icon-top"></use></svg>
+              <span>Back to top</span>
+            </button>
+            <button type="button" class="btn-secondary-solid">Close</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="live-bar" aria-label="Minimized live tuning bar sample">
+      <div class="live-bar-inner">
+        <span style="font-weight:700;">Balanced Consensus <kbd style="margin-left:0.35rem">30</kbd></span>
+        <div class="fake-slider" aria-hidden="true">
+          <div class="fake-slider-fill"></div>
+          <div class="fake-slider-thumb"></div>
+        </div>
+        <span style="color:var(--text-muted);font-size:0.8rem;">Live Tune Bar</span>
+      </div>
+    </aside>
+
+    <script>
+      const navPages = [
+        "00-logo-variations.html",
+        "01-listening-room.html",
+        "02-midnight-blue-note.html",
+        "03-braun-graphite.html",
+        "04-archival-liner-notes.html",
+        "05-teenage-engineering.html",
+        "06-hyperpop-chrome-acid.html",
+        "07-hyperpop-y2k-brutalist.html",
+        "08-teenage-engineering-dark.html"
+      ];
+      window.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        const idx = Number(e.key);
+        if (!Number.isNaN(idx) && idx >= 0 && idx < navPages.length && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          window.location.href = navPages[idx];
+        }
+      });
+    </script>
+    <script>
+      document.addEventListener("click", (e) => {
+        const logoBtn = e.target.closest("button[data-logo]");
+        if (logoBtn) {
+          const target = logoBtn.dataset.logo;
+          const lockup = document.querySelector(".brand-lockup");
+          const useEl = document.querySelector(".brand-mark use");
+          const markSvg = document.querySelector(".brand-mark");
+          document.querySelectorAll("button[data-logo]").forEach((b) => b.classList.toggle("active", b === logoBtn));
+          if (target === "none") {
+            lockup.classList.add("icon-none");
+          } else {
+            lockup.classList.remove("icon-none");
+            useEl.setAttribute("href", "#" + target);
+            markSvg.style.width = target === "icon-vinyl-clean" ? "2.95rem" : "3.35rem";
+            markSvg.style.height = target === "icon-vinyl-clean" ? "2.95rem" : "2.88rem";
+          }
+        }
+        const flipBtn = e.target.closest("#flip-side");
+        if (flipBtn) {
+          const lockup = document.querySelector(".brand-lockup");
+          const isLeft = lockup.classList.toggle("icon-left");
+          flipBtn.textContent = isLeft ? "Side: Left ⇄" : "Side: Right ⇄";
+        }
+      });
+    </script>
+
+    <script>
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-inline-logo]");
+        if (btn) {
+          const target = btn.dataset.inlineLogo;
+          const markEl = document.querySelector(".inline-title-mark");
+          const useEl = document.querySelector(".inline-title-mark use");
+          document.querySelectorAll("button[data-inline-logo]").forEach((b) => b.classList.toggle("active", b === btn));
+          useEl.setAttribute("href", "#" + target);
+          const isCircle = target.includes("r1") || target.includes("v1");
+          const sz = isCircle ? "1.06em" : "0.96em";
+          markEl.style.width = target.includes("beat") ? "1.12em" : sz;
+          markEl.style.height = sz;
+        }
+        const flip = e.target.closest("#flip-inline-side");
+        if (flip) {
+          const titleEl = document.querySelector(".brand-title");
+          const isLeft = titleEl.classList.toggle("inline-left");
+          flip.textContent = isLeft ? "Side: Left ⇄" : "Side: Right ⇄";
+        }
+      });
+    </script>
+  </body>
+</html>

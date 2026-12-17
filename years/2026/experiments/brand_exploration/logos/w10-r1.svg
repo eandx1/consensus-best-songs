@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256" fill="none" role="img" aria-label="The Stereo Record ringed waveform logo (W10-R1)">
+  <style>
+    .ring { stroke: var(--mark-frame, #181715); }
+    .ch-l { stroke: var(--mark-l, #d95d39); }
+    .ch-r { stroke: var(--mark-r, #1b365d); }
+    @media (prefers-color-scheme: dark) {
+      .ring { stroke: var(--mark-frame, #f6f3eb); }
+      .ch-l { stroke: var(--mark-l, #fbbf24); }
+      .ch-r { stroke: var(--mark-r, #38bdf8); }
+    }
+  </style>
+  <circle class="ring" cx="50" cy="50" r="46" stroke="#181715" stroke-width="4.5" />
+  <g stroke-width="6.4" stroke-linecap="round">
+    <!-- Left Channel ("The Stereo": 30%, 100%, 60%) -->
+    <line class="ch-l" x1="22.5" y1="41.5" x2="22.5" y2="58.5" stroke="#d95d39" />
+    <line class="ch-l" x1="33.5" y1="22" x2="33.5" y2="78" stroke="#d95d39" />
+    <line class="ch-l" x1="44.5" y1="33" x2="44.5" y2="67" stroke="#d95d39" />
+    <!-- Right Channel ("Record": 36%, 86%, 32%) -->
+    <line class="ch-r" x1="55.5" y1="40" x2="55.5" y2="60" stroke="#1b365d" />
+    <line class="ch-r" x1="66.5" y1="26" x2="66.5" y2="74" stroke="#1b365d" />
+    <line class="ch-r" x1="77.5" y1="41" x2="77.5" y2="59" stroke="#1b365d" />
+  </g>
+</svg>
