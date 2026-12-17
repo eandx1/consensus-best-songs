@@ -112,22 +112,98 @@ def test_guardian_splits_multi_song_slots_and_preserves_anchor() -> None:
     assert list(df["uses_shadow_rank"]) == [False, False, True]
 
 
-def test_usa_today_splits_dual_song_headings() -> None:
+def test_independent_strips_critic_signoff_and_ignores_prose_links() -> None:
     html = """
-    <div class="gnt_ar_b">
-      <h2 class="gnt_ar_b_mt">'Babydoll' by Dominic Fike</h2>
-      <p class="gnt_ar_b_p">Breezy guitar hook.</p>
-      <h2 class="gnt_ar_b_mt">'Body' and 'E85' by Don Toliver</h2>
-      <p class="gnt_ar_b_p">Two inescapable hits.</p>
+    <div id="main">
+      <p>Intro paragraph mentioning <a href="https://open.spotify.com/track/1111111111111111111111">other song</a>.</p>
+      <div class="sc-32890846-0 jpNtuV">
+        <h2><strong>Fontaines DC ft Rosalía – “Where is Gone?”</strong></h2>
+      </div>
+      <p><a href="/topic/fontaines-dc">Fontaines DC</a>’s fifth album <em>Dopamine Chamber</em> has a great track (see <a href="https://www.youtube.com/watch?v=99999999999">unrelated video</a>). <em>Roisin O’Connor</em></p>
+      <div class="image"><figure><figcaption>Caption (Ewen Spencer)</figcaption></figure></div>
+      <div class="sc-32890846-0 jpNtuV" id="song-2">
+        <h2><strong>Wild Pink – “Round of Applause at the End of the World”</strong></h2>
+      </div>
+      <p>Richly textured rock track from <em>Still Coming Down</em>. <em>Louis Chilton</em></p>
+      <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>
+    </div>
+    <div id="comments">
+      <h2>Conversation</h2>
     </div>
     """
-    entries = parsers.PARSERS["USA Today"]([("https://usatoday.com/hits", html)])
-    assert len(entries) == 3
-    assert [(e.rank, e.artist, e.title) for e in entries] == [
-        (None, "Dominic Fike", "Babydoll"),
-        (None, "Don Toliver", "Body"),
-        (None, "Don Toliver", "E85"),
+    url = "https://www.the-independent.com/arts-entertainment/music/features/songs-of-the-year-2026.html"
+    entries = parsers.PARSERS["The Independent"]([(url, html)])
+    assert len(entries) == 2
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (None, "Fontaines DC", "Where is Gone?", "Rosalía"),
+        (None, "Wild Pink", "Round of Applause at the End of the World", None),
     ]
+    assert entries[0].review_url == url
+    assert entries[0].scraped_media == {}
+    assert (
+        entries[0].review_text
+        == "Fontaines DC’s fifth album Dopamine Chamber has a great track (see unrelated video)."
+    )
+    assert entries[1].review_url == f"{url}#song-2"
+    assert entries[1].scraped_media == {"youtube": "dQw4w9WgXcQ"}
+    assert entries[1].review_text == "Richly textured rock track from Still Coming Down."
+
+
+def test_variety_splits_dual_songs_extracts_permalinks_and_ignores_prose_links() -> None:
+    html = """
+    <script id="pmc-lists-front-js-extra">
+    var pmcGalleryExports = {"gallery":[
+      {"positionDisplay":1,"slug":"olivia-rodrigo-the-cure","url":"https://variety.com/lists/best-songs-of-2026/"},
+      {"positionDisplay":2,"slug":"slayyyter-beat-up-chanel-brand-new-chanel","url":"https://variety.com/lists/best-songs-of-2026/"},
+      {"positionDisplay":3,"slug":"charlie-puth-cry-featuring-kenny-g","url":"https://variety.com/lists/best-songs-of-2026/"}
+    ]};
+    </script>
+    <div class="c-gallery-vertical__slide-wrapper" data-slide-position-display="1">
+      <article class="c-gallery-vertical-featured-image">
+        <h2 class="c-gallery-vertical-featured-image__title">Olivia Rodrigo, ‘Love/Hate’</h2>
+        <div class="c-gallery-vertical-featured-image__description">
+          <figure class="wp-block-embed"><iframe src="https://www.youtube.com/embed/B402rKl4bUg"></iframe></figure>
+          <p>Cathartic rock crescendo with a <a href="https://www.youtube.com/watch?v=WRONG111111">prose clip</a>. —<em>Chris Willman</em></p>
+        </div>
+      </article>
+    </div>
+    <div class="c-gallery-vertical__slide-wrapper" data-slide-position-display="2">
+      <article class="c-gallery-vertical-featured-image">
+        <h2 class="c-gallery-vertical-featured-image__title">Slayyyter, ‘Beat Up Chanel$’/’Brand New Chanel$’</h2>
+        <div class="c-gallery-vertical-featured-image__description">
+          <figure class="wp-block-embed"><iframe src="https://www.youtube.com/embed/hhvW8qB-W3M"></iframe></figure>
+          <figure class="wp-block-embed"><iframe src="https://www.youtube.com/embed/rN68AbNxdOQ"></iframe></figure>
+          <p>Double-album centerpiece. —<em>Aswad</em></p>
+        </div>
+      </article>
+    </div>
+    <div class="c-gallery-vertical__slide-wrapper" data-slide-position-display="3">
+      <article class="c-gallery-vertical-featured-image">
+        <h2 class="c-gallery-vertical-featured-image__title">Charlie Puth, ‘Cry’ featuring Kenny G</h2>
+        <div class="c-gallery-vertical-featured-image__description">
+          <p>Sincere sax ballad. —Horowitz</p>
+        </div>
+      </article>
+    </div>
+    """
+    url = "https://variety.com/lists/best-songs-of-2026/"
+    entries = parsers.PARSERS["Variety"]([(url, html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (None, "Olivia Rodrigo", "Love/Hate", None),
+        (None, "Slayyyter", "Beat Up Chanel$", None),
+        (None, "Slayyyter", "Brand New Chanel$", None),
+        (None, "Charlie Puth", "Cry", "Kenny G"),
+    ]
+    assert entries[0].review_url == f"{url}olivia-rodrigo-the-cure/"
+    assert entries[0].scraped_media == {"youtube": "B402rKl4bUg"}
+    assert entries[0].review_text == "Cathartic rock crescendo with a prose clip."
+    assert entries[1].review_url == f"{url}slayyyter-beat-up-chanel-brand-new-chanel/"
+    assert entries[1].scraped_media == {"youtube": "hhvW8qB-W3M"}
+    assert entries[2].review_url == f"{url}slayyyter-beat-up-chanel-brand-new-chanel/"
+    assert entries[2].scraped_media == {"youtube": "rN68AbNxdOQ"}
+    assert entries[3].review_url == f"{url}charlie-puth-cry-featuring-kenny-g/"
+    assert entries[3].review_text == "Sincere sax ballad."
+    assert entries[3].scraped_media == {}
 
 
 def test_dazed_flattens_interleaved_embed_content_divs() -> None:

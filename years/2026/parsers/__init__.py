@@ -25,6 +25,7 @@ from . import (
     guardian,
     holler,
     hotnewhiphop,
+    independent,
     latimes,
     nme,
     npr,
@@ -39,7 +40,7 @@ from . import (
     stereogum,
     timeout,
     treble,
-    usa_today,
+    variety,
     vulture,
 )
 
@@ -61,6 +62,7 @@ _MODULES = (
     guardian,
     holler,
     hotnewhiphop,
+    independent,
     latimes,
     nme,
     npr,
@@ -74,7 +76,7 @@ _MODULES = (
     stereogum,
     timeout,
     treble,
-    usa_today,
+    variety,
     vulture,
 )
 

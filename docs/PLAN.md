@@ -247,5 +247,5 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
 ## 7. Remaining Open Questions
 
 1. **Evergreen Domain & Branding (`thestereorecord.com`)**: Domain selected (`thestereorecord.com` — *The Stereo Record*); next explore branding and UI look prototypes before cutting over metadata and skins.
-2. **2026 Source Roster**: Finalize borderline lists (e.g., *USA Today* 12-hit-songs list vs. year-end best list, second *BuzzFeed* list) and whether to keep 2025-release carryovers placed on 2026 lists as-published.
+2. **2026 Source Roster**: Finalize remaining incoming late-December lists (dropped *USA Today*'s 12-hit-songs roundup; keeping 2025-release carryovers placed on legitimate 2026 critic lists as-published).
 3. **Visual Skins**: Choose which 3–4 skins from Section 6 to ship in v1.0.

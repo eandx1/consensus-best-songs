@@ -148,7 +148,7 @@ def test_scraped_spotify_cross_verification_and_disagreement(tmp_path: Path) -> 
         ),
         # Entry 2: scraped Spotify ID has a DIFFERENT ISRC than text search -> flagged for review!
         ParsedEntry(
-            source="USA Today",
+            source="Associated Press",
             rank=None,
             artist="Tinashe",
             title="Melatonin",
@@ -174,8 +174,8 @@ def test_scraped_spotify_cross_verification_and_disagreement(tmp_path: Path) -> 
     assert len(review_df) == 1
     assert review_csv.exists()
 
-    df = resolutions_to_dataframe(resolutions, shadow_ranks={"USA Today": 6.5})
-    assert list(df["effective_rank"]) == [2.0, 6.5]
+    df = resolutions_to_dataframe(resolutions, shadow_ranks={"Associated Press": 5.5})
+    assert list(df["effective_rank"]) == [2.0, 5.5]
 
 
 def test_explicit_preferred_over_higher_popularity_clean_edit(tmp_path: Path) -> None:
@@ -223,7 +223,7 @@ def test_audit_canonical_dataframe_detects_high_recall_splits_and_conflicts() ->
                 "isrc": "USSM12502221",
                 "spotify_id": "sp1",
                 "spotify_artist0_id": "art_zara",
-                "source": "USA Today",
+                "source": "ELLE",
                 "original_artist": "Zara Larsson",
                 "original_title": "Midnight Sun",
                 "is_manual_override": False,
