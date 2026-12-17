@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="256" height="256" fill="none" role="img" aria-label="The Stereo Record waveform logo (W10)">
+  <style>
+    .ch-l { stroke: var(--mark-l, #d95d39); }
+    .ch-r { stroke: var(--mark-r, #1b365d); }
+    @media (prefers-color-scheme: dark) {
+      .ch-l { stroke: var(--mark-l, #fbbf24); }
+      .ch-r { stroke: var(--mark-r, #38bdf8); }
+    }
+  </style>
+  <g stroke-width="2.2" stroke-linecap="round">
+    <!-- Left Channel ("The Stereo": 30%, 100%, 60%) -->
+    <path class="ch-l" d="M2 9.3v5.4" stroke="#d95d39" />
+    <path class="ch-l" d="M6 3v18" stroke="#d95d39" />
+    <path class="ch-l" d="M10 6.6v10.8" stroke="#d95d39" />
+    <!-- Right Channel ("Record": 36%, 86%, 32%) -->
+    <path class="ch-r" d="M14 8.7v6.6" stroke="#1b365d" />
+    <path class="ch-r" d="M18 4.3v15.4" stroke="#1b365d" />
+    <path class="ch-r" d="M22 9.1v5.8" stroke="#1b365d" />
+  </g>
+</svg>
