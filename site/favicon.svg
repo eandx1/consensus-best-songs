@@ -1,15 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="24" height="24"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
   <style>
-    /* Default: Black for Light Mode */
-    path, rect, circle { stroke: #000000; } 
-    
-    /* White for Dark Mode */
+    .ch-l { stroke: #e0521e; }
+    .ch-r { stroke: #0284c7; }
     @media (prefers-color-scheme: dark) {
-      path, rect, circle { stroke: #ffffff; stroke-width: 2.2; }
-
+      .ch-l { stroke: #f26430; }
+      .ch-r { stroke: #38bdf8; }
     }
   </style>
-  <path d="M4 9V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"></path><path d="M8 8v1"></path><path d="M12 8v1"></path><path d="M16 8v1"></path><rect width="20" height="12" x="2" y="9" rx="2"></rect><circle cx="8" cy="15" r="2"></circle><circle cx="16" cy="15" r="2"></circle>
-</svg></svg><style>@media (prefers-color-scheme: light) { :root { filter: contrast(1) brightness(0.1); } }
-@media (prefers-color-scheme: dark) { :root { filter: none; } }
-</style></svg>
+  <g stroke-width="2.3" stroke-linecap="round">
+    <path class="ch-l" d="M2 9.3v5.4" />
+    <path class="ch-l" d="M6 3v18" />
+    <path class="ch-l" d="M10 6.6v10.8" />
+    <path class="ch-r" d="M14 8.7v6.6" />
+    <path class="ch-r" d="M18 4.3v15.4" />
+    <path class="ch-r" d="M22 9.1v5.8" />
+  </g>
+</svg>

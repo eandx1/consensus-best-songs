@@ -1,6 +1,6 @@
-# Consensus Best Songs
+# The Stereo Record (Consensus Best Songs)
 
-Static web app and Python data pipeline for aggregating, normalizing, and interactively ranking year-end **"Best Songs of the Year"** critic lists across years (starting with **2026**, with a multi-year architecture ready for **2025** backfill and future editions).
+Static web app and Python data pipeline for **The Stereo Record** — aggregating, normalizing, and interactively ranking year-end **"Best Songs of the Year"** critic lists across years (starting with **2026**, with a multi-year architecture ready for **2025** backfill and future editions).
 
 Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025).
 
@@ -94,21 +94,19 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 ## TODOs
 
-- [ ] **Clear the two `moderate` `axe` accessibility notices**:
-  - `page-has-heading-one`: Change `#site-title` in [`site/index.html`](site/index.html) from `<strong>` to `<h1>` (styled identically via `.brand-title`).
-  - `landmark-unique`: Change per-card `<nav class="listen-nav" aria-label="Listen links">` in [`site/app.js`](site/app.js) to a `<div>` (or give each card a unique per-song `aria-label`).
-- [ ] **Move to `thestereorecord.com` + branding & UI style exploration**:
-  - Brainstorm and prototype visual UI looks and branding for **The Stereo Record** (`thestereorecord.com`), covering both the primary identity and v1.1 multi-skin directions.
-  - Update `<link rel="canonical">`, `og:url` / `og:image`, and branding copy in [`site/index.html`](site/index.html) and [`site/site.webmanifest`](site/site.webmanifest), then refresh [`site/og-image.png`](site/og-image.png) and Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
+- [ ] **Cut over Vercel domain & canonical/OG URLs to `thestereorecord.com` + v1.1 multi-skin selector**:
+  - Connect `thestereorecord.com` / `www.thestereorecord.com` in Vercel, update `<link rel="canonical">`, `og:url`, `og:image`, `twitter:url`, and `twitter:image` in [`site/index.html`](site/index.html) from `www.bestsongs2026.com` to `www.thestereorecord.com/<year>/`, and set up `bestsongs2026.com` -> `www.thestereorecord.com/2026/` redirects.
+  - Ship v1.1 multi-skin support & Skin Selector (`?skin=...`) drawing from the [`years/2026/experiments/brand_exploration/`](years/2026/experiments/brand_exploration/) prototypes, and refresh Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
 - [ ] **Expanded 2026 repo analyses & Artist Boost feature**:
   - Add 2025-style deep-dive analyses under `years/2026/analysis/` (artist-level overall acclaim & multi-song vote-splitting leaderboards, genre distributions across critic clusters, release/carryover patterns, and a reader-facing 2026 write-up).
   - Design and ship the **Artist Boost** ranking control (1:1 Python + JS parity in [`ranking.py`](python/src/consensus_songs/ranking.py) and [`site/app.js`](site/app.js)) giving an artist's lead song—or a decaying curve across their catalog of cited songs—a boost when they place multiple tracks across year-end lists.
 - [ ] **Port 2025 into the multi-year site (`/2025/`)**:
   - Migrate the 2025 dataset to `site/data/2025/data.json` validated against `consensus_songs.schema.DataJson` and scored by the single-curve ranking engine, register `2025` in `site/data/years.json`, enable the hamburger menu **Year Selector**, and set up `bestsongs2025.com` -> `thestereorecord.com/2025/` redirects.
-- [ ] **Rebalance category & source weights once remaining December lists arrive**: Re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`) after adding any remaining late-December lists (*Time*, *The Independent*, *Anthony Fantano / The Needle Drop*, and any additional hip-hop specialist such as *Okayplayer*) to check `Tastemakers`' overall voting share against `Critical Authority`, `Mainstream`, and `Specialists`.
+- [ ] **Rebalance category & source weights once remaining December lists arrive**: Re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`) after adding any remaining late-December lists (*Time*, *The Quietus*, *Anthony Fantano / The Needle Drop*, and any additional hip-hop specialist such as *Okayplayer*) to check `Tastemakers`' overall voting share against `Critical Authority`, `Mainstream`, and `Specialists`.
 - [ ] **Revisit songs missing genres**: Review the 13 non-Spotify / non-Apple Music tracks with empty `genres` (`audits["missing_genres"]` in `years/2026/notebooks/03_media_hydration.ipynb` / blank `genres` in `years/2026/checkpoints/03_media.csv`) and decide whether to assign `genres_override` values in `years/2026/overrides/media_overrides.csv`.
 - [ ] **Backfill additional Bandcamp links**: Find and add more `bandcamp_url` entries in `years/2026/overrides/media_overrides.csv` for independent/electronic releases where publications didn't embed a Bandcamp player.
 - [ ] **[v1.2] Re-enable Playwright Docker visual regression checks on PRs**: Once UI and v1.1 skin iteration stabilizes, remove the `workflow_dispatch`-only guard on the `visual` job in [`.github/workflows/test.yml`](.github/workflows/test.yml) so Linux pixel-snapshot checks run automatically on pull requests again.
+- [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when arriving via a customized URL (`?curve=...`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) explaining the active custom tuning with quick *Edit* / *Reset* actions.
 
 ## License
 

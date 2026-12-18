@@ -226,7 +226,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility tests on every PR (with Docker Linux visual regression tests on manual `workflow_dispatch` while the UI is actively iterating).
 - **Next Up / v1.1 Roadmap (Ordered Priority)**:
   1. **Category & Shadow-Rank Visual Symbols + UI/Copy Polish**: Scannable symbols for the 4 publication categories and shadow-ranked picks, copy tweaks, secondary button contrast review, and minor `axe` best-practice cleanups.
-  2. **`thestereorecord.com` Branding & Multi-Skin UI Exploration**: Visual identity & UI look prototypes for **The Stereo Record**, domain/canonical/OG cutover to `thestereorecord.com`, and **Multi-Skin Support & Skin Selector** (`?skin=...`).
+  2. **`thestereorecord.com` Domain Cutover & Multi-Skin UI Support**: Connect `thestereorecord.com` / `www.thestereorecord.com` in Vercel, update `<link rel="canonical">` and `og:*` / `twitter:*` URLs in `site/index.html` from `www.bestsongs2026.com` to `www.thestereorecord.com/<year>/` (with `bestsongs2026.com` -> `www.thestereorecord.com/2026/` redirects), and ship **Multi-Skin Support & Skin Selector** (`?skin=...`) drawing from `years/2026/experiments/brand_exploration/`.
   3. **Expanded 2026 Repo Analyses & Artist Boost**: Deep-dive 2025-style analyses in `years/2026/analysis/` (artist acclaim & vote-splitting, genre/cluster breakdowns, year write-up) paired with the configurable **Artist Boost** (top-song or decaying cross-catalog boost curve; plus optional **"One Song Per Artist"** filter).
   4. **2025 Backfill & Multi-Year Switcher**: Port 2025 to `site/data/2025/data.json` on the new ranking engine (`/2025/`), activate the hamburger menu **Year Selector**, and redirect `bestsongs2025.com` -> `thestereorecord.com/2025/`.
   5. **Additional v1.1 Browsing & Tuning Enhancements**:
@@ -241,6 +241,8 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
   - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
+- **Deferred to v1.3**:
+  - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact banner above `#1` summarizing the active customizations (with quick *Edit* / *Reset* actions) so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
 
 ---
 

@@ -1,21 +1,21 @@
 {
-  "name": "Consensus Best Songs",
-  "short_name": "Best Songs",
+  "name": "The Stereo Record",
+  "short_name": "Stereo Record",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     },
     {
       "src": "/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
-  "theme_color": "#11151c",
-  "background_color": "#11151c",
+  "theme_color": "#0a0f17",
+  "background_color": "#0a0f17",
   "display": "standalone"
 }
