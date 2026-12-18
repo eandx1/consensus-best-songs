@@ -313,6 +313,8 @@ def test_curve_visualizations_responsive_and_live_updates(
     eq_panel = synthetic_page.locator("#curve-viz-equalizer")
     expect(linear_panel).to_be_visible()
     expect(eq_panel).to_be_visible()
+    expect(linear_panel.locator(".curve-legend-cons")).to_have_text("Consensus (C = 25)")
+    expect(eq_panel.locator(".curve-viz-note")).to_have_text("Dashed line = Consensus (C = 25)")
     assert synthetic_page.locator("#tune-equalizer-bars .curve-eq-col").count() == 8
 
     # Check default Consensus (25) values on Equalizer (#1=100%, #2=95.5% -> 96%, #10=70%)

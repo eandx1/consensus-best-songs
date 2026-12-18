@@ -1452,7 +1452,7 @@ function renderSettingsUI() {
     <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
         <h4>Ranking Curve</h4>
-        <p>Slide smoothly from broad multi-list consensus (C = 0–30) to steep #1 critic passion (C = 75–100).</p>
+        <p>Slide smoothly from broad multi-list consensus (C = 0–${CONSENSUS_SNAP}) to steep #1 critic passion (C = ${CONVICTION_SNAP}–100).</p>
       </hgroup>
       ${createSlider({
         category: "ranking",
@@ -1465,8 +1465,8 @@ function renderSettingsUI() {
           <div class="curve-viz-header">
             <span class="curve-viz-title">Decay Curve (#1–#100)</span>
             <div class="curve-viz-legend" aria-hidden="true">
-              <span class="curve-legend-item curve-legend-cons">Consensus (C = 30)</span>
-              <span class="curve-legend-item curve-legend-conv">Conviction (C = 75)</span>
+              <span class="curve-legend-item curve-legend-cons">Consensus (C = ${CONSENSUS_SNAP})</span>
+              <span class="curve-legend-item curve-legend-conv">Conviction (C = ${CONVICTION_SNAP})</span>
             </div>
           </div>
           <svg
@@ -1479,7 +1479,7 @@ function renderSettingsUI() {
         <div class="curve-viz-panel curve-viz-equalizer" id="curve-viz-equalizer">
           <div class="curve-viz-header">
             <span class="curve-viz-title">Rank Equalizer</span>
-            <span class="curve-viz-note">Dashed line = Consensus (C = 30)</span>
+            <span class="curve-viz-note">Dashed line = Consensus (C = ${CONSENSUS_SNAP})</span>
           </div>
           <div
             id="tune-equalizer-bars"
@@ -2119,7 +2119,7 @@ function wireEvents() {
     });
   });
 
-  // Pointer magnetic friction detents at Consensus (30) and Conviction (75) for curve sliders
+  // Pointer magnetic friction detents at Consensus (25) and Conviction (75) for curve sliders
   const isCurveRangeInput = (el) =>
     el &&
     el.tagName === "INPUT" &&
