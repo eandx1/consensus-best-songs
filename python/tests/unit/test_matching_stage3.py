@@ -328,3 +328,191 @@ def test_apple_music_isrc_hydration_offline(tmp_path: Path) -> None:
     assert am.status == "accepted"
     assert am.apple_music_url == "https://geo.music.apple.com/us/album/brain-of-the-firm/1880763990?i=1880763999"
     assert am.apple_music_genres == ["Progressive Rock", "Art Rock", "Rock"]
+
+
+def test_youtube_video_prefers_official_mv_over_lyric_visualizer_and_ugc(tmp_path: Path) -> None:
+    """Ensure oEmbed web titles upgrade stripped Lyric/Visualizer embeds to true Official MVs while blocking UGC."""
+    songs_cache = JsonDiskCache(tmp_path / "ytm_songs.json")
+    videos_cache = JsonDiskCache(tmp_path / "ytm_videos.json")
+    details_cache = JsonDiskCache(tmp_path / "yt_details.json")
+
+    # 1. Olivia Dean "Man I Need": YTM strips both to "Man I Need", scraped embed is Lyric Video (JGKgbmz_gcU),
+    #    oEmbed reveals "(Lyric Video)" vs true MV (oIv_Y2RPQ_A), plus an unembeddable candidate (DEAD401XXXX).
+    songs_cache.put("songs:8:olivia dean man i need", [])
+    videos_cache.put(
+        "videos:8:olivia dean man i need official video",
+        [
+            {
+                "videoId": "DEAD401XXXX",
+                "title": "Man I Need",
+                "artists": [{"name": "Olivia Dean"}],
+                "duration_seconds": 202,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+                "views": "999M",
+            },
+            {
+                "videoId": "JGKgbmz_gcU",
+                "title": "Man I Need",
+                "artists": [{"name": "Olivia Dean"}],
+                "duration_seconds": 187,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+                "views": "15M",
+            },
+            {
+                "videoId": "oIv_Y2RPQ_A",
+                "title": "Man I Need",
+                "artists": [{"name": "Olivia Dean"}],
+                "duration_seconds": 202,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+                "views": "141M",
+            },
+        ],
+    )
+    details_cache.put(
+        "oembed:DEAD401XXXX",
+        {"oembed_status": 401, "oembed_title": None, "oembed_author": None},
+    )
+    details_cache.put(
+        "vid:JGKgbmz_gcU",
+        {
+            "video_id": "JGKgbmz_gcU",
+            "title": "Man I Need",
+            "author": "Olivia Dean",
+            "length_seconds": 187,
+            "music_video_type": "MUSIC_VIDEO_TYPE_OMV",
+            "playability_status": "OK",
+            "playable_in_embed": True,
+            "oembed_status": 200,
+            "oembed_title": "Olivia Dean - Man I Need (Lyric Video)",
+            "oembed_author": "OliviaDeanVEVO",
+        },
+    )
+    details_cache.put(
+        "vid:oIv_Y2RPQ_A",
+        {
+            "video_id": "oIv_Y2RPQ_A",
+            "title": "Man I Need",
+            "author": "Olivia Dean",
+            "length_seconds": 202,
+            "music_video_type": "MUSIC_VIDEO_TYPE_OMV",
+            "playability_status": "OK",
+            "playable_in_embed": True,
+            "oembed_status": 200,
+            "oembed_title": "Olivia Dean - Man I Need",
+            "oembed_author": "OliviaDeanVEVO",
+        },
+    )
+
+    # 2. Drake "NOKIA": Audio-length OMV upload (UWyFj-TD9-M), true Official MV (8ekJMC8OtGU),
+    #    and a fake fan UGC upload claiming "(Official Music Video)" (eTs-QiN3Gus).
+    songs_cache.put("songs:8:drake nokia", [])
+    videos_cache.put(
+        "videos:8:drake nokia official video",
+        [
+            {
+                "videoId": "eTs-QiN3Gus",
+                "title": "Drake - NOKIA (Official Music Video)",
+                "artists": [{"name": "MUA MUSIC"}],
+                "duration_seconds": 241,
+                "videoType": "MUSIC_VIDEO_TYPE_UGC",
+                "views": "105",
+            },
+            {
+                "videoId": "UWyFj-TD9-M",
+                "title": "NOKIA",
+                "artists": [{"name": "PARTYNEXTDOOR"}, {"name": "Drake"}],
+                "duration_seconds": 241,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+                "views": "18M",
+            },
+            {
+                "videoId": "8ekJMC8OtGU",
+                "title": "NOKIA",
+                "artists": [{"name": "Drake"}],
+                "duration_seconds": 265,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+                "views": "64M",
+            },
+        ],
+    )
+    details_cache.put(
+        "oembed:eTs-QiN3Gus",
+        {
+            "oembed_status": 200,
+            "oembed_title": "Drake - NOKIA (Official Music Video)",
+            "oembed_author": "MUA MUSIC",
+        },
+    )
+    details_cache.put(
+        "oembed:UWyFj-TD9-M",
+        {
+            "oembed_status": 200,
+            "oembed_title": "PARTYNEXTDOOR, Drake - NOKIA",
+            "oembed_author": "PARTYNEXTDOORVEVO",
+        },
+    )
+    details_cache.put(
+        "vid:8ekJMC8OtGU",
+        {
+            "video_id": "8ekJMC8OtGU",
+            "title": "NOKIA",
+            "author": "DrakeVEVO",
+            "length_seconds": 265,
+            "music_video_type": "MUSIC_VIDEO_TYPE_OMV",
+            "playability_status": "OK",
+            "playable_in_embed": True,
+            "oembed_status": 200,
+            "oembed_title": "Drake - NOKIA (Official Music Video)",
+            "oembed_author": "DrakeVEVO",
+        },
+    )
+
+    stats: Counter[str] = Counter()
+    _, v_res = hydrate_youtube_for_songs(
+        [
+            {
+                "canonical_id": "GBUM72503089",
+                "canonical_artist": "Olivia Dean",
+                "canonical_title": "Man I Need",
+                "spotify_explicit": False,
+                "ref_duration_s": 184.0,
+                "review_text": "Soulful breakout hit.",
+                "scraped_youtube_ids": ["JGKgbmz_gcU"],
+                "scraped_youtube_music_ids": [],
+                "override_youtube_music_id": "none",
+                "override_youtube_video_id": None,
+            },
+            {
+                "canonical_id": "USUG12501122",
+                "canonical_artist": "Drake",
+                "canonical_title": "NOKIA",
+                "spotify_explicit": True,
+                "ref_duration_s": 241.0,
+                "review_text": "Bouncing synth-rap.",
+                "scraped_youtube_ids": [],
+                "scraped_youtube_music_ids": [],
+                "override_youtube_music_id": "none",
+                "override_youtube_video_id": None,
+            },
+        ],
+        fetcher=None,
+        songs_cache=songs_cache,
+        videos_cache=videos_cache,
+        details_cache=details_cache,
+        jev_songs_client=None,
+        jev_videos_client=None,
+        stats=stats,
+        target_year=2025,
+        offline_only=True,
+    )
+
+    olivia = v_res["GBUM72503089"]
+    assert olivia.status == "accepted"
+    assert olivia.youtube_video_id == "oIv_Y2RPQ_A"
+    assert olivia.scraped_yt_check == "upgraded_scraped_lyric_or_audio_to_mv(scraped=JGKgbmz_gcU)"
+
+    drake = v_res["USUG12501122"]
+    assert drake.status == "accepted"
+    assert drake.youtube_video_id == "8ekJMC8OtGU"
+    assert drake.ytv_title == "Drake - NOKIA (Official Music Video)"
+

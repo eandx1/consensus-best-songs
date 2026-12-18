@@ -25,21 +25,27 @@ from .verifier import (
 
 _TOPIC_CHANNEL_RE = re.compile(r"(?:\s+-\s+topic|^release\s+-\s+topic)$", re.IGNORECASE)
 _VIDEO_NOISE_SUFFIX_RE = re.compile(
-    r"\s*(?:\(\s*(?:official\s+(?:music\s+)?video|official\s+visualizer|official\s+lyric\s+video|"
-    r"official\s+audio|music\s+video|visualizer|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
+    r"\s*(?:\(\s*(?:official\s+(?:music\s+)?video|official\s+visuali[sz]er|official\s+lyric\s+video|"
+    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
     r"dir\.\s*[^)]+|directed\s+by\s+[^)]+)\s*\)"
-    r"|\[\s*(?:official\s+(?:music\s+)?video|official\s+visualizer|official\s+lyric\s+video|"
-    r"official\s+audio|music\s+video|visualizer|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
-    r"dir\.\s*[^\]]+|directed\s+by\s+[^\]]+)\s*\])",
+    r"|\[\s*(?:official\s+(?:music\s+)?video|official\s+visuali[sz]er|official\s+lyric\s+video|"
+    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
+    r"dir\.\s*[^\]]+|directed\s+by\s+[^\]]+)\s*\]"
+    r"|(?:[-–—|]\s*)?\bofficial\s+(?:music\s+video|mv|video|visuali[sz]er|lyric\s+video|audio)\s*$)",
     re.IGNORECASE,
 )
 _UNOFFICIAL_TITLE_HINTS_RE = re.compile(
     r"\b(?:reaction|reacts|cover\s+by|guitar\s+cover|drum\s+cover|bass\s+cover|piano\s+cover|"
-    r"karaoke|tutorial|fan\s+made|fan\s+video|unreleased\s+leak|sped\s+up|slowed\s+and\s+reverb)\b",
+    r"karaoke|tutorial|fan\s+made|fan\s+video|unreleased\s+leak|sped\s+up|slowed\s+and\s+reverb|"
+    r"behind\s+the\s+scenes|making\s+of|bts|commentary|interview)\b",
     re.IGNORECASE,
 )
 _LIVE_RE = re.compile(r"\blive\b", re.IGNORECASE)
 _REMIX_RE = re.compile(r"\bremix\b", re.IGNORECASE)
+_ALT_VERSION_RE = re.compile(
+    r"\b(?:acoustic|demo|instrumental|a\s*cappella|acappella|tiny\s+desk|sped\s+up|slowed|alt\.?\s*ver(?:sion)?)\b",
+    re.IGNORECASE,
+)
 _TEASER_RE = re.compile(r"\b(?:teaser|trailer|snippet|preview)\b", re.IGNORECASE)
 
 def make_ytm_best_candidate_instructions(target_year: int = 2026) -> str:
@@ -77,6 +83,10 @@ def make_yt_video_best_candidate_instructions(target_year: int = 2026) -> str:
         "Prefer Official Music Videos first, then Official Visualizers, then Official Lyric/Audio Videos "
         "uploaded directly by the artist, VEVO, an official record label (e.g. Matador, 4AD, XL, Warp, "
         "Sub Pop, Thrill Jockey, AD 93, Hyperdub, etc.), or an official music series (e.g. COLORS, Adult Swim). "
+        "Important: Real Official Music Videos frequently run 5–60 seconds longer than reference_audio_duration_s "
+        "due to narrative intro/outro scenes and typically carry higher view counts; NEVER prefer a Lyric Video, "
+        "Visualizer, or exact-audio-duration VEVO upload over a genuine Official Music Video just because its "
+        "duration_s matches reference_audio_duration_s. "
         "Select 'none' if the only candidates are auto-generated 'Artist - Topic' / 'Release - Topic' "
         "static art tracks (is_topic_art_track: true), unauthorized fan/third-party re-uploads, covers, "
         "reaction videos, short teasers, unrequested live performances, or different songs."
@@ -115,9 +125,9 @@ def _clean_video_title_for_matching(raw_title: str, artist: str) -> str:
         left_cf = m_quoted.group(1).strip().casefold()
         if artist_primary.casefold() in left_cf or left_cf in artist.casefold():
             return m_quoted.group(2).strip()
-    # Many YouTube videos format titles as `Artist - Song Title`
-    if " - " in cleaned or " – " in cleaned or " — " in cleaned:
-        parts = re.split(r"\s+[-–—]\s+", cleaned, maxsplit=1)
+    # Many YouTube videos format titles as `Artist - Song Title` or `Artist | Song Title` (sometimes `Artist- Title`)
+    if any(sep in cleaned for sep in ("-", "–", "—", "|")):
+        parts = re.split(r"\s*[-–—|]\s+", cleaned, maxsplit=1)
         if len(parts) == 2:
             left, right = parts[0].strip(), parts[1].strip()
             left_cf = left.casefold()
@@ -143,9 +153,12 @@ class YouTubeCandidate:
     from_scraped_embed: bool = False
     playable_in_embed: bool | None = None
     playability_status: str | None = None
+    web_title: str | None = None
+    web_channel: str | None = None
 
-    def to_track_candidate(self, target_artist: str) -> TrackCandidate:
-        cleaned_title = _clean_video_title_for_matching(self.title, target_artist)
+    def to_track_candidate(self, target_artist: str, *, prefer_web_title: bool = False) -> TrackCandidate:
+        raw_title = (self.web_title or self.title) if prefer_web_title else self.title
+        cleaned_title = _clean_video_title_for_matching(raw_title, target_artist)
         artist_names = self.artist_list if self.artist_list else (self.artists_or_channel,)
         return TrackCandidate(
             platform="youtube",
@@ -237,6 +250,8 @@ def parse_yt_details_item(
     )
     views_raw = details.get("view_count")
     views = f"{int(views_raw):,}" if isinstance(views_raw, int) else (str(views_raw) if views_raw else None)
+    web_title = str(details.get("oembed_title") or "").strip() or None
+    web_channel = str(details.get("oembed_author") or "").strip() or None
     return YouTubeCandidate(
         video_id=vid,
         title=title,
@@ -251,6 +266,8 @@ def parse_yt_details_item(
         from_scraped_embed=from_scraped_embed,
         playable_in_embed=details.get("playable_in_embed"),
         playability_status=details.get("playability_status"),
+        web_title=web_title,
+        web_channel=web_channel,
     )
 
 
@@ -328,18 +345,13 @@ class ThreadSafeYTMusicFetcher:
         view_count = int(views_raw) if str(views_raw or "").isdigit() else None
 
         oembed_code: int | None = None
+        oembed_title: str | None = None
+        oembed_author: str | None = None
         if check_oembed:
-            try:
-                r = self._http().get(
-                    "https://www.youtube.com/oembed",
-                    params={
-                        "url": f"https://www.youtube.com/watch?v={video_id}",
-                        "format": "json",
-                    },
-                )
-                oembed_code = r.status_code
-            except Exception:
-                oembed_code = None
+            oemb = self.get_oembed(video_id)
+            oembed_code = oemb.get("oembed_status")
+            oembed_title = oemb.get("oembed_title")
+            oembed_author = oemb.get("oembed_author")
 
         playable_in_embed = bool(ps.get("playableInEmbed")) and ps.get("status") == "OK"
         if oembed_code is not None and oembed_code in (401, 403, 404):
@@ -361,7 +373,31 @@ class ThreadSafeYTMusicFetcher:
             "playability_reason": ps.get("reason"),
             "playable_in_embed": playable_in_embed,
             "oembed_status": oembed_code,
+            "oembed_title": oembed_title,
+            "oembed_author": oembed_author,
         }
+
+    def get_oembed(self, video_id: str) -> dict[str, Any]:
+        """Fetch lightweight YouTube Web JSON oEmbed metadata (`title`, `author_name`, `status`)."""
+        try:
+            r = self._http().get(
+                "https://www.youtube.com/oembed",
+                params={
+                    "url": f"https://www.youtube.com/watch?v={video_id}",
+                    "format": "json",
+                },
+            )
+            code = r.status_code
+            if code == 200:
+                payload = r.json()
+                return {
+                    "oembed_status": 200,
+                    "oembed_title": str(payload.get("title") or "").strip() or None,
+                    "oembed_author": str(payload.get("author_name") or "").strip() or None,
+                }
+            return {"oembed_status": code, "oembed_title": None, "oembed_author": None}
+        except Exception:
+            return {"oembed_status": None, "oembed_title": None, "oembed_author": None}
 
 
 def fetch_ytm_searches_batch(
@@ -445,7 +481,10 @@ def fetch_yt_video_details_batch(
         key = f"vid:{vid}"
         if details_cache.has(key):
             cached = details_cache.get(key) or {}
-            if not check_oembed or cached.get("oembed_status") is not None:
+            has_oembed = cached.get("oembed_status") is not None and (
+                "oembed_title" in cached or cached.get("oembed_status") != 200
+            )
+            if not check_oembed or has_oembed:
                 stats["yt_details_cache_hits"] += 1
                 out[vid] = cached
                 continue
@@ -457,22 +496,151 @@ def fetch_yt_video_details_batch(
             for vid in missing:
                 out[vid] = details_cache.get(f"vid:{vid}") or {}
         else:
+            # Separate IDs that only need oembed title backfill from IDs needing full get_song
+            oembed_only: list[str] = []
+            full_fetch: list[str] = []
+            for vid in missing:
+                existing = details_cache.get(f"vid:{vid}")
+                if isinstance(existing, dict) and existing.get("video_id"):
+                    oembed_only.append(vid)
+                else:
+                    full_fetch.append(vid)
+
             try:
-                with ThreadPoolExecutor(max_workers=max_workers) as pool:
-                    fut_map = {
-                        pool.submit(fetcher.get_video_details, vid, check_oembed=check_oembed): vid
-                        for vid in missing
-                    }
-                    for fut in as_completed(fut_map):
-                        vid = fut_map[fut]
-                        info = fut.result()
-                        stats["yt_details_api_calls"] += 1
-                        details_cache.put(f"vid:{vid}", info)
-                        out[vid] = info
+                if oembed_only:
+                    with ThreadPoolExecutor(max_workers=16) as pool:
+                        fut_o = {pool.submit(fetcher.get_oembed, vid): vid for vid in oembed_only}
+                        for fut in as_completed(fut_o):
+                            vid = fut_o[fut]
+                            oemb = fut.result()
+                            stats["yt_oembed_backfill_calls"] += 1
+                            merged = dict(details_cache.get(f"vid:{vid}") or {})
+                            merged.update(oemb)
+                            if oemb.get("oembed_status") in (401, 403, 404):
+                                merged["playable_in_embed"] = False
+                            details_cache.put(f"vid:{vid}", merged)
+                            details_cache.put(f"oembed:{vid}", oemb)
+                            out[vid] = merged
+
+                if full_fetch:
+                    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                        fut_map = {
+                            pool.submit(fetcher.get_video_details, vid, check_oembed=check_oembed): vid
+                            for vid in full_fetch
+                        }
+                        for fut in as_completed(fut_map):
+                            vid = fut_map[fut]
+                            info = fut.result()
+                            stats["yt_details_api_calls"] += 1
+                            details_cache.put(f"vid:{vid}", info)
+                            if check_oembed and info.get("oembed_status") is not None:
+                                details_cache.put(
+                                    f"oembed:{vid}",
+                                    {
+                                        "oembed_status": info.get("oembed_status"),
+                                        "oembed_title": info.get("oembed_title"),
+                                        "oembed_author": info.get("oembed_author"),
+                                    },
+                                )
+                            out[vid] = info
             finally:
                 details_cache.save()
 
     return out
+
+
+def fetch_yt_oembed_batch(
+    fetcher: ThreadSafeYTMusicFetcher | None,
+    video_ids: list[str],
+    details_cache: JsonDiskCache,
+    stats: Counter[str],
+    *,
+    max_workers: int = 16,
+) -> dict[str, dict[str, Any]]:
+    """Fetch and cache lightweight YouTube Web `oembed` metadata (`oembed_title`, `oembed_author`, `oembed_status`)."""
+    unique_ids: list[str] = []
+    seen: set[str] = set()
+    for vid in video_ids:
+        cleaned = str(vid or "").strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            unique_ids.append(cleaned)
+
+    out: dict[str, dict[str, Any]] = {}
+    missing: list[str] = []
+
+    for vid in unique_ids:
+        o_cached = details_cache.get(f"oembed:{vid}")
+        if isinstance(o_cached, dict) and o_cached.get("oembed_status") is not None:
+            stats["yt_oembed_cache_hits"] += 1
+            out[vid] = o_cached
+            continue
+        v_cached = details_cache.get(f"vid:{vid}")
+        if (
+            isinstance(v_cached, dict)
+            and v_cached.get("oembed_status") is not None
+            and ("oembed_title" in v_cached or v_cached.get("oembed_status") != 200)
+        ):
+            stats["yt_oembed_cache_hits"] += 1
+            out[vid] = {
+                "oembed_status": v_cached.get("oembed_status"),
+                "oembed_title": v_cached.get("oembed_title"),
+                "oembed_author": v_cached.get("oembed_author"),
+            }
+            continue
+        missing.append(vid)
+
+    if missing:
+        if fetcher is None:
+            stats["yt_oembed_offline_misses"] += len(missing)
+            for vid in missing:
+                out[vid] = {}
+        else:
+            try:
+                with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                    fut_map = {pool.submit(fetcher.get_oembed, vid): vid for vid in missing}
+                    for fut in as_completed(fut_map):
+                        vid = fut_map[fut]
+                        oemb = fut.result()
+                        stats["yt_oembed_api_calls"] += 1
+                        details_cache.put(f"oembed:{vid}", oemb)
+                        existing_v = details_cache.get(f"vid:{vid}")
+                        if isinstance(existing_v, dict) and existing_v.get("video_id"):
+                            merged = dict(existing_v)
+                            merged.update(oemb)
+                            if oemb.get("oembed_status") in (401, 403, 404):
+                                merged["playable_in_embed"] = False
+                            details_cache.put(f"vid:{vid}", merged)
+                        out[vid] = oemb
+            finally:
+                details_cache.save()
+
+    return out
+
+
+_AUDIO_ONLY_TAG_RE = re.compile(
+    r"(?:\bofficial\s+audio\b|[\(\[]\s*audio(?:\s+only)?\s*[\)\]])",
+    re.IGNORECASE,
+)
+_LYRIC_TAG_RE = re.compile(r"\b(?:lyrics?|lyric|letras?)\b", re.IGNORECASE)
+_EXPLICIT_MV_TAG_RE = re.compile(
+    r"(?:\bofficial\s+(?:music\s+)?video\b|[\(\[]\s*music\s+video\s*[\)\]])",
+    re.IGNORECASE,
+)
+
+
+def _video_presentation_tier(cand: YouTubeCandidate) -> int:
+    """Rank official video presentation format from true Official MV (4) down to Audio upload (0)."""
+    effective = (cand.web_title or cand.title).strip().casefold()
+    if _AUDIO_ONLY_TAG_RE.search(effective):
+        return 0
+    if _LYRIC_TAG_RE.search(effective):
+        return 1
+    if "visualizer" in effective or "visualiser" in effective:
+        return 2
+    if _EXPLICIT_MV_TAG_RE.search(effective):
+        return 4
+    return 3
 
 
 def score_ytm_song_candidate(
@@ -532,9 +700,13 @@ def score_yt_video_candidate(
     if cand.playability_status and cand.playability_status != "OK":
         return 0.0, f"unplayable({cand.playability_status})", ("unplayable",)
 
-    rf = verifier.verify_match(query, cand.to_track_candidate(query.artist))
+    if cand.playable_in_embed is False:
+        return 0.0, "unembeddable", ("unembeddable",)
+
+    effective_raw_title = cand.web_title or cand.title
+    rf = verifier.verify_match(query, cand.to_track_candidate(query.artist, prefer_web_title=True))
     warnings = list(rf.warnings)
-    title_cf = cand.title.casefold()
+    title_cf = effective_raw_title.strip().casefold()
     query_title_cf = query.title.casefold()
 
     if _UNOFFICIAL_TITLE_HINTS_RE.search(title_cf) and not _UNOFFICIAL_TITLE_HINTS_RE.search(query_title_cf):
@@ -549,6 +721,8 @@ def score_yt_video_candidate(
         warnings.append("unrequested_live")
     if _REMIX_RE.search(title_cf) and not _REMIX_RE.search(query_title_cf):
         warnings.append("unrequested_remix")
+    if _ALT_VERSION_RE.search(title_cf) and not _ALT_VERSION_RE.search(query_title_cf):
+        warnings.append("unrequested_alt_version")
 
     # Channel vs. artist similarity: on YouTube Videos, label channels (e.g. Matador, 4AD, XL) often
     # host official videos with `Artist - Title` in `cand.title`, causing `rf` to penalize channel mismatch.
@@ -559,10 +733,11 @@ def score_yt_video_candidate(
         and re.sub(r"[^a-z0-9]", "", artist_primary.casefold())
         in re.sub(r"[^a-z0-9]", "", title_cf)
     )
+    channel_cf = f"{cand.artists_or_channel} {cand.web_channel or ''}".strip().casefold()
     artist_in_channel = bool(
         artist_primary
         and re.sub(r"[^a-z0-9]", "", artist_primary.casefold())
-        in re.sub(r"[^a-z0-9]", "", cand.artists_or_channel.casefold())
+        in re.sub(r"[^a-z0-9]", "", channel_cf)
     )
 
     score = rf.probability
@@ -571,7 +746,7 @@ def score_yt_video_candidate(
         label_tc = TrackCandidate(
             platform="youtube",
             track_id=cand.video_id,
-            title=_clean_video_title_for_matching(cand.title, query.artist),
+            title=_clean_video_title_for_matching(effective_raw_title, query.artist),
             artist_names=(query.artist,),
         )
         rf_title = verifier.verify_match(query, label_tc)
@@ -591,19 +766,22 @@ def score_yt_video_candidate(
     adj = 0.0
     if cand.video_type == "MUSIC_VIDEO_TYPE_OMV":
         adj += 0.015
-    if "official music video" in title_cf or "official video" in title_cf:
+    tier = _video_presentation_tier(cand)
+    if tier == 4:
         adj += 0.010
-    if "visualizer" in title_cf:
+    elif tier == 2:
         adj -= 0.008
-    elif "lyric" in title_cf:
+    elif tier == 1:
         adj -= 0.015
-    elif "official audio" in title_cf or "(audio)" in title_cf:
+    elif tier == 0:
         adj -= 0.025
     if cand.from_scraped_embed:
         adj += 0.003
 
     if "unrequested_live" in warnings or "unrequested_remix" in warnings:
         score = min(score, 0.55)
+    elif "unrequested_alt_version" in warnings:
+        score = min(score, 0.65)
 
     return round(max(0.0, min(1.0, score + adj)), 5), rf.reason, tuple(warnings)
 
@@ -689,6 +867,14 @@ def build_yt_video_systemone_payload(
     model: str = "jev-latest",
 ) -> dict[str, Any]:
     """Build `/v1/systemone` payload for Official YouTube Video (`video_id`) selection & verification."""
+    def _display_video_channel(c: YouTubeCandidate) -> str:
+        if c.web_channel and c.web_channel.casefold() != c.artists_or_channel.casefold():
+            return f"{c.artists_or_channel} ({c.web_channel})" if c.artists_or_channel else c.web_channel
+        return c.artists_or_channel or (c.web_channel or "")
+
+    def _display_video_title(c: YouTubeCandidate) -> str:
+        return c.web_title or c.title
+
     state_obj = {
         "target_song": {
             "artist": artist,
@@ -700,8 +886,8 @@ def build_yt_video_systemone_payload(
         "youtube_video_candidates": [
             {
                 "id": f"cand_{idx}",
-                "channel": c.artists_or_channel,
-                "title": c.title,
+                "channel": _display_video_channel(c),
+                "title": _display_video_title(c),
                 "duration_s": c.duration_seconds,
                 "video_type": c.video_type,
                 "views": c.views,
@@ -717,7 +903,7 @@ def build_yt_video_systemone_payload(
     for idx, c in enumerate(candidates, start=1):
         dur_str = f"{c.duration_seconds}s" if c.duration_seconds else "unknown"
         criteria[f"cand_{idx}"] = (
-            f"channel='{c.artists_or_channel}' | title='{c.title}' "
+            f"channel='{_display_video_channel(c)}' | title='{_display_video_title(c)}' "
             f"(type: {c.video_type}, duration: {dur_str}, views: {c.views or 'n/a'}, "
             f"topic_art_track: {c.is_topic_art_track}, critic_embed: {c.from_scraped_embed})"
         )
@@ -939,6 +1125,16 @@ def hydrate_youtube_for_songs(
                 if cand.playability_status is None and not for_song_pool
                 else cand.playability_status
             ),
+            web_title=(
+                str(det.get("oembed_title") or "").strip() or cand.web_title
+                if not for_song_pool
+                else cand.web_title
+            ),
+            web_channel=(
+                str(det.get("oembed_author") or "").strip() or cand.web_channel
+                if not for_song_pool
+                else cand.web_channel
+            ),
         )
 
     # 2. Build candidate lists per song for YTM Audio and YT Video
@@ -1058,6 +1254,62 @@ def hydrate_youtube_for_songs(
                             seen_v.add(sc_id)
                             v_pool.append(parsed_sc)
             video_cands_by_cid[cid] = v_pool[:7]
+
+    # 2B. Enrich all YT Video candidates with unstripped YouTube Web `oembed` titles (`(Lyric Video)`,
+    # `[Official Visualizer]`, `[Official Music Video]`) and drop unembeddable (`401/403/404`) candidates
+    # BEFORE building Jev video prompts or running deterministic scoring.
+    all_v_cand_ids = [
+        c.video_id
+        for cands in video_cands_by_cid.values()
+        for c in cands
+        if c.web_title is None or c.playable_in_embed is None
+    ]
+    if all_v_cand_ids:
+        oembed_map = fetch_yt_oembed_batch(
+            fetcher,
+            all_v_cand_ids,
+            details_cache,
+            stats,
+            max_workers=16,
+        )
+        for cid, v_pool in list(video_cands_by_cid.items()):
+            enriched_pool: list[YouTubeCandidate] = []
+            for cand in v_pool:
+                oemb = oembed_map.get(cand.video_id) or {}
+                o_status = oemb.get("oembed_status")
+                new_playable = cand.playable_in_embed
+                if o_status in (401, 403, 404):
+                    new_playable = False
+                elif o_status == 200 and new_playable is None:
+                    new_playable = True
+                if new_playable is False:
+                    continue
+                new_wtitle = str(oemb.get("oembed_title") or "").strip() or cand.web_title
+                new_wchan = str(oemb.get("oembed_author") or "").strip() or cand.web_channel
+                if (
+                    new_playable != cand.playable_in_embed
+                    or new_wtitle != cand.web_title
+                    or new_wchan != cand.web_channel
+                ):
+                    cand = YouTubeCandidate(
+                        video_id=cand.video_id,
+                        title=cand.title,
+                        artists_or_channel=cand.artists_or_channel,
+                        artist_list=cand.artist_list,
+                        album_name=cand.album_name,
+                        duration_seconds=cand.duration_seconds,
+                        explicit=cand.explicit,
+                        video_type=cand.video_type,
+                        views=cand.views,
+                        is_topic_art_track=cand.is_topic_art_track,
+                        from_scraped_embed=cand.from_scraped_embed,
+                        playable_in_embed=new_playable,
+                        playability_status=cand.playability_status,
+                        web_title=new_wtitle,
+                        web_channel=new_wchan,
+                    )
+                enriched_pool.append(cand)
+            video_cands_by_cid[cid] = enriched_pool
 
     # 3. Run Jev full second-opinion checks on YTM Songs and YouTube Videos concurrently
     jev_song_resps: dict[str, dict[str, Any]] = {}
@@ -1386,7 +1638,13 @@ def hydrate_youtube_for_songs(
                                 break
                     has_bad_mod = any(
                         w in chosen_v_warns
-                        for w in ("unrequested_live", "unrequested_remix", "teaser", "unofficial_title_hint")
+                        for w in (
+                            "unrequested_live",
+                            "unrequested_remix",
+                            "unrequested_alt_version",
+                            "teaser",
+                            "unofficial_title_hint",
+                        )
                     )
                     is_omv_type = bool(
                         jv_cand
@@ -1400,6 +1658,13 @@ def hydrate_youtube_for_songs(
                         and not has_bad_mod
                         and (
                             (is_omv_type and jv_official >= 0.65 and jv_same >= 0.60 and chosen_v_hscore >= 0.85)
+                            or (
+                                is_omv_type
+                                and not chosen_v_warns
+                                and chosen_v_hscore >= 0.98
+                                and jv_official >= 0.60
+                                and jv_same >= 0.50
+                            )
                             or (jv_official >= 0.70 and jv_same >= 0.70 and chosen_v_hscore >= 0.85)
                             or (jv_official >= 0.85 and jv_same >= 0.85 and chosen_v_hscore >= 0.75)
                         )
@@ -1441,6 +1706,34 @@ def hydrate_youtube_for_songs(
                     else:
                         status_v = "no_official_video"
 
+                # Deterministic Official-MV sibling upgrade guard: if an accepted video is a Lyric Video,
+                # Visualizer, Audio upload, or unlabeled audio-length clip while a clean, warning-free
+                # Official Music Video (`OMV` / `OFFICIAL_SOURCE_MUSIC`, `alt_hs >= 0.94`) of strictly higher
+                # presentation tier exists in the same candidate pool, upgrade to the true Official MV.
+                if status_v == "accepted" and chosen_v is not None:
+                    chosen_tier = _video_presentation_tier(chosen_v)
+                    best_upgrade: tuple[int, float, YouTubeCandidate] | None = None
+                    for alt_hs, _, alt_c, _, alt_warns in scored_v:
+                        if (
+                            alt_c.video_id != chosen_v.video_id
+                            and alt_c.video_type
+                            in ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC")
+                            and alt_c.playable_in_embed is not False
+                            and alt_hs >= 0.94
+                            and not alt_warns
+                        ):
+                            alt_tier = _video_presentation_tier(alt_c)
+                            if alt_tier > chosen_tier:
+                                cand_key = (alt_tier, alt_hs)
+                                if best_upgrade is None or cand_key > (best_upgrade[0], best_upgrade[1]):
+                                    best_upgrade = (alt_tier, alt_hs, alt_c)
+                    if best_upgrade is not None:
+                        prev_id = chosen_v.video_id
+                        chosen_v = best_upgrade[2]
+                        notes_v.append(
+                            f"upgraded_to_higher_tier_omv(from={prev_id}:t{chosen_tier},to={chosen_v.video_id}:t{best_upgrade[0]})"
+                        )
+
                 # Cross-check against scraped_youtube_ids
                 sc_yt_check: str | None = None
                 if sc_vids:
@@ -1457,8 +1750,8 @@ def hydrate_youtube_for_songs(
                     elif chosen_v and status_v == "accepted":
                         # We accepted an official video (e.g. Official MV) that differs from a scraped embed (e.g. visualizer/lyric/fan upload)
                         sc_det = details_map.get(sc_vids[0]) or {}
-                        sc_title = str(sc_det.get("title") or "").casefold()
-                        chosen_title = chosen_v.title.casefold()
+                        sc_title = f"{sc_det.get('oembed_title') or ''} {sc_det.get('title') or ''}".casefold()
+                        chosen_title = f"{chosen_v.web_title or ''} {chosen_v.title}".casefold()
                         if ("lyric" in sc_title or "visualizer" in sc_title or "audio" in sc_title) and (
                             "lyric" not in chosen_title and "audio" not in chosen_title
                         ):
@@ -1486,7 +1779,7 @@ def hydrate_youtube_for_songs(
                     status=status_v,
                     youtube_video_id=chosen_v.video_id if (chosen_v and status_v == "accepted") else None,
                     ytv_channel=chosen_v.artists_or_channel if chosen_v else None,
-                    ytv_title=chosen_v.title if chosen_v else None,
+                    ytv_title=(chosen_v.web_title or chosen_v.title) if chosen_v else None,
                     ytv_duration_s=chosen_v.duration_seconds if chosen_v else None,
                     ytv_video_type=chosen_v.video_type if chosen_v else None,
                     heuristic_score=best_vs,
