@@ -74,8 +74,8 @@ def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
     )
 
     card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
-    assert card_1.locator("button.song-sources .source-pill").count() == 5
-    sources_text = card_1.locator("button.song-sources").inner_text()
+    assert card_1.locator(".song-sources button.source-pill").count() == 5
+    sources_text = card_1.locator(".song-sources").inner_text()
     assert "Pitchfork #4" in sources_text
     assert "Guardian #3" in sources_text
     assert "Rough Trade Top 60" in sources_text
@@ -99,7 +99,7 @@ def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
 
     # Hybrid Guardian unnumbered citation renders as `Guardian Top N` using max ranked slot (3 in fixture)
     card_hybrid = synthetic_page.locator("article.song-card[data-song-id='USRC12600003']")
-    assert "Guardian Top 3" in card_hybrid.locator("button.song-sources").inner_text()
+    assert "Guardian Top 3" in card_hybrid.locator(".song-sources").inner_text()
 
 
 def test_xss_escaping_in_song_cards_and_modals(
@@ -115,7 +115,7 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert xss_card.locator("h3 b").count() == 0
     assert xss_card.locator("h4 script").count() == 0
 
-    xss_card.locator("[data-action='show-reviews']").click()
+    xss_card.locator("[data-action='show-reviews']").first.click()
     quote_block = synthetic_page.locator("#reviews-content blockquote").first
     expect(quote_block).to_contain_text("<img src=x onerror=alert(1)>")
     assert quote_block.locator("img").count() == 0
