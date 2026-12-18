@@ -70,7 +70,7 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     _assert_zero_serious_axe_violations(synthetic_page, "Ranking Details modal")
     synthetic_page.locator("#modal-stats .close-modal").first.click()
 
-    first_card.locator("[data-action='show-reviews']").click()
+    first_card.locator("[data-action='show-reviews']").first.click()
     expect(synthetic_page.locator("#modal-reviews")).to_be_visible()
     _assert_zero_serious_axe_violations(synthetic_page, "Reviews modal")
     synthetic_page.locator("#modal-reviews .close-modal").first.click()
@@ -225,7 +225,7 @@ class TestVisualRegression:
         _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
         synthetic_page.locator("article.song-card").first.locator(
             "[data-action='show-reviews']"
-        ).click()
+        ).first.click()
         modal = synthetic_page.locator("#modal-reviews")
         expect(modal).to_be_visible()
         assert_snapshot(
