@@ -221,7 +221,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     # Pointer-drag magnetic friction detents hold at 30 and 75 across the detent window, then release smoothly
     box = curve_slider.bounding_box()
     assert box is not None
-    pad = 10.5
+    pad = 6.8
     usable = box["width"] - 2 * pad
     y_mid = box["y"] + box["height"] / 2
 

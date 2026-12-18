@@ -45,7 +45,9 @@ function applyCurveDetent(rawPos) {
 
 function pointerRawCurveValue(sliderEl, clientX) {
   const rect = sliderEl.getBoundingClientRect();
-  const thumbHalf = 10.5;
+  const rootPx =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const thumbHalf = 0.425 * rootPx;
   const usable = Math.max(1, rect.width - thumbHalf * 2);
   return clamp(((clientX - rect.left - thumbHalf) / usable) * 100, 0, 100);
 }

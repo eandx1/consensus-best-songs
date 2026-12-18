@@ -352,19 +352,29 @@
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 1.15rem;
-    height: 1.15rem;
-    margin-top: calc((0.45rem - 2px - 1.15rem) / 2);
-    border-radius: 50%;
-    background: var(--primary);
+    width: 0.85rem;
+    height: 1.4rem;
+    margin-top: calc((0.45rem - 2px - 1.4rem) / 2);
+    border-radius: 3px;
+    background-color: var(--thumb-accent, var(--primary));
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.75px),
+      rgba(10, 15, 23, 0.55) calc(50% - 0.75px),
+      rgba(10, 15, 23, 0.55) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+    background-size: 100% 56%;
+    background-position: center;
+    background-repeat: no-repeat;
     border: 2px solid var(--bg-card);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     transition: transform 0.1s ease, background-color 0.15s ease;
   }
 
   input[type="range"]::-webkit-slider-thumb:hover {
-    transform: scale(1.12);
-    background: var(--primary-hover);
+    transform: scale(1.08);
+    background-color: var(--thumb-accent-hover, var(--primary-hover));
   }
 
   input[type="range"]::-moz-range-track {
@@ -381,12 +391,26 @@
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 1.15rem;
-    height: 1.15rem;
-    border-radius: 50%;
-    background: var(--primary);
+    width: 0.85rem;
+    height: 1.4rem;
+    border-radius: 3px;
+    background-color: var(--thumb-accent, var(--primary));
+    background-image: linear-gradient(
+      to right,
+      transparent calc(50% - 0.75px),
+      rgba(10, 15, 23, 0.55) calc(50% - 0.75px),
+      rgba(10, 15, 23, 0.55) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+    background-size: 100% 56%;
+    background-position: center;
+    background-repeat: no-repeat;
     border: 2px solid var(--bg-card);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  input[type="range"]::-moz-range-thumb:hover {
+    background-color: var(--thumb-accent-hover, var(--primary-hover));
   }
 }
 
@@ -686,32 +710,24 @@
   }
 
   lite-youtube::part(playButton) {
-    width: 64px;
-    height: 44px;
-    border-radius: 14%;
-    border: 0;
-    box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background-color: rgba(29, 42, 64, 0.86);
-    filter: none;
-    opacity: 0.24;
-    transition:
-      opacity 0.2s ease,
-      background-color 0.2s ease;
+    width: 68px;
+    height: 48px;
+    background-color: transparent;
+    filter: grayscale(1);
+    opacity: 0.18;
+    transition: opacity 0.2s ease, filter 0.2s ease;
   }
 
   @media (hover: hover) {
     lite-youtube::part(playButton) {
       opacity: 0;
     }
-  }
 
-  lite-youtube:hover::part(playButton),
-  lite-youtube:focus::part(playButton),
-  lite-youtube:focus-within::part(playButton) {
-    opacity: 1;
-    background-color: rgba(37, 54, 82, 0.92);
+    lite-youtube:hover::part(playButton),
+    lite-youtube:focus::part(playButton),
+    lite-youtube:focus-within::part(playButton) {
+      opacity: 1;
+    }
   }
 
   .video-placeholder {
@@ -1312,15 +1328,19 @@
   }
 
   .tune-curve-section.is-conviction input[type="range"]::-webkit-slider-thumb {
-    background: var(--conviction-accent);
+    background-color: var(--conviction-accent);
   }
 
   .tune-curve-section.is-conviction input[type="range"]::-webkit-slider-thumb:hover {
-    background: var(--conviction-accent-hover);
+    background-color: var(--conviction-accent-hover);
   }
 
   .tune-curve-section.is-conviction input[type="range"]::-moz-range-thumb {
-    background: var(--conviction-accent);
+    background-color: var(--conviction-accent);
+  }
+
+  .tune-curve-section.is-conviction input[type="range"]::-moz-range-thumb:hover {
+    background-color: var(--conviction-accent-hover);
   }
 
   .tune-curve-section {
@@ -1833,6 +1853,14 @@
     color: var(--text-primary);
   }
 
+  .about-methodology-box.is-consensus h5 {
+    color: var(--primary);
+  }
+
+  .about-methodology-box.is-conviction h5 {
+    color: var(--conviction-pill-fg, var(--conviction-accent));
+  }
+
   .about-methodology-box p {
     font-size: 0.85rem;
     color: var(--text-muted);
@@ -1870,15 +1898,19 @@
   }
 
   .live-tune-bar.is-conviction input[type="range"]::-webkit-slider-thumb {
-    background: var(--conviction-accent);
+    background-color: var(--conviction-accent);
   }
 
   .live-tune-bar.is-conviction input[type="range"]::-webkit-slider-thumb:hover {
-    background: var(--conviction-accent-hover);
+    background-color: var(--conviction-accent-hover);
   }
 
   .live-tune-bar.is-conviction input[type="range"]::-moz-range-thumb {
-    background: var(--conviction-accent);
+    background-color: var(--conviction-accent);
+  }
+
+  .live-tune-bar.is-conviction input[type="range"]::-moz-range-thumb:hover {
+    background-color: var(--conviction-accent-hover);
   }
 
   .live-tune-inner {
