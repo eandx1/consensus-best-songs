@@ -1,0 +1,1719 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ranking Curve Function Lab — Extreme Overdrive Finalists</title>
+    <style>
+      @font-face {
+        font-family: "Sora";
+        src: url("../../../../site/fonts/Sora-latin.woff2") format("woff2");
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../../../../site/fonts/JetBrainsMono-latin.woff2") format("woff2");
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --font-sans: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+        --font-math: Georgia, "Times New Roman", Cambria, serif;
+
+        --bg-canvas: #0a0f17;
+        --bg-card: #121a27;
+        --bg-card-subtle: #0d141f;
+        --bg-elevated: #172234;
+        --bg-control: #1d2a40;
+
+        --border-subtle: #213049;
+        --border-default: #304463;
+
+        --text-primary: #f6f3eb;
+        --text-secondary: #cfd6e3;
+        --text-muted: #8f9db5;
+
+        /* Active Finalist Colors */
+        --col-cur: #94a3b8;
+        --col-cur-soft: rgba(148, 163, 184, 0.14);
+        --col-f1: #4ade80;
+        --col-f1-soft: rgba(74, 222, 128, 0.15);
+        --col-f2: #38bdf8;
+        --col-f2-soft: rgba(56, 189, 248, 0.15);
+        --col-f3: #facc15;
+        --col-f3-soft: rgba(250, 204, 21, 0.16);
+
+        /* Retired Historical Note Accents */
+        --col-hist: #ff7a47;
+        --col-hist-soft: rgba(255, 122, 71, 0.14);
+
+        --kbd-bg: #e8e3d6;
+        --kbd-fg: #0a0f17;
+        --radius-sm: 4px;
+        --radius-md: 6px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+
+      .lab-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(10, 15, 23, 0.94);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-default);
+        padding: 0.85rem 0 0.95rem;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.7rem;
+      }
+
+      .title-group h1 {
+        margin: 0;
+        font-size: 1.22rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .title-group p {
+        margin: 0.15rem 0 0;
+        font-size: 0.83rem;
+        color: var(--text-muted);
+      }
+
+      .seg-group {
+        display: inline-flex;
+        background: var(--bg-card-subtle);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-sm);
+        padding: 2px;
+        gap: 2px;
+      }
+
+      .seg-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.28rem 0.6rem;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+
+      .seg-btn:hover {
+        color: var(--text-primary);
+        background: var(--bg-control);
+      }
+
+      .seg-btn.active {
+        background: var(--col-f2);
+        color: #0a0f17;
+      }
+
+      .control-bar {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.68rem 0.95rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+
+      .presets-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      .preset-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.32rem;
+      }
+
+      .preset-btn {
+        appearance: none;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-default);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        font-weight: 600;
+        padding: 0.24rem 0.54rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+      }
+
+      .preset-btn:hover {
+        border-color: var(--col-f2);
+        color: var(--text-primary);
+      }
+
+      .preset-btn.active {
+        background: var(--col-f2);
+        border-color: var(--col-f2);
+        color: #0a0f17;
+      }
+
+      .preset-btn[data-c="75"].active,
+      .preset-btn[data-c="85"].active,
+      .preset-btn[data-c="90"].active,
+      .preset-btn[data-c="100"].active {
+        background: #ff7a47;
+        border-color: #ff7a47;
+        color: #0a0f17;
+      }
+
+      .c-readout {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.84rem;
+      }
+
+      .c-readout kbd {
+        background: var(--kbd-bg);
+        color: var(--kbd-fg);
+        font-family: var(--font-mono);
+        font-weight: 700;
+        padding: 0.14rem 0.5rem;
+        border-radius: var(--radius-sm);
+        min-width: 4.5ch;
+        text-align: center;
+      }
+
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .pole {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      input[type="range"] {
+        flex: 1;
+        appearance: none;
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(
+          90deg,
+          var(--col-f2) 0%,
+          var(--col-f2) var(--pct, 25%),
+          var(--bg-control) var(--pct, 25%),
+          var(--bg-control) 100%
+        );
+        outline: none;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        appearance: none;
+        width: 15px;
+        height: 24px;
+        border-radius: 3px;
+        background: var(--text-primary);
+        border: 2px solid var(--bg-canvas);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 15px;
+        height: 24px;
+        border-radius: 3px;
+        background: var(--text-primary);
+        border: 2px solid var(--bg-canvas);
+      }
+
+      main {
+        padding: 1.3rem 0 3.2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.45rem;
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.65rem;
+      }
+
+      .section-heading h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .section-heading p {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .similarity-banner {
+        background: var(--bg-card);
+        border: 1px solid var(--border-default);
+        border-left: 3px solid var(--col-f2);
+        border-radius: var(--radius-md);
+        padding: 0.75rem 1rem;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+      }
+
+      .similarity-banner strong {
+        color: var(--text-primary);
+      }
+
+      .similarity-banner code {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--col-f2);
+      }
+
+      /* 3-Finalist Grid (+ Reference note) */
+      .explainer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.95rem;
+      }
+
+      @media (min-width: 920px) {
+        .explainer-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      .option-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-top: 3px solid var(--col-f1);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.05rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+
+      .option-card.f2 {
+        border-top-color: var(--col-f2);
+      }
+
+      .option-card.f3 {
+        border-top-color: var(--col-f3);
+      }
+
+      .opt-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.18rem 0.5rem;
+        border-radius: var(--radius-sm);
+        background: var(--col-f1-soft);
+        color: var(--col-f1);
+        width: fit-content;
+      }
+
+      .f2 .opt-badge {
+        background: var(--col-f2-soft);
+        color: var(--col-f2);
+      }
+
+      .f3 .opt-badge {
+        background: var(--col-f3-soft);
+        color: var(--col-f3);
+      }
+
+      .swatch-line {
+        display: inline-block;
+        width: 14px;
+        height: 3px;
+        border-radius: 2px;
+        background: currentColor;
+      }
+
+      .swatch-line.dashed {
+        background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+      }
+
+      .option-card h3 {
+        margin: 0;
+        font-size: 0.98rem;
+        font-weight: 700;
+      }
+
+      .math-box {
+        background: var(--bg-card-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 0.65rem 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.42rem;
+      }
+
+      .math-eq {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.32rem;
+        font-family: var(--font-math);
+        font-size: 1.08rem;
+        color: var(--text-primary);
+      }
+
+      .math-eq var,
+      .math-params var {
+        font-family: var(--font-math);
+        font-style: italic;
+      }
+
+      .math-fn {
+        font-style: normal;
+      }
+
+      .math-frac {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1.12;
+        padding: 0 0.12rem;
+      }
+
+      .math-num {
+        border-bottom: 1.3px solid currentColor;
+        padding: 0 0.22rem 0.12rem;
+        width: 100%;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .math-den {
+        padding: 0.14rem 0.22rem 0;
+        width: 100%;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .math-paren {
+        font-size: 1.8em;
+        font-weight: 300;
+        line-height: 0.85;
+        color: var(--text-secondary);
+      }
+
+      .math-pow {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .math-exp {
+        align-self: flex-start;
+        font-size: 0.72em;
+        margin-left: 0.04rem;
+        margin-top: -0.08rem;
+      }
+
+      .math-params {
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 0.4rem;
+        font-family: var(--font-math);
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        text-align: center;
+      }
+
+      .live-param-strip {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-primary);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        padding: 0.32rem 0.55rem;
+      }
+
+      .opt-block {
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-subtle);
+        font-size: 0.79rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .opt-block-label {
+        display: block;
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 0.22rem;
+      }
+
+      .pros-cons-grid {
+        margin-top: auto;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.78rem;
+      }
+
+      .pc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+      }
+
+      .pc-list li {
+        position: relative;
+        padding-left: 1.05rem;
+        line-height: 1.4;
+        color: var(--text-secondary);
+      }
+
+      .pc-list.pros li::before {
+        content: "+";
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #4ade80;
+      }
+
+      .pc-list.cons li::before {
+        content: "−";
+        position: absolute;
+        left: 0;
+        top: 0;
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: #fbbf24;
+      }
+
+      /* Charts */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      @media (min-width: 900px) {
+        .charts-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .chart-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+      }
+
+      .chart-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.55rem;
+      }
+
+      .chart-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .chart-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-bottom: 0.45rem;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-weight: 600;
+      }
+
+      svg.curve-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+        cursor: crosshair;
+      }
+
+      .grid-line {
+        stroke: var(--border-subtle);
+        stroke-width: 1;
+      }
+
+      .axis-line {
+        stroke: var(--border-default);
+        stroke-width: 1.2;
+      }
+
+      .axis-lbl {
+        fill: var(--text-muted);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+      }
+
+      .hover-readout {
+        min-height: 1.45rem;
+        margin-top: 0.4rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      /* 4-Column Equalizers (Current + 3 Finalists) */
+      .eq-cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 680px) {
+        .eq-cards-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1150px) {
+        .eq-cards-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .eq-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 0.9rem;
+      }
+
+      .eq-card-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.65rem;
+      }
+
+      .eq-bars {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 0.35rem;
+        align-items: end;
+      }
+
+      .eq-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.26rem;
+      }
+
+      .eq-pct {
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .eq-track {
+        width: 100%;
+        height: 90px;
+        background: #152033;
+        border: 1px solid var(--border-subtle);
+        border-radius: 3px;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+      }
+
+      .eq-fill {
+        width: 100%;
+        border-radius: 2px 2px 0 0;
+        background: repeating-linear-gradient(
+          to top,
+          var(--bar-col, var(--col-f2)) 0 4px,
+          rgba(10, 15, 23, 0.72) 4px 6px
+        );
+      }
+
+      .eq-rank {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        color: var(--text-muted);
+      }
+
+      /* Tables */
+      .table-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+      }
+
+      th,
+      td {
+        padding: 0.52rem 0.72rem;
+        border-bottom: 1px solid var(--border-subtle);
+        text-align: left;
+      }
+
+      th {
+        background: var(--bg-elevated);
+        font-size: 0.73rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+      }
+
+      tbody tr:nth-child(even) {
+        background: rgba(255, 255, 255, 0.018);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .rank-col {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .rank-note {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        font-size: 0.74rem;
+        color: var(--text-muted);
+        margin-left: 0.35rem;
+      }
+
+      .bar-cell {
+        min-width: 150px;
+      }
+
+      .bar-cell-inner {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .val-mono {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        width: 5.4ch;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .mini-bar-track {
+        flex: 1;
+        height: 8px;
+        background: var(--bg-card-subtle);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .mini-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+      }
+
+      /* Songs Grid */
+      .songs-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 680px) {
+        .songs-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1150px) {
+        .songs-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      .song-preview-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 0.9rem;
+      }
+
+      .song-preview-card h3 {
+        margin: 0 0 0.55rem;
+        font-size: 0.84rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .top10-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.28rem;
+      }
+
+      .top10-item {
+        display: grid;
+        grid-template-columns: 2.05rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.26rem 0.38rem;
+        border-radius: var(--radius-sm);
+        background: var(--bg-card-subtle);
+        font-size: 0.78rem;
+      }
+
+      .top10-rank {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .top10-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .top10-title strong {
+        color: var(--text-primary);
+      }
+
+      .top10-title span {
+        color: var(--text-muted);
+      }
+
+      .top10-shift {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        padding: 0.06rem 0.3rem;
+        border-radius: 3px;
+      }
+
+      .shift-same {
+        color: var(--text-muted);
+      }
+
+      .shift-up {
+        background: rgba(74, 222, 128, 0.14);
+        color: #4ade80;
+      }
+
+      .shift-down {
+        background: rgba(251, 191, 36, 0.14);
+        color: #fbbf24;
+      }
+
+      /* Historical Notes Section */
+      .history-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.9rem;
+      }
+
+      @media (min-width: 820px) {
+        .history-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .history-card {
+        background: var(--bg-card-subtle);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.9rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .history-card h3 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-primary);
+      }
+
+      .history-tag {
+        font-family: var(--font-mono);
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 0.14rem 0.45rem;
+        border-radius: var(--radius-sm);
+        background: var(--col-hist-soft);
+        color: var(--col-hist);
+      }
+
+      .history-card p {
+        margin: 0;
+        font-size: 0.79rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="lab-header">
+      <div class="container">
+        <div class="header-top">
+          <div class="title-group">
+            <h1>Zipf–Mandelbrot Finalists · Comparing Extreme Overdrive (<code>(3,4)</code> vs. <code>(4,6)</code> vs. <code>(6,6)</code>)</h1>
+            <p>
+              All three finalists use <code>W(r) = ((1 + K)/(r + K))^P</code> with symmetric <code>25 (Consensus) / 50 (Mid) / 75 (Conviction)</code> quarter marks. Drag into <code>0–15</code> and <code>85–100</code> to compare extreme overdrive!
+            </p>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="presets-row">
+            <div class="preset-chips">
+              <button type="button" class="preset-btn" data-c="0">C = 0 · Left Overdrive</button>
+              <button type="button" class="preset-btn" data-c="10">C = 10</button>
+              <button type="button" class="preset-btn" data-c="15">C = 15</button>
+              <button type="button" class="preset-btn active" data-c="25">C = 25 · ¼ Consensus</button>
+              <button type="button" class="preset-btn" data-c="30">C = 30 · (Old Def)</button>
+              <button type="button" class="preset-btn" data-c="50">C = 50 · ½ Mid</button>
+              <button type="button" class="preset-btn" data-c="75">C = 75 · ¾ Conviction</button>
+              <button type="button" class="preset-btn" data-c="85">C = 85</button>
+              <button type="button" class="preset-btn" data-c="90">C = 90</button>
+              <button type="button" class="preset-btn" data-c="100">C = 100 · Right Overdrive</button>
+            </div>
+            <div class="c-readout">
+              <span>Curve Position (C)</span>
+              <kbd id="c-kbd">25</kbd>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span class="pole">Broad Coalition (0)</span>
+            <input type="range" id="c-slider" min="0" max="100" step="1" value="25" />
+            <span class="pole">Pure #1 Crown (100)</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="similarity-banner">
+        <strong>What differs across these three finalists:</strong>
+        At default Consensus (<code>C = 25</code>), all three are nearly identical (<code>K &approx; 17–20, P = 1.00</code>; <code>#2 &approx; 95%</code>, <code>#10 &approx; 67–70%</code>). They differ in <strong>how dramatically the equalizer bars accelerate when a user pushes into the extremes</strong> (<code>0–15</code> on the left, <code>85–100</code> on the right). Dashed slate shows the live piecewise curve for reference.
+      </div>
+
+      <!-- 1. Three Extreme-Overdrive Finalists -->
+      <section>
+        <div class="section-heading">
+          <h2>1. Zipf–Mandelbrot Extreme-Overdrive Finalists (<code>C = 25</code> Default)</h2>
+          <p>Comparing gentle <code>(3, 4)</code> vs. moderate <code>(4, 6)</code> vs. full symmetric <code>(6, 6)</code> endpoint overdrive.</p>
+        </div>
+
+        <div class="explainer-grid">
+          <!-- Finalist 1: (3, 4) -->
+          <article class="option-card f1">
+            <span class="opt-badge"><span class="swatch-line"></span>Finalist 1 · (3, 4)</span>
+            <h3>Gentle Extremes · Cubic K, Quartic P</h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span><span class="math-fn">W</span>(<var>r</var>) =</span>
+                <span class="math-pow">
+                  <span class="math-paren">(</span>
+                  <span class="math-frac">
+                    <span class="math-num">1 + <var>K</var></span>
+                    <span class="math-den"><var>r</var> + <var>K</var></span>
+                  </span>
+                  <span class="math-paren">)</span>
+                  <sup class="math-exp"><var>P</var></sup>
+                </span>
+              </div>
+              <div class="math-params">
+                <var>K</var> = 40(1 &minus; <var>C</var>/100)<sup>3</sup>, &nbsp;
+                <var>P</var> = 1 + (<var>C</var>/100)<sup>4</sup>
+              </div>
+            </div>
+            <div class="live-param-strip" id="params-f1"></div>
+            <div class="opt-block">
+              <span class="opt-block-label">Extreme Behavior (0–15 &amp; 85–100)</span>
+              Modest range at the ends: <code>C = 0</code> tops out at <code>K = 40</code> (#50 = 46%, #100 = 29%), and <code>C = 100</code> stops at <code>P = 2</code> (<code>1/r&sup2;</code>, #2 = 25%).
+            </div>
+            <div class="pros-cons-grid">
+              <span class="opt-block-label">Pros &amp; Cons</span>
+              <ul class="pc-list pros">
+                <li>Very steady quarter-step song turnover across <code>25 &rarr; 50 &rarr; 75 &rarr; 100</code>.</li>
+                <li>#2 is ~53% (clean half of #1) at Conviction <code>C = 75</code>.</li>
+              </ul>
+              <ul class="pc-list cons">
+                <li>Pushing left from <code>25 &rarr; 0</code> barely shifts the board (24/25 Top-25 same).</li>
+                <li>Visual drop of the #2 bar actually slows down across <code>85 &rarr; 100</code> (38% &rarr; 25%).</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Finalist 2: (4, 6) -->
+          <article class="option-card f2">
+            <span class="opt-badge"><span class="swatch-line"></span>Finalist 2 · (4, 6)</span>
+            <h3>Moderate Overdrive · Quartic K, Sextic P</h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span><span class="math-fn">W</span>(<var>r</var>) =</span>
+                <span class="math-pow">
+                  <span class="math-paren">(</span>
+                  <span class="math-frac">
+                    <span class="math-num">1 + <var>K</var></span>
+                    <span class="math-den"><var>r</var> + <var>K</var></span>
+                  </span>
+                  <span class="math-paren">)</span>
+                  <sup class="math-exp"><var>P</var></sup>
+                </span>
+              </div>
+              <div class="math-params">
+                <var>K</var> = 64(1 &minus; <var>C</var>/100)<sup>4</sup>, &nbsp;
+                <var>P</var> = 1 + 2(<var>C</var>/100)<sup>6</sup>
+              </div>
+            </div>
+            <div class="live-param-strip" id="params-f2"></div>
+            <div class="opt-block">
+              <span class="opt-block-label">Extreme Behavior (0–15 &amp; 85–100)</span>
+              At <code>C = 0</code>, <code>K</code> climbs to <code>64</code> (#50 = 57%, #100 = 40%, matching Cormack's search-fusion <code>k &approx; 60</code>!). In <code>85 &rarr; 100</code>, <code>P</code> rockets from <code>1.75 &rarr; 3.0</code> (<code>1/r&sup3;</code>), slamming #2 down from <code>30.5% &rarr; 12.5%</code>.
+            </div>
+            <div class="pros-cons-grid">
+              <span class="opt-block-label">Pros &amp; Cons</span>
+              <ul class="pc-list pros">
+                <li>At <code>C = 25</code> (<code>K = 20.25, P = 1.00</code>), reproduces our exact current Consensus curve (#2 = 95.5%, #10 = 70.2%, #50 = 30.2%)!</li>
+                <li>Strong, unmistakable <code>1/r&sup3;</code> #1 overdrive in <code>85–100</code> while keeping <code>C = 50</code> balanced (#2 = 83%, #5 = 55%).</li>
+              </ul>
+              <ul class="pc-list cons">
+                <li>Asymmetric powers (<code>4</code> on <code>K</code>, <code>6</code> on <code>P</code>).</li>
+              </ul>
+            </div>
+          </article>
+
+          <!-- Finalist 3: (6, 6) -->
+          <article class="option-card f3">
+            <span class="opt-badge"><span class="swatch-line"></span>Finalist 3 · (6, 6)</span>
+            <h3>Full Symmetric Overdrive · Sextic K &amp; P</h3>
+            <div class="math-box">
+              <div class="math-eq">
+                <span><span class="math-fn">W</span>(<var>r</var>) =</span>
+                <span class="math-pow">
+                  <span class="math-paren">(</span>
+                  <span class="math-frac">
+                    <span class="math-num">1 + <var>K</var></span>
+                    <span class="math-den"><var>r</var> + <var>K</var></span>
+                  </span>
+                  <span class="math-paren">)</span>
+                  <sup class="math-exp"><var>P</var></sup>
+                </span>
+              </div>
+              <div class="math-params">
+                <var>K</var> = 100(1 &minus; <var>C</var>/100)<sup>6</sup>, &nbsp;
+                <var>P</var> = 1 + 2(<var>C</var>/100)<sup>6</sup>
+              </div>
+            </div>
+            <div class="live-param-strip" id="params-f3"></div>
+            <div class="opt-block">
+              <span class="opt-block-label">Extreme Behavior (0–15 &amp; 85–100)</span>
+              Dramatic overdrive at <em>both</em> ends: pushing to <code>C = 0</code> surges <code>K &rarr; 100</code> (even <strong>#100 is worth 50.5% of #1</strong>—near-pure citation count!), while <code>C = 100</code> hits <code>1/r&sup3;</code> (#2 = 12.5%, #3 = 3.7%, #5 = 0.8%).
+            </div>
+            <div class="pros-cons-grid">
+              <span class="opt-block-label">Pros &amp; Cons</span>
+              <ul class="pc-list pros">
+                <li>Super clean round constants (<code>100</code>, <code>6</code>, <code>2</code>, <code>6</code>) and symmetric 6th-power overdrive at both <code>0–15</code> and <code>85–100</code>.</li>
+                <li>Active song movement across <em>all four</em> quarters (<code>0&rarr;25</code>, <code>25&rarr;50</code>, <code>50&rarr;75</code>, <code>75&rarr;100</code>).</li>
+              </ul>
+              <ul class="pc-list cons">
+                <li>Slightly steeper through the middle (<code>#2 = 71%</code> at <code>C = 50</code>; <code>#2 = 40%</code> at <code>C = 75</code>).</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Linear & Log Curve Plots -->
+      <section>
+        <div class="section-heading">
+          <h2>2. Linear-Rank vs. Log-Rank Decay Curves</h2>
+          <p>Click <code>C = 0</code>, <code>25</code>, <code>50</code>, <code>75</code>, and <code>100</code> above to see how each finalist flexes at the extremes.</p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-panel">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Linear Rank Axis (#1 – #100)</div>
+                <div class="chart-sub">Matches the Tune modal Decay Curve view</div>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item" style="color: var(--col-cur)"><span class="swatch-line dashed"></span>Live Ref</span>
+              <span class="legend-item" style="color: var(--col-f1)"><span class="swatch-line"></span>(3, 4) Gentle</span>
+              <span class="legend-item" style="color: var(--col-f2)"><span class="swatch-line"></span>(4, 6) Moderate</span>
+              <span class="legend-item" style="color: var(--col-f3)"><span class="swatch-line"></span>(6, 6) Full Overdrive</span>
+            </div>
+            <svg id="svg-linear" class="curve-svg" viewBox="0 0 540 230"></svg>
+            <div class="hover-readout" id="hover-linear">Hover chart to compare ranks #1–#100</div>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Logarithmic Rank Axis (#1 – #200, log₁₀ r)</div>
+                <div class="chart-sub">#1–#10 gets the same width as #10–#100 to expose Top-10 plateau vs. tail</div>
+              </div>
+              <div class="seg-group" role="group" aria-label="Log chart Y scale">
+                <button type="button" class="seg-btn active" data-logy="linear">Linear Y (%)</button>
+                <button type="button" class="seg-btn" data-logy="log">Log-Log (Slope)</button>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item" style="color: var(--col-cur)"><span class="swatch-line dashed"></span>Live Ref</span>
+              <span class="legend-item" style="color: var(--col-f1)"><span class="swatch-line"></span>(3, 4) Gentle</span>
+              <span class="legend-item" style="color: var(--col-f2)"><span class="swatch-line"></span>(4, 6) Moderate</span>
+              <span class="legend-item" style="color: var(--col-f3)"><span class="swatch-line"></span>(6, 6) Full Overdrive</span>
+            </div>
+            <svg id="svg-log" class="curve-svg" viewBox="0 0 540 230"></svg>
+            <div class="hover-readout" id="hover-log">Hover chart to compare ranks #1–#200</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Visual Rank Equalizers + Weight Table -->
+      <section>
+        <div class="section-heading">
+          <h2>3. Rank Equalizers &amp; Weight Table at Active <code>C</code></h2>
+          <p>Watch #50–#100 surge when dragging to <code>C = 0</code>, and #2 slam down to <code>12.5%</code> when dragging to <code>C = 100</code>.</p>
+        </div>
+
+        <div class="eq-cards-grid" style="margin-bottom: 1rem">
+          <div class="eq-card">
+            <div class="eq-card-title" style="color: var(--col-cur)">Live Reference (Piecewise)</div>
+            <div class="eq-bars" id="eq-cur" style="--bar-col: var(--col-cur)"></div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-card-title" style="color: var(--col-f1)">Finalist 1 · (3, 4) Gentle</div>
+            <div class="eq-bars" id="eq-f1" style="--bar-col: var(--col-f1)"></div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-card-title" style="color: var(--col-f2)">Finalist 2 · (4, 6) Moderate</div>
+            <div class="eq-bars" id="eq-f2" style="--bar-col: var(--col-f2)"></div>
+          </div>
+          <div class="eq-card">
+            <div class="eq-card-title" style="color: var(--col-f3)">Finalist 3 · (6, 6) Full Overdrive</div>
+            <div class="eq-bars" id="eq-f3" style="--bar-col: var(--col-f3)"></div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>List Rank</th>
+                <th style="color: var(--col-cur)">Live Ref</th>
+                <th style="color: var(--col-f1)">Finalist 1 · (3, 4)</th>
+                <th style="color: var(--col-f2)">Finalist 2 · (4, 6)</th>
+                <th style="color: var(--col-f3)">Finalist 3 · (6, 6)</th>
+              </tr>
+            </thead>
+            <tbody id="eq-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Live 2026 Top-10 Song Ordering Preview -->
+      <section>
+        <div class="section-heading">
+          <h2>4. Live 2026 Top-10 Song Ordering at Active <code>C</code></h2>
+          <p>Computed from the real 2026 publication citations &amp; default source weights.</p>
+        </div>
+
+        <div class="songs-grid">
+          <div class="song-preview-card">
+            <h3 style="color: var(--col-cur)"><span>Live Ref Top 10</span></h3>
+            <ol class="top10-list" id="songs-cur"></ol>
+          </div>
+          <div class="song-preview-card">
+            <h3 style="color: var(--col-f1)"><span>(3, 4) Top 10</span><span id="overlap-f1" style="font-family: var(--font-mono); font-size: 0.74rem"></span></h3>
+            <ol class="top10-list" id="songs-f1"></ol>
+          </div>
+          <div class="song-preview-card">
+            <h3 style="color: var(--col-f2)"><span>(4, 6) Top 10</span><span id="overlap-f2" style="font-family: var(--font-mono); font-size: 0.74rem"></span></h3>
+            <ol class="top10-list" id="songs-f2"></ol>
+          </div>
+          <div class="song-preview-card">
+            <h3 style="color: var(--col-f3)"><span>(6, 6) Top 10</span><span id="overlap-f3" style="font-family: var(--font-mono); font-size: 0.74rem"></span></h3>
+            <ol class="top10-list" id="songs-f3"></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Historical Notes: Earlier Option Iterations -->
+      <section>
+        <div class="section-heading">
+          <h2>5. Historical Notes · Earlier Candidates Set Aside (Options A, B, C, &amp; D)</h2>
+          <p>Chronological log of our earlier single-curve explorations and why we evolved past each one.</p>
+        </div>
+
+        <div class="history-grid">
+          <article class="history-card">
+            <h3><span class="history-tag">Option A</span> Half-Life / Hyperbolic Saturation</h3>
+            <p>
+              <strong>Formula:</strong> <code>W(r) = H / (H + r &minus; 1)</code> with logarithmic taper
+              <code>H = 50 &middot; 100^(−C/100)</code>.
+            </p>
+            <p>
+              <strong>Takeaway:</strong> Great intuition (rank <code>1 + H</code> is always worth 50% of #1), and identical to #1-normalized RRF for <code>H &ge; 1</code>. Set aside because pushing <code>0 &lt; H &lt; 1</code> for Conviction corresponds to negative RRF smoothing (<code>&minus;1 &lt; K &lt; 0</code>, non-standard in rank aggregation) and leaves a heavier <code>1/r</code> tail at <code>C = 100</code>.
+            </p>
+          </article>
+
+          <article class="history-card">
+            <h3><span class="history-tag">Option B</span> Initial Gentle Zipf–Mandelbrot</h3>
+            <p>
+              <strong>Formula:</strong> <code>W(r) = ((1 + K)/(r + K))^P</code> with
+              <code>K = 50(1 &minus; C/100)^2.5</code>, <code>P = 1 + (C/100)^3.5</code>.
+            </p>
+            <p>
+              <strong>Takeaway:</strong> Confirmed that keeping <code>P &ge; 1</code> inside Zipf–Mandelbrot guarantees strict monotonicity across arbitrarily long lists with zero <code>clamp</code>/<code>max</code>. Superseded because draining <code>K</code> with <code>^2.5</code> from 50 left #2–#10 too flat through <code>C = 35–75</code>.
+            </p>
+          </article>
+
+          <article class="history-card">
+            <h3><span class="history-tag">Option C</span> Legacy-Matched (<code>C = 30</code>) Zipf–Mandelbrot</h3>
+            <p>
+              <strong>Formula:</strong> <code>W(r) = ((1 + K)/(r + K))^P</code> with
+              <code>K = 50(1 &minus; (C/100)^1.5)^5</code>, <code>P = 1 + 0.85(C/100)^6</code>.
+            </p>
+            <p>
+              <strong>Takeaway:</strong> Closely matched the live piecewise curve at <code>C = 0, 30, 60, 100</code>, but inherited the lopsided <code>30 / 75</code> landmarks and a nested fractional exponent (<code>1.5</code>) just to mimic 2025's parameter layout.
+            </p>
+          </article>
+
+          <article class="history-card">
+            <h3><span class="history-tag">Option D</span> Symmetric Quartic <code>(4, 4)</code></h3>
+            <p>
+              <strong>Formula:</strong> <code>W(r) = ((1 + K)/(r + K))^P</code> with
+              <code>K = 48(1 &minus; C/100)^4</code>, <code>P = 1 + (C/100)^4</code> (<code>C = 25</code> default).
+            </p>
+            <p>
+              <strong>Takeaway:</strong> Introduced symmetric <code>25 / 50 / 75</code> quarter marks, but drained 90% of its song-ranking movement by <code>C = 75</code> (23/25 Top-25 overlap between <code>75</code> and <code>100</code>) and stopped at <code>P = 2</code> (#2 = 25%) where visual bar movement slows down near <code>C = 100</code>—motivating Finalists 2 &amp; 3 above.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const MINI_2026_SONGS = [{"artist": "Tinashe", "name": "Melatonin", "lists": 19, "cits": [[1.0, 1.0], [0.7, 1.0], [0.6, 1.0], [0.9, 2.0], [0.9, 2.0], [1.0, 3.0], [0.8, 3.0], [0.7, 4.0], [0.8, 5.0], [0.7, 5.0], [0.7, 7.0], [0.5, 7.0], [0.8, 8.0], [0.9, 11.0], [0.6, 15.0], [0.5, 25.5], [0.6, 30.5], [0.5, 36.5], [0.8, 114.0]]}, {"artist": "Slayyyter", "name": "brand new chanel$", "lists": 15, "cits": [[0.6, 1.0], [0.7, 2.0], [0.7, 2.0], [0.7, 2.0], [0.5, 3.0], [0.7, 5.0], [0.6, 5.5], [0.9, 7.0], [0.9, 9.0], [0.8, 10.0], [1.0, 14.0], [0.5, 25.5], [0.8, 30.0], [0.5, 36.5], [0.7, 46.0]]}, {"artist": "Olivia Rodrigo", "name": "the cure", "lists": 11, "cits": [[0.5, 1.0], [0.7, 3.0], [0.7, 4.0], [0.7, 5.0], [0.7, 6.0], [0.9, 9.0], [1.0, 13.0], [0.9, 15.5], [1.0, 16.0], [0.5, 25.5], [0.5, 36.5]]}, {"artist": "AD\u00c9LA", "name": "Nicole Kidman", "lists": 11, "cits": [[1.0, 1.0], [0.7, 1.0], [0.5, 3.0], [0.6, 5.5], [0.9, 6.0], [0.9, 8.0], [0.6, 8.0], [0.7, 14.0], [0.5, 25.5], [0.7, 45.0], [1.0, 100.0]]}, {"artist": "Madonna", "name": "Danceteria", "lists": 13, "cits": [[0.9, 3.0], [0.5, 4.0], [1.0, 8.0], [0.7, 9.0], [0.7, 11.0], [0.8, 13.0], [1.0, 17.0], [0.6, 20.0], [0.8, 31.0], [0.5, 36.5], [0.7, 44.0], [0.7, 45.0], [0.8, 122.0]]}, {"artist": "Yung Miami", "name": "Spend Dat", "lists": 10, "cits": [[0.9, 3.0], [0.8, 4.0], [0.6, 5.5], [0.8, 9.0], [1.0, 10.0], [0.7, 25.0], [1.0, 27.0], [0.7, 31.0], [0.5, 36.5], [0.8, 38.0]]}, {"artist": "@", "name": "Autosmile", "lists": 11, "cits": [[1.0, 1.0], [0.9, 6.0], [0.8, 8.0], [0.7, 10.0], [0.7, 13.0], [0.8, 26.0], [0.6, 30.5], [0.9, 36.0], [0.8, 59.0], [0.7, 77.0], [0.7, 93.0]]}, {"artist": "Drake", "name": "Janice STFU", "lists": 8, "cits": [[0.8, 1.0], [0.9, 2.0], [1.0, 5.0], [1.0, 14.0], [0.9, 27.0], [0.8, 39.0], [0.7, 51.0], [1.0, 52.0]]}, {"artist": "Robyn", "name": "Talk To Me", "lists": 10, "cits": [[0.9, 5.0], [0.8, 11.0], [0.8, 16.0], [1.0, 18.0], [0.7, 18.0], [0.5, 25.5], [0.7, 27.0], [0.5, 36.5], [0.7, 39.0], [1.0, 53.0]]}, {"artist": "Kacey Musgraves", "name": "Dry Spell", "lists": 10, "cits": [[0.5, 2.0], [0.7, 4.0], [1.0, 8.0], [0.7, 17.0], [0.7, 25.0], [0.7, 25.0], [0.8, 27.0], [0.8, 34.0], [1.0, 61.0], [0.8, 163.0]]}, {"artist": "KAROL G, Judeline, & rusowsky", "name": "BbY WOW", "lists": 8, "cits": [[1.0, 2.0], [0.9, 4.0], [0.6, 5.5], [0.7, 8.0], [0.7, 19.0], [0.8, 22.0], [0.5, 25.5], [0.8, 100.0]]}, {"artist": "Lana Del Rey", "name": "White Feather Hawk Tail Deer Hunter", "lists": 9, "cits": [[0.7, 3.0], [0.6, 5.5], [0.9, 18.0], [0.8, 23.0], [1.0, 25.0], [0.7, 31.0], [0.7, 33.0], [1.0, 40.0], [1.0, 46.0]]}, {"artist": "Olivia Rodrigo & Chappell Roan", "name": "expectations (feat. Chappell Roan)", "lists": 7, "cits": [[0.9, 1.0], [0.7, 2.0], [0.8, 7.0], [1.0, 9.0], [0.7, 19.0], [0.5, 25.5], [0.8, 67.0]]}, {"artist": "Kim Petras", "name": "Brutalist", "lists": 9, "cits": [[0.7, 4.0], [1.0, 11.0], [0.9, 12.0], [0.7, 12.0], [0.9, 16.0], [0.5, 36.5], [0.8, 46.0], [0.5, 47.0], [0.7, 81.0]]}, {"artist": "Don Toliver", "name": "E85", "lists": 7, "cits": [[0.9, 1.0], [0.8, 2.0], [1.0, 16.0], [1.0, 22.0], [0.7, 36.0], [1.0, 42.0], [1.0, 73.0]]}, {"artist": "300SkullsAndCounting & Jenny Sparks", "name": "The Ballad of St Nick's Park", "lists": 6, "cits": [[0.6, 3.0], [1.0, 5.0], [0.8, 9.0], [1.0, 10.0], [0.9, 13.0], [0.6, 30.5]]}, {"artist": "Olivia Rodrigo", "name": "stupid song", "lists": 7, "cits": [[0.8, 3.0], [0.8, 5.0], [0.8, 13.0], [0.9, 15.5], [0.7, 21.0], [0.7, 21.0], [0.7, 29.0]]}, {"artist": "Slayyyter", "name": "DANCE...", "lists": 9, "cits": [[0.7, 7.0], [0.7, 14.0], [0.9, 15.5], [1.0, 23.0], [0.7, 25.0], [0.5, 25.5], [0.9, 30.0], [0.6, 30.5], [0.8, 41.0]]}, {"artist": "underscores", "name": "The Peace", "lists": 7, "cits": [[0.8, 2.0], [1.0, 4.0], [0.8, 9.0], [0.8, 22.0], [0.7, 24.0], [0.5, 25.5], [0.7, 50.0]]}, {"artist": "Grace Ives", "name": "Stupid Bitches", "lists": 10, "cits": [[0.9, 10.0], [1.0, 12.0], [0.7, 14.0], [0.7, 20.0], [0.5, 36.5], [0.7, 39.0], [0.5, 40.0], [0.8, 41.0], [1.0, 66.0], [0.7, 78.0]]}, {"artist": "Fontaines D.C. & ROSAL\u00cdA", "name": "Where Is Gone?", "lists": 6, "cits": [[0.6, 2.0], [0.9, 4.0], [0.8, 4.0], [0.6, 5.0], [0.6, 5.5], [0.7, 29.0]]}, {"artist": "PISS", "name": "blocking a scene you can't remember", "lists": 6, "cits": [[0.7, 1.0], [0.7, 3.0], [1.0, 7.0], [0.8, 12.0], [0.8, 19.0], [0.7, 40.0]]}, {"artist": "AD\u00c9LA", "name": "Ain't In LA", "lists": 9, "cits": [[0.6, 4.0], [1.0, 10.0], [0.5, 19.0], [1.0, 21.0], [0.7, 28.0], [0.8, 31.0], [0.5, 36.5], [0.9, 47.0], [0.7, 64.0]]}, {"artist": "Phoebe Bridgers", "name": "Lost Boys", "lists": 7, "cits": [[0.7, 1.0], [0.7, 6.0], [0.9, 7.0], [0.7, 21.0], [0.5, 25.5], [1.0, 30.0], [0.8, 94.0]]}, {"artist": "Charli xcx", "name": "SS26", "lists": 6, "cits": [[1.0, 7.0], [0.9, 11.0], [1.0, 12.0], [0.7, 38.0], [0.9, 39.0], [0.8, 57.0]]}, {"artist": "Jim Legxacy", "name": "idk idk", "lists": 7, "cits": [[0.8, 7.0], [0.6, 12.0], [0.9, 14.0], [0.7, 18.0], [0.7, 36.0], [1.0, 41.0], [1.0, 69.0]]}, {"artist": "Belly Gang Kushington & 21 Savage", "name": "WTF GOIN (feat. 21 Savage)", "lists": 5, "cits": [[1.0, 1.0], [1.0, 13.0], [0.9, 13.0], [0.8, 27.0], [1.0, 83.0]]}, {"artist": "Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen", "name": "Shattered (feat. Helena Deland & Ross Meen)", "lists": 5, "cits": [[0.8, 1.0], [0.9, 2.0], [0.8, 3.0], [1.0, 72.0], [0.7, 85.0]]}, {"artist": "Kelela", "name": "idea 1", "lists": 5, "cits": [[1.0, 1.0], [0.8, 17.0], [0.7, 23.0], [1.0, 26.0], [0.8, 41.0]]}, {"artist": "L'Rain", "name": "soulless cycle", "lists": 5, "cits": [[0.8, 1.0], [0.7, 4.0], [1.0, 7.0], [0.7, 46.0], [0.8, 143.0]]}, {"artist": "Angine de Poitrine", "name": "Fabienk", "lists": 5, "cits": [[0.7, 1.0], [1.0, 8.0], [0.7, 20.0], [0.8, 60.0], [0.7, 91.0]]}, {"artist": "Erika de Casier", "name": "Whispers", "lists": 4, "cits": [[0.9, 1.0], [0.8, 21.0], [0.7, 40.0], [1.0, 59.0]]}, {"artist": "Massive Attack & Tom Waits", "name": "Boots on the Ground", "lists": 4, "cits": [[0.8, 1.0], [0.7, 37.0], [0.7, 48.0], [1.0, 74.0]]}, {"artist": "Worldpeace DMT", "name": "Stratocaster", "lists": 2, "cits": [[0.9, 1.0], [1.0, 47.0]]}, {"artist": "Madra Salach", "name": "The Man Who Seeks Pleasure - Live from Ailfionn Studios", "lists": 2, "cits": [[0.8, 1.0], [0.6, 30.5]]}, {"artist": "Lancer", "name": "Nobody", "lists": 2, "cits": [[0.7, 1.0], [0.9, 40.0]]}, {"artist": "Bedouine", "name": "Always on Time", "lists": 1, "cits": [[1.0, 1.0]]}, {"artist": "Mon Laferte", "name": "No Le Regales Tu Coraz\u00f3n", "lists": 1, "cits": [[1.0, 1.0]]}, {"artist": "Kelela", "name": "linknb", "lists": 2, "cits": [[0.7, 1.0], [0.7, 48.0]]}, {"artist": "Ella Langley & Miranda Lambert", "name": "Butterfly Season (feat. Miranda Lambert)", "lists": 1, "cits": [[0.8, 1.0]]}, {"artist": "Hilary Duff", "name": "Holiday Party", "lists": 1, "cits": [[0.5, 1.0]]}];
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const EQ_RANKS = [1, 2, 3, 5, 10, 20, 50, 100];
+      const TABLE_RANKS = [
+        { r: 1, note: "Song of the Year" },
+        { r: 2, note: "Runner-up" },
+        { r: 3, note: "Podium #3" },
+        { r: 5, note: "Top 5" },
+        { r: 5.5, note: "Unranked Top-10 shadow" },
+        { r: 10, note: "Top 10" },
+        { r: 15.5, note: "Guardian bundled shadow" },
+        { r: 20, note: "Top 20" },
+        { r: 25.5, note: "Unranked Top-50 shadow" },
+        { r: 50, note: "Mid-list #50" },
+        { r: 100, note: "List tail #100" },
+        { r: 200, note: "Deep cut #200" },
+      ];
+
+      const state = {
+        c: 25,
+        logYMode: "linear",
+      };
+
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+      // Live Reference (Piecewise)
+      function paramsCurrent(c) {
+        const K = Math.max(20.0, 50.0 - c);
+        const alpha = clamp((c - 30.0) / 30.0, 0.0, 1.0);
+        const u = Math.max(0.0, (c - 60.0) / 40.0);
+        const P = 0.55 * alpha + 0.35 * u + 0.95 * u * u;
+        return { K, alpha, P };
+      }
+
+      function weightCurrent(r, c) {
+        if (r <= 1) return 1.0;
+        const { K, alpha, P } = paramsCurrent(c);
+        return Math.pow((1.0 + K) / (r + K), 1.0 - alpha) / Math.pow(r, P);
+      }
+
+      // Finalist 1: (3, 4) Gentle Extremes
+      function paramsF1(c) {
+        const s = c / 100.0;
+        return { K: 40.0 * Math.pow(1.0 - s, 3.0), P: 1.0 + Math.pow(s, 4.0) };
+      }
+
+      function weightF1(r, c) {
+        if (r <= 1) return 1.0;
+        const { K, P } = paramsF1(c);
+        return Math.pow((1.0 + K) / (r + K), P);
+      }
+
+      // Finalist 2: (4, 6) Moderate Overdrive
+      function paramsF2(c) {
+        const s = c / 100.0;
+        return { K: 64.0 * Math.pow(1.0 - s, 4.0), P: 1.0 + 2.0 * Math.pow(s, 6.0) };
+      }
+
+      function weightF2(r, c) {
+        if (r <= 1) return 1.0;
+        const { K, P } = paramsF2(c);
+        return Math.pow((1.0 + K) / (r + K), P);
+      }
+
+      // Finalist 3: (6, 6) Full Symmetric Overdrive
+      function paramsF3(c) {
+        const s = c / 100.0;
+        return { K: 100.0 * Math.pow(1.0 - s, 6.0), P: 1.0 + 2.0 * Math.pow(s, 6.0) };
+      }
+
+      function weightF3(r, c) {
+        if (r <= 1) return 1.0;
+        const { K, P } = paramsF3(c);
+        return Math.pow((1.0 + K) / (r + K), P);
+      }
+
+      function fmtPct(w) {
+        const p = w * 100;
+        if (p >= 99.95) return "100%";
+        if (p >= 10) return `${p.toFixed(1)}%`;
+        if (p >= 0.05) return `${p.toFixed(2)}%`;
+        return "<0.05%";
+      }
+
+      function fmtShortPct(w) {
+        const p = w * 100;
+        if (p >= 99.95) return "100%";
+        if (p >= 9.95) return `${Math.round(p)}%`;
+        if (p >= 0.1) return `${p.toFixed(1)}%`;
+        return "<0.1%";
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      }
+
+      // Mount Equalizers
+      const eqRefs = {};
+      for (const [key, id] of [
+        ["cur", "eq-cur"],
+        ["f1", "eq-f1"],
+        ["f2", "eq-f2"],
+        ["f3", "eq-f3"],
+      ]) {
+        const wrap = document.getElementById(id);
+        eqRefs[key] = EQ_RANKS.map((r) => {
+          const col = document.createElement("div");
+          col.className = "eq-col";
+          const pct = document.createElement("span");
+          pct.className = "eq-pct";
+          const track = document.createElement("div");
+          track.className = "eq-track";
+          const fill = document.createElement("div");
+          fill.className = "eq-fill";
+          track.appendChild(fill);
+          const lbl = document.createElement("span");
+          lbl.className = "eq-rank";
+          lbl.textContent = `#${r}`;
+          col.append(pct, track, lbl);
+          wrap.appendChild(col);
+          return { r, pct, fill };
+        });
+      }
+
+      function renderLinearChart() {
+        const svg = document.getElementById("svg-linear");
+        svg.innerHTML = "";
+        const W = 540, H = 230;
+        const padL = 44, padR = 18, padT = 16, padB = 28;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const xFor = (r) => padL + ((r - 1) / 99) * pw;
+        const yFor = (w) => padT + (1 - clamp(w, 0, 1)) * ph;
+
+        for (const yv of [0, 0.25, 0.5, 0.75, 1.0]) {
+          const y = yFor(yv);
+          svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, class: yv === 0 ? "axis-line" : "grid-line" }));
+          const t = svgEl("text", { x: padL - 7, y: y + 3.5, "text-anchor": "end", class: "axis-lbl" });
+          t.textContent = `${Math.round(yv * 100)}%`;
+          svg.appendChild(t);
+        }
+
+        for (const r of [1, 10, 25, 50, 75, 100]) {
+          const x = xFor(r);
+          svg.appendChild(svgEl("line", { x1: x, y1: padT, x2: x, y2: padT + ph, class: "grid-line" }));
+          const t = svgEl("text", { x, y: padT + ph + 16, "text-anchor": "middle", class: "axis-lbl" });
+          t.textContent = `#${r}`;
+          svg.appendChild(t);
+        }
+
+        const samples = [];
+        for (let r = 1; r <= 20; r += 0.5) samples.push(r);
+        for (let r = 21; r <= 100; r += 1) samples.push(r);
+
+        const buildPath = (fn) =>
+          samples.map((r, i) => `${i === 0 ? "M" : "L"}${xFor(r).toFixed(1)},${yFor(fn(r, state.c)).toFixed(1)}`).join(" ");
+
+        svg.appendChild(svgEl("path", { d: buildPath(weightF1), fill: "none", stroke: "var(--col-f1)", "stroke-width": "2.4" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightF2), fill: "none", stroke: "var(--col-f2)", "stroke-width": "2.4" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightF3), fill: "none", stroke: "var(--col-f3)", "stroke-width": "2.5" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightCurrent), fill: "none", stroke: "var(--col-cur)", "stroke-width": "1.9", "stroke-dasharray": "5 4" }));
+
+        const cross = svgEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + ph, stroke: "rgba(255,255,255,0.35)", "stroke-width": "1", visibility: "hidden" });
+        svg.appendChild(cross);
+
+        const hit = svgEl("rect", { x: padL, y: padT, width: pw, height: ph, fill: "transparent" });
+        const readout = document.getElementById("hover-linear");
+        hit.addEventListener("mousemove", (e) => {
+          const rect = svg.getBoundingClientRect();
+          const sx = ((e.clientX - rect.left) / rect.width) * W;
+          const r = clamp(Math.round(1 + ((sx - padL) / pw) * 99), 1, 100);
+          const x = xFor(r);
+          cross.setAttribute("x1", x);
+          cross.setAttribute("x2", x);
+          cross.setAttribute("visibility", "visible");
+          readout.innerHTML = `Rank <strong>#${r}</strong> &rarr; Ref: <span style="color:var(--col-cur)">${fmtPct(weightCurrent(r, state.c))}</span> · (3,4): <span style="color:var(--col-f1)">${fmtPct(weightF1(r, state.c))}</span> · (4,6): <span style="color:var(--col-f2)">${fmtPct(weightF2(r, state.c))}</span> · (6,6): <span style="color:var(--col-f3)">${fmtPct(weightF3(r, state.c))}</span>`;
+        });
+        hit.addEventListener("mouseleave", () => {
+          cross.setAttribute("visibility", "hidden");
+          readout.textContent = "Hover chart to compare ranks #1–#100";
+        });
+        svg.appendChild(hit);
+      }
+
+      function renderLogChart() {
+        const svg = document.getElementById("svg-log");
+        svg.innerHTML = "";
+        const W = 540, H = 230;
+        const padL = 46, padR = 18, padT = 16, padB = 28;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const maxR = 200;
+        const logMax = Math.log10(maxR);
+        const xFor = (r) => padL + (Math.log10(Math.max(1, r)) / logMax) * pw;
+
+        const isLogY = state.logYMode === "log";
+        const minLogExp = -3;
+        const yFor = (w) => {
+          if (!isLogY) return padT + (1 - clamp(w, 0, 1)) * ph;
+          const lw = Math.log10(clamp(w, 1e-3, 1));
+          return padT + ((0 - lw) / (0 - minLogExp)) * ph;
+        };
+
+        if (!isLogY) {
+          for (const yv of [0, 0.25, 0.5, 0.75, 1.0]) {
+            const y = yFor(yv);
+            svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, class: yv === 0 ? "axis-line" : "grid-line" }));
+            const t = svgEl("text", { x: padL - 7, y: y + 3.5, "text-anchor": "end", class: "axis-lbl" });
+            t.textContent = `${Math.round(yv * 100)}%`;
+            svg.appendChild(t);
+          }
+        } else {
+          for (const [yv, lbl] of [[1.0, "100%"], [0.3, "30%"], [0.1, "10%"], [0.03, "3%"], [0.01, "1%"], [0.001, "0.1%"]]) {
+            const y = yFor(yv);
+            svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, class: yv === 0.001 ? "axis-line" : "grid-line" }));
+            const t = svgEl("text", { x: padL - 7, y: y + 3.5, "text-anchor": "end", class: "axis-lbl" });
+            t.textContent = lbl;
+            svg.appendChild(t);
+          }
+        }
+
+        for (const r of [1, 2, 3, 5, 10, 20, 50, 100, 200]) {
+          const x = xFor(r);
+          svg.appendChild(svgEl("line", { x1: x, y1: padT, x2: x, y2: padT + ph, class: "grid-line" }));
+          const t = svgEl("text", { x, y: padT + ph + 16, "text-anchor": "middle", class: "axis-lbl" });
+          t.textContent = `#${r}`;
+          svg.appendChild(t);
+        }
+
+        const samples = [];
+        for (let i = 0; i <= 140; i++) samples.push(Math.pow(10, (i / 140) * logMax));
+
+        const buildPath = (fn) =>
+          samples.map((r, i) => `${i === 0 ? "M" : "L"}${xFor(r).toFixed(1)},${yFor(fn(r, state.c)).toFixed(1)}`).join(" ");
+
+        svg.appendChild(svgEl("path", { d: buildPath(weightF1), fill: "none", stroke: "var(--col-f1)", "stroke-width": "2.4" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightF2), fill: "none", stroke: "var(--col-f2)", "stroke-width": "2.4" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightF3), fill: "none", stroke: "var(--col-f3)", "stroke-width": "2.5" }));
+        svg.appendChild(svgEl("path", { d: buildPath(weightCurrent), fill: "none", stroke: "var(--col-cur)", "stroke-width": "1.9", "stroke-dasharray": "5 4" }));
+
+        const cross = svgEl("line", { x1: padL, y1: padT, x2: padL, y2: padT + ph, stroke: "rgba(255,255,255,0.35)", "stroke-width": "1", visibility: "hidden" });
+        svg.appendChild(cross);
+
+        const hit = svgEl("rect", { x: padL, y: padT, width: pw, height: ph, fill: "transparent" });
+        const readout = document.getElementById("hover-log");
+        hit.addEventListener("mousemove", (e) => {
+          const rect = svg.getBoundingClientRect();
+          const sx = ((e.clientX - rect.left) / rect.width) * W;
+          const frac = clamp((sx - padL) / pw, 0, 1);
+          const r = clamp(Math.round(Math.pow(10, frac * logMax)), 1, maxR);
+          const x = xFor(r);
+          cross.setAttribute("x1", x);
+          cross.setAttribute("x2", x);
+          cross.setAttribute("visibility", "visible");
+          readout.innerHTML = `Rank <strong>#${r}</strong> &rarr; Ref: <span style="color:var(--col-cur)">${fmtPct(weightCurrent(r, state.c))}</span> · (3,4): <span style="color:var(--col-f1)">${fmtPct(weightF1(r, state.c))}</span> · (4,6): <span style="color:var(--col-f2)">${fmtPct(weightF2(r, state.c))}</span> · (6,6): <span style="color:var(--col-f3)">${fmtPct(weightF3(r, state.c))}</span>`;
+        });
+        hit.addEventListener("mouseleave", () => {
+          cross.setAttribute("visibility", "hidden");
+          readout.textContent = "Hover chart to compare ranks #1–#200";
+        });
+        svg.appendChild(hit);
+      }
+
+      function renderEqualizersAndTable() {
+        const c = state.c;
+        for (const [key, fn] of [
+          ["cur", weightCurrent],
+          ["f1", weightF1],
+          ["f2", weightF2],
+          ["f3", weightF3],
+        ]) {
+          for (const item of eqRefs[key]) {
+            const w = fn(item.r, c);
+            item.pct.textContent = fmtShortPct(w);
+            item.fill.style.height = `${Math.max(2, w * 100).toFixed(1)}%`;
+          }
+        }
+
+        const tbody = document.getElementById("eq-table-body");
+        tbody.innerHTML = TABLE_RANKS.map(({ r, note }) => {
+          const wCur = weightCurrent(r, c);
+          const w1 = weightF1(r, c);
+          const w2 = weightF2(r, c);
+          const w3 = weightF3(r, c);
+
+          const cell = (w, col) => `
+            <td class="bar-cell">
+              <div class="bar-cell-inner">
+                <span class="val-mono">${fmtPct(w)}</span>
+                <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${(w * 100).toFixed(1)}%;background:${col}"></div></div>
+              </div>
+            </td>`;
+
+          return `
+            <tr>
+              <td class="rank-col">#${r}<span class="rank-note">${escapeHtml(note)}</span></td>
+              ${cell(wCur, "var(--col-cur)")}
+              ${cell(w1, "var(--col-f1)")}
+              ${cell(w2, "var(--col-f2)")}
+              ${cell(w3, "var(--col-f3)")}
+            </tr>`;
+        }).join("");
+      }
+
+      function rankSongsForFn(fn, c) {
+        return MINI_2026_SONGS.map((s) => {
+          let score = 0;
+          for (const [w, r] of s.cits) score += w * fn(r, c);
+          return { key: `${s.artist} — ${s.name}`, artist: s.artist, name: s.name, score };
+        }).sort((a, b) => b.score - a.score);
+      }
+
+      function renderLiveSongs() {
+        const c = state.c;
+        const cur = rankSongsForFn(weightCurrent, c);
+        const f1 = rankSongsForFn(weightF1, c);
+        const f2 = rankSongsForFn(weightF2, c);
+        const f3 = rankSongsForFn(weightF3, c);
+
+        const curRankMap = new Map();
+        cur.forEach((s, idx) => curRankMap.set(s.key, idx + 1));
+        const curTop10Set = new Set(cur.slice(0, 10).map((s) => s.key));
+
+        document.getElementById("songs-cur").innerHTML = cur
+          .slice(0, 10)
+          .map(
+            (s, i) => `
+            <li class="top10-item">
+              <span class="top10-rank">#${i + 1}</span>
+              <span class="top10-title"><strong>${escapeHtml(s.name)}</strong> <span>· ${escapeHtml(s.artist)}</span></span>
+              <span class="top10-shift shift-same">${s.score.toFixed(2)}</span>
+            </li>`
+          )
+          .join("");
+
+        for (const [list, elId, ovId] of [
+          [f1, "songs-f1", "overlap-f1"],
+          [f2, "songs-f2", "overlap-f2"],
+          [f3, "songs-f3", "overlap-f3"],
+        ]) {
+          const top10 = list.slice(0, 10);
+          const overlap = top10.filter((s) => curTop10Set.has(s.key)).length;
+          document.getElementById(ovId).textContent = `${overlap}/10 vs Ref`;
+          document.getElementById(elId).innerHTML = top10
+            .map((s, i) => {
+              const newRank = i + 1;
+              const baseRank = curRankMap.get(s.key) || 99;
+              const diff = baseRank - newRank;
+              let badge = `<span class="top10-shift shift-same">=</span>`;
+              if (diff > 0) badge = `<span class="top10-shift shift-up">&uarr;${diff}</span>`;
+              else if (diff < 0) badge = `<span class="top10-shift shift-down">&darr;${Math.abs(diff)}</span>`;
+              return `
+                <li class="top10-item">
+                  <span class="top10-rank">#${newRank}</span>
+                  <span class="top10-title"><strong>${escapeHtml(s.name)}</strong> <span>· ${escapeHtml(s.artist)}</span></span>
+                  ${badge}
+                </li>`;
+            })
+            .join("");
+        }
+      }
+
+      function updateAll() {
+        const c = state.c;
+        const slider = document.getElementById("c-slider");
+        slider.value = String(c);
+        slider.style.setProperty("--pct", `${c}%`);
+        document.getElementById("c-kbd").textContent = String(c);
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.c) === c);
+        });
+
+        const p1 = paramsF1(c);
+        document.getElementById("params-f1").textContent =
+          `At C = ${c}: K = ${p1.K.toFixed(2)}, P = ${p1.P.toFixed(3)} · #2 = ${fmtShortPct(weightF1(2, c))}, #50 = ${fmtShortPct(weightF1(50, c))}`;
+
+        const p2 = paramsF2(c);
+        document.getElementById("params-f2").textContent =
+          `At C = ${c}: K = ${p2.K.toFixed(2)}, P = ${p2.P.toFixed(3)} · #2 = ${fmtShortPct(weightF2(2, c))}, #50 = ${fmtShortPct(weightF2(50, c))}`;
+
+        const p3 = paramsF3(c);
+        document.getElementById("params-f3").textContent =
+          `At C = ${c}: K = ${p3.K.toFixed(2)}, P = ${p3.P.toFixed(3)} · #2 = ${fmtShortPct(weightF3(2, c))}, #50 = ${fmtShortPct(weightF3(50, c))}`;
+
+        renderLinearChart();
+        renderLogChart();
+        renderEqualizersAndTable();
+        renderLiveSongs();
+      }
+
+      document.getElementById("c-slider").addEventListener("input", (e) => {
+        state.c = Number(e.target.value);
+        updateAll();
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.c = Number(btn.dataset.c);
+          updateAll();
+        });
+      });
+
+      document.querySelectorAll("[data-logy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.logYMode = btn.dataset.logy;
+          document.querySelectorAll("[data-logy]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderLogChart();
+        });
+      });
+
+      updateAll();
+    </script>
+  </body>
+</html>

@@ -169,6 +169,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     live_bar = synthetic_page.locator("#live-tune-bar")
     expect(live_bar).to_be_visible()
     assert live_bar.locator("[data-action='snap-curve']").count() == 0
+    expect(live_bar.locator(".live-curve-symbol")).to_have_text("C")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
 
@@ -177,6 +178,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     live_slider.fill("75")
     live_slider.dispatch_event("input")
     expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
+    expect(live_bar.locator(".live-curve-symbol")).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
@@ -204,6 +206,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     curve_label_text = synthetic_page.locator(
         "#label-setting-ranking-curve_position .slider-label-text"
     )
+    expect(curve_label_text).to_have_text("Curve Position (C)")
     active_curve_line = synthetic_page.locator("#tune-linear-curve-svg .curve-active-line")
 
     # At 75 (and >=75), Curve Position label and active Decay Curve turn Signal Orange
@@ -218,7 +221,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     expect(curve_label_text).to_have_css("color", "rgb(56, 189, 248)")
     expect(active_curve_line).to_have_css("stroke", "rgb(56, 189, 248)")
 
-    # Pointer-drag magnetic friction detents hold at 30 and 75 across the detent window, then release smoothly
+    # Pointer-drag magnetic friction detents hold at 25 and 75 across the detent window, then release smoothly
     box = curve_slider.bounding_box()
     assert box is not None
     pad = 6.8
@@ -228,12 +231,12 @@ def test_minimized_live_tuning_bar_lifecycle(
     def x_for(pct: float) -> float:
         return box["x"] + pad + (pct / 100.0) * usable
 
-    synthetic_page.mouse.move(x_for(25.0), y_mid)
+    synthetic_page.mouse.move(x_for(20.0), y_mid)
     synthetic_page.mouse.down()
-    synthetic_page.mouse.move(x_for(31.2), y_mid)
-    assert curve_slider.input_value() == "30"
-    synthetic_page.mouse.move(x_for(34.5), y_mid)
-    assert int(curve_slider.input_value()) >= 33
+    synthetic_page.mouse.move(x_for(26.2), y_mid)
+    assert curve_slider.input_value() == "25"
+    synthetic_page.mouse.move(x_for(29.5), y_mid)
+    assert int(curve_slider.input_value()) >= 28
     synthetic_page.mouse.move(x_for(74.0), y_mid)
     assert curve_slider.input_value() == "75"
     expect(active_curve_line).to_have_css("stroke", "rgb(242, 100, 48)")
@@ -310,15 +313,17 @@ def test_curve_visualizations_responsive_and_live_updates(
     eq_panel = synthetic_page.locator("#curve-viz-equalizer")
     expect(linear_panel).to_be_visible()
     expect(eq_panel).to_be_visible()
+    expect(linear_panel.locator(".curve-legend-cons")).to_have_text("Consensus (C = 25)")
+    expect(eq_panel.locator(".curve-viz-note")).to_have_text("Dashed line = Consensus (C = 25)")
     assert synthetic_page.locator("#tune-equalizer-bars .curve-eq-col").count() == 8
 
-    # Check default Consensus (30) values on Equalizer (#1=100%, #2=95%, #10=70%)
+    # Check default Consensus (25) values on Equalizer (#1=100%, #2=95.5% -> 96%, #10=70%)
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='1'] .curve-eq-pct")
     ).to_have_text("100%")
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='2'] .curve-eq-pct")
-    ).to_have_text("95%")
+    ).to_have_text("96%")
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='10'] .curve-eq-pct")
     ).to_have_text("70%")
@@ -328,7 +333,7 @@ def test_curve_visualizations_responsive_and_live_updates(
     ).get_attribute("d")
     assert initial_path_d and initial_path_d.startswith("M")
 
-    # Drag curve slider to 100 -> SVG path and Equalizer bars update live (#2=28%, #10=1.4%)
+    # Drag curve slider to 100 -> SVG path and Equalizer bars update live (#2=12.5% -> 13%, #10=0.1%)
     curve_slider = synthetic_page.locator("#setting-ranking-curve_position")
     curve_slider.fill("100")
     curve_slider.dispatch_event("input")
@@ -339,10 +344,10 @@ def test_curve_visualizations_responsive_and_live_updates(
     assert steep_path_d != initial_path_d
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='2'] .curve-eq-pct")
-    ).to_have_text("28%")
+    ).to_have_text("13%")
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='10'] .curve-eq-pct")
-    ).to_have_text("1.4%")
+    ).to_have_text("0.1%")
 
     # Tablet (768px) still displays both panels
     synthetic_page.set_viewport_size({"width": 768, "height": 1024})
@@ -446,7 +451,7 @@ def test_slider_touch_target_fill_track_and_no_row_dividers(
     assert weight_box is not None
     assert weight_box["height"] >= 44
 
-    assert curve_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "30.00%"
+    assert curve_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "25.00%"
     curve_slider.fill("75")
     curve_slider.dispatch_event("input")
     assert curve_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "75.00%"

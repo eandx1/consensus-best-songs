@@ -343,7 +343,7 @@ def plot_source_voting_power_and_exclusivity(
     ax_left.grid(axis="x", color="#f1f5f9", linewidth=0.8)
     ax_left.legend(loc="lower right", fontsize=8.2, frameon=True, facecolor="#ffffff")
 
-    # Right panel: Top-50 voting power share at Consensus (t=30) vs Conviction (t=75)
+    # Right panel: Top-50 voting power share at Consensus (C=25) vs Conviction (C=75)
     bar_colors = [CLUSTER_COLORS.get(str(c), FALLBACK_COLOR) for c in df["cluster"]]
     ax_right.barh(
         y + 0.16,
@@ -351,7 +351,7 @@ def plot_source_voting_power_and_exclusivity(
         height=0.34,
         color=bar_colors,
         alpha=0.92,
-        label="Consensus Top-50 Point Share (t = 30)",
+        label="Consensus Top-50 Point Share (C = 25)",
     )
     ax_right.barh(
         y - 0.18,
@@ -359,7 +359,7 @@ def plot_source_voting_power_and_exclusivity(
         height=0.30,
         color="#94a3b8",
         alpha=0.75,
-        label="Conviction Top-50 Point Share (t = 75)",
+        label="Conviction Top-50 Point Share (C = 75)",
     )
 
     equal_share = 100.0 / max(1, len(df))
@@ -445,8 +445,8 @@ def plot_curve_split_half_sensitivity(
     ax_top.plot(t, t10_mean, color="#7c3aed", linewidth=1.9, linestyle=":", label="Split-Half Top-10 Shared Songs (%)")
 
     for snap_t, snap_label, snap_color in (
-        (30.0, "Default Consensus (t = 30)", "#1d4ed8"),
-        (75.0, "Conviction Snap Mark (t = 75)", "#c2410c"),
+        (25.0, "Default Consensus (C = 25)", "#1d4ed8"),
+        (75.0, "Conviction Snap Mark (C = 75)", "#c2410c"),
     ):
         ax_top.axvline(snap_t, color=snap_color, linestyle="--", linewidth=1.3, alpha=0.85)
         ax_bot.axvline(snap_t, color=snap_color, linestyle="--", linewidth=1.3, alpha=0.85)
@@ -495,7 +495,7 @@ def plot_curve_split_half_sensitivity(
         label="<=2-List Songs in Top 25",
     )
     ax_bot.set_xlabel(
-        "Ranking Curve Slider Position (0 = Ultra-Flat Consensus  ·  30 = Consensus  ·  75 = Conviction  ·  100 = Extreme #1 Passion)",
+        "Ranking Curve Position C (0 = Left Overdrive  ·  25 = Consensus  ·  50 = Mid  ·  75 = Conviction  ·  100 = Right Overdrive)",
         fontsize=9.6,
     )
     ax_bot.set_ylabel("Count of Low-Overlap Songs", fontsize=9.8)
@@ -575,8 +575,8 @@ def plot_consensus_vs_conviction_movers(
 
     ax_scatter.invert_xaxis()
     ax_scatter.invert_yaxis()
-    ax_scatter.set_xlabel("Consensus Rank (t = 30; top-right is #1)", fontsize=9.6)
-    ax_scatter.set_ylabel("Conviction Rank (t = 75; top-right is #1)", fontsize=9.6)
+    ax_scatter.set_xlabel("Consensus Rank (C = 25; top-right is #1)", fontsize=9.6)
+    ax_scatter.set_ylabel("Conviction Rank (C = 75; top-right is #1)", fontsize=9.6)
     ax_scatter.set_title("Consensus vs. Conviction Rank Comparison", fontsize=11.8)
     ax_scatter.grid(True, color="#f1f5f9", linewidth=0.8)
     ax_scatter.legend(loc="lower left", fontsize=8.2, frameon=True, facecolor="#ffffff")
@@ -604,7 +604,7 @@ def plot_consensus_vs_conviction_movers(
         color="#2563eb",
         s=55,
         zorder=4,
-        label="Consensus Rank (t = 30)",
+        label="Consensus Rank (C = 25)",
     )
     ax_dumb.scatter(
         movers["rank_conviction"],
@@ -613,7 +613,7 @@ def plot_consensus_vs_conviction_movers(
         s=55,
         marker="D",
         zorder=4,
-        label="Conviction Rank (t = 75)",
+        label="Conviction Rank (C = 75)",
     )
 
     mover_labels = []

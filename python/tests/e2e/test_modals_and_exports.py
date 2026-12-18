@@ -260,6 +260,43 @@ def test_about_modal_dynamic_counts_and_source_tables(
     assert first_about_icon.get_attribute("data-placement") == "right"
     assert first_about_icon.get_attribute("data-tooltip")
 
+    # Unified single-expression Zipf–Mandelbrot W(r) formula appears in "How it works" directly above Consensus/Conviction boxes
+    formula_card = modal.locator("#about-methodology .about-formula-card")
+    expect(formula_card).to_be_visible()
+    expect(formula_card).to_contain_text("W(r)")
+    expect(formula_card).to_contain_text("K = 64(1 − C / 100)4")
+    expect(formula_card).to_contain_text("P = 1 + 2(C / 100)6")
+    assert "Score(i)" not in formula_card.inner_text()
+    expect(modal.locator(".about-methodology-box.is-consensus h5")).to_have_text(
+        "Consensus (C = 25, Default)"
+    )
+    expect(modal.locator(".about-methodology-box.is-conviction h5")).to_have_text(
+        "Conviction (C = 75–100)"
+    )
+
+    # Ensure formula sits above Consensus/Conviction boxes and fits without horizontal overflow on desktop & mobile
+    for viewport in [{"width": 1280, "height": 800}, {"width": 375, "height": 812}]:
+        synthetic_page.set_viewport_size(viewport)
+        formula_metrics = modal.evaluate(
+            """(dlg) => {
+                const body = dlg.querySelector('.modal-body');
+                const card = dlg.querySelector('.about-formula-card');
+                const grid = dlg.querySelector('.about-methodology-grid');
+                const cardRect = card.getBoundingClientRect();
+                const gridRect = grid.getBoundingClientRect();
+                return {
+                    cardAboveGrid: cardRect.bottom <= gridRect.top + 1,
+                    cardScrollWidth: card.scrollWidth,
+                    cardClientWidth: card.clientWidth,
+                    bodyScrollWidth: body.scrollWidth,
+                    bodyClientWidth: body.clientWidth,
+                };
+            }"""
+        )
+        assert formula_metrics["cardAboveGrid"] is True
+        assert formula_metrics["cardScrollWidth"] <= formula_metrics["cardClientWidth"] + 1
+        assert formula_metrics["bodyScrollWidth"] <= formula_metrics["bodyClientWidth"] + 1
+
 
 def _measure_review_jump(modal, target_source: str) -> dict:
     return modal.evaluate(

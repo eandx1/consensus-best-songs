@@ -15,7 +15,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 DATA_2025_PATH = REPO_ROOT / "site" / "data" / "2025" / "data.json"
 
 
-@pytest.mark.parametrize("curve_pos", [30.0, 75.0])
+@pytest.mark.parametrize("curve_pos", [25.0, 75.0])
 def test_2025_js_and_python_ranking_engine_1_to_1_parity(
     page: Page, server_url: str, curve_pos: float
 ) -> None:
