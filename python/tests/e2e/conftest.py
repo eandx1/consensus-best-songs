@@ -105,9 +105,11 @@ def disable_animations(page: Page) -> None:
     """Disable CSS animations and transitions for deterministic UI & visual tests."""
     page.add_style_tag(
         content="""
-        *, *::before, *::after {
+        *, *::before, *::after, dialog::backdrop, dialog[open]::backdrop {
+            animation: none !important;
             animation-duration: 0s !important;
             animation-delay: 0s !important;
+            transition: none !important;
             transition-duration: 0s !important;
             transition-delay: 0s !important;
             scroll-behavior: auto !important;

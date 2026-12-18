@@ -12,6 +12,7 @@ SNAPSHOT_THRESHOLD = 0.1
 def _prepare_visual_page(
     page: Page, server_url: str, width: int = 1280, height: int = 800
 ) -> None:
+    page.emulate_media(reduced_motion="reduce")
     page.set_viewport_size({"width": width, "height": height})
     page.goto(f"{server_url}/2026/")
     page.wait_for_selector("article.song-card")
@@ -19,9 +20,11 @@ def _prepare_visual_page(
     page.evaluate("() => document.fonts.ready")
     page.add_style_tag(
         content="""
-        *, *::before, *::after {
+        *, *::before, *::after, dialog::backdrop, dialog[open]::backdrop {
+            animation: none !important;
             animation-duration: 0s !important;
             animation-delay: 0s !important;
+            transition: none !important;
             transition-duration: 0s !important;
             transition-delay: 0s !important;
             scroll-behavior: auto !important;
