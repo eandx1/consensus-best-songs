@@ -110,6 +110,22 @@
     overflow: hidden;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after,
+    dialog[open]::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
   a {
     color: var(--primary);
     text-decoration: underline;
@@ -291,14 +307,19 @@
   }
 
   /* Focus ring management: show clear outlines for keyboard navigation */
-  :focus {
+  :focus:not(:focus-visible) {
     outline: none;
   }
 
-  body.using-keyboard :focus-visible,
-  input[type="range"]:focus-visible {
+  :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+  }
+
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -10px;
+    border-radius: var(--radius-sm);
   }
 
   /* Range inputs */
@@ -979,14 +1000,37 @@
     box-shadow: var(--shadow-overlay);
   }
 
+  @keyframes dialog-lift-in {
+    from {
+      transform: translateY(6px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes backdrop-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   dialog[open] {
     display: flex;
     flex-direction: column;
+    animation: dialog-lift-in 0.13s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   dialog::backdrop {
     background-color: var(--bg-backdrop);
     backdrop-filter: blur(2px);
+  }
+
+  dialog[open]::backdrop {
+    animation: backdrop-fade-in 0.13s ease-out;
   }
 
   dialog > article {

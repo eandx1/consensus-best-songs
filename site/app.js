@@ -2041,7 +2041,12 @@ function wireEvents() {
     if (bttTrigger) {
       const dialogArticle = bttTrigger.closest("dialog > article");
       const scrollTarget = dialogArticle || window;
-      scrollTarget.scrollTo({ top: 0, behavior: "smooth" });
+      const prefersReduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      scrollTarget.scrollTo({
+        top: 0,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
     }
 
     const tooltipEl = e.target.closest("[data-tooltip]");
@@ -2275,18 +2280,14 @@ function wireEvents() {
   );
 }
 
-// Track keyboard usage so focus rings appear only during keyboard navigation
+// Dismiss open tooltips on Escape
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Tab") document.body.classList.add("using-keyboard");
   if (e.key === "Escape") {
     closeOpenTooltips();
     if (document.activeElement?.matches?.("[data-tooltip]")) {
       document.activeElement.blur();
     }
   }
-});
-document.addEventListener("mousedown", () => {
-  document.body.classList.remove("using-keyboard");
 });
 
 async function init() {
