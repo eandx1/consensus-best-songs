@@ -86,6 +86,7 @@ const UI = {
   statsSubtitle: document.getElementById("stats-song-subtitle"),
   statsContent: document.getElementById("stats-content"),
   reviewsModal: document.getElementById("modal-reviews"),
+  reviewsSubtitle: document.getElementById("reviews-song-subtitle"),
   reviewsContent: document.getElementById("reviews-content"),
   youtubeModal: document.getElementById("modal-youtube"),
   youtubeSubtitle: document.getElementById("youtube-subtitle"),
@@ -652,19 +653,19 @@ async function fetchYearPayload() {
 // Main Song Card List & Live State Rendering
 // ============================================================================
 
-function formatCardCitation(citation) {
+function formatCardCitation(citation, idx) {
   const srcCfg = STATE.config.sources[citation.name];
   if (!srcCfg) return "";
 
   const usesShadow = Boolean(citation.uses_shadow_rank);
   const label = escapeHtml(citation.name);
   if (!usesShadow) {
-    return `<span class="source-pill" data-source="${label}">${label} <b>#${citation.rank}</b></span>`;
+    return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${label}" title="Read ${label} review">${label} <b>#${citation.rank}</b></button>`;
   }
   const maxSlot = STATE.maxRankedSlot?.[citation.name];
   const topN =
     srcCfg.type === "unranked" ? srcCfg.song_count : maxSlot || srcCfg.song_count;
-  return `<span class="source-pill" data-source="${label}">${label} <b>Top ${topN}</b></span>`;
+  return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${label}" title="Read ${label} review">${label} <b>Top ${topN}</b></button>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -877,7 +878,7 @@ function render() {
            </div>`;
 
       const sourcesHtml = (song.sources || [])
-        .map(formatCardCitation)
+        .map((cit) => formatCardCitation(cit, idx))
         .filter(Boolean)
         .join(" ");
 
@@ -910,14 +911,12 @@ function render() {
                   <svg aria-hidden="true"><use href="#icon-info"></use></svg>
                 </button>
               </header>
-              <button
-                type="button"
+              <div
                 class="song-sources"
                 data-sources
-                data-action="show-reviews"
-                data-index="${idx}"
-                title="View critic quotes and review links"
-              >${sourcesHtml}</button>
+                role="group"
+                aria-label="Cited critic lists"
+              >${sourcesHtml}</div>
               ${linksHtml}
             </div>
           </div>
@@ -934,16 +933,17 @@ function render() {
 // Modal Renderers: Reviews, Ranking Details, Tune, YouTube, Download, About
 // ============================================================================
 
+function formatModalSongSubtitleHtml(song) {
+  return `<span class="modal-song-rank">#${song.rank}</span> · ${escapeHtml(song.name)} — ${escapeHtml(song.artist)}`;
+}
+
 function showReviews(idx, targetSource = null) {
   const song = STATE.songs[idx];
   if (!song || !UI.reviewsContent || !UI.reviewsModal) return;
 
-  const contextHtml = `
-    <div class="modal-song-context">
-      <h4>#${song.rank} · ${escapeHtml(song.name)}</h4>
-      <p>${escapeHtml(song.artist)} · Cited on ${song.sources.length} ${song.sources.length === 1 ? "list" : "lists"}</p>
-    </div>
-  `;
+  if (UI.reviewsSubtitle) {
+    UI.reviewsSubtitle.innerHTML = formatModalSongSubtitleHtml(song);
+  }
 
   const entriesHtml = (song.sources || [])
     .map((cit) => {
@@ -956,8 +956,8 @@ function showReviews(idx, targetSource = null) {
         APP_DATA.config.clusters?.[clusterKey]?.name || clusterKey;
       const usesShadow = Boolean(cit.uses_shadow_rank);
       const badgeHtml = usesShadow
-        ? `<abbr class="icon-tooltip review-shadow-badge" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-end">${renderGhostIcon()}<kbd><span>${Number(srcCfg.shadow_rank).toFixed(1)}</span></kbd></abbr>`
-        : `<kbd>${escapeHtml(`#${cit.rank}`)}</kbd>`;
+        ? `<abbr class="icon-tooltip review-rank-badge review-shadow-badge" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-end">${renderGhostIcon()}<span>${Number(srcCfg.shadow_rank).toFixed(1)}</span></abbr>`
+        : `<span class="review-rank-badge">${escapeHtml(`#${cit.rank}`)}</span>`;
 
       const reviewHref =
         safeExternalUrl(cit.review_url) || safeExternalUrl(srcCfg.url);
@@ -986,10 +986,11 @@ function showReviews(idx, targetSource = null) {
     })
     .join("");
 
-  UI.reviewsContent.innerHTML = contextHtml + entriesHtml;
+  UI.reviewsContent.innerHTML = entriesHtml;
   UI.reviewsModal.showModal();
 
   const scrollContainer = UI.reviewsModal.querySelector("article");
+  const modalHeader = UI.reviewsModal.querySelector("article > header");
   const allEntries = Array.from(
     UI.reviewsContent.querySelectorAll("article.review-entry"),
   );
@@ -997,15 +998,24 @@ function showReviews(idx, targetSource = null) {
     ? allEntries.find((el) => el.dataset.source === targetSource)
     : null;
   if (scrollContainer) {
+    scrollContainer.scrollTop = 0;
     if (targetEntry && allEntries.indexOf(targetEntry) > 0) {
-      const offset =
+      const headerHeight = modalHeader
+        ? modalHeader.getBoundingClientRect().height
+        : 0;
+      const offset = Math.max(
+        0,
         targetEntry.getBoundingClientRect().top -
-        scrollContainer.getBoundingClientRect().top +
-        scrollContainer.scrollTop -
-        12;
-      scrollContainer.scrollTop = Math.max(0, offset);
-    } else {
-      scrollContainer.scrollTop = 0;
+          scrollContainer.getBoundingClientRect().top -
+          headerHeight -
+          12,
+      );
+      scrollContainer.scrollTop = offset;
+      requestAnimationFrame(() => {
+        if (UI.reviewsModal.open) {
+          scrollContainer.scrollTop = offset;
+        }
+      });
     }
   }
 }
@@ -1015,7 +1025,7 @@ function showStats(idx) {
   if (!song || !UI.statsContent || !UI.statsModal) return;
 
   if (UI.statsSubtitle) {
-    UI.statsSubtitle.textContent = `#${song.rank} · ${song.artist} — ${song.name}`;
+    UI.statsSubtitle.innerHTML = formatModalSongSubtitleHtml(song);
   }
 
   const clustersMeta = APP_DATA?.config?.clusters || {};
@@ -1041,8 +1051,7 @@ function showStats(idx) {
           <td>
             <div class="stats-source-cell">
               ${clusterIconHtml}
-              <strong>${escapeHtml(sd.name)}</strong>
-              ${rankHtml}
+              <span class="stats-source-text"><strong>${escapeHtml(sd.name)}</strong> ${rankHtml}</span>
             </div>
           </td>
           <td class="num-cell"><kbd>${escapeHtml(contribText)}</kbd></td>
@@ -1083,7 +1092,7 @@ function showStats(idx) {
         <thead>
           <tr>
             <th>Source</th>
-            <th class="num-cell">Contribution</th>
+            <th class="num-cell">Value</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
@@ -1092,6 +1101,8 @@ function showStats(idx) {
   `;
 
   UI.statsModal.showModal();
+  const scrollContainer = UI.statsModal.querySelector("article");
+  if (scrollContainer) scrollContainer.scrollTop = 0;
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -2177,7 +2188,10 @@ function wireEvents() {
       e.preventDefault();
       showStats(idx);
     } else if (actionEl.dataset.action === "show-reviews") {
-      const pillEl = e.target.closest(".source-pill");
+      e.preventDefault();
+      const pillEl = actionEl.classList.contains("source-pill")
+        ? actionEl
+        : e.target.closest(".source-pill");
       showReviews(idx, pillEl ? pillEl.dataset.source : null);
     }
   });

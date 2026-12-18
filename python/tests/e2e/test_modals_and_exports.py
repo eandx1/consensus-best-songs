@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Browser, Page, expect
 
 
 def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
@@ -16,10 +16,15 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
     synthetic_page.wait_for_selector("article.song-card")
 
     card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
-    card_1.locator("[data-action='show-reviews']").click()
+    card_1.locator("[data-action='show-reviews']").first.click()
 
     modal = synthetic_page.locator("#modal-reviews")
     expect(modal).to_be_visible()
+    expect(modal.locator("#reviews-song-subtitle")).to_have_text(
+        "#1 · Aurora Borealis — Neon Velvet"
+    )
+    expect(modal.locator("#reviews-song-subtitle .modal-song-rank")).to_have_text("#1")
+    assert modal.locator(".modal-song-context").count() == 0
     entries = modal.locator("article.review-entry")
     assert entries.count() == 5
 
@@ -28,7 +33,10 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
     expect(pf_entry.locator("h4")).to_have_text("Pitchfork")
     expect(pf_entry.locator(".review-cluster-label")).to_have_text("Critical Authority")
     assert pf_entry.locator(".review-cluster-label svg.cat-icon use").get_attribute("href") == "#icon-cat-authority"
-    expect(pf_entry.locator("kbd")).to_have_text("#4")
+    pf_badge = pf_entry.locator(".review-rank-badge")
+    expect(pf_badge).to_have_text("#4")
+    expect(pf_badge).to_have_css("color", "rgb(255, 115, 64)")
+    assert pf_entry.locator("kbd").count() == 0
     expect(pf_entry.locator("blockquote")).to_contain_text("crystalline midnight rush")
     expect(pf_entry.locator("footer a")).to_have_attribute(
         "href", "https://pitchfork.com/story/best-songs-2026/"
@@ -48,19 +56,20 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
         "href", "https://www.billboard.com/lists/best-songs-2026/neon-velvet-aurora-borealis/"
     )
 
-    # Rough Trade is unranked -> displays ghost icon + tooltip (top-end) + underlined shadow rank inside kbd
+    # Rough Trade is unranked -> displays ghost icon + tooltip (top-end) + underlined orange mono shadow rank
     rt_entry = entries.nth(4)
     rt_shadow = rt_entry.locator(".review-shadow-badge")
     assert rt_shadow.count() == 1
     assert rt_shadow.locator("svg.ghost-icon").count() == 1
-    expect(rt_shadow.locator("kbd")).to_have_text("30.5")
+    expect(rt_shadow).to_have_css("color", "rgb(255, 115, 64)")
+    expect(rt_shadow.locator("span")).to_have_text("30.5")
     assert (
         rt_shadow.get_attribute("data-tooltip")
         == "Shadow Rank (from Settings since source is unranked)"
     )
     assert rt_shadow.get_attribute("data-placement") == "top-end"
     assert (
-        rt_shadow.locator("kbd > span").evaluate("el => getComputedStyle(el).borderBottomStyle")
+        rt_shadow.locator("span").evaluate("el => getComputedStyle(el).borderBottomStyle")
         == "dotted"
     )
     rt_shadow.click()
@@ -79,7 +88,13 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
 
     modal = synthetic_page.locator("#modal-stats")
     expect(modal).to_be_visible()
-    expect(modal.locator("#stats-song-subtitle")).to_contain_text("Neon Velvet — Aurora Borealis")
+    expect(modal.locator("#stats-song-subtitle")).to_have_text(
+        "#1 · Aurora Borealis — Neon Velvet"
+    )
+    expect(modal.locator("#stats-song-subtitle .modal-song-rank")).to_have_text("#1")
+    expect(modal.locator(".stats-section").nth(1).locator("thead th.num-cell")).to_have_text(
+        "Value"
+    )
 
     scoring_rows = modal.locator(".stats-section").first.locator("tbody tr")
     assert scoring_rows.count() == 3
@@ -246,28 +261,15 @@ def test_about_modal_dynamic_counts_and_source_tables(
     assert first_about_icon.get_attribute("data-tooltip")
 
 
-def test_reviews_modal_pill_click_targets_and_scrolls_to_source(
-    synthetic_page: Page, server_url: str
-) -> None:
-    """Clicking a non-first source pill scrolls the Reviews modal directly to that entry without extra border styling."""
-    synthetic_page.set_viewport_size({"width": 1280, "height": 520})
-    synthetic_page.goto(f"{server_url}/2026/")
-    synthetic_page.wait_for_selector("article.song-card")
-
-    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
-    target_pill = card_1.locator(".source-pill").nth(2)
-    target_source = target_pill.get_attribute("data-source")
-    assert target_source
-    target_pill.click()
-
-    modal = synthetic_page.locator("#modal-reviews")
-    expect(modal).to_be_visible()
-    assert modal.locator("article.review-entry.is-targeted").count() == 0
-
-    scroll_metrics = modal.evaluate(
+def _measure_review_jump(modal, target_source: str) -> dict:
+    return modal.evaluate(
         """(dlg, src) => {
             const scroller = dlg.querySelector('article');
+            const header = dlg.querySelector('article > header');
+            const closeBtn = header.querySelector('.close-modal');
             const scrollerRect = scroller.getBoundingClientRect();
+            const headerRect = header.getBoundingClientRect();
+            const closeRect = closeBtn.getBoundingClientRect();
             const entry = Array.from(dlg.querySelectorAll('article.review-entry')).find(
                 (el) => el.dataset.source === src
             );
@@ -278,22 +280,185 @@ def test_reviews_modal_pill_click_targets_and_scrolls_to_source(
                 maxScroll,
                 scrollHeight: scroller.scrollHeight,
                 clientHeight: scroller.clientHeight,
-                entryOffsetFromTop: entryRect ? entryRect.top - scrollerRect.top : null,
+                headerPinnedAtTop: Math.abs(headerRect.top - scrollerRect.top) < 2,
+                closeBtnVisibleInHeader:
+                    closeRect.top >= scrollerRect.top - 1 &&
+                    closeRect.bottom <= headerRect.bottom + 1,
+                entryOffsetBelowHeader: entryRect ? entryRect.top - headerRect.bottom : null,
                 entryFullyVisible: entryRect
-                    ? entryRect.top >= scrollerRect.top && entryRect.bottom <= scrollerRect.bottom
+                    ? entryRect.top >= headerRect.bottom - 1 && entryRect.bottom <= scrollerRect.bottom
                     : false,
             };
         }""",
         target_source,
     )
+
+
+def test_reviews_modal_pill_click_targets_and_scrolls_to_source(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Desktop mouse click and keyboard Enter on source pills jump directly below the sticky header."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 520})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    target_pill = card_1.locator("button.source-pill").nth(2)
+    target_source = target_pill.get_attribute("data-source")
+    assert target_source
+    target_pill.click()
+
+    modal = synthetic_page.locator("#modal-reviews")
+    expect(modal).to_be_visible()
+    assert modal.locator("article.review-entry.is-targeted").count() == 0
+
+    scroll_metrics = _measure_review_jump(modal, target_source)
     assert scroll_metrics["scrollHeight"] > scroll_metrics["clientHeight"]
     assert scroll_metrics["scrollTop"] > 0
+    assert scroll_metrics["headerPinnedAtTop"] is True
+    assert scroll_metrics["closeBtnVisibleInHeader"] is True
     assert scroll_metrics["entryFullyVisible"] is True
     if scroll_metrics["scrollTop"] < scroll_metrics["maxScroll"] - 1:
-        assert abs(scroll_metrics["entryOffsetFromTop"] - 12) < 4
+        assert abs(scroll_metrics["entryOffsetBelowHeader"] - 12) < 4
+
+    # Top-right Close button in sticky header remains immediately clickable without scrolling back up
+    modal.locator("article > header .close-modal").click()
+    expect(modal).to_be_hidden()
+
+    # Keyboard focus + Enter on a different pill jumps to that publication's review
+    kbd_pill = card_1.locator("button.source-pill").nth(3)
+    kbd_source = kbd_pill.get_attribute("data-source")
+    assert kbd_source
+    kbd_pill.focus()
+    synthetic_page.keyboard.press("Enter")
+    expect(modal).to_be_visible()
+    kbd_metrics = _measure_review_jump(modal, kbd_source)
+    assert kbd_metrics["scrollTop"] > scroll_metrics["scrollTop"]
+    assert kbd_metrics["headerPinnedAtTop"] is True
+    assert kbd_metrics["entryFullyVisible"] is True
+    if kbd_metrics["scrollTop"] < kbd_metrics["maxScroll"] - 1:
+        assert abs(kbd_metrics["entryOffsetBelowHeader"] - 12) < 4
 
     # Clicking the first pill resets scrollTop to 0
-    modal.locator(".close-modal").first.click()
-    card_1.locator(".source-pill").nth(0).click()
+    modal.locator("article > header .close-modal").click()
+    card_1.locator("button.source-pill").nth(0).click()
     expect(modal).to_be_visible()
     assert modal.evaluate("(dlg) => dlg.querySelector('article').scrollTop") == 0
+
+
+def test_mobile_header_stats_single_line_and_touch_pill_jump(
+    browser: Browser, server_url: str, synthetic_data_bytes: bytes
+) -> None:
+    """Touch-enabled iPhone 16 (393px) keeps header/stats tidy and jumps to tapped source pill & inner <b> rank."""
+    context = browser.new_context(
+        viewport={"width": 393, "height": 852},
+        is_mobile=True,
+        has_touch=True,
+    )
+    try:
+        page = context.new_page()
+        page.route(
+            "https://cdn.jsdelivr.net/**",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/javascript",
+                body="/* stubbed lite-youtube CDN module for offline E2E */",
+            ),
+        )
+        page.route(
+            "**/data/2026/data.json",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=synthetic_data_bytes,
+            ),
+        )
+        page.goto(f"{server_url}/2026/")
+        page.wait_for_selector("article.song-card")
+        page.evaluate("() => document.fonts.ready")
+
+        header_metrics = page.evaluate(
+            """() => {
+                const title = document.getElementById('site-title');
+                const tuneIcon = document.querySelector('#open-tune .tune-icon');
+                const tuneBtn = document.getElementById('open-tune');
+                return {
+                    tuneIconDisplay: getComputedStyle(tuneIcon).display,
+                    titleHeight: title.getBoundingClientRect().height,
+                    titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
+                    tuneFontSize: parseFloat(getComputedStyle(tuneBtn).fontSize),
+                };
+            }"""
+        )
+        assert header_metrics["tuneIconDisplay"] == "none"
+        assert header_metrics["titleHeight"] < header_metrics["titleLineHeight"] * 1.4
+        assert header_metrics["tuneFontSize"] < 18.0
+
+        # Ranking Details on mobile: 1rem side padding + source name & #rank stay on 1 line
+        card_1 = page.locator("article.song-card[data-song-id='USRC12600001']")
+        card_1.locator("[data-action='show-stats']").tap()
+        stats_modal = page.locator("#modal-stats")
+        expect(stats_modal).to_be_visible()
+        stats_metrics = stats_modal.evaluate(
+            """(dlg) => {
+                const body = dlg.querySelector('.modal-body');
+                const firstText = dlg.querySelector('.stats-source-text');
+                const strong = firstText.querySelector('strong');
+                const rank = firstText.querySelector('.stats-rank-label');
+                return {
+                    bodyPadLeft: parseFloat(getComputedStyle(body).paddingLeft),
+                    rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
+                    sameLine: Math.abs(rank.getBoundingClientRect().top - strong.getBoundingClientRect().top) < 8,
+                };
+            }"""
+        )
+        assert abs(stats_metrics["bodyPadLeft"] - stats_metrics["rootPx"]) < 1.0
+        assert stats_metrics["sameLine"] is True
+        stats_modal.locator("article > header .close-modal").tap()
+        expect(stats_modal).to_be_hidden()
+
+        # Use short mobile viewport height (520px) so 5 review entries require scrolling, then tap pill #2
+        page.set_viewport_size({"width": 393, "height": 520})
+        pill_2 = card_1.locator("button.source-pill").nth(2)
+        src_2 = pill_2.get_attribute("data-source")
+        assert src_2
+        pill_2.tap()
+
+        reviews_modal = page.locator("#modal-reviews")
+        expect(reviews_modal).to_be_visible()
+        page.evaluate("() => new Promise(requestAnimationFrame)")
+        m2 = _measure_review_jump(reviews_modal, src_2)
+        assert m2["scrollHeight"] > m2["clientHeight"]
+        assert m2["scrollTop"] > 0
+        assert m2["headerPinnedAtTop"] is True
+        assert m2["closeBtnVisibleInHeader"] is True
+        assert m2["entryFullyVisible"] is True
+        if m2["scrollTop"] < m2["maxScroll"] - 1:
+            assert abs(m2["entryOffsetBelowHeader"] - 12) < 4
+
+        # Tap sticky header Close button directly while scrolled mid-modal
+        reviews_modal.locator("article > header .close-modal").tap()
+        expect(reviews_modal).to_be_hidden()
+
+        # Tap directly on inner `<b>#rank</b>` child inside pill #3 -> still jumps to pill #3's review
+        pill_3 = card_1.locator("button.source-pill").nth(3)
+        src_3 = pill_3.get_attribute("data-source")
+        assert src_3
+        pill_3.locator("b").tap()
+        expect(reviews_modal).to_be_visible()
+        page.evaluate("() => new Promise(requestAnimationFrame)")
+        m3 = _measure_review_jump(reviews_modal, src_3)
+        assert m3["scrollTop"] > m2["scrollTop"]
+        assert m3["headerPinnedAtTop"] is True
+        assert m3["entryFullyVisible"] is True
+        if m3["scrollTop"] < m3["maxScroll"] - 1:
+            assert abs(m3["entryOffsetBelowHeader"] - 12) < 4
+
+        # Tapping pill #0 resets scrollTop back to 0
+        reviews_modal.locator("article > header .close-modal").tap()
+        card_1.locator("button.source-pill").nth(0).tap()
+        expect(reviews_modal).to_be_visible()
+        page.evaluate("() => new Promise(requestAnimationFrame)")
+        assert reviews_modal.evaluate("(dlg) => dlg.querySelector('article').scrollTop") == 0
+    finally:
+        context.close()
