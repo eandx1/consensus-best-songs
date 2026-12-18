@@ -99,9 +99,12 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
     assert first_indicator.get_attribute("data-placement") == "right"
     expect(first_indicator.locator(".sr-only")).to_have_text("Critical Authority")
 
-    # Shadow-ranked source displays ghost icon + tooltip (top-start) + numeric shadow rank
+    # Shadow-ranked source & ranked sources display orange monospace rank labels matching song cards
+    ranked_label = modal.locator(".stats-rank-label:not(.is-shadow)").first
+    expect(ranked_label).to_have_css("color", "rgb(255, 115, 64)")
     shadow_label = modal.locator(".stats-rank-label.is-shadow")
     assert shadow_label.count() == 1
+    expect(shadow_label).to_have_css("color", "rgb(255, 115, 64)")
     assert shadow_label.locator("svg.ghost-icon").count() == 1
     expect(shadow_label).to_contain_text("30.5")
     assert (
@@ -180,7 +183,7 @@ def test_download_csv_export_columns_escaping_and_post_download_links(
     with synthetic_page.expect_download() as dl_info:
         modal.locator("[data-action='download-csv']").click()
     download = dl_info.value
-    assert download.suggested_filename == "consensus-best-songs-2026-top-30.csv"
+    assert download.suggested_filename == "the-stereo-record-2026-top-30.csv"
 
     csv_text = download.path().read_text(encoding="utf-8")
     rows = list(csv.DictReader(io.StringIO(csv_text)))

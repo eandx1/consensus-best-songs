@@ -3,16 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="canonical" href="https://www.bestsongs2026.com/" />
-    <title>Consensus Best Songs 2026</title>
+    <link rel="canonical" href="https://www.thestereorecord.com/" />
+    <title>The Stereo Record · Best Songs 2026</title>
     <meta
       name="description"
-      content="An interactive consensus ranking of the Best Songs of the Year across critic lists, with customizable weights and URL-shareable tuning."
+      content="The Stereo Record aggregates annual Best Songs of the Year critic lists into a customizable, URL-shareable consensus ranking."
     />
+    <meta name="theme-color" content="#0a0f17" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://bestsongs2026.com/" />
-    <meta property="og:title" content="Consensus Best Songs 2026" />
-    <meta property="og:image" content="https://bestsongs2026.com/og-image.png" />
+    <meta property="og:url" content="https://www.thestereorecord.com/" />
+    <meta property="og:title" content="The Stereo Record · Best Songs 2026" />
+    <meta property="og:image" content="https://www.thestereorecord.com/og-image.png" />
     <meta property="og:image:width" content="2400" />
     <meta property="og:image:height" content="1260" />
     <meta property="og:image:type" content="image/png" />
@@ -21,19 +22,19 @@
       content="Explore the consensus top songs of 2026 across music publications and tune the ranking curve and source weights yourself."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://bestsongs2026.com/" />
-    <meta name="twitter:title" content="Consensus Best Songs 2026" />
+    <meta name="twitter:url" content="https://www.thestereorecord.com/" />
+    <meta name="twitter:title" content="The Stereo Record · Best Songs 2026" />
     <meta
       name="twitter:description"
       content="Explore the consensus top songs of 2026 across music publications and tune the ranking curve and source weights yourself."
     />
-    <meta name="twitter:image" content="https://bestsongs2026.com/og-image.png" />
+    <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png" />
 
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-title" content="Best Songs" />
+    <meta name="apple-mobile-web-app-title" content="Stereo Record" />
     <link rel="manifest" href="/site.webmanifest" />
 
     <link
@@ -46,6 +47,13 @@
     <link
       rel="preload"
       href="/fonts/Sora-latin-ext.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/JetBrainsMono-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -304,11 +312,37 @@
         <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M9 10h.01" />
         <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M15 10h.01" />
       </symbol>
+
+      <symbol
+        id="logo-w10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      >
+        <path d="M2 9.3v5.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 6.6v10.8" stroke="var(--mark-l)" />
+        <path d="M14 8.7v6.6" stroke="var(--mark-r)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 9.1v5.8" stroke="var(--mark-r)" />
+      </symbol>
     </svg>
 
     <header class="site-header">
       <nav class="container" aria-label="Primary">
-        <strong id="site-title" class="brand-title">Consensus Best Songs 2026</strong>
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#logo-w10"></use>
+          </svg>
+          <div class="brand-text">
+            <h1 id="site-title" class="brand-title">The Stereo Record</h1>
+            <div class="brand-subtitle">
+              <span>Best Songs</span>
+              <span id="site-year-pill" class="year-pill js-year-text">2026</span>
+            </div>
+          </div>
+        </div>
         <ul class="nav-actions">
           <li>
             <button id="open-tune" type="button" class="outline secondary">

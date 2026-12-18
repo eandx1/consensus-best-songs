@@ -178,9 +178,9 @@ def test_minimized_live_tuning_bar_lifecycle(
     expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
-    expect(live_conv_btn).to_have_css("color", "rgb(251, 191, 36)")
-    expect(live_conv_btn).to_have_css("border-top-color", "rgb(251, 191, 36)")
-    expect(live_conv_btn).to_have_css("background-color", "rgba(251, 191, 36, 0.14)")
+    expect(live_conv_btn).to_have_css("color", "rgb(255, 122, 71)")
+    expect(live_conv_btn).to_have_css("border-top-color", "rgb(242, 100, 48)")
+    expect(live_conv_btn).to_have_css("background-color", "rgba(242, 100, 48, 0.14)")
 
     # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1) and deactivates Conviction pill
     synthetic_page.locator("#live-curve-slider").fill("95")
@@ -191,7 +191,7 @@ def test_minimized_live_tuning_bar_lifecycle(
     )
     assert "secondary" in (live_conv_btn.get_attribute("class") or "")
 
-    # Expand back to full Tune modal (borderless icon-only button), check Conviction active yellow, then minimize and close
+    # Expand back to full Tune modal (no modal snap buttons; >=75 turns Curve Position, curve, & EQ orange)
     expand_btn = synthetic_page.locator("#live-tune-expand")
     assert expand_btn.get_attribute("aria-label") == "Expand Tune Ranking modal"
     assert expand_btn.inner_text().strip() == ""
@@ -200,21 +200,46 @@ def test_minimized_live_tuning_bar_lifecycle(
     expand_btn.click()
     expect(live_bar).to_be_hidden()
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    assert synthetic_page.locator("#modal-tune .curve-snap-btn").count() == 0
 
-    modal_conv_btn = synthetic_page.locator("#modal-tune .curve-snap-btn[data-curve='75']")
-    modal_conv_btn.click()
-    synthetic_page.mouse.move(0, 0)
-    expect(modal_conv_btn).to_have_css("background-color", "rgb(251, 191, 36)")
-    expect(modal_conv_btn).to_have_css("border-top-color", "rgb(251, 191, 36)")
-    expect(modal_conv_btn).to_have_css("color", "rgb(15, 23, 42)")
-
-    # Moving slider off 75 restores outline secondary styling live
     curve_slider = synthetic_page.locator("#setting-ranking-curve_position")
+    curve_label_text = synthetic_page.locator(
+        "#label-setting-ranking-curve_position .slider-label-text"
+    )
+    active_curve_line = synthetic_page.locator("#tune-linear-curve-svg .curve-active-line")
+
+    # At 75 (and >=75), Curve Position label and active Decay Curve turn Signal Orange
+    curve_slider.fill("75")
+    curve_slider.dispatch_event("input")
+    expect(curve_label_text).to_have_css("color", "rgb(255, 122, 71)")
+    expect(active_curve_line).to_have_css("stroke", "rgb(242, 100, 48)")
+
+    # Moving slider below 75 (50) restores Sky Blue
     curve_slider.fill("50")
     curve_slider.dispatch_event("input")
-    modal_conv_cls = modal_conv_btn.get_attribute("class") or ""
-    assert "outline" in modal_conv_cls
-    assert "secondary" in modal_conv_cls
+    expect(curve_label_text).to_have_css("color", "rgb(56, 189, 248)")
+    expect(active_curve_line).to_have_css("stroke", "rgb(56, 189, 248)")
+
+    # Pointer-drag magnetic friction detents hold at 30 and 75 across the detent window, then release smoothly
+    box = curve_slider.bounding_box()
+    assert box is not None
+    pad = 10.5
+    usable = box["width"] - 2 * pad
+    y_mid = box["y"] + box["height"] / 2
+
+    def x_for(pct: float) -> float:
+        return box["x"] + pad + (pct / 100.0) * usable
+
+    synthetic_page.mouse.move(x_for(25.0), y_mid)
+    synthetic_page.mouse.down()
+    synthetic_page.mouse.move(x_for(31.2), y_mid)
+    assert curve_slider.input_value() == "30"
+    synthetic_page.mouse.move(x_for(34.5), y_mid)
+    assert int(curve_slider.input_value()) >= 33
+    synthetic_page.mouse.move(x_for(74.0), y_mid)
+    assert curve_slider.input_value() == "75"
+    expect(active_curve_line).to_have_css("stroke", "rgb(242, 100, 48)")
+    synthetic_page.mouse.up()
 
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
     synthetic_page.locator("#live-tune-close").click()
@@ -363,10 +388,10 @@ def test_inverse_kbd_style_and_responsive_source_names(
             };
         }"""
     )
-    assert kbd_colors["primaryColor"] == "rgb(255, 255, 255)"
-    assert kbd_colors["primaryBg"] == "rgb(37, 99, 235)"
-    assert kbd_colors["regularColor"] == "rgb(15, 23, 42)"
-    assert kbd_colors["regularBg"] == "rgb(203, 213, 225)"
+    assert kbd_colors["primaryColor"] == "rgb(10, 15, 23)"
+    assert kbd_colors["primaryBg"] == "rgb(56, 189, 248)"
+    assert kbd_colors["regularColor"] == "rgb(10, 15, 23)"
+    assert kbd_colors["regularBg"] == "rgb(232, 227, 214)"
     synthetic_page.locator("#modal-stats .close-modal").first.click()
 
     # Verify responsive full_name (desktop/tablet) vs short name (mobile) in Tune modal
