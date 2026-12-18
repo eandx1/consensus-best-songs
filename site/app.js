@@ -14,7 +14,7 @@ const CONFIG_BOUNDS = {
   shadow_rank: { min: 1.0, max: 100.0, step: 0.1 },
 };
 
-const CONSENSUS_SNAP = 30;
+const CONSENSUS_SNAP = 25;
 const CONVICTION_SNAP = 75;
 const CURVE_DETENTS = [CONSENSUS_SNAP, CONVICTION_SNAP];
 const DETENT_HOLD_RADIUS = 1.8;
@@ -253,21 +253,14 @@ const RankingEngine = {
     const r = Math.max(1.0, Number(rank));
     if (r === 1.0) return 1.0;
 
-    const t = clamp(Number(curvePosition), 0.0, 100.0);
-    if (t <= 30.0) {
-      const k = 50.0 - t;
-      return (1.0 + k) / (r + k);
-    }
-    if (t <= 60.0) {
-      const alpha = (t - 30.0) / 30.0;
-      const wConsensus = 21.0 / (r + 20.0);
-      const wMildConv = Math.pow(r, -0.55);
-      return Math.pow(wConsensus, 1.0 - alpha) * Math.pow(wMildConv, alpha);
-    }
-
-    const u = (t - 60.0) / 40.0;
-    const p = 0.55 + 0.35 * u + 0.95 * (u * u);
-    return Math.pow(r, -p);
+    const c = clamp(Number(curvePosition), 0.0, 100.0);
+    const s = c / 100.0;
+    const om = 1.0 - s;
+    const om2 = om * om;
+    const s2 = s * s;
+    const k = 64.0 * (om2 * om2);
+    const p = 1.0 + 2.0 * (s2 * s2 * s2);
+    return Math.pow((1.0 + k) / (r + k), p);
   },
 
   describeCurve(curvePosition) {
@@ -277,9 +270,9 @@ const RankingEngine = {
     const w50 = this.curveWeight(50, t);
     let label = "Balanced Blend";
     if (t <= 10) label = "Ultra-Broad Consensus";
-    else if (t <= 27) label = "Broad Consensus";
-    else if (t <= 33) label = "Consensus";
-    else if (t <= 55) label = "Balanced Blend";
+    else if (t <= 21) label = "Broad Consensus";
+    else if (t <= 28) label = "Consensus";
+    else if (t <= 58) label = "Balanced Blend";
     else if (t <= 71) label = "Mild Conviction";
     else if (t <= 78) label = "Conviction";
     else if (t <= 89) label = "High Conviction";
@@ -1459,12 +1452,12 @@ function renderSettingsUI() {
     <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
         <h4>Ranking Curve</h4>
-        <p>Slide smoothly from broad multi-list consensus (0–30) to steep #1 critic passion (75–100).</p>
+        <p>Slide smoothly from broad multi-list consensus (C = 0–30) to steep #1 critic passion (C = 75–100).</p>
       </hgroup>
       ${createSlider({
         category: "ranking",
         key: "curve_position",
-        label: "Curve Position",
+        label: "Curve Position (C)",
         helperHtml: buildCurveHelperHtml(curveVal),
       })}
       <div class="curve-viz-stack" id="curve-viz-stack">
@@ -1472,8 +1465,8 @@ function renderSettingsUI() {
           <div class="curve-viz-header">
             <span class="curve-viz-title">Decay Curve (#1–#100)</span>
             <div class="curve-viz-legend" aria-hidden="true">
-              <span class="curve-legend-item curve-legend-cons">Consensus (30)</span>
-              <span class="curve-legend-item curve-legend-conv">Conviction (75)</span>
+              <span class="curve-legend-item curve-legend-cons">Consensus (C = 30)</span>
+              <span class="curve-legend-item curve-legend-conv">Conviction (C = 75)</span>
             </div>
           </div>
           <svg
@@ -1486,7 +1479,7 @@ function renderSettingsUI() {
         <div class="curve-viz-panel curve-viz-equalizer" id="curve-viz-equalizer">
           <div class="curve-viz-header">
             <span class="curve-viz-title">Rank Equalizer</span>
-            <span class="curve-viz-note">Dashed line = Consensus (30)</span>
+            <span class="curve-viz-note">Dashed line = Consensus (C = 30)</span>
           </div>
           <div
             id="tune-equalizer-bars"

@@ -35,7 +35,7 @@ def _mini_analysis_payload() -> DataJson:
     return DataJson(
         year=2026,
         config=AppConfig(
-            ranking=RankingConfig(curve_position=30.0, min_sources=1),
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
             clusters={
                 "Tastemakers": ClusterConfig(name="Tastemakers", descriptor="Indie"),
                 "Mainstream": ClusterConfig(name="Mainstream", descriptor="Pop"),
@@ -162,7 +162,7 @@ def test_overlap_matrices_cluster_audit_and_power_scorecard(tmp_path: Path) -> N
     cluster_summary = compute_cluster_power_summary(scorecard)
     assert math.isclose(float(cluster_summary["top50_point_share_t30_pct"].sum()), 100.0, rel_tol=1e-9)
 
-    split_df = evaluate_curve_split_half(payload, curve_grid=[0.0, 30.0, 75.0, 100.0], n_trials=20)
+    split_df = evaluate_curve_split_half(payload, curve_grid=[0.0, 25.0, 75.0, 100.0], n_trials=20)
     assert len(split_df) == 4
 
     comp_df = compare_consensus_vs_conviction(payload)
@@ -212,7 +212,7 @@ def test_stage5_plots_use_payload_year(tmp_path: Path) -> None:
     coords_df, var_exp = compute_publication_taste_coords(payload, matrices)
     scorecard = compute_source_power_scorecard(payload)
     cluster_summary = compute_cluster_power_summary(scorecard)
-    split_df = evaluate_curve_split_half(payload, curve_grid=[30.0, 75.0], n_trials=10)
+    split_df = evaluate_curve_split_half(payload, curve_grid=[25.0, 75.0], n_trials=10)
     comp_df = compare_consensus_vs_conviction(payload)
 
     svg_paths = generate_all_stage5_plots(

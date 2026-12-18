@@ -1,16 +1,16 @@
 """Reference single-curve ranking engine and frontend data.json exporter.
 
 Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
-- Purely additive per-citation scoring: ``Score(i) = sum_s w_s * W(r_{i,s}; t)``
-- Continuous single-curve decay ``W(r; t)`` for ``t in [0, 100]`` normalized so ``W(1; t) = 1.0``:
-  - ``t in [0, 30]``: Reciprocal Rank Fusion ``(1 + K) / (r + K)`` with ``K = 50 - t``
-    (``t = 0 -> K = 50`` ultra-broad consensus; ``t = 30 -> K = 20`` 2025 Consensus benchmark).
-  - ``t in (30, 60]``: Smooth log-linear (geometric) interpolation between Consensus ``21 / (r + 20)``
-    and mild power decay ``r ** -0.55`` at ``t = 60``, guaranteeing strict monotonicity across all ``r > 1``.
-  - ``t in (60, 100]``: Quadratically accelerating power-law (Zipf) decay ``r ** -P(t)`` with
-    ``u = (t - 60) / 40`` and ``P(t) = 0.55 + 0.35 * u + 0.95 * u^2``
-    (``t = 75 -> P ≈ 0.815`` Conviction snap mark where ``#2 ≈ 57%`` and ``#10 ≈ 15%`` of ``#1``;
-    ``t = 100 -> P = 1.85`` pure ``#1`` obsession where ``#2 ≈ 28%`` and ``#10 ≈ 1.4%`` of ``#1``).
+- Purely additive per-citation scoring: ``Score(i) = sum_s w_s * W(r_{i,s}; C)``
+- Continuous Zipf–Mandelbrot single-curve decay ``W(r; C)`` for ``C in [0, 100]`` normalized so
+  ``W(1; C) = 1.0``:
+  ``W(r; C) = ((1 + K) / (r + K)) ** P``, with ``K = 64 * (1 - C / 100) ** 4`` and
+  ``P = 1 + 2 * (C / 100) ** 6``:
+  - ``C = 0`` (Left Overdrive): ``K = 64, P = 1.00`` (deep-breadth consensus; ``#50 ≈ 57%``, ``#100 ≈ 40%``).
+  - ``C = 25`` (Default Consensus snap mark): ``K = 20.25, P ≈ 1.00`` (``#2 ≈ 96%``, ``#10 ≈ 70%``, ``#50 ≈ 30%``).
+  - ``C = 50`` (Balanced Midpoint): ``K = 4.00, P ≈ 1.03`` (``#2 ≈ 83%``, ``#5 ≈ 55%``, ``#10 ≈ 35%``).
+  - ``C = 75`` (Conviction snap mark): ``K = 0.25, P ≈ 1.36`` (``#2 ≈ 45%``, ``#5 ≈ 14%``, ``#10 ≈ 5.8%``).
+  - ``C = 100`` (Right Overdrive): ``K = 0, P = 3.00`` (pure ``1 / r^3`` ``#1`` obsession; ``#2 = 12.5%``, ``#10 = 0.1%``).
 - Zero global boost multipliers.
 - Setting a source's ``weight`` to ``0`` zeroes its contribution and excludes songs whose active
   (positive-weight) citation count falls below ``max(1, min_sources)``.
@@ -40,7 +40,7 @@ from consensus_songs.schema import (
     YouTubeMedia,
 )
 
-DEFAULT_CURVE_POSITION: float = 30.0
+DEFAULT_CURVE_POSITION: float = 25.0
 CONVICTION_CURVE_POSITION: float = 75.0
 DEFAULT_MIN_SOURCES: int = 1
 
@@ -51,28 +51,24 @@ def js_round(value: float) -> int:
 
 
 def curve_weight(rank: float, curve_position: float = DEFAULT_CURVE_POSITION) -> float:
-    """Compute per-rank decay weight ``W(rank; curve_position)`` in ``(0, 1]``.
+    """Compute Zipf–Mandelbrot per-rank decay weight ``W(rank; curve_position)`` in ``(0, 1]``.
 
-    Normalized so ``W(1.0; t) == 1.0`` for all ``t in [0, 100]``, and strictly decreasing in both
-    ``rank`` (for ``rank >= 1``) and ``curve_position`` (for ``rank > 1`` across ``1 < rank <= 1800``).
+    ``W(r; C) = ((1 + K) / (r + K)) ** P`` with ``K = 64 * (1 - C / 100) ** 4`` and
+    ``P = 1 + 2 * (C / 100) ** 6``. Normalized so ``W(1.0; C) == 1.0`` for all ``C in [0, 100]``,
+    and strictly decreasing in both ``rank`` (for ``rank >= 1``) and ``curve_position`` (for ``rank > 1``).
     """
     r = max(1.0, float(rank))
     if r == 1.0:
         return 1.0
 
-    t = min(100.0, max(0.0, float(curve_position)))
-    if t <= 30.0:
-        k = 50.0 - t
-        return (1.0 + k) / (r + k)
-    if t <= 60.0:
-        alpha = (t - 30.0) / 30.0
-        w_consensus = 21.0 / (r + 20.0)
-        w_mild_conv = math.pow(r, -0.55)
-        return math.pow(w_consensus, 1.0 - alpha) * math.pow(w_mild_conv, alpha)
-
-    u = (t - 60.0) / 40.0
-    p = 0.55 + 0.35 * u + 0.95 * (u * u)
-    return math.pow(r, -p)
+    c = min(100.0, max(0.0, float(curve_position)))
+    s = c / 100.0
+    om = 1.0 - s
+    om2 = om * om
+    s2 = s * s
+    k = 64.0 * (om2 * om2)
+    p = 1.0 + 2.0 * (s2 * s2 * s2)
+    return math.pow((1.0 + k) / (r + k), p)
 
 
 @dataclass(frozen=True)

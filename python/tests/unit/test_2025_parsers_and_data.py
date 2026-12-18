@@ -39,7 +39,7 @@ def test_site_data_dir_validates_both_2025_and_2026_and_shells_in_sync() -> None
     ]
     assert fader_67 == [("Skrilla", "Doot Doot (6 7)", 6.7)]
 
-    ranked = rank_songs(p25, curve_position=30.0)
+    ranked = rank_songs(p25, curve_position=25.0)
     assert len(ranked) == 882
     assert ranked[0].song.name == "The Subway"
 

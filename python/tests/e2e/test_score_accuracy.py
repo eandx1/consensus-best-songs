@@ -15,7 +15,7 @@ DATA_2026_PATH = REPO_ROOT / "site" / "data" / "2026" / "data.json"
 TEST_DATA_2026_PATH = Path(__file__).resolve().parent / "testdata" / "test_data_2026.json"
 
 
-@pytest.mark.parametrize("curve_pos", [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 100.0])
+@pytest.mark.parametrize("curve_pos", [0.0, 15.0, 25.0, 45.0, 60.0, 75.0, 90.0, 100.0])
 def test_js_and_python_ranking_engine_1_to_1_parity_across_curve(
     page: Page, server_url: str, curve_pos: float
 ) -> None:
@@ -93,7 +93,7 @@ def test_js_and_python_parity_with_custom_weights_hybrid_shadow_ranks_and_min_so
         )
 
     for r in [1.0, 2.0, 5.5, 10.0, 15.5, 50.0, 200.0]:
-        for t in [0.0, 30.0, 45.0, 60.0, 75.0, 100.0]:
+        for t in [0.0, 25.0, 45.0, 60.0, 75.0, 100.0]:
             js_w = page.evaluate("([r, t]) => window.RankingEngine.curveWeight(r, t)", [r, t])
             assert math.isclose(js_w, curve_weight(r, t), rel_tol=1e-12, abs_tol=1e-12)
 
@@ -104,7 +104,7 @@ def test_synthetic_payload_tie_breaking_and_consensus_to_conviction_flip(
     """Verify deterministic tie-breaking (`@` before `Zebra Mirrors`) and winner flip on synthetic data."""
     payload = load_data_json(TEST_DATA_2026_PATH)
 
-    for curve_pos, expected_winner in [(30.0, "Aurora Borealis"), (95.0, "Obsidian Crown")]:
+    for curve_pos, expected_winner in [(25.0, "Aurora Borealis"), (95.0, "Obsidian Crown")]:
         py_ranked = rank_songs(payload, curve_position=curve_pos)
         assert py_ranked[0].song.name == expected_winner
 

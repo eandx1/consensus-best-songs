@@ -104,7 +104,7 @@ class RankingConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    curve_position: float = Field(default=30.0, ge=0.0, le=100.0)
+    curve_position: float = Field(default=25.0, ge=0.0, le=100.0)
     min_sources: int = Field(default=1, ge=1, le=10)
 
 

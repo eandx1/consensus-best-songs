@@ -2,7 +2,7 @@
   "year": 2025,
   "config": {
     "ranking": {
-      "curve_position": 30.0,
+      "curve_position": 25.0,
       "min_sources": 1
     },
     "clusters": {
@@ -3047,55 +3047,6 @@
       }
     },
     {
-      "id": "FRX452505206",
-      "artist": "dexter in the newsagent",
-      "artist_id": "3bAdh9KH0kxlwrfz7Uh5Aa",
-      "name": "Special",
-      "list_count": 5,
-      "genres": "Lo-Fi Indie · UK R&B",
-      "sources": [
-        {
-          "name": "AP",
-          "uses_shadow_rank": true,
-          "quote": "catchy and effervescent, like a vintage R&B cut but undeniably contemporary in its slow, romantic production"
-        },
-        {
-          "name": "NYT (Caramanica)",
-          "rank": 7,
-          "quote": "What a delightful, patient, encouraging and nourishing whisper of a love song",
-          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-adcaf29"
-        },
-        {
-          "name": "FADER",
-          "rank": 37,
-          "quote": "Heartbreak here sounds both resigned and hopeful.",
-          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276165"
-        },
-        {
-          "name": "Paste",
-          "rank": 56,
-          "quote": "Over finger-picked acoustic guitars and swelling synth pads, dexter sings with such conviction that all you can do is bask in the beauty."
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 66,
-          "quote": "full of grace and fully imagined, as if it had always been with us, waiting for the right artist to fulfill its inevitability"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7yfRWy0JgvYLwk5aNs7MXK"
-        },
-        "youtube": {
-          "video_id": "6vLZjyKuWEY",
-          "music_id": "DOUgMfIZ8Cw"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/special/1818861416?i=1818861424"
-        }
-      }
-    },
-    {
       "id": "QZS7J2542546",
       "artist": "MOLIY, Shenseea, Skillibeng, & Silent Addy",
       "artist_id": "2hVWBpjLW4Q7fboYz2pVYK",
@@ -3142,6 +3093,55 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/shake-it-to-the-max-fly-remix/1795039318?i=1795039319"
+        }
+      }
+    },
+    {
+      "id": "FRX452505206",
+      "artist": "dexter in the newsagent",
+      "artist_id": "3bAdh9KH0kxlwrfz7Uh5Aa",
+      "name": "Special",
+      "list_count": 5,
+      "genres": "Lo-Fi Indie · UK R&B",
+      "sources": [
+        {
+          "name": "AP",
+          "uses_shadow_rank": true,
+          "quote": "catchy and effervescent, like a vintage R&B cut but undeniably contemporary in its slow, romantic production"
+        },
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 7,
+          "quote": "What a delightful, patient, encouraging and nourishing whisper of a love song",
+          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-adcaf29"
+        },
+        {
+          "name": "FADER",
+          "rank": 37,
+          "quote": "Heartbreak here sounds both resigned and hopeful.",
+          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276165"
+        },
+        {
+          "name": "Paste",
+          "rank": 56,
+          "quote": "Over finger-picked acoustic guitars and swelling synth pads, dexter sings with such conviction that all you can do is bask in the beauty."
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 66,
+          "quote": "full of grace and fully imagined, as if it had always been with us, waiting for the right artist to fulfill its inevitability"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7yfRWy0JgvYLwk5aNs7MXK"
+        },
+        "youtube": {
+          "video_id": "6vLZjyKuWEY",
+          "music_id": "DOUgMfIZ8Cw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/special/1818861416?i=1818861424"
         }
       }
     },
@@ -4834,46 +4834,6 @@
       }
     },
     {
-      "id": "USUG12501598",
-      "artist": "Chappell Roan",
-      "artist_id": "7GlBOeep6PqTfFi59PTUUN",
-      "name": "The Giver",
-      "list_count": 3,
-      "genres": "Country",
-      "sources": [
-        {
-          "name": "NYT (Zoladz)",
-          "rank": 10,
-          "quote": "high-kicking, fiddle-embroidered anthem that celebrates female pleasure",
-          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-2d6b36ed"
-        },
-        {
-          "name": "Variety",
-          "uses_shadow_rank": true,
-          "quote": "she completely recontextualizes it for a hoe-down throwdown romp into country",
-          "review_url": "https://variety.com/lists/best-songs-2025/chappell-roan-the-giver/"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 40,
-          "quote": "a boot-stomping country romp ... Chappell makes it entirely her own, with a queer twist",
-          "review_url": "https://www.billboard.com/lists/best-songs-2025/chappell-roan-the-giver-2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5xHgo5JN0wfsV41HnRaos5"
-        },
-        "youtube": {
-          "video_id": "DubtPdXXjew",
-          "music_id": "EbHFi68E78k"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-giver/1861933356?i=1861934141"
-        }
-      }
-    },
-    {
       "id": "QM4TW2517490",
       "artist": "Little Simz, Obongjayar, & Moonchild Sanelly",
       "artist_id": "6eXZu6O7nAUA5z6vLV8NKI",
@@ -4910,6 +4870,46 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/flood-feat-obongjayar-moonchild-sanelly/1794880972?i=1794880975"
+        }
+      }
+    },
+    {
+      "id": "USUG12501598",
+      "artist": "Chappell Roan",
+      "artist_id": "7GlBOeep6PqTfFi59PTUUN",
+      "name": "The Giver",
+      "list_count": 3,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "NYT (Zoladz)",
+          "rank": 10,
+          "quote": "high-kicking, fiddle-embroidered anthem that celebrates female pleasure",
+          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-2d6b36ed"
+        },
+        {
+          "name": "Variety",
+          "uses_shadow_rank": true,
+          "quote": "she completely recontextualizes it for a hoe-down throwdown romp into country",
+          "review_url": "https://variety.com/lists/best-songs-2025/chappell-roan-the-giver/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 40,
+          "quote": "a boot-stomping country romp ... Chappell makes it entirely her own, with a queer twist",
+          "review_url": "https://www.billboard.com/lists/best-songs-2025/chappell-roan-the-giver-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5xHgo5JN0wfsV41HnRaos5"
+        },
+        "youtube": {
+          "video_id": "DubtPdXXjew",
+          "music_id": "EbHFi68E78k"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-giver/1861933356?i=1861934141"
         }
       }
     },
@@ -5222,38 +5222,6 @@
       }
     },
     {
-      "id": "QZZ4J2500216",
-      "artist": "fakemink, Ecco2k, & Mechatok",
-      "artist_id": "0qc4BFxcwRFZfevTck4fOi",
-      "name": "MAKKA",
-      "list_count": 2,
-      "genres": "Cloud Rap",
-      "sources": [
-        {
-          "name": "Crack",
-          "rank": 3,
-          "quote": "motorised percussion, wiry guitar lines and pulsing synths create a sense of motion that Fakemink matches bar for bar"
-        },
-        {
-          "name": "Dazed",
-          "rank": 14,
-          "quote": "somehow, it all works together beautifully"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4JxgNwic9PMF1c87TKWZOr"
-        },
-        "youtube": {
-          "video_id": "jC0pjkRpC6s",
-          "music_id": "bISqu49_5_8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/makka/6804860802?i=6804860807"
-        }
-      }
-    },
-    {
       "id": "USUG12500830",
       "artist": "2hollis & nate sib",
       "artist_id": "72NhFAGG5Pt91VbheJeEPG",
@@ -5283,6 +5251,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/afraid/1793199052?i=1793199053"
+        }
+      }
+    },
+    {
+      "id": "QZZ4J2500216",
+      "artist": "fakemink, Ecco2k, & Mechatok",
+      "artist_id": "0qc4BFxcwRFZfevTck4fOi",
+      "name": "MAKKA",
+      "list_count": 2,
+      "genres": "Cloud Rap",
+      "sources": [
+        {
+          "name": "Crack",
+          "rank": 3,
+          "quote": "motorised percussion, wiry guitar lines and pulsing synths create a sense of motion that Fakemink matches bar for bar"
+        },
+        {
+          "name": "Dazed",
+          "rank": 14,
+          "quote": "somehow, it all works together beautifully"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4JxgNwic9PMF1c87TKWZOr"
+        },
+        "youtube": {
+          "video_id": "jC0pjkRpC6s",
+          "music_id": "bISqu49_5_8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/makka/6804860802?i=6804860807"
         }
       }
     },
@@ -5679,6 +5679,29 @@
       }
     },
     {
+      "id": "OTHER:https://chuquimamani-condori.bandcamp.com/track/breathe-kullawada-caporal-e-dj-edit",
+      "artist": "Chuquimamani-Condori",
+      "name": "Breathe Kullawada Caporal E DJ edit",
+      "list_count": 2,
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 18,
+          "quote": "It’s a noisy pop racket that sounds like four or five radio stations blasting at once"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 19,
+          "quote": "As the drums clatter and the noise intensifies, Faith’s sweeping vocals go from the kind that would fit the climax of a Lifetime Christmas romance"
+        }
+      ],
+      "media": {
+        "bandcamp": {
+          "url": "https://chuquimamani-condori.bandcamp.com/track/breathe-kullawada-caporal-e-dj-edit"
+        }
+      }
+    },
+    {
       "id": "USUG12405664",
       "artist": "Doechii",
       "artist_id": "4E2rKHVDssGJm2SCDOMMJB",
@@ -5708,61 +5731,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/denial-is-a-river/6774747430?i=6774747451"
-        }
-      }
-    },
-    {
-      "id": "OTHER:https://chuquimamani-condori.bandcamp.com/track/breathe-kullawada-caporal-e-dj-edit",
-      "artist": "Chuquimamani-Condori",
-      "name": "Breathe Kullawada Caporal E DJ edit",
-      "list_count": 2,
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 18,
-          "quote": "It’s a noisy pop racket that sounds like four or five radio stations blasting at once"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 19,
-          "quote": "As the drums clatter and the noise intensifies, Faith’s sweeping vocals go from the kind that would fit the climax of a Lifetime Christmas romance"
-        }
-      ],
-      "media": {
-        "bandcamp": {
-          "url": "https://chuquimamani-condori.bandcamp.com/track/breathe-kullawada-caporal-e-dj-edit"
-        }
-      }
-    },
-    {
-      "id": "USRC12500745",
-      "artist": "Blood Orange, Caroline Polachek, Lorde, & Mustafa",
-      "artist_id": "6LEeAFiJF8OuPx747e1wxR",
-      "name": "Mind Loaded (feat. Caroline Polachek, Lorde & Mustafa)",
-      "list_count": 2,
-      "genres": "Art Pop",
-      "sources": [
-        {
-          "name": "Vulture",
-          "rank": 9,
-          "quote": "The single is steeped in ’90s folk and dance music, acting as a road map of his career"
-        },
-        {
-          "name": "Paste",
-          "rank": 54,
-          "quote": "their four voices blending into a woozy strata of buzzing, understated synth-pop and choppy, angular piano soul"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "04KHyqdGs5sVEWX6UnukF2"
-        },
-        "youtube": {
-          "video_id": "a_0DYKvcjCE",
-          "music_id": "GF26hSpP1Jg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/mind-loaded-feat-caroline-polachek-lorde-mustafa/1825903903?i=1825903912"
         }
       }
     },
@@ -5797,6 +5765,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hot-body/1888284606?i=1888284612"
+        }
+      }
+    },
+    {
+      "id": "USRC12500745",
+      "artist": "Blood Orange, Caroline Polachek, Lorde, & Mustafa",
+      "artist_id": "6LEeAFiJF8OuPx747e1wxR",
+      "name": "Mind Loaded (feat. Caroline Polachek, Lorde & Mustafa)",
+      "list_count": 2,
+      "genres": "Art Pop",
+      "sources": [
+        {
+          "name": "Vulture",
+          "rank": 9,
+          "quote": "The single is steeped in ’90s folk and dance music, acting as a road map of his career"
+        },
+        {
+          "name": "Paste",
+          "rank": 54,
+          "quote": "their four voices blending into a woozy strata of buzzing, understated synth-pop and choppy, angular piano soul"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "04KHyqdGs5sVEWX6UnukF2"
+        },
+        "youtube": {
+          "video_id": "a_0DYKvcjCE",
+          "music_id": "GF26hSpP1Jg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/mind-loaded-feat-caroline-polachek-lorde-mustafa/1825903903?i=1825903912"
         }
       }
     },
@@ -5905,33 +5905,6 @@
       }
     },
     {
-      "id": "GBAYE2500032",
-      "artist": "PinkPantheress",
-      "artist_id": "78rUTD7y6Cy67W1RVzYs7t",
-      "name": "Tonight",
-      "list_count": 1,
-      "genres": "Bedroom Pop",
-      "sources": [
-        {
-          "name": "Slant",
-          "rank": 1,
-          "quote": "a glittering surge of heart-flip anxiety that hits like a spike of adrenaline"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5QCfOMH5K7bS4dH7H7PNeI"
-        },
-        "youtube": {
-          "video_id": "IrEFKJnl1H8",
-          "music_id": "TMYrvEMZr_U"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/tonight/1803593737?i=1803594042"
-        }
-      }
-    },
-    {
       "id": "USUM72504443",
       "artist": "Sabrina Carpenter",
       "artist_id": "74KM79TiuVKeVCqs8QtB0B",
@@ -6001,6 +5974,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/victory-lap/1837961317?i=1837961322"
+        }
+      }
+    },
+    {
+      "id": "GBAYE2500032",
+      "artist": "PinkPantheress",
+      "artist_id": "78rUTD7y6Cy67W1RVzYs7t",
+      "name": "Tonight",
+      "list_count": 1,
+      "genres": "Bedroom Pop",
+      "sources": [
+        {
+          "name": "Slant",
+          "rank": 1,
+          "quote": "a glittering surge of heart-flip anxiety that hits like a spike of adrenaline"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5QCfOMH5K7bS4dH7H7PNeI"
+        },
+        "youtube": {
+          "video_id": "IrEFKJnl1H8",
+          "music_id": "TMYrvEMZr_U"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/tonight/1803593737?i=1803594042"
         }
       }
     },
@@ -6230,6 +6230,40 @@
       }
     },
     {
+      "id": "USUM72500706",
+      "artist": "ROLE MODEL",
+      "artist_id": "1dy5WNgIKQU6ezkpZs4y8z",
+      "name": "Sally, When The Wine Runs Out",
+      "list_count": 2,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Rolling Stone",
+          "rank": 19,
+          "quote": "falling headfirst and stumbling toward heartbreak on an epic bridge",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/role-model-sally-when-the-wine-runs-out-1235468927/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 29,
+          "quote": "This fun singalong was one of the year’s most irresistible singles.",
+          "review_url": "https://www.billboard.com/lists/best-songs-2025/role-model-sally-when-the-wine-runs-out-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2J051fjLklkoPbzOoTAACZ"
+        },
+        "youtube": {
+          "video_id": "F1oKhsy8wGw",
+          "music_id": "OI511QowG3g"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sally-when-the-wine-runs-out/1793693749?i=1793693771"
+        }
+      }
+    },
+    {
       "id": "USA5W2500030",
       "artist": "Brandon Lake & Jelly Roll",
       "artist_id": "1bdnGJxkbIIys5Jhk1T74v",
@@ -6281,40 +6315,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ill-be-there/1791161215?i=1791161561"
-        }
-      }
-    },
-    {
-      "id": "USUM72500706",
-      "artist": "ROLE MODEL",
-      "artist_id": "1dy5WNgIKQU6ezkpZs4y8z",
-      "name": "Sally, When The Wine Runs Out",
-      "list_count": 2,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 19,
-          "quote": "falling headfirst and stumbling toward heartbreak on an epic bridge",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/role-model-sally-when-the-wine-runs-out-1235468927/"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 29,
-          "quote": "This fun singalong was one of the year’s most irresistible singles.",
-          "review_url": "https://www.billboard.com/lists/best-songs-2025/role-model-sally-when-the-wine-runs-out-2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2J051fjLklkoPbzOoTAACZ"
-        },
-        "youtube": {
-          "video_id": "F1oKhsy8wGw",
-          "music_id": "OI511QowG3g"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/sally-when-the-wine-runs-out/1793693749?i=1793693771"
         }
       }
     },
@@ -6398,33 +6398,6 @@
       }
     },
     {
-      "id": "USA2P2516245",
-      "artist": "G Herbo & Southside",
-      "artist_id": "5QdEbQJ3ylBnc3gsIASAT5",
-      "name": "Went Legit",
-      "list_count": 1,
-      "genres": "Chicago Drill · Drill",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 3,
-          "quote": "the smooth Hank Crawford sample layered over heavy snares makes you want to run through a brick wall"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2I9517MJ7979KTtFjbDo5E"
-        },
-        "youtube": {
-          "video_id": "495zc7_vGgA",
-          "music_id": "-_8pwptdoHI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/went-legit/1836071616?i=1836071857"
-        }
-      }
-    },
-    {
       "id": "NZUM72500008",
       "artist": "Lorde",
       "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
@@ -6461,6 +6434,73 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/what-was-that/1810905299?i=1810905307"
+        }
+      }
+    },
+    {
+      "id": "USA2P2516245",
+      "artist": "G Herbo & Southside",
+      "artist_id": "5QdEbQJ3ylBnc3gsIASAT5",
+      "name": "Went Legit",
+      "list_count": 1,
+      "genres": "Chicago Drill · Drill",
+      "sources": [
+        {
+          "name": "Complex",
+          "rank": 3,
+          "quote": "the smooth Hank Crawford sample layered over heavy snares makes you want to run through a brick wall"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2I9517MJ7979KTtFjbDo5E"
+        },
+        "youtube": {
+          "video_id": "495zc7_vGgA",
+          "music_id": "-_8pwptdoHI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/went-legit/1836071616?i=1836071857"
+        }
+      }
+    },
+    {
+      "id": "NL8RL2462615",
+      "artist": "Jane Remover",
+      "artist_id": "2rLGlNI6htigNxx172qxLu",
+      "name": "JRJRJR",
+      "list_count": 3,
+      "genres": "Hyperpop · Electroclash",
+      "sources": [
+        {
+          "name": "Stereogum",
+          "rank": 22,
+          "quote": "It sounds like a computer glitching and then combusting"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 47,
+          "quote": "the stormy sound of endless, gleeful possibility"
+        },
+        {
+          "name": "Paste",
+          "rank": 82,
+          "quote": "blasts off like a sleek locomotive, unable to turn around to where it was before"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "29M6802gdnONhtdsjPdtv9"
+        },
+        "youtube": {
+          "video_id": "RiwEzF3DsGk",
+          "music_id": "5xUXCSAEOjA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/jrjrjr/1800020675?i=1800020722"
+        },
+        "bandcamp": {
+          "url": "https://janeremover.bandcamp.com/track/jrjrjr"
         }
       }
     },
@@ -6573,46 +6613,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/oh-ok-xxl-freestyle/1824565451?i=1824565467"
-        }
-      }
-    },
-    {
-      "id": "NL8RL2462615",
-      "artist": "Jane Remover",
-      "artist_id": "2rLGlNI6htigNxx172qxLu",
-      "name": "JRJRJR",
-      "list_count": 3,
-      "genres": "Hyperpop · Electroclash",
-      "sources": [
-        {
-          "name": "Stereogum",
-          "rank": 22,
-          "quote": "It sounds like a computer glitching and then combusting"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 47,
-          "quote": "the stormy sound of endless, gleeful possibility"
-        },
-        {
-          "name": "Paste",
-          "rank": 82,
-          "quote": "blasts off like a sleek locomotive, unable to turn around to where it was before"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "29M6802gdnONhtdsjPdtv9"
-        },
-        "youtube": {
-          "video_id": "RiwEzF3DsGk",
-          "music_id": "5xUXCSAEOjA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/jrjrjr/1800020675?i=1800020722"
-        },
-        "bandcamp": {
-          "url": "https://janeremover.bandcamp.com/track/jrjrjr"
         }
       }
     },
@@ -6754,33 +6754,6 @@
       }
     },
     {
-      "id": "GBBKS2500036",
-      "artist": "Arca",
-      "artist_id": "4SQdUpG4f7UbkJG3cJ2Iyj",
-      "name": "Puta",
-      "list_count": 1,
-      "genres": "Neoperreo · Experimental · Art Pop",
-      "sources": [
-        {
-          "name": "Vulture",
-          "rank": 7,
-          "quote": "It is both limitlessly self-sure and almost physically crushing"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5u7QDciPfgcpmoqRtp6zk6"
-        },
-        "youtube": {
-          "video_id": "DXUoMJs80RQ",
-          "music_id": "Nj92nQrLzJM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/puta/1803646129?i=1803646311"
-        }
-      }
-    },
-    {
       "id": "USAT22501082",
       "artist": "The Marías",
       "artist_id": "2sSGPbdZJkaSE2AbcGOACx",
@@ -6817,6 +6790,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/back-to-me/1803199495?i=1803199508"
+        }
+      }
+    },
+    {
+      "id": "GBBKS2500036",
+      "artist": "Arca",
+      "artist_id": "4SQdUpG4f7UbkJG3cJ2Iyj",
+      "name": "Puta",
+      "list_count": 1,
+      "genres": "Neoperreo · Experimental · Art Pop",
+      "sources": [
+        {
+          "name": "Vulture",
+          "rank": 7,
+          "quote": "It is both limitlessly self-sure and almost physically crushing"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5u7QDciPfgcpmoqRtp6zk6"
+        },
+        "youtube": {
+          "video_id": "DXUoMJs80RQ",
+          "music_id": "Nj92nQrLzJM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/puta/1803646129?i=1803646311"
         }
       }
     },
@@ -6876,61 +6876,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/obvious/6780691795?i=6780692086"
-        }
-      }
-    },
-    {
-      "id": "QZH6S1901073",
-      "artist": "VALORANT, templuv, & 347aidan",
-      "artist_id": "3wrFoI9EVjWg6m8xXeWr5t",
-      "name": "Last Shot",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "NYT (Caramanica)",
-          "rank": 8,
-          "quote": "one of the year’s most moving pop songs ... living somewhere between new wave and SoundCloud rap",
-          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-43d59141"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5ppdmIeHPG2qLHm0SsmqfB"
-        },
-        "youtube": {
-          "video_id": "cLx3tyzht3Y",
-          "music_id": "51XUr7uEcq8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/last-shot/1832097285?i=1832097286"
-        }
-      }
-    },
-    {
-      "id": "USAT22500052",
-      "artist": "Babyfxce E & Monaleo",
-      "artist_id": "7a8ZndeHGrkS7xIM8060Xw",
-      "name": "PTP (feat. Monaleo) [Remix]",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 8,
-          "quote": "Wrapped inside of a clap-heavy twerk anthem, their situational punchline cracks would have been shutting down clubs across the country"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5E5mtX8GNxoPXqRtLuGKlX"
-        },
-        "youtube": {
-          "video_id": "03AZjPWL7zo",
-          "music_id": "vtR6hCDUhyU"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ptp-feat-monaleo-remix/1797646163?i=1797646164"
         }
       }
     },
@@ -7003,6 +6948,61 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/jump/1824672650?i=1824672652"
+        }
+      }
+    },
+    {
+      "id": "QZH6S1901073",
+      "artist": "VALORANT, templuv, & 347aidan",
+      "artist_id": "3wrFoI9EVjWg6m8xXeWr5t",
+      "name": "Last Shot",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 8,
+          "quote": "one of the year’s most moving pop songs ... living somewhere between new wave and SoundCloud rap",
+          "review_url": "https://www.nytimes.com/2025/12/07/arts/music/best-songs-2025.html#link-43d59141"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5ppdmIeHPG2qLHm0SsmqfB"
+        },
+        "youtube": {
+          "video_id": "cLx3tyzht3Y",
+          "music_id": "51XUr7uEcq8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/last-shot/1832097285?i=1832097286"
+        }
+      }
+    },
+    {
+      "id": "USAT22500052",
+      "artist": "Babyfxce E & Monaleo",
+      "artist_id": "7a8ZndeHGrkS7xIM8060Xw",
+      "name": "PTP (feat. Monaleo) [Remix]",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 8,
+          "quote": "Wrapped inside of a clap-heavy twerk anthem, their situational punchline cracks would have been shutting down clubs across the country"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5E5mtX8GNxoPXqRtLuGKlX"
+        },
+        "youtube": {
+          "video_id": "03AZjPWL7zo",
+          "music_id": "vtR6hCDUhyU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ptp-feat-monaleo-remix/1797646163?i=1797646164"
         }
       }
     },
@@ -7245,31 +7245,6 @@
       }
     },
     {
-      "id": "UKQNV2500021",
-      "artist": "Dean Blunt & Elias Rønnenfelt",
-      "artist_id": "5CFSYjc0PAiQvndFjafabk",
-      "name": "4",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "GvsB",
-          "rank": 6
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7etVsrNeBR7jRTV8JRMrVp"
-        },
-        "youtube": {
-          "music_id": "o3s4Jsq7MkY"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/4/6803960385?i=6803960527"
-        }
-      }
-    },
-    {
       "id": "USA2P2501009",
       "artist": "Rob49",
       "artist_id": "1jBoSSrbz9n4ehQWA4cZgB",
@@ -7299,6 +7274,31 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wthelly/1798328987?i=1798329083"
+        }
+      }
+    },
+    {
+      "id": "UKQNV2500021",
+      "artist": "Dean Blunt & Elias Rønnenfelt",
+      "artist_id": "5CFSYjc0PAiQvndFjafabk",
+      "name": "4",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "GvsB",
+          "rank": 6
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7etVsrNeBR7jRTV8JRMrVp"
+        },
+        "youtube": {
+          "music_id": "o3s4Jsq7MkY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/4/6803960385?i=6803960527"
         }
       }
     },
@@ -7501,79 +7501,6 @@
       }
     },
     {
-      "id": "OTHER:https://losthuthanaka.bandcamp.com/track/kullawada-awila",
-      "artist": "Los Thuthanaka",
-      "name": "Awila",
-      "list_count": 1,
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 1,
-          "quote": "builds and confounds and builds and confounds; chaotic, gut-spilling percussion and riffs try to detonate through the swelling"
-        }
-      ],
-      "media": {
-        "bandcamp": {
-          "url": "https://losthuthanaka.bandcamp.com/track/kullawada-awila"
-        }
-      }
-    },
-    {
-      "id": "USUG12500209",
-      "artist": "JT",
-      "artist_id": "39af15p0feaAOdL9DTRj3m",
-      "name": "Ran Out",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 7,
-          "quote": "\"Ran Out\" is the soundtrack to a money heist pulled off by bad bitches",
-          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276195"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6gR9K14ED3UuhVIu4t9LTk"
-        },
-        "youtube": {
-          "video_id": "WLdqKRg_tn0",
-          "music_id": "asnVsJf4esU"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ran-out/6825967185?i=6825969986"
-        }
-      }
-    },
-    {
-      "id": "GBAYE2501216",
-      "artist": "PinkPantheress & Bladee",
-      "artist_id": "78rUTD7y6Cy67W1RVzYs7t",
-      "name": "Stateside + Bladee",
-      "list_count": 1,
-      "genres": "Bedroom Pop",
-      "sources": [
-        {
-          "name": "Vulture",
-          "rank": 10,
-          "quote": "turns the song into a hyper-pop boss fight, with frenetic and bleating synths piling on the duo’s vocals"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6EUjksHprxyLw7dbNZtACA"
-        },
-        "youtube": {
-          "video_id": "7anvFAEmavQ",
-          "music_id": "uZ4yjE4t2Ps"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/stateside-with-bladee/1843595790?i=1843595807"
-        }
-      }
-    },
-    {
       "id": "NLA322500053",
       "artist": "Turnstile",
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
@@ -7609,6 +7536,79 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/never-enough/1805820903?i=1805820909"
+        }
+      }
+    },
+    {
+      "id": "GBAYE2501216",
+      "artist": "PinkPantheress & Bladee",
+      "artist_id": "78rUTD7y6Cy67W1RVzYs7t",
+      "name": "Stateside + Bladee",
+      "list_count": 1,
+      "genres": "Bedroom Pop",
+      "sources": [
+        {
+          "name": "Vulture",
+          "rank": 10,
+          "quote": "turns the song into a hyper-pop boss fight, with frenetic and bleating synths piling on the duo’s vocals"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6EUjksHprxyLw7dbNZtACA"
+        },
+        "youtube": {
+          "video_id": "7anvFAEmavQ",
+          "music_id": "uZ4yjE4t2Ps"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/stateside-with-bladee/1843595790?i=1843595807"
+        }
+      }
+    },
+    {
+      "id": "USUG12500209",
+      "artist": "JT",
+      "artist_id": "39af15p0feaAOdL9DTRj3m",
+      "name": "Ran Out",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 7,
+          "quote": "\"Ran Out\" is the soundtrack to a money heist pulled off by bad bitches",
+          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276195"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6gR9K14ED3UuhVIu4t9LTk"
+        },
+        "youtube": {
+          "video_id": "WLdqKRg_tn0",
+          "music_id": "asnVsJf4esU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ran-out/6825967185?i=6825969986"
+        }
+      }
+    },
+    {
+      "id": "OTHER:https://losthuthanaka.bandcamp.com/track/kullawada-awila",
+      "artist": "Los Thuthanaka",
+      "name": "Awila",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 1,
+          "quote": "builds and confounds and builds and confounds; chaotic, gut-spilling percussion and riffs try to detonate through the swelling"
+        }
+      ],
+      "media": {
+        "bandcamp": {
+          "url": "https://losthuthanaka.bandcamp.com/track/kullawada-awila"
         }
       }
     },
@@ -7712,32 +7712,6 @@
       }
     },
     {
-      "id": "QT65X2524126",
-      "artist": "SOFIA ISELLA",
-      "artist_id": "40Aif8AfzbNGA2s52ESEE2",
-      "name": "Out in the Garden",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "LA Times",
-          "rank": 11
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5uGegogwUJ9g8caxaqVzoe"
-        },
-        "youtube": {
-          "video_id": "COxXOGzud1k",
-          "music_id": "h9dmMpOQ8ik"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/out-in-the-garden/1839114266?i=1839114267"
-        }
-      }
-    },
-    {
       "id": "NZUM72500023",
       "artist": "Lorde",
       "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
@@ -7771,60 +7745,28 @@
       }
     },
     {
-      "id": "DEG932501948",
-      "artist": "Joanne Robertson",
-      "artist_id": "4MdQ9btIlh6rzIMA19tu3L",
-      "name": "Ghost",
+      "id": "QT65X2524126",
+      "artist": "SOFIA ISELLA",
+      "artist_id": "40Aif8AfzbNGA2s52ESEE2",
+      "name": "Out in the Garden",
       "list_count": 1,
-      "genres": "Folk",
+      "genres": "Alternative",
       "sources": [
         {
-          "name": "GvsB",
-          "rank": 8
+          "name": "LA Times",
+          "rank": 11
         }
       ],
       "media": {
         "spotify": {
-          "id": "60qISUH7k5oRYPXyi0JMJV"
+          "id": "5uGegogwUJ9g8caxaqVzoe"
         },
         "youtube": {
-          "video_id": "BE0QRWynyvM",
-          "music_id": "IcolfcZK_Qo"
+          "video_id": "COxXOGzud1k",
+          "music_id": "h9dmMpOQ8ik"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/ghost/6779738210?i=6779738211"
-        }
-      }
-    },
-    {
-      "id": "QM6P42533258",
-      "artist": "Erika de Casier",
-      "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
-      "name": "Delusional",
-      "list_count": 2,
-      "genres": "Alternative R&B",
-      "sources": [
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "she’s got an enviable nonchalant flair on this particular track",
-          "review_url": "https://www.elle.com/culture/music/a65322446/best-songs-of-2025/#delusional-by-erika-de-casier"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 28,
-          "quote": "It’s trip-hop so ethereal, you feel like you could float away on it."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6M5Y8sn5cXePK58bH1WKon"
-        },
-        "youtube": {
-          "music_id": "i36-wzw2g7k"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/delusional/1810025525?i=1810025823"
+          "url": "https://geo.music.apple.com/us/album/out-in-the-garden/1839114266?i=1839114267"
         }
       }
     },
@@ -7864,6 +7806,64 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/marlboro-rojo/1804142476?i=1804142886"
+        }
+      }
+    },
+    {
+      "id": "QM6P42533258",
+      "artist": "Erika de Casier",
+      "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
+      "name": "Delusional",
+      "list_count": 2,
+      "genres": "Alternative R&B",
+      "sources": [
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "she’s got an enviable nonchalant flair on this particular track",
+          "review_url": "https://www.elle.com/culture/music/a65322446/best-songs-of-2025/#delusional-by-erika-de-casier"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 28,
+          "quote": "It’s trip-hop so ethereal, you feel like you could float away on it."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6M5Y8sn5cXePK58bH1WKon"
+        },
+        "youtube": {
+          "music_id": "i36-wzw2g7k"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/delusional/1810025525?i=1810025823"
+        }
+      }
+    },
+    {
+      "id": "DEG932501948",
+      "artist": "Joanne Robertson",
+      "artist_id": "4MdQ9btIlh6rzIMA19tu3L",
+      "name": "Ghost",
+      "list_count": 1,
+      "genres": "Folk",
+      "sources": [
+        {
+          "name": "GvsB",
+          "rank": 8
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "60qISUH7k5oRYPXyi0JMJV"
+        },
+        "youtube": {
+          "video_id": "BE0QRWynyvM",
+          "music_id": "IcolfcZK_Qo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ghost/6779738210?i=6779738211"
         }
       }
     },
@@ -8521,33 +8521,6 @@
       }
     },
     {
-      "id": "USQX92503275",
-      "artist": "Tyler, The Creator",
-      "artist_id": "4V8LLVI7PbaPR0K2TGSxFF",
-      "name": "Don't Tap That Glass / Tweakin'",
-      "list_count": 1,
-      "genres": "Rap · Hip-Hop",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 7,
-          "quote": "tied together by minor-key keyboards and arguably the two most ecstatically danceable beats in his discography",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/tyler-the-creator-dont-tap-that-glass-tweakin"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5DRS7YEe1bwGJLDGviT3CD"
-        },
-        "youtube": {
-          "music_id": "OKVi6jPdE8c"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/dont-tap-that-glass-tweakin/1827715784?i=1827715798"
-        }
-      }
-    },
-    {
       "id": "QZ2YT2500011",
       "artist": "S.G. Goodman",
       "artist_id": "7hzn6FoCsEaUNPnPn7TJWd",
@@ -8609,6 +8582,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/woes-of-the-world/1792985706?i=1792985714"
+        }
+      }
+    },
+    {
+      "id": "USQX92503275",
+      "artist": "Tyler, The Creator",
+      "artist_id": "4V8LLVI7PbaPR0K2TGSxFF",
+      "name": "Don't Tap That Glass / Tweakin'",
+      "list_count": 1,
+      "genres": "Rap · Hip-Hop",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 7,
+          "quote": "tied together by minor-key keyboards and arguably the two most ecstatically danceable beats in his discography",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/tyler-the-creator-dont-tap-that-glass-tweakin"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5DRS7YEe1bwGJLDGviT3CD"
+        },
+        "youtube": {
+          "music_id": "OKVi6jPdE8c"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dont-tap-that-glass-tweakin/1827715784?i=1827715798"
         }
       }
     },
@@ -9082,31 +9082,6 @@
       }
     },
     {
-      "id": "QM6P42533253",
-      "artist": "Erika de Casier",
-      "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
-      "name": "Miss",
-      "list_count": 1,
-      "genres": "Alternative R&B",
-      "sources": [
-        {
-          "name": "GvsB",
-          "rank": 13
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3iewIkYTvvaicW8iysqxuU"
-        },
-        "youtube": {
-          "music_id": "E8loFmVg20Y"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/miss/1810025525?i=1810025528"
-        }
-      }
-    },
-    {
       "id": "GBBKS2400372",
       "artist": "Fontaines D.C.",
       "artist_id": "3SXwqSqAoBz9WCI9PDQzY6",
@@ -9141,6 +9116,31 @@
       }
     },
     {
+      "id": "QM6P42533253",
+      "artist": "Erika de Casier",
+      "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
+      "name": "Miss",
+      "list_count": 1,
+      "genres": "Alternative R&B",
+      "sources": [
+        {
+          "name": "GvsB",
+          "rank": 13
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3iewIkYTvvaicW8iysqxuU"
+        },
+        "youtube": {
+          "music_id": "E8loFmVg20Y"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/miss/1810025525?i=1810025528"
+        }
+      }
+    },
+    {
       "id": "USBQU2500086",
       "artist": "Geese",
       "artist_id": "0WCo84qtCKfbyIf1lqQWB4",
@@ -9169,6 +9169,75 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/long-island-city-here-i-come/1818548779?i=1818549171"
+        }
+      }
+    },
+    {
+      "id": "USC4R2556359",
+      "artist": "Militarie Gun",
+      "artist_id": "4us4NMG5wuqdUZvthZrj0Q",
+      "name": "B A D I D E A",
+      "list_count": 2,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Stereogum",
+          "rank": 27,
+          "quote": "This is peak adrenaline-shot, fuck-you Militarie Gun"
+        },
+        {
+          "name": "Consequence",
+          "rank": 46,
+          "quote": "with vocalist Ian Shelton turning his bad decisions into shout-along triumphs",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/militarie-gun-b-a-d-i-d-e-a"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "20wriybYLs9XjTo9mgC5Dd"
+        },
+        "youtube": {
+          "video_id": "sLz4rnkCAM0",
+          "music_id": "yxRIAAGVl90"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/b-a-d-i-d-e-a/1821959132?i=1821959135"
+        },
+        "bandcamp": {
+          "url": "https://militariegun.bandcamp.com/track/b-a-d-i-d-e-a"
+        }
+      }
+    },
+    {
+      "id": "USRC12500056",
+      "artist": "kwn & Kehlani",
+      "artist_id": "2KnhnL8zuqLhIhGk601fsb",
+      "name": "worst behaviour (feat. Kehlani)",
+      "list_count": 2,
+      "genres": "UK R&B",
+      "sources": [
+        {
+          "name": "Complex",
+          "rank": 23,
+          "quote": "production that’s tender, almost romantic, and you get one of the standout singles of the year"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 95,
+          "quote": "finds her perfectly matching kwn’s feverish carnal energy",
+          "review_url": "https://www.billboard.com/lists/best-songs-2025/kwn-feat-kehlani-worst-behaviour/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5W67A7t9MWL3VtovrVrici"
+        },
+        "youtube": {
+          "video_id": "VHsJCGh4gr4",
+          "music_id": "Ysmf0RsfkIU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/worst-behaviour-feat-kehlani/1820237151?i=1820237155"
         }
       }
     },
@@ -9225,75 +9294,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/naked/1821892439?i=1821892720"
-        }
-      }
-    },
-    {
-      "id": "USRC12500056",
-      "artist": "kwn & Kehlani",
-      "artist_id": "2KnhnL8zuqLhIhGk601fsb",
-      "name": "worst behaviour (feat. Kehlani)",
-      "list_count": 2,
-      "genres": "UK R&B",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 23,
-          "quote": "production that’s tender, almost romantic, and you get one of the standout singles of the year"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 95,
-          "quote": "finds her perfectly matching kwn’s feverish carnal energy",
-          "review_url": "https://www.billboard.com/lists/best-songs-2025/kwn-feat-kehlani-worst-behaviour/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5W67A7t9MWL3VtovrVrici"
-        },
-        "youtube": {
-          "video_id": "VHsJCGh4gr4",
-          "music_id": "Ysmf0RsfkIU"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/worst-behaviour-feat-kehlani/1820237151?i=1820237155"
-        }
-      }
-    },
-    {
-      "id": "USC4R2556359",
-      "artist": "Militarie Gun",
-      "artist_id": "4us4NMG5wuqdUZvthZrj0Q",
-      "name": "B A D I D E A",
-      "list_count": 2,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Stereogum",
-          "rank": 27,
-          "quote": "This is peak adrenaline-shot, fuck-you Militarie Gun"
-        },
-        {
-          "name": "Consequence",
-          "rank": 46,
-          "quote": "with vocalist Ian Shelton turning his bad decisions into shout-along triumphs",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/militarie-gun-b-a-d-i-d-e-a"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "20wriybYLs9XjTo9mgC5Dd"
-        },
-        "youtube": {
-          "video_id": "sLz4rnkCAM0",
-          "music_id": "yxRIAAGVl90"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/b-a-d-i-d-e-a/1821959132?i=1821959135"
-        },
-        "bandcamp": {
-          "url": "https://militariegun.bandcamp.com/track/b-a-d-i-d-e-a"
         }
       }
     },
@@ -9502,34 +9502,6 @@
       }
     },
     {
-      "id": "GBBKS2500086",
-      "artist": "Blawan",
-      "artist_id": "64kN9EkSTHYhda2FupL0KI",
-      "name": "NOS",
-      "list_count": 1,
-      "genres": "Techno · IDM",
-      "sources": [
-        {
-          "name": "Quietus",
-          "rank": 7,
-          "quote": "juddering serotonin burst drum trills, pelvis-shattering bass and Trocadero computer game noise",
-          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2025/3/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5z46Jo6PQMz2kDmJuKknhV"
-        },
-        "youtube": {
-          "video_id": "9uFJhm0vaCs",
-          "music_id": "pthvSQ2Efu0"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/nos/1827977106?i=1827977109"
-        }
-      }
-    },
-    {
       "id": "USRO22505073",
       "artist": "I'm With Her, Sarah Jarosz, Aoife O'Donovan, & Sara Watkins",
       "artist_id": "3oXddLOOjkoUuC2sX1RMdr",
@@ -9569,30 +9541,30 @@
       }
     },
     {
-      "id": "QZS7J2540815",
-      "artist": "Pearly Drops & Cub Sport",
-      "artist_id": "2eMb96S1ZJ1YQ7FhWAzWJL",
-      "name": "Mermaid",
+      "id": "GBBKS2500086",
+      "artist": "Blawan",
+      "artist_id": "64kN9EkSTHYhda2FupL0KI",
+      "name": "NOS",
       "list_count": 1,
-      "genres": "Alternative · Indie Pop",
+      "genres": "Techno · IDM",
       "sources": [
         {
-          "name": "FADER",
-          "rank": 15,
-          "quote": "Cub Sport’s Tim Nelson delivers an operatic coda that transforms “Mermaid”’s manhole into something of edenic proportions.",
-          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276187"
+          "name": "Quietus",
+          "rank": 7,
+          "quote": "juddering serotonin burst drum trills, pelvis-shattering bass and Trocadero computer game noise",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2025/3/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "16EwipmNxKwHngBBwu6s8V"
+          "id": "5z46Jo6PQMz2kDmJuKknhV"
         },
         "youtube": {
-          "video_id": "kGCsxPiW3N8",
-          "music_id": "2BGD9gmmJYA"
+          "video_id": "9uFJhm0vaCs",
+          "music_id": "pthvSQ2Efu0"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/mermaid/1804376564?i=1804376567"
+          "url": "https://geo.music.apple.com/us/album/nos/1827977106?i=1827977109"
         }
       }
     },
@@ -9627,6 +9599,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/gabriela/1811464270?i=1811464273"
+        }
+      }
+    },
+    {
+      "id": "QZS7J2540815",
+      "artist": "Pearly Drops & Cub Sport",
+      "artist_id": "2eMb96S1ZJ1YQ7FhWAzWJL",
+      "name": "Mermaid",
+      "list_count": 1,
+      "genres": "Alternative · Indie Pop",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 15,
+          "quote": "Cub Sport’s Tim Nelson delivers an operatic coda that transforms “Mermaid”’s manhole into something of edenic proportions.",
+          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276187"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "16EwipmNxKwHngBBwu6s8V"
+        },
+        "youtube": {
+          "video_id": "kGCsxPiW3N8",
+          "music_id": "2BGD9gmmJYA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/mermaid/1804376564?i=1804376567"
         }
       }
     },
@@ -9777,56 +9777,30 @@
       }
     },
     {
-      "id": "QZVM32200450",
-      "artist": "Oklou & FKA twigs",
-      "artist_id": "6fFcUOFcbjeIuEomuUthkw",
-      "name": "viscus",
+      "id": "GBLZC2500020",
+      "artist": "Burial",
+      "artist_id": "0uCCBpmg6MrPb1KY2msceF",
+      "name": "Imaginary Festival",
       "list_count": 1,
-      "genres": "Art Pop · Hyperpop",
+      "genres": "IDM · Ambient",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 4,
-          "quote": "The otherworldly textures of “Viscus” ... leave you wanting more"
+          "name": "GvsB",
+          "rank": 16
         }
       ],
       "media": {
         "spotify": {
-          "id": "4hH0vXAc1bfNjOwQa3OZDZ"
+          "id": "2HTx5BWjcnsiq1ZDTSpAW7"
         },
         "youtube": {
-          "video_id": "BKdigb7GasY",
-          "music_id": "vyhTZVKhG8c"
+          "music_id": "6iMImxrYhRI"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/viscus/6780979285?i=6780979288"
-        }
-      }
-    },
-    {
-      "id": "USBQU2400172",
-      "artist": "Cameron Winter",
-      "artist_id": "0kGweFvHWUfh6oLnookVeO",
-      "name": "Drinking Age",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 8,
-          "quote": "Winter’s voice ruptures into unintelligible wailings and vibrating lip smacks, a beautifully cathartic way of dealing with the avalanche of awareness"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6nUPcVDYjCrnNMaXAJ9eO3"
+          "url": "https://geo.music.apple.com/us/album/imaginary-festival/1826121102?i=1826121107"
         },
-        "youtube": {
-          "video_id": "3mfI0jL3J14",
-          "music_id": "_3wk2V9us5s"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/drinking-age/1766984761?i=1766985032"
+        "bandcamp": {
+          "url": "https://burial.bandcamp.com/track/imaginary-festival"
         }
       }
     },
@@ -9887,30 +9861,56 @@
       }
     },
     {
-      "id": "GBLZC2500020",
-      "artist": "Burial",
-      "artist_id": "0uCCBpmg6MrPb1KY2msceF",
-      "name": "Imaginary Festival",
+      "id": "USBQU2400172",
+      "artist": "Cameron Winter",
+      "artist_id": "0kGweFvHWUfh6oLnookVeO",
+      "name": "Drinking Age",
       "list_count": 1,
-      "genres": "IDM · Ambient",
+      "genres": "Alternative",
       "sources": [
         {
-          "name": "GvsB",
-          "rank": 16
+          "name": "Paste",
+          "rank": 8,
+          "quote": "Winter’s voice ruptures into unintelligible wailings and vibrating lip smacks, a beautifully cathartic way of dealing with the avalanche of awareness"
         }
       ],
       "media": {
         "spotify": {
-          "id": "2HTx5BWjcnsiq1ZDTSpAW7"
+          "id": "6nUPcVDYjCrnNMaXAJ9eO3"
         },
         "youtube": {
-          "music_id": "6iMImxrYhRI"
+          "video_id": "3mfI0jL3J14",
+          "music_id": "_3wk2V9us5s"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/imaginary-festival/1826121102?i=1826121107"
+          "url": "https://geo.music.apple.com/us/album/drinking-age/1766984761?i=1766985032"
+        }
+      }
+    },
+    {
+      "id": "QZVM32200450",
+      "artist": "Oklou & FKA twigs",
+      "artist_id": "6fFcUOFcbjeIuEomuUthkw",
+      "name": "viscus",
+      "list_count": 1,
+      "genres": "Art Pop · Hyperpop",
+      "sources": [
+        {
+          "name": "Dazed",
+          "rank": 4,
+          "quote": "The otherworldly textures of “Viscus” ... leave you wanting more"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4hH0vXAc1bfNjOwQa3OZDZ"
         },
-        "bandcamp": {
-          "url": "https://burial.bandcamp.com/track/imaginary-festival"
+        "youtube": {
+          "video_id": "BKdigb7GasY",
+          "music_id": "vyhTZVKhG8c"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/viscus/6780979285?i=6780979288"
         }
       }
     },
@@ -10043,6 +10043,40 @@
       }
     },
     {
+      "id": "USUG12502486",
+      "artist": "Jai'Len Josey",
+      "artist_id": "1BAN8UUSAMDeNfP1Wo5WWr",
+      "name": "New Girl",
+      "list_count": 2,
+      "genres": "R&B · Soul",
+      "sources": [
+        {
+          "name": "Variety",
+          "uses_shadow_rank": true,
+          "quote": "Synths cartwheel behind her as she welcomes come-ons from a suitor",
+          "review_url": "https://variety.com/lists/best-songs-2025/jailen-josey-new-girl/"
+        },
+        {
+          "name": "FADER",
+          "rank": 42,
+          "quote": "effortlessly imbues the playful bounce of U.K. Garage with the soulful melodies of '90s R&B",
+          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276160"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5Ha86zPip9CSUj8hB61yUi"
+        },
+        "youtube": {
+          "video_id": "OkjZtIXXAWo",
+          "music_id": "Bcnl9YZ_dAs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/new-girl/1892294908?i=1892295185"
+        }
+      }
+    },
+    {
       "id": "GBCEL2400267",
       "artist": "Panda Bear",
       "artist_id": "1R84VlXnFFULOsWWV8IrCQ",
@@ -10097,68 +10131,6 @@
       }
     },
     {
-      "id": "USUG12502486",
-      "artist": "Jai'Len Josey",
-      "artist_id": "1BAN8UUSAMDeNfP1Wo5WWr",
-      "name": "New Girl",
-      "list_count": 2,
-      "genres": "R&B · Soul",
-      "sources": [
-        {
-          "name": "Variety",
-          "uses_shadow_rank": true,
-          "quote": "Synths cartwheel behind her as she welcomes come-ons from a suitor",
-          "review_url": "https://variety.com/lists/best-songs-2025/jailen-josey-new-girl/"
-        },
-        {
-          "name": "FADER",
-          "rank": 42,
-          "quote": "effortlessly imbues the playful bounce of U.K. Garage with the soulful melodies of '90s R&B",
-          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276160"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5Ha86zPip9CSUj8hB61yUi"
-        },
-        "youtube": {
-          "video_id": "OkjZtIXXAWo",
-          "music_id": "Bcnl9YZ_dAs"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/new-girl/1892294908?i=1892295185"
-        }
-      }
-    },
-    {
-      "id": "USAT22500015",
-      "artist": "Deafheaven",
-      "artist_id": "4XpPveeg7RuYS3CgLo75t9",
-      "name": "Winona",
-      "list_count": 1,
-      "genres": "Black Metal · Shoegaze · Post-Rock",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 13,
-          "quote": "as singer George Clarke's screams carry the listener through a magnificent roller coaster of colorful soundscapes",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/deafheaven-winona"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "24RP8LdRXT4Om2NxZ0R7OS"
-        },
-        "youtube": {
-          "video_id": "4cjJ-b-W_7A",
-          "music_id": "sPqvt5D5RNE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/winona/1792077173?i=1792077185"
-        }
-      }
-    },
-    {
       "id": "US6PQ2500017",
       "artist": "Lucrecia Dalt & David Sylvian",
       "artist_id": "4LC4vkseYrSEDd6MjZvOO9",
@@ -10187,6 +10159,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cosa-rara-feat-david-sylvian/1807404987?i=1807404988"
+        }
+      }
+    },
+    {
+      "id": "USAT22500015",
+      "artist": "Deafheaven",
+      "artist_id": "4XpPveeg7RuYS3CgLo75t9",
+      "name": "Winona",
+      "list_count": 1,
+      "genres": "Black Metal · Shoegaze · Post-Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 13,
+          "quote": "as singer George Clarke's screams carry the listener through a magnificent roller coaster of colorful soundscapes",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/deafheaven-winona"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "24RP8LdRXT4Om2NxZ0R7OS"
+        },
+        "youtube": {
+          "video_id": "4cjJ-b-W_7A",
+          "music_id": "sPqvt5D5RNE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/winona/1792077173?i=1792077185"
         }
       }
     },
@@ -10628,33 +10628,6 @@
       }
     },
     {
-      "id": "GBAFL2500306",
-      "artist": "Big Thief & Laraaji",
-      "artist_id": "5QdyldG4Fl4TPiOIeMNpBZ",
-      "name": "Grandmother",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Slant",
-          "rank": 19,
-          "quote": "The track feels infinite and unhurried, unfolding like someone thinking out loud about a life that refuses to make sense"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6ZKhQHAyi0eRwQgYNO08AI"
-        },
-        "youtube": {
-          "video_id": "AqIeKeQY8G4",
-          "music_id": "jUEeuJmFL7g"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/grandmother-feat-laraaji/1813848690?i=1813849191"
-        }
-      }
-    },
-    {
       "id": "USMTD2400407",
       "artist": "Julien Baker & TORRES",
       "artist_id": "12zbUHbPHL5DGuJtiUfsip",
@@ -10688,29 +10661,29 @@
       }
     },
     {
-      "id": "USUM72504847",
-      "artist": "Reneé Rapp",
-      "artist_id": "2hUYKu1x0UZQXvzCmggvSn",
-      "name": "Shy",
+      "id": "GBAFL2500306",
+      "artist": "Big Thief & Laraaji",
+      "artist_id": "5QdyldG4Fl4TPiOIeMNpBZ",
+      "name": "Grandmother",
       "list_count": 1,
-      "genres": "Pop",
+      "genres": "Alternative",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 2,
-          "quote": "she absolutely sings her face off on \"Shy.\"",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584507"
+          "name": "Slant",
+          "rank": 19,
+          "quote": "The track feels infinite and unhurried, unfolding like someone thinking out loud about a life that refuses to make sense"
         }
       ],
       "media": {
         "spotify": {
-          "id": "2N6md2JtrNake4sJ14KJ72"
+          "id": "6ZKhQHAyi0eRwQgYNO08AI"
         },
         "youtube": {
-          "music_id": "WKLLxAOeTPA"
+          "video_id": "AqIeKeQY8G4",
+          "music_id": "jUEeuJmFL7g"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/shy/1814463235?i=1814463252"
+          "url": "https://geo.music.apple.com/us/album/grandmother-feat-laraaji/1813848690?i=1813849191"
         }
       }
     },
@@ -10745,6 +10718,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sex-and-the-city/1826574954?i=1826575422"
+        }
+      }
+    },
+    {
+      "id": "USUM72504847",
+      "artist": "Reneé Rapp",
+      "artist_id": "2hUYKu1x0UZQXvzCmggvSn",
+      "name": "Shy",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 2,
+          "quote": "she absolutely sings her face off on \"Shy.\"",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584507"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2N6md2JtrNake4sJ14KJ72"
+        },
+        "youtube": {
+          "music_id": "WKLLxAOeTPA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/shy/1814463235?i=1814463252"
         }
       }
     },
@@ -11136,6 +11136,39 @@
       }
     },
     {
+      "id": "UKQNW2500001",
+      "artist": "AJ Tracey & Jorja Smith",
+      "artist_id": "4Xi6LSfFqv26XgP9NKN26U",
+      "name": "Crush (feat. Jorja Smith)",
+      "list_count": 2,
+      "genres": "Grime · UK Grime · UK Drill",
+      "sources": [
+        {
+          "name": "Rolling Stone",
+          "rank": 68,
+          "quote": "Tracey matches his collaborator’s reluctant tone with clever, streamlined bars that make a pretty undeniable case for hitting repeat.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/aj-tracey-feat-jorja-smith-crush-1235468720/"
+        },
+        {
+          "name": "NPR Top 125",
+          "uses_shadow_rank": true,
+          "quote": "it's Smith who delivers a show-stealing performance, not just shooing him off with her searing soul, but making snarky rap repartee look easy, too."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3cqAMw4w9px9nAV6iROr0a"
+        },
+        "youtube": {
+          "video_id": "BouNQ9lREyA",
+          "music_id": "6L6rwear6cA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/crush-feat-jorja-smith/1792011276?i=1792011278"
+        }
+      }
+    },
+    {
       "id": "GBLZC2500021",
       "artist": "Burial",
       "artist_id": "0uCCBpmg6MrPb1KY2msceF",
@@ -11248,66 +11281,6 @@
       }
     },
     {
-      "id": "UKQNW2500001",
-      "artist": "AJ Tracey & Jorja Smith",
-      "artist_id": "4Xi6LSfFqv26XgP9NKN26U",
-      "name": "Crush (feat. Jorja Smith)",
-      "list_count": 2,
-      "genres": "Grime · UK Grime · UK Drill",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 68,
-          "quote": "Tracey matches his collaborator’s reluctant tone with clever, streamlined bars that make a pretty undeniable case for hitting repeat.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/aj-tracey-feat-jorja-smith-crush-1235468720/"
-        },
-        {
-          "name": "NPR Top 125",
-          "uses_shadow_rank": true,
-          "quote": "it's Smith who delivers a show-stealing performance, not just shooing him off with her searing soul, but making snarky rap repartee look easy, too."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3cqAMw4w9px9nAV6iROr0a"
-        },
-        "youtube": {
-          "video_id": "BouNQ9lREyA",
-          "music_id": "6L6rwear6cA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/crush-feat-jorja-smith/1792011276?i=1792011278"
-        }
-      }
-    },
-    {
-      "id": "USUM72505355",
-      "artist": "Conan Gray",
-      "artist_id": "4Uc8Dsxct0oMqx0P6i60ea",
-      "name": "This Song",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "USA Today",
-          "rank": 3,
-          "quote": "excels as a sweet, dreamy profession of yearning"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2k6FKrR0wDIs6xCtU51GZ7"
-        },
-        "youtube": {
-          "video_id": "qgFNCy6u4UQ",
-          "music_id": "WSV_5XUbq08"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/this-song/1816067647?i=1816067650"
-        }
-      }
-    },
-    {
       "id": "USUM72502295",
       "artist": "Playboi Carti",
       "artist_id": "699OTQXzgjhIYAHMy9RyPD",
@@ -11368,29 +11341,29 @@
       }
     },
     {
-      "id": "NZUM72500022",
-      "artist": "Lorde",
-      "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
-      "name": "Shapeshifter",
+      "id": "USUM72505355",
+      "artist": "Conan Gray",
+      "artist_id": "4Uc8Dsxct0oMqx0P6i60ea",
+      "name": "This Song",
       "list_count": 1,
       "genres": "Pop",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 8,
-          "quote": "circles the feigned indifference that comes with shifting through different identities, both personal and romantic"
+          "name": "USA Today",
+          "rank": 3,
+          "quote": "excels as a sweet, dreamy profession of yearning"
         }
       ],
       "media": {
         "spotify": {
-          "id": "0vtgMfyOVM2Y97DcVVJw3m"
+          "id": "2k6FKrR0wDIs6xCtU51GZ7"
         },
         "youtube": {
-          "video_id": "Bkv-Qn1XM7o",
-          "music_id": "0-W6AQ0J1Zc"
+          "video_id": "qgFNCy6u4UQ",
+          "music_id": "WSV_5XUbq08"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/shapeshifter/1810905299?i=1810905308"
+          "url": "https://geo.music.apple.com/us/album/this-song/1816067647?i=1816067650"
         }
       }
     },
@@ -11464,6 +11437,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/slapped-by-my-life/1838520668?i=1838520673"
+        }
+      }
+    },
+    {
+      "id": "NZUM72500022",
+      "artist": "Lorde",
+      "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
+      "name": "Shapeshifter",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Dazed",
+          "rank": 8,
+          "quote": "circles the feigned indifference that comes with shifting through different identities, both personal and romantic"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0vtgMfyOVM2Y97DcVVJw3m"
+        },
+        "youtube": {
+          "video_id": "Bkv-Qn1XM7o",
+          "music_id": "0-W6AQ0J1Zc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/shapeshifter/1810905299?i=1810905308"
         }
       }
     },
@@ -11926,29 +11926,111 @@
       }
     },
     {
-      "id": "QMFME2559825",
-      "artist": "Bladee & Yung Lean",
-      "artist_id": "2xvtxDNInKDV4AvGmjw6d1",
-      "name": "Inferno",
+      "id": "GBAYE2500161",
+      "artist": "Rachel Chinouriri",
+      "artist_id": "4wrzxtBZw20ufDstKyTnnP",
+      "name": "Can we talk about Isaac?",
       "list_count": 1,
-      "genres": "Cloud Rap · Hyperpop",
+      "genres": "Alternative",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 10,
-          "quote": "Drawing influence from the emerging genre of rage rap, “Inferno” is electrifying and pulsing with energy."
+          "name": "Rolling Stone",
+          "rank": 30,
+          "quote": "The anthemic, upbeat love song makes a case for the rare times when butterflies don’t turn out to be warning signs.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/rachel-chinouriri-can-we-talk-about-isaac-2-1235468899/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "31O8ZZCnYkHonBL00glsTT"
+          "id": "1SsyXtMR9nDhGCqJeWPB0r"
         },
         "youtube": {
-          "video_id": "EOPNV4oD9ho",
-          "music_id": "Suq-3tbf7l0"
+          "video_id": "K-MUKHN8l8I",
+          "music_id": "lgME4MIKqw8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/inferno/1840465860?i=1840465869"
+          "url": "https://geo.music.apple.com/us/album/can-we-talk-about-isaac/1806287695?i=1806288475"
+        }
+      }
+    },
+    {
+      "id": "USSM12503270",
+      "artist": "Tyla",
+      "artist_id": "3SozjO3Lat463tQICI9LcE",
+      "name": "MR. MEDIA",
+      "list_count": 1,
+      "genres": "Afrobeats",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 25,
+          "quote": "\"Really I should be worse,\" she taunts over an unrelenting log drum",
+          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276177"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2d3QwiqKhKGm03xr3RlnYH"
+        },
+        "youtube": {
+          "video_id": "bYUObXSWYc8",
+          "music_id": "IX-2ssNQHzw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/mr-media/1828461329?i=1828461343"
+        }
+      }
+    },
+    {
+      "id": "FRX282585484",
+      "artist": "Fine",
+      "artist_id": "2356dfnXmbn9pH0xE2sYQ5",
+      "name": "Run",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "GvsB",
+          "rank": 25
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "29YCXYGQo3YU7lx3g2EgLI"
+        },
+        "youtube": {
+          "music_id": "J5nR1Fjqvv4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/run/1817666527?i=1817666528"
+        }
+      }
+    },
+    {
+      "id": "USUM72503423",
+      "artist": "JID, Ciara, & EARTHGANG",
+      "artist_id": "6U3ybJ9UHNKEdsH7ktGBZ7",
+      "name": "Sk8 (with Ciara & EARTHGANG)",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 20,
+          "quote": "a kinetic blast of Atlanta lineage and hometown ambition",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/jid-sk8"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0gTzUSGlZvhrSz72OnBijn"
+        },
+        "youtube": {
+          "video_id": "qb-MVzNoscM",
+          "music_id": "PsQ2KuKPyVM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sk8/1812517697?i=1812517952"
         }
       }
     },
@@ -12039,111 +12121,29 @@
       }
     },
     {
-      "id": "USUM72503423",
-      "artist": "JID, Ciara, & EARTHGANG",
-      "artist_id": "6U3ybJ9UHNKEdsH7ktGBZ7",
-      "name": "Sk8 (with Ciara & EARTHGANG)",
+      "id": "QMFME2559825",
+      "artist": "Bladee & Yung Lean",
+      "artist_id": "2xvtxDNInKDV4AvGmjw6d1",
+      "name": "Inferno",
       "list_count": 1,
-      "genres": "Hip-Hop · Rap",
+      "genres": "Cloud Rap · Hyperpop",
       "sources": [
         {
-          "name": "Consequence",
-          "rank": 20,
-          "quote": "a kinetic blast of Atlanta lineage and hometown ambition",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/jid-sk8"
+          "name": "Dazed",
+          "rank": 10,
+          "quote": "Drawing influence from the emerging genre of rage rap, “Inferno” is electrifying and pulsing with energy."
         }
       ],
       "media": {
         "spotify": {
-          "id": "0gTzUSGlZvhrSz72OnBijn"
+          "id": "31O8ZZCnYkHonBL00glsTT"
         },
         "youtube": {
-          "video_id": "qb-MVzNoscM",
-          "music_id": "PsQ2KuKPyVM"
+          "video_id": "EOPNV4oD9ho",
+          "music_id": "Suq-3tbf7l0"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/sk8/1812517697?i=1812517952"
-        }
-      }
-    },
-    {
-      "id": "USSM12503270",
-      "artist": "Tyla",
-      "artist_id": "3SozjO3Lat463tQICI9LcE",
-      "name": "MR. MEDIA",
-      "list_count": 1,
-      "genres": "Afrobeats",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 25,
-          "quote": "\"Really I should be worse,\" she taunts over an unrelenting log drum",
-          "review_url": "https://www.thefader.com/2025/12/09/best-songs-2025#content_block-276177"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2d3QwiqKhKGm03xr3RlnYH"
-        },
-        "youtube": {
-          "video_id": "bYUObXSWYc8",
-          "music_id": "IX-2ssNQHzw"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/mr-media/1828461329?i=1828461343"
-        }
-      }
-    },
-    {
-      "id": "FRX282585484",
-      "artist": "Fine",
-      "artist_id": "2356dfnXmbn9pH0xE2sYQ5",
-      "name": "Run",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "GvsB",
-          "rank": 25
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "29YCXYGQo3YU7lx3g2EgLI"
-        },
-        "youtube": {
-          "music_id": "J5nR1Fjqvv4"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/run/1817666527?i=1817666528"
-        }
-      }
-    },
-    {
-      "id": "GBAYE2500161",
-      "artist": "Rachel Chinouriri",
-      "artist_id": "4wrzxtBZw20ufDstKyTnnP",
-      "name": "Can we talk about Isaac?",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 30,
-          "quote": "The anthemic, upbeat love song makes a case for the rare times when butterflies don’t turn out to be warning signs.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/rachel-chinouriri-can-we-talk-about-isaac-2-1235468899/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1SsyXtMR9nDhGCqJeWPB0r"
-        },
-        "youtube": {
-          "video_id": "K-MUKHN8l8I",
-          "music_id": "lgME4MIKqw8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/can-we-talk-about-isaac/1806287695?i=1806288475"
+          "url": "https://geo.music.apple.com/us/album/inferno/1840465860?i=1840465869"
         }
       }
     },
@@ -12172,6 +12172,37 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/have-a-nice-dream-sweetheart/1789594196?i=1789594197"
+        }
+      }
+    },
+    {
+      "id": "UKS362400258",
+      "artist": "Marie Davidson",
+      "artist_id": "7xJVICbAWizNBKBD3mRWjF",
+      "name": "Demolition",
+      "list_count": 2,
+      "genres": "Electroclash",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 48
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 88,
+          "quote": "She sing-speaks all of this over darkwave synths and dentist-drill drum machines."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "68Y9Fv5hpOeRRLVItcWAd0"
+        },
+        "youtube": {
+          "video_id": "MUWNxD2mo7s",
+          "music_id": "2iNYsrhltaA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/demolition/1775442492?i=1775442977"
         }
       }
     },
@@ -12251,37 +12282,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/waterproof-mascara-feat-preservation/1793411266?i=1793411999"
-        }
-      }
-    },
-    {
-      "id": "UKS362400258",
-      "artist": "Marie Davidson",
-      "artist_id": "7xJVICbAWizNBKBD3mRWjF",
-      "name": "Demolition",
-      "list_count": 2,
-      "genres": "Electroclash",
-      "sources": [
-        {
-          "name": "Quietus",
-          "rank": 48
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 88,
-          "quote": "She sing-speaks all of this over darkwave synths and dentist-drill drum machines."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "68Y9Fv5hpOeRRLVItcWAd0"
-        },
-        "youtube": {
-          "video_id": "MUWNxD2mo7s",
-          "music_id": "2iNYsrhltaA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/demolition/1775442492?i=1775442977"
         }
       }
     },
@@ -12392,33 +12392,6 @@
       }
     },
     {
-      "id": "QMF922550097",
-      "artist": "Jason Schmidt",
-      "artist_id": "3XWZn3j3TsvomsnkHoSzCI",
-      "name": "7 Stars",
-      "list_count": 1,
-      "genres": "Musicals",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 6,
-          "quote": "blends acoustic and folk elements with story-driven lyrics and Jason’s charismatic vocals",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584496"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0XUiXuJ817oHMeqM3W3KWi"
-        },
-        "youtube": {
-          "music_id": "T6Q3hIqtrDo"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/7-stars/1821757932?i=1821757933"
-        }
-      }
-    },
-    {
       "id": "GBAFL2500304",
       "artist": "Big Thief",
       "artist_id": "5QdyldG4Fl4TPiOIeMNpBZ",
@@ -12442,6 +12415,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/double-infinity/1813848690?i=1813848971"
+        }
+      }
+    },
+    {
+      "id": "QMF922550097",
+      "artist": "Jason Schmidt",
+      "artist_id": "3XWZn3j3TsvomsnkHoSzCI",
+      "name": "7 Stars",
+      "list_count": 1,
+      "genres": "Musicals",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 6,
+          "quote": "blends acoustic and folk elements with story-driven lyrics and Jason’s charismatic vocals",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584496"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0XUiXuJ817oHMeqM3W3KWi"
+        },
+        "youtube": {
+          "music_id": "T6Q3hIqtrDo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/7-stars/1821757932?i=1821757933"
         }
       }
     },
@@ -13388,6 +13388,39 @@
       }
     },
     {
+      "id": "NZUM72500030",
+      "artist": "Lorde",
+      "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
+      "name": "David",
+      "list_count": 2,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Billboard Staff",
+          "rank": 74,
+          "quote": "a catharsis of evocative piano and razor-toothed synths",
+          "review_url": "https://www.billboard.com/lists/best-songs-2025/lorde-david/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 83,
+          "quote": "The track is sparse, translucent ... Jim-E Stack’s synths only grazing the song’s gaps"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6ghDayhHeBXAP4OOnnrFW9"
+        },
+        "youtube": {
+          "video_id": "pTcheoCpNuo",
+          "music_id": "ATw03xlIUhQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/david/1810905299?i=1810905894"
+        }
+      }
+    },
+    {
       "id": "QZVR22500335",
       "artist": "SVRCINA & Tommee Profitt",
       "artist_id": "3wRt3iJpZDOg73CTUkfv5C",
@@ -13439,39 +13472,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/nevermine/1852888477?i=1852888984"
-        }
-      }
-    },
-    {
-      "id": "NZUM72500030",
-      "artist": "Lorde",
-      "artist_id": "163tK9Wjr9P9DmM0AVK7lm",
-      "name": "David",
-      "list_count": 2,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Billboard Staff",
-          "rank": 74,
-          "quote": "a catharsis of evocative piano and razor-toothed synths",
-          "review_url": "https://www.billboard.com/lists/best-songs-2025/lorde-david/"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 83,
-          "quote": "The track is sparse, translucent ... Jim-E Stack’s synths only grazing the song’s gaps"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6ghDayhHeBXAP4OOnnrFW9"
-        },
-        "youtube": {
-          "video_id": "pTcheoCpNuo",
-          "music_id": "ATw03xlIUhQ"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/david/1810905299?i=1810905894"
         }
       }
     },
@@ -13703,33 +13703,6 @@
       }
     },
     {
-      "id": "GBEXH2401987",
-      "artist": "DjRUM",
-      "artist_id": "4HwlolvniI44ETSg5tajeZ",
-      "name": "Three Foxes Chasing Each Other",
-      "list_count": 1,
-      "genres": "IDM · Dub Techno · Breakbeat",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 39,
-          "quote": "its glinting ECM surface smeared with vulpine whelps, pollutant hisses, and ruptured bass"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0fSkyMme1Ze8ewpcbsiuIs"
-        },
-        "youtube": {
-          "video_id": "UOIMVXqADQE",
-          "music_id": "WITtUTc3ARA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/three-foxes-chasing-each-other/1798265319?i=1798265907"
-        }
-      }
-    },
-    {
       "id": "US38Y2445007",
       "artist": "Bon Iver & Danielle Haim",
       "artist_id": "4LEiUm1SRbFMgfqnQTwUbQ",
@@ -13762,166 +13735,56 @@
       }
     },
     {
-      "id": "USAT22411431",
-      "artist": "Shinedown",
-      "artist_id": "70BYFdaZbEKbeauJ670ysI",
-      "name": "Three Six Five",
+      "id": "GBEXH2401987",
+      "artist": "DjRUM",
+      "artist_id": "4HwlolvniI44ETSg5tajeZ",
+      "name": "Three Foxes Chasing Each Other",
       "list_count": 1,
-      "genres": "Post-Grunge · Alternative Metal",
+      "genres": "IDM · Dub Techno · Breakbeat",
       "sources": [
         {
-          "name": "USA Today",
-          "rank": 10,
-          "quote": "turns inward – this time lamenting the loss of a friend"
+          "name": "Pitchfork",
+          "rank": 39,
+          "quote": "its glinting ECM surface smeared with vulpine whelps, pollutant hisses, and ruptured bass"
         }
       ],
       "media": {
         "spotify": {
-          "id": "2nrY3Snk7Tqf2QOwzLAWQf"
+          "id": "0fSkyMme1Ze8ewpcbsiuIs"
         },
         "youtube": {
-          "video_id": "dBVmXVX09Ak",
-          "music_id": "GK0ke2mcMVo"
+          "video_id": "UOIMVXqADQE",
+          "music_id": "WITtUTc3ARA"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/three-six-five/1811699884?i=1811699898"
+          "url": "https://geo.music.apple.com/us/album/three-foxes-chasing-each-other/1798265319?i=1798265907"
         }
       }
     },
     {
-      "id": "USUG12501758",
-      "artist": "YUNGBLUD",
-      "artist_id": "6Ad91Jof8Niiw0lGLLi3NW",
-      "name": "Zombie",
+      "id": "QMV8L2335304",
+      "artist": "Cate Le Bon",
+      "artist_id": "0LZac5VicY19QLaIUvIB0G",
+      "name": "Is It Worth It (Happy Birthday)?",
       "list_count": 1,
-      "genres": "Alternative",
+      "genres": "Art Pop",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 10,
-          "quote": "his vocals on “Zombie” genuinely shook me",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584503"
+          "name": "Pitchfork",
+          "rank": 40,
+          "quote": "She plays guitar and sings like Cupid himself was her teacher, but he was always having a bad day."
         }
       ],
       "media": {
         "spotify": {
-          "id": "42GKyvz5KBsHTBaLpo3cqJ"
+          "id": "2g5S7Pf6SIHzdw47muIDw9"
         },
         "youtube": {
-          "video_id": "Yv97b2oPk3w",
-          "music_id": "_MQk7UBD17o"
+          "video_id": "qq8QGP1n600",
+          "music_id": "SS5Jj2B3RXw"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/zombie/1809000175?i=1809000182"
-        }
-      }
-    },
-    {
-      "id": "QZWFG2585451",
-      "artist": "kimj, SEBii, The Deep, & Effie",
-      "artist_id": "2DwWHe8gOHsUzMn1saNYjw",
-      "name": "MY UNNIES",
-      "list_count": 1,
-      "genres": "Hyperpop · Electroclash",
-      "sources": [
-        {
-          "name": "Dazed",
-          "rank": 16,
-          "quote": "a kaleidoscopic electronic beat that opens up into an explosive, almost tear-out dubstep bassline"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "42T8sQmsrdEuEFqDAHrhSz"
-        },
-        "youtube": {
-          "video_id": "0E1cd5zbwAk",
-          "music_id": "dL96-IbN6mo"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/my-unnies-feat-sebii-the-deep-effie/1831900131?i=1831900440"
-        }
-      }
-    },
-    {
-      "id": "QMFMF2450875",
-      "artist": "Saba, No ID, Love Mansuy, Ogi, & Smino",
-      "artist_id": "7Hjbimq43OgxaBRpFXic4x",
-      "name": "a FEW songs (feat. Love Mansuy, Ogi, and Smino)",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 22,
-          "quote": "stabs of a half-dozen different keys pierce through a soul-stirring vocal harmony from Ogi"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7K9DMSR7ZlN1aAzJas8220"
-        },
-        "youtube": {
-          "video_id": "MYOEZ8N2wJ8",
-          "music_id": "QS1zEVgXgTo"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/a-few-songs-feat-love-mansuy-ogi-smino/1792985706?i=1792986588"
-        }
-      }
-    },
-    {
-      "id": "QZNWS2523852",
-      "artist": "Men I Trust",
-      "artist_id": "3zmfs9cQwzJl575W1ZYXeT",
-      "name": "Carried Away",
-      "list_count": 1,
-      "genres": "Bedroom Pop · Indie Pop · Dream Pop",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 28,
-          "quote": "a groove so enchanting you can't help but get lost in it",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/men-i-trust-carried-away"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "50ASFow3YrVJJpqdzaM1YD"
-        },
-        "youtube": {
-          "video_id": "jTGdn8T5-zE",
-          "music_id": "WNcFERh0KEE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/carried-away/1810920290?i=1810920298"
-        }
-      }
-    },
-    {
-      "id": "GBAHT2500513",
-      "artist": "Florence Road",
-      "artist_id": "0zzKEeF2bAVKrWeKc9CyJV",
-      "name": "Miss",
-      "list_count": 1,
-      "genres": "Indie Pop · Alternative",
-      "sources": [
-        {
-          "name": "NME",
-          "rank": 28,
-          "quote": "singer Lily Aron bemoaning “ghosts in my kitchen” as her bandmates unleash a swirling, grungy storm around her",
-          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2025-3912937#28"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7vBOMoBKb6InbMdQiFwRCO"
-        },
-        "youtube": {
-          "music_id": "tuRIUuW-X4A"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/miss/1884602016?i=1884602114"
+          "url": "https://geo.music.apple.com/us/album/is-it-worth-it-happy-birthday/1814969020?i=1814969330"
         }
       }
     },
@@ -14007,29 +13870,166 @@
       }
     },
     {
-      "id": "QMV8L2335304",
-      "artist": "Cate Le Bon",
-      "artist_id": "0LZac5VicY19QLaIUvIB0G",
-      "name": "Is It Worth It (Happy Birthday)?",
+      "id": "QZNWS2523852",
+      "artist": "Men I Trust",
+      "artist_id": "3zmfs9cQwzJl575W1ZYXeT",
+      "name": "Carried Away",
       "list_count": 1,
-      "genres": "Art Pop",
+      "genres": "Bedroom Pop · Indie Pop · Dream Pop",
       "sources": [
         {
-          "name": "Pitchfork",
-          "rank": 40,
-          "quote": "She plays guitar and sings like Cupid himself was her teacher, but he was always having a bad day."
+          "name": "Consequence",
+          "rank": 28,
+          "quote": "a groove so enchanting you can't help but get lost in it",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/men-i-trust-carried-away"
         }
       ],
       "media": {
         "spotify": {
-          "id": "2g5S7Pf6SIHzdw47muIDw9"
+          "id": "50ASFow3YrVJJpqdzaM1YD"
         },
         "youtube": {
-          "video_id": "qq8QGP1n600",
-          "music_id": "SS5Jj2B3RXw"
+          "video_id": "jTGdn8T5-zE",
+          "music_id": "WNcFERh0KEE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/is-it-worth-it-happy-birthday/1814969020?i=1814969330"
+          "url": "https://geo.music.apple.com/us/album/carried-away/1810920290?i=1810920298"
+        }
+      }
+    },
+    {
+      "id": "GBAHT2500513",
+      "artist": "Florence Road",
+      "artist_id": "0zzKEeF2bAVKrWeKc9CyJV",
+      "name": "Miss",
+      "list_count": 1,
+      "genres": "Indie Pop · Alternative",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 28,
+          "quote": "singer Lily Aron bemoaning “ghosts in my kitchen” as her bandmates unleash a swirling, grungy storm around her",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2025-3912937#28"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7vBOMoBKb6InbMdQiFwRCO"
+        },
+        "youtube": {
+          "music_id": "tuRIUuW-X4A"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/miss/1884602016?i=1884602114"
+        }
+      }
+    },
+    {
+      "id": "QMFMF2450875",
+      "artist": "Saba, No ID, Love Mansuy, Ogi, & Smino",
+      "artist_id": "7Hjbimq43OgxaBRpFXic4x",
+      "name": "a FEW songs (feat. Love Mansuy, Ogi, and Smino)",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 22,
+          "quote": "stabs of a half-dozen different keys pierce through a soul-stirring vocal harmony from Ogi"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7K9DMSR7ZlN1aAzJas8220"
+        },
+        "youtube": {
+          "video_id": "MYOEZ8N2wJ8",
+          "music_id": "QS1zEVgXgTo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/a-few-songs-feat-love-mansuy-ogi-smino/1792985706?i=1792986588"
+        }
+      }
+    },
+    {
+      "id": "QZWFG2585451",
+      "artist": "kimj, SEBii, The Deep, & Effie",
+      "artist_id": "2DwWHe8gOHsUzMn1saNYjw",
+      "name": "MY UNNIES",
+      "list_count": 1,
+      "genres": "Hyperpop · Electroclash",
+      "sources": [
+        {
+          "name": "Dazed",
+          "rank": 16,
+          "quote": "a kaleidoscopic electronic beat that opens up into an explosive, almost tear-out dubstep bassline"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "42T8sQmsrdEuEFqDAHrhSz"
+        },
+        "youtube": {
+          "video_id": "0E1cd5zbwAk",
+          "music_id": "dL96-IbN6mo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/my-unnies-feat-sebii-the-deep-effie/1831900131?i=1831900440"
+        }
+      }
+    },
+    {
+      "id": "USAT22411431",
+      "artist": "Shinedown",
+      "artist_id": "70BYFdaZbEKbeauJ670ysI",
+      "name": "Three Six Five",
+      "list_count": 1,
+      "genres": "Post-Grunge · Alternative Metal",
+      "sources": [
+        {
+          "name": "USA Today",
+          "rank": 10,
+          "quote": "turns inward – this time lamenting the loss of a friend"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2nrY3Snk7Tqf2QOwzLAWQf"
+        },
+        "youtube": {
+          "video_id": "dBVmXVX09Ak",
+          "music_id": "GK0ke2mcMVo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/three-six-five/1811699884?i=1811699898"
+        }
+      }
+    },
+    {
+      "id": "USUG12501758",
+      "artist": "YUNGBLUD",
+      "artist_id": "6Ad91Jof8Niiw0lGLLi3NW",
+      "name": "Zombie",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 10,
+          "quote": "his vocals on “Zombie” genuinely shook me",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584503"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "42GKyvz5KBsHTBaLpo3cqJ"
+        },
+        "youtube": {
+          "video_id": "Yv97b2oPk3w",
+          "music_id": "_MQk7UBD17o"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/zombie/1809000175?i=1809000182"
         }
       }
     },
@@ -14353,33 +14353,6 @@
       }
     },
     {
-      "id": "USA2P2505011",
-      "artist": "Jon Bellion",
-      "artist_id": "50JJSqHUf2RQ9xsHs0KMHg",
-      "name": "OBLIVIOUS",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 11,
-          "quote": "[It] is my personal favorite, with a chorus ready for a stadium tour",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584491"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "65hG7wpGsBD591lcfzEmHC"
-        },
-        "youtube": {
-          "music_id": "G6VUFGqWSmk"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/oblivious/1806624367?i=1806624377"
-        }
-      }
-    },
-    {
       "id": "USUM72407575",
       "artist": "Coco Jones",
       "artist_id": "4DHLoiIqFYYFjH09WduvFd",
@@ -14404,6 +14377,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/taste/1794864306?i=1794864309"
+        }
+      }
+    },
+    {
+      "id": "USA2P2505011",
+      "artist": "Jon Bellion",
+      "artist_id": "50JJSqHUf2RQ9xsHs0KMHg",
+      "name": "OBLIVIOUS",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 11,
+          "quote": "[It] is my personal favorite, with a chorus ready for a stadium tour",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139584491"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "65hG7wpGsBD591lcfzEmHC"
+        },
+        "youtube": {
+          "music_id": "G6VUFGqWSmk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/oblivious/1806624367?i=1806624377"
         }
       }
     },
@@ -14759,29 +14759,30 @@
       }
     },
     {
-      "id": "HKE672500362",
-      "artist": "R!R!Riot & ATM Hanson",
-      "artist_id": "4AJCxhwce6uEMiEWPdzKeM",
-      "name": "Run Riot Run",
+      "id": "USA2P2503458",
+      "artist": "Gabito Ballesteros & Tito Double P",
+      "artist_id": "6Sbl0NT50roqWvy746MfVf",
+      "name": "7 DÍAS",
       "list_count": 1,
-      "genres": "Chinese Hip-Hop · Hyperpop",
+      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
       "sources": [
         {
-          "name": "Dazed",
-          "rank": 19,
-          "quote": "who sounds like if Avril Lavigne and Playboi Carti had a baby, and that baby was a bilingual English-Mandarin speaker."
+          "name": "Rolling Stone",
+          "rank": 45,
+          "quote": "juxtaposing storytelling rawness with melodies seeped in a tender, understated elegance",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/gabito-ballesteros-tito-double-p-7-dias-1235468786/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "7Fc7XdmrmTUQBoeU8MXIbN"
+          "id": "6X3h549Z7LJk881NPI5kTa"
         },
         "youtube": {
-          "video_id": "SF7k1tH96d0",
-          "music_id": "V1zDcm25bHA"
+          "video_id": "mNgVsdE5XlE",
+          "music_id": "wmWpue4t4NE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/run-riot-run/1807310220?i=1807310227"
+          "url": "https://geo.music.apple.com/us/album/7-d%C3%ADas/1792939346?i=1792939359"
         }
       }
     },
@@ -14841,30 +14842,29 @@
       }
     },
     {
-      "id": "USA2P2503458",
-      "artist": "Gabito Ballesteros & Tito Double P",
-      "artist_id": "6Sbl0NT50roqWvy746MfVf",
-      "name": "7 DÍAS",
+      "id": "HKE672500362",
+      "artist": "R!R!Riot & ATM Hanson",
+      "artist_id": "4AJCxhwce6uEMiEWPdzKeM",
+      "name": "Run Riot Run",
       "list_count": 1,
-      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
+      "genres": "Chinese Hip-Hop · Hyperpop",
       "sources": [
         {
-          "name": "Rolling Stone",
-          "rank": 45,
-          "quote": "juxtaposing storytelling rawness with melodies seeped in a tender, understated elegance",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/gabito-ballesteros-tito-double-p-7-dias-1235468786/"
+          "name": "Dazed",
+          "rank": 19,
+          "quote": "who sounds like if Avril Lavigne and Playboi Carti had a baby, and that baby was a bilingual English-Mandarin speaker."
         }
       ],
       "media": {
         "spotify": {
-          "id": "6X3h549Z7LJk881NPI5kTa"
+          "id": "7Fc7XdmrmTUQBoeU8MXIbN"
         },
         "youtube": {
-          "video_id": "mNgVsdE5XlE",
-          "music_id": "wmWpue4t4NE"
+          "video_id": "SF7k1tH96d0",
+          "music_id": "V1zDcm25bHA"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/7-d%C3%ADas/1792939346?i=1792939359"
+          "url": "https://geo.music.apple.com/us/album/run-riot-run/1807310220?i=1807310227"
         }
       }
     },
@@ -14950,34 +14950,6 @@
       }
     },
     {
-      "id": "US3DF2580402",
-      "artist": "Hunter Hayes",
-      "artist_id": "7H6dkUChT5EoOQtUVMg4cN",
-      "name": "Wait",
-      "list_count": 1,
-      "genres": "Country",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 13,
-          "quote": "the melody of the chorus immediately got stuck in my head, and still hasn't left",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139593968"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4FoJI1blHdySLnen7RHvpP"
-        },
-        "youtube": {
-          "video_id": "vxQO3i5g48I",
-          "music_id": "yxAzrJJMgRc"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/wait/1883115403?i=1883115404"
-        }
-      }
-    },
-    {
       "id": "USAT22504686",
       "artist": "Cardi B",
       "artist_id": "4kYSro6naA4h99UJvo89HB",
@@ -15002,6 +14974,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/imaginary-playerz/1838884241?i=1838884972"
+        }
+      }
+    },
+    {
+      "id": "US3DF2580402",
+      "artist": "Hunter Hayes",
+      "artist_id": "7H6dkUChT5EoOQtUVMg4cN",
+      "name": "Wait",
+      "list_count": 1,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 13,
+          "quote": "the melody of the chorus immediately got stuck in my head, and still hasn't left",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139593968"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4FoJI1blHdySLnen7RHvpP"
+        },
+        "youtube": {
+          "video_id": "vxQO3i5g48I",
+          "music_id": "yxAzrJJMgRc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wait/1883115403?i=1883115404"
         }
       }
     },
@@ -15170,30 +15170,35 @@
       }
     },
     {
-      "id": "QZAKB2532496",
-      "artist": "Quarters",
-      "artist_id": "0mnruuV4CcKu7Ux7kBZ5sa",
-      "name": "STAR",
-      "list_count": 1,
-      "genres": "Alternative · Rock",
+      "id": "USEP42520005",
+      "artist": "The Beths",
+      "artist_id": "7DjwIxbe8kpw4pqnzAMoin",
+      "name": "Mother, Pray For Me",
+      "list_count": 2,
+      "genres": "Indie Rock · Power Pop",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 14,
-          "quote": "The guitar and drum work on \"Star\" is stunning, and Ben Roter's vocals elevate it even further.",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781573"
+          "name": "NPR Top 125",
+          "uses_shadow_rank": true,
+          "quote": "Anchored by a contemplative guitar arpeggio and just a touch of organ pads"
+        },
+        {
+          "name": "Consequence",
+          "rank": 169,
+          "quote": "Elizabeth Stokes's clear vocals draw tears from any child treading the gulf waters between themselves and their parents.",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/the-beths-mother-pray-for-me"
         }
       ],
       "media": {
         "spotify": {
-          "id": "3tcCru06uyPrR4MXQYWnRx"
+          "id": "5RCUuWLW5FcfSisq2V4BMa"
         },
         "youtube": {
-          "video_id": "KeAJOaYfcPc",
-          "music_id": "YN7B3yNX8O0"
+          "video_id": "v71QgHSMpnk",
+          "music_id": "I-jkvVlmsNY"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/star/6815267645?i=6815267648"
+          "url": "https://geo.music.apple.com/us/album/mother-pray-for-me/1817137575?i=1817137581"
         }
       }
     },
@@ -15226,35 +15231,30 @@
       }
     },
     {
-      "id": "USEP42520005",
-      "artist": "The Beths",
-      "artist_id": "7DjwIxbe8kpw4pqnzAMoin",
-      "name": "Mother, Pray For Me",
-      "list_count": 2,
-      "genres": "Indie Rock · Power Pop",
+      "id": "QZAKB2532496",
+      "artist": "Quarters",
+      "artist_id": "0mnruuV4CcKu7Ux7kBZ5sa",
+      "name": "STAR",
+      "list_count": 1,
+      "genres": "Alternative · Rock",
       "sources": [
         {
-          "name": "NPR Top 125",
-          "uses_shadow_rank": true,
-          "quote": "Anchored by a contemplative guitar arpeggio and just a touch of organ pads"
-        },
-        {
-          "name": "Consequence",
-          "rank": 169,
-          "quote": "Elizabeth Stokes's clear vocals draw tears from any child treading the gulf waters between themselves and their parents.",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/the-beths-mother-pray-for-me"
+          "name": "Buzzfeed",
+          "rank": 14,
+          "quote": "The guitar and drum work on \"Star\" is stunning, and Ben Roter's vocals elevate it even further.",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781573"
         }
       ],
       "media": {
         "spotify": {
-          "id": "5RCUuWLW5FcfSisq2V4BMa"
+          "id": "3tcCru06uyPrR4MXQYWnRx"
         },
         "youtube": {
-          "video_id": "v71QgHSMpnk",
-          "music_id": "I-jkvVlmsNY"
+          "video_id": "KeAJOaYfcPc",
+          "music_id": "YN7B3yNX8O0"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/mother-pray-for-me/1817137575?i=1817137581"
+          "url": "https://geo.music.apple.com/us/album/star/6815267645?i=6815267648"
         }
       }
     },
@@ -15342,84 +15342,34 @@
       }
     },
     {
-      "id": "USUG12509789",
-      "artist": "In Color",
-      "artist_id": "7zNEP2UROEGrRn43h46zTk",
-      "name": "Lighter",
-      "list_count": 1,
-      "genres": "Alternative",
+      "id": "USUG12503054",
+      "artist": "Royel Otis",
+      "artist_id": "5b5bt4mZQpJMoCRbiQ7diH",
+      "name": "moody",
+      "list_count": 2,
+      "genres": "Indie",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 15,
-          "quote": "The Nashville-based alt-pop quartet truly understands how to layer sounds and melodies to create a unique listening experience",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139684905"
+          "name": "NPR Top 125",
+          "uses_shadow_rank": true,
+          "quote": "With its heavy Primal Scream vibe, creeping verses that explode into a soaring refrain"
+        },
+        {
+          "name": "Consequence",
+          "rank": 190,
+          "quote": "Yeah, we kinda hate how damn catchy this song is, too, but dammit that worm doth ear.",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/royel-otis-moody"
         }
       ],
       "media": {
         "spotify": {
-          "id": "5f9JpyT70rksel4mcQg0a7"
+          "id": "6SA3oIwGyURRVZkbvC5lQD"
         },
         "youtube": {
-          "video_id": "9AiJEPfZtlM",
-          "music_id": "QlfOA4s1_Vc"
+          "music_id": "ZyCNDv4kwN4"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/lighter/1849462595?i=1849462851"
-        }
-      }
-    },
-    {
-      "id": "USSE62400098",
-      "artist": "The Waterboys & Fiona Apple",
-      "artist_id": "5TnuP42pw475UrjjeabtwZ",
-      "name": "Letter From An Unknown Girlfriend",
-      "list_count": 1,
-      "genres": "Celtic Rock",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 29,
-          "quote": "The chords never yell, remaining patient as Apple’s words climb through a thrashing pocket in her throat."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3jgbgaLorXPLW0Yzsy5Sp6"
-        },
-        "youtube": {
-          "video_id": "NWQWPvnWC1w",
-          "music_id": "i9RH2apJ4SY"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/letter-from-an-unknown-girlfriend-feat-fiona-apple/1879879457?i=1879880283"
-        }
-      }
-    },
-    {
-      "id": "QMDA72558182",
-      "artist": "Mobb Deep, Nas, & Jorja Smith",
-      "artist_id": "6O2zJ0tId7g07yzHtX0yap",
-      "name": "Down For You",
-      "list_count": 1,
-      "genres": "Old School Hip-Hop · East Coast Hip-Hop · Hip-Hop",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 43,
-          "quote": "Alongside a soulful performance from Jorja Smith, Havoc and Nas take turns lamenting that deep love can turn into heartbreak all too quickly."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5hKjvZFDOkBcJgeT7bF61A"
-        },
-        "youtube": {
-          "video_id": "NROwKJIw6Jc",
-          "music_id": "Engvxca61SI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/down-for-you/1844945231?i=1844945236"
+          "url": "https://geo.music.apple.com/us/album/moody/1860205313?i=1860206041"
         }
       }
     },
@@ -15452,34 +15402,84 @@
       }
     },
     {
-      "id": "USUG12503054",
-      "artist": "Royel Otis",
-      "artist_id": "5b5bt4mZQpJMoCRbiQ7diH",
-      "name": "moody",
-      "list_count": 2,
-      "genres": "Indie",
+      "id": "QMDA72558182",
+      "artist": "Mobb Deep, Nas, & Jorja Smith",
+      "artist_id": "6O2zJ0tId7g07yzHtX0yap",
+      "name": "Down For You",
+      "list_count": 1,
+      "genres": "Old School Hip-Hop · East Coast Hip-Hop · Hip-Hop",
       "sources": [
         {
-          "name": "NPR Top 125",
-          "uses_shadow_rank": true,
-          "quote": "With its heavy Primal Scream vibe, creeping verses that explode into a soaring refrain"
-        },
-        {
-          "name": "Consequence",
-          "rank": 190,
-          "quote": "Yeah, we kinda hate how damn catchy this song is, too, but dammit that worm doth ear.",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/royel-otis-moody"
+          "name": "Complex",
+          "rank": 43,
+          "quote": "Alongside a soulful performance from Jorja Smith, Havoc and Nas take turns lamenting that deep love can turn into heartbreak all too quickly."
         }
       ],
       "media": {
         "spotify": {
-          "id": "6SA3oIwGyURRVZkbvC5lQD"
+          "id": "5hKjvZFDOkBcJgeT7bF61A"
         },
         "youtube": {
-          "music_id": "ZyCNDv4kwN4"
+          "video_id": "NROwKJIw6Jc",
+          "music_id": "Engvxca61SI"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/moody/1860205313?i=1860206041"
+          "url": "https://geo.music.apple.com/us/album/down-for-you/1844945231?i=1844945236"
+        }
+      }
+    },
+    {
+      "id": "USSE62400098",
+      "artist": "The Waterboys & Fiona Apple",
+      "artist_id": "5TnuP42pw475UrjjeabtwZ",
+      "name": "Letter From An Unknown Girlfriend",
+      "list_count": 1,
+      "genres": "Celtic Rock",
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 29,
+          "quote": "The chords never yell, remaining patient as Apple’s words climb through a thrashing pocket in her throat."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3jgbgaLorXPLW0Yzsy5Sp6"
+        },
+        "youtube": {
+          "video_id": "NWQWPvnWC1w",
+          "music_id": "i9RH2apJ4SY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/letter-from-an-unknown-girlfriend-feat-fiona-apple/1879879457?i=1879880283"
+        }
+      }
+    },
+    {
+      "id": "USUG12509789",
+      "artist": "In Color",
+      "artist_id": "7zNEP2UROEGrRn43h46zTk",
+      "name": "Lighter",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 15,
+          "quote": "The Nashville-based alt-pop quartet truly understands how to layer sounds and melodies to create a unique listening experience",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139684905"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5f9JpyT70rksel4mcQg0a7"
+        },
+        "youtube": {
+          "video_id": "9AiJEPfZtlM",
+          "music_id": "QlfOA4s1_Vc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/lighter/1849462595?i=1849462851"
         }
       }
     },
@@ -15619,6 +15619,33 @@
       }
     },
     {
+      "id": "QT2VB2455347",
+      "artist": "Ichiko Aoba",
+      "artist_id": "6ignRjbPmLvKdtMLj9a5Xs",
+      "name": "Luciférine",
+      "list_count": 1,
+      "genres": "Japanese Indie · Shibuya-Kei",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 52,
+          "quote": "Ethereal and uncanny, the piano arpeggios around minute two of Ichiko Aoba’s “Luciférine” belong squarely in a Tim Burton dream sequence."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4mdgvCTOLBexTX8UrmYyw8"
+        },
+        "youtube": {
+          "video_id": "u2jlWouXz-8",
+          "music_id": "s5XSCmIX95I"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/lucif%C3%A9rine/1777069509?i=1777070006"
+        }
+      }
+    },
+    {
       "id": "QZXPU2500003",
       "artist": "Charlotte Sands",
       "artist_id": "2cAXhrWAztXGwk6r15ibW2",
@@ -15643,33 +15670,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/afterlife/1869836035?i=1869836038"
-        }
-      }
-    },
-    {
-      "id": "QT2VB2455347",
-      "artist": "Ichiko Aoba",
-      "artist_id": "6ignRjbPmLvKdtMLj9a5Xs",
-      "name": "Luciférine",
-      "list_count": 1,
-      "genres": "Japanese Indie · Shibuya-Kei",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 52,
-          "quote": "Ethereal and uncanny, the piano arpeggios around minute two of Ichiko Aoba’s “Luciférine” belong squarely in a Tim Burton dream sequence."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4mdgvCTOLBexTX8UrmYyw8"
-        },
-        "youtube": {
-          "video_id": "u2jlWouXz-8",
-          "music_id": "s5XSCmIX95I"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/lucif%C3%A9rine/1777069509?i=1777070006"
         }
       }
     },
@@ -15834,6 +15834,28 @@
       }
     },
     {
+      "id": "OTHER:https://errolshotwax.bandcamp.com/album/love-trinity",
+      "artist": "Life Without Buildings",
+      "artist_id": "16tbi6bWXBzJ9pOMZ5gIC7",
+      "name": "Love Trinity",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 54,
+          "quote": "Still, it’s no less captivating as it builds into the kind of epic climax they’d rarely attempt on Any Other City"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "zechDq_VNk4"
+        },
+        "bandcamp": {
+          "url": "https://errolshotwax.bandcamp.com/album/love-trinity"
+        }
+      }
+    },
+    {
       "id": "GBARL2501298",
       "artist": "daydreamers",
       "artist_id": "2uRvlfS3M0Fix0OdsEzSw8",
@@ -15858,28 +15880,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/good-intentions/1834954053?i=1834954316"
-        }
-      }
-    },
-    {
-      "id": "OTHER:https://errolshotwax.bandcamp.com/album/love-trinity",
-      "artist": "Life Without Buildings",
-      "artist_id": "16tbi6bWXBzJ9pOMZ5gIC7",
-      "name": "Love Trinity",
-      "list_count": 1,
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 54,
-          "quote": "Still, it’s no less captivating as it builds into the kind of epic climax they’d rarely attempt on Any Other City"
-        }
-      ],
-      "media": {
-        "youtube": {
-          "video_id": "zechDq_VNk4"
-        },
-        "bandcamp": {
-          "url": "https://errolshotwax.bandcamp.com/album/love-trinity"
         }
       }
     },
@@ -16519,55 +16519,28 @@
       }
     },
     {
-      "id": "USUM72511356",
-      "artist": "Alessia Cara",
-      "artist_id": "2wUjUUtkb5lvLKcGKsKqsR",
-      "name": "Clean",
+      "id": "USUM72500023",
+      "artist": "skaiwater",
+      "artist_id": "1URVdcNYXigvk6Dj0fHYOM",
+      "name": "pop",
       "list_count": 1,
-      "genres": "Pop",
+      "genres": "Jersey Club · Hyperpop",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 20,
-          "quote": "You can hear the deliberate choices she makes, softening or intensifying her delivery in each line to match the emotion of the song.",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139684911"
+          "name": "Pitchfork",
+          "rank": 60,
+          "quote": "Serrated bass spawns moshpits; it makes misanthropic teens smash their bodies and lose their brains."
         }
       ],
       "media": {
         "spotify": {
-          "id": "0tBXqaYjAqaQp55uRdhgAt"
+          "id": "0bDEU7hnvPcf3OflOCPUzx"
         },
         "youtube": {
-          "music_id": "kOd6HLO5di8"
+          "music_id": "huWOakHL7FQ"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/clean/6836445798?i=6836447242"
-        }
-      }
-    },
-    {
-      "id": "QZNWZ2587788",
-      "artist": "FAT CONCUBINE",
-      "artist_id": "6UWpEjVhzsIs3BXOacciov",
-      "name": "for Whom The Fools toll",
-      "list_count": 1,
-      "genres": "EBM",
-      "sources": [
-        {
-          "name": "Quietus",
-          "rank": 36,
-          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2025/2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2Zrve0SeR4E9ao9EO2z8au"
-        },
-        "youtube": {
-          "music_id": "eJbUo_uLtdg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/for-whom-the-fools-toll/1814500052?i=1814500053"
+          "url": "https://geo.music.apple.com/us/album/pop/1790560060?i=1790560061"
         }
       }
     },
@@ -16600,28 +16573,55 @@
       }
     },
     {
-      "id": "USUM72500023",
-      "artist": "skaiwater",
-      "artist_id": "1URVdcNYXigvk6Dj0fHYOM",
-      "name": "pop",
+      "id": "QZNWZ2587788",
+      "artist": "FAT CONCUBINE",
+      "artist_id": "6UWpEjVhzsIs3BXOacciov",
+      "name": "for Whom The Fools toll",
       "list_count": 1,
-      "genres": "Jersey Club · Hyperpop",
+      "genres": "EBM",
       "sources": [
         {
-          "name": "Pitchfork",
-          "rank": 60,
-          "quote": "Serrated bass spawns moshpits; it makes misanthropic teens smash their bodies and lose their brains."
+          "name": "Quietus",
+          "rank": 36,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2025/2/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "0bDEU7hnvPcf3OflOCPUzx"
+          "id": "2Zrve0SeR4E9ao9EO2z8au"
         },
         "youtube": {
-          "music_id": "huWOakHL7FQ"
+          "music_id": "eJbUo_uLtdg"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/pop/1790560060?i=1790560061"
+          "url": "https://geo.music.apple.com/us/album/for-whom-the-fools-toll/1814500052?i=1814500053"
+        }
+      }
+    },
+    {
+      "id": "USUM72511356",
+      "artist": "Alessia Cara",
+      "artist_id": "2wUjUUtkb5lvLKcGKsKqsR",
+      "name": "Clean",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 20,
+          "quote": "You can hear the deliberate choices she makes, softening or intensifying her delivery in each line to match the emotion of the song.",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139684911"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0tBXqaYjAqaQp55uRdhgAt"
+        },
+        "youtube": {
+          "music_id": "kOd6HLO5di8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/clean/6836445798?i=6836447242"
         }
       }
     },
@@ -16734,33 +16734,6 @@
       }
     },
     {
-      "id": "QT3F52501725",
-      "artist": "Greyson Chance",
-      "artist_id": "0Qnx1MPnHYt3jJCYrRFVwX",
-      "name": "Savanna",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 21,
-          "quote": "The song builds beautifully over time, starting with delicate piano and falsetto, then gradually adding drums and blending chest and head voice.",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781693"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "49xYa6tDCJhd9iW3hTMnz8"
-        },
-        "youtube": {
-          "music_id": "Ybvvkio_98g"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/savanna/6781207185?i=6781207190"
-        }
-      }
-    },
-    {
       "id": "QZS7J2591999",
       "artist": "SHERELLE & George Riley",
       "artist_id": "2TFDQkQ7LahhuwL9p7R6MO",
@@ -16784,6 +16757,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/freaky-just-my-type/1843939416?i=1843939430"
+        }
+      }
+    },
+    {
+      "id": "QT3F52501725",
+      "artist": "Greyson Chance",
+      "artist_id": "0Qnx1MPnHYt3jJCYrRFVwX",
+      "name": "Savanna",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 21,
+          "quote": "The song builds beautifully over time, starting with delicate piano and falsetto, then gradually adding drums and blending chest and head voice.",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781693"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "49xYa6tDCJhd9iW3hTMnz8"
+        },
+        "youtube": {
+          "music_id": "Ybvvkio_98g"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/savanna/6781207185?i=6781207190"
         }
       }
     },
@@ -16869,34 +16869,6 @@
       }
     },
     {
-      "id": "USUG12505895",
-      "artist": "Daniel Caesar, Yebba, & Blood Orange",
-      "artist_id": "20wkVLutqVOYrc0kxFs7rA",
-      "name": "Touching God (Feat. Yebba & Blood Orange)",
-      "list_count": 1,
-      "genres": "R&B · Soul",
-      "sources": [
-        {
-          "name": "Buzzfeed",
-          "rank": 22,
-          "quote": "[Its] ethereal soundscape, giving every background vocal and harmony room to breathe in the mix",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781572"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3Ws7pcKeEo6dW2xPUFgmQv"
-        },
-        "youtube": {
-          "video_id": "LtEUDHRykEI",
-          "music_id": "QdbwR5iRqlY"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/touching-god-feat-yebba-blood-orange/1861540133?i=1861541076"
-        }
-      }
-    },
-    {
       "id": "USUG12502404",
       "artist": "Hailey Whitters",
       "artist_id": "4e9TBaTlI3LVQz3tkTYC0I",
@@ -16952,6 +16924,34 @@
       }
     },
     {
+      "id": "USUG12505895",
+      "artist": "Daniel Caesar, Yebba, & Blood Orange",
+      "artist_id": "20wkVLutqVOYrc0kxFs7rA",
+      "name": "Touching God (Feat. Yebba & Blood Orange)",
+      "list_count": 1,
+      "genres": "R&B · Soul",
+      "sources": [
+        {
+          "name": "Buzzfeed",
+          "rank": 22,
+          "quote": "[Its] ethereal soundscape, giving every background vocal and harmony room to breathe in the mix",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781572"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3Ws7pcKeEo6dW2xPUFgmQv"
+        },
+        "youtube": {
+          "video_id": "LtEUDHRykEI",
+          "music_id": "QdbwR5iRqlY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/touching-god-feat-yebba-blood-orange/1861540133?i=1861541076"
+        }
+      }
+    },
+    {
       "id": "QT4K52579714",
       "artist": "zayALLCAPS & Disco Sam",
       "artist_id": "2i0QIuHqoui64KdE9xxAbL",
@@ -16977,61 +16977,6 @@
         },
         "bandcamp": {
           "url": "https://zayallcaps.bandcamp.com/track/work-it-out-ft-disco-sam"
-        }
-      }
-    },
-    {
-      "id": "QM6MZ2556407",
-      "artist": "Tanner Adell",
-      "artist_id": "5xKVALj2MSqOHmQhburCM8",
-      "name": "Going Blonde",
-      "list_count": 1,
-      "genres": "Country",
-      "sources": [
-        {
-          "name": "NME",
-          "rank": 48,
-          "quote": "Armed with poignant lyrics, an angelic voice and a guitar, Tanner Adell shows the power of music to explore grief – and then to heal it.",
-          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2025-3912937#48"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3V8wphKYe5LU9eIhnj2RwY"
-        },
-        "youtube": {
-          "video_id": "CwTdSw4KN64",
-          "music_id": "4zK8Ry9QGho"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/going-blonde/1813482891?i=1813482892"
-        }
-      }
-    },
-    {
-      "id": "QMDA72543804",
-      "artist": "Gorillaz & Sparks",
-      "artist_id": "3AA28KZvwAUcZuOKwyblJQ",
-      "name": "The Happy Dictator (feat. Sparks)",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 48,
-          "quote": "one of the best ... songs about authoritarianism in a decade that's been full of it",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/gorillaz-the-happy-dictator-feat-sparks"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "50BLjPGDh9DjVp4qwwyG6d"
-        },
-        "youtube": {
-          "music_id": "vj7ojnHixOg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-happy-dictator-feat-sparks/1837237742?i=1837237767"
         }
       }
     },
@@ -17087,6 +17032,61 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/verano-rosa/1859044959?i=1859044961"
+        }
+      }
+    },
+    {
+      "id": "QM6MZ2556407",
+      "artist": "Tanner Adell",
+      "artist_id": "5xKVALj2MSqOHmQhburCM8",
+      "name": "Going Blonde",
+      "list_count": 1,
+      "genres": "Country",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 48,
+          "quote": "Armed with poignant lyrics, an angelic voice and a guitar, Tanner Adell shows the power of music to explore grief – and then to heal it.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2025-3912937#48"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3V8wphKYe5LU9eIhnj2RwY"
+        },
+        "youtube": {
+          "video_id": "CwTdSw4KN64",
+          "music_id": "4zK8Ry9QGho"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/going-blonde/1813482891?i=1813482892"
+        }
+      }
+    },
+    {
+      "id": "QMDA72543804",
+      "artist": "Gorillaz & Sparks",
+      "artist_id": "3AA28KZvwAUcZuOKwyblJQ",
+      "name": "The Happy Dictator (feat. Sparks)",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 48,
+          "quote": "one of the best ... songs about authoritarianism in a decade that's been full of it",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/gorillaz-the-happy-dictator-feat-sparks"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "50BLjPGDh9DjVp4qwwyG6d"
+        },
+        "youtube": {
+          "music_id": "vj7ojnHixOg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-happy-dictator-feat-sparks/1837237742?i=1837237767"
         }
       }
     },
@@ -18418,6 +18418,34 @@
       }
     },
     {
+      "id": "USWB12503615",
+      "artist": "Veeze",
+      "artist_id": "0B3kMiB21aPQlKumGDr4c7",
+      "name": "L.O.A.T",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Rolling Stone",
+          "rank": 69,
+          "quote": "Set over skittering 8-bit digital production by Rocaine ... is a two-minute showcase for the Detroit rapper to flip imaginative metaphors",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/veeze-l-o-a-t-1235468696/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6N2lPLZFtDOck18VqPpgT2"
+        },
+        "youtube": {
+          "video_id": "4H43ils7p6k",
+          "music_id": "bfTKYZt4u_M"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/l-o-a-t/1869543050?i=1869543860"
+        }
+      }
+    },
+    {
       "id": "GBAHS2501280",
       "artist": "Maisie Peters",
       "artist_id": "2RVvqRBon9NgaGXKfywDSs",
@@ -18810,57 +18838,85 @@
       }
     },
     {
-      "id": "USWB12503615",
-      "artist": "Veeze",
-      "artist_id": "0B3kMiB21aPQlKumGDr4c7",
-      "name": "L.O.A.T",
+      "id": "QM5BK1900725",
+      "artist": "Samia",
+      "artist_id": "1Uk1GyijF6fSfX4mWq5bfR",
+      "name": "Bovine Excision",
       "list_count": 1,
-      "genres": "Hip-Hop · Rap",
+      "genres": "Alternative",
       "sources": [
         {
           "name": "Rolling Stone",
-          "rank": 69,
-          "quote": "Set over skittering 8-bit digital production by Rocaine ... is a two-minute showcase for the Detroit rapper to flip imaginative metaphors",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/veeze-l-o-a-t-1235468696/"
+          "rank": 70,
+          "quote": "The result is the prettiest song about slaughtered livestock to date.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/samia-bovine-excision-1235468691/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "6N2lPLZFtDOck18VqPpgT2"
+          "id": "1ILW9DXQGKm3IQRbetzDrM"
         },
         "youtube": {
-          "video_id": "4H43ils7p6k",
-          "music_id": "bfTKYZt4u_M"
+          "video_id": "t04Sd4kG8OI",
+          "music_id": "kUm6GD2gSEI"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/l-o-a-t/1869543050?i=1869543860"
+          "url": "https://geo.music.apple.com/us/album/bovine-excision/1784280001?i=1784280388"
         }
       }
     },
     {
-      "id": "USQX92506289",
-      "artist": "Elle Coves",
-      "artist_id": "3Hey7RF0bxnjPP8IEXmPRa",
-      "name": "Fault Line",
+      "id": "USEP42529004",
+      "artist": "Mavis Staples",
+      "artist_id": "0cTSCsVx04SSht9V6cpKN0",
+      "name": "Sad and Beautiful World",
       "list_count": 1,
-      "genres": "Pop",
+      "genres": "Soul",
       "sources": [
         {
-          "name": "Buzzfeed",
-          "rank": 25,
-          "quote": "Elle demonstrates a masterful use of harmonies and background vocals, perfectly balanced to function as an additional instrument in the mix.",
-          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781737"
+          "name": "Pitchfork",
+          "rank": 70,
+          "quote": "her voice transforms the original’s existential ennui into awed resilience, confronting the contradictions of modern living with a glint of hope"
         }
       ],
       "media": {
         "spotify": {
-          "id": "16hJb6Q1lb22hVc4IsJoCo"
+          "id": "6UFDma78AVAyHaN4i88R8i"
         },
         "youtube": {
-          "music_id": "nMxbju8KEaU"
+          "video_id": "HAZGQG3yHNo",
+          "music_id": "gKGGO1SO4U0"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/fault-line/1849992632?i=1849992633"
+          "url": "https://geo.music.apple.com/us/album/sad-and-beautiful-world/1830973672?i=1830973680"
+        }
+      }
+    },
+    {
+      "id": "USJ5G2536509",
+      "artist": "Jensen McRae",
+      "artist_id": "11dABkjSoOjcP9p3TFSNRj",
+      "name": "Mother Wound",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 52,
+          "quote": "ignores the warning signs of an incompatible birth chart to move forward with a relationship anyway",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/jensen-mcrae-mother-wound"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2RMtMVvGaQMW4sVfnb4bHy"
+        },
+        "youtube": {
+          "video_id": "zAsN2dFBFY4",
+          "music_id": "cS1AMoH4oA8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/mother-wound/1792515736?i=1792516239"
         }
       }
     },
@@ -18947,85 +19003,29 @@
       }
     },
     {
-      "id": "USJ5G2536509",
-      "artist": "Jensen McRae",
-      "artist_id": "11dABkjSoOjcP9p3TFSNRj",
-      "name": "Mother Wound",
+      "id": "USQX92506289",
+      "artist": "Elle Coves",
+      "artist_id": "3Hey7RF0bxnjPP8IEXmPRa",
+      "name": "Fault Line",
       "list_count": 1,
-      "genres": "Alternative",
+      "genres": "Pop",
       "sources": [
         {
-          "name": "Consequence",
-          "rank": 52,
-          "quote": "ignores the warning signs of an incompatible birth chart to move forward with a relationship anyway",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/jensen-mcrae-mother-wound"
+          "name": "Buzzfeed",
+          "rank": 25,
+          "quote": "Elle demonstrates a masterful use of harmonies and background vocals, perfectly balanced to function as an additional instrument in the mix.",
+          "review_url": "https://www.buzzfeed.com/andrewfirriolo/favorite-songs-of-2025#139781737"
         }
       ],
       "media": {
         "spotify": {
-          "id": "2RMtMVvGaQMW4sVfnb4bHy"
+          "id": "16hJb6Q1lb22hVc4IsJoCo"
         },
         "youtube": {
-          "video_id": "zAsN2dFBFY4",
-          "music_id": "cS1AMoH4oA8"
+          "music_id": "nMxbju8KEaU"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/mother-wound/1792515736?i=1792516239"
-        }
-      }
-    },
-    {
-      "id": "QM5BK1900725",
-      "artist": "Samia",
-      "artist_id": "1Uk1GyijF6fSfX4mWq5bfR",
-      "name": "Bovine Excision",
-      "list_count": 1,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 70,
-          "quote": "The result is the prettiest song about slaughtered livestock to date.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/samia-bovine-excision-1235468691/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1ILW9DXQGKm3IQRbetzDrM"
-        },
-        "youtube": {
-          "video_id": "t04Sd4kG8OI",
-          "music_id": "kUm6GD2gSEI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/bovine-excision/1784280001?i=1784280388"
-        }
-      }
-    },
-    {
-      "id": "USEP42529004",
-      "artist": "Mavis Staples",
-      "artist_id": "0cTSCsVx04SSht9V6cpKN0",
-      "name": "Sad and Beautiful World",
-      "list_count": 1,
-      "genres": "Soul",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 70,
-          "quote": "her voice transforms the original’s existential ennui into awed resilience, confronting the contradictions of modern living with a glint of hope"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6UFDma78AVAyHaN4i88R8i"
-        },
-        "youtube": {
-          "video_id": "HAZGQG3yHNo",
-          "music_id": "gKGGO1SO4U0"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/sad-and-beautiful-world/1830973672?i=1830973680"
+          "url": "https://geo.music.apple.com/us/album/fault-line/1849992632?i=1849992633"
         }
       }
     },
@@ -19349,6 +19349,32 @@
       }
     },
     {
+      "id": "AR4PD2500005",
+      "artist": "Juana Molina",
+      "artist_id": "76hliHkgP5eIbVqLT7NmQ3",
+      "name": "siestas ahí",
+      "list_count": 1,
+      "genres": "Trance · Dance · Rock",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 75,
+          "quote": "records the vanishingly brief moment when a kiss dissolves you to a cellular level"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5RDnvWoNADi1p9FFKSF9UH"
+        },
+        "youtube": {
+          "music_id": "A54wqKoOR8A"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/siestas-ah%C3%AD/1843038266?i=1843038468"
+        }
+      }
+    },
+    {
       "id": "GBBRP2501367",
       "artist": "Hannah Cohen",
       "artist_id": "7ovXNdlB2DNSC16TbKgros",
@@ -19373,32 +19399,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/draggin/1786587477?i=1786587483"
-        }
-      }
-    },
-    {
-      "id": "AR4PD2500005",
-      "artist": "Juana Molina",
-      "artist_id": "76hliHkgP5eIbVqLT7NmQ3",
-      "name": "siestas ahí",
-      "list_count": 1,
-      "genres": "Trance · Dance · Rock",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 75,
-          "quote": "records the vanishingly brief moment when a kiss dissolves you to a cellular level"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5RDnvWoNADi1p9FFKSF9UH"
-        },
-        "youtube": {
-          "music_id": "A54wqKoOR8A"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/siestas-ah%C3%AD/1843038266?i=1843038468"
         }
       }
     },
@@ -21384,6 +21384,33 @@
       }
     },
     {
+      "id": "USUG12501810",
+      "artist": "Kali Uchis",
+      "artist_id": "1U1el3k54VvEUzo3ybLPlM",
+      "name": "Sunshine & Rain...",
+      "list_count": 1,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 80,
+          "quote": "Mixed as if through an incense haze, the song asserts itself as an internal monologue and a classic fuck-or-die plea"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7lj0vXLgWbyB0BvCsk22hn"
+        },
+        "youtube": {
+          "video_id": "yc8_dYPx4ao",
+          "music_id": "tAFrrxNGNlM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sunshine-rain/1843007317?i=1843007456"
+        }
+      }
+    },
+    {
       "id": "GBAFL2500468",
       "artist": "Dry Cleaning",
       "artist_id": "7DlD7rLG9MKuvXtTeACzkO",
@@ -21432,33 +21459,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/get-in-line/1847722952?i=1847722953"
-        }
-      }
-    },
-    {
-      "id": "USUG12501810",
-      "artist": "Kali Uchis",
-      "artist_id": "1U1el3k54VvEUzo3ybLPlM",
-      "name": "Sunshine & Rain...",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 80,
-          "quote": "Mixed as if through an incense haze, the song asserts itself as an internal monologue and a classic fuck-or-die plea"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7lj0vXLgWbyB0BvCsk22hn"
-        },
-        "youtube": {
-          "video_id": "yc8_dYPx4ao",
-          "music_id": "tAFrrxNGNlM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/sunshine-rain/1843007317?i=1843007456"
         }
       }
     },
@@ -21567,6 +21567,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-largest/1771890358?i=1771890361"
+        }
+      }
+    },
+    {
+      "id": "USYBL2500011",
+      "artist": "Anthony Naples",
+      "artist_id": "20bB5IFRjHw1EIAHvZ3tgd",
+      "name": "Scanners",
+      "list_count": 1,
+      "genres": "Dub Techno · Lo-Fi House · IDM",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 82,
+          "quote": "glistens like an oil slick on the dancefloor, chords spreading out like blackened rainbows"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7i9ngB9123Gd564BWdmG1B"
+        },
+        "youtube": {
+          "music_id": "T9Zskn44ZrA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/scanners/6769324260?i=6769324261"
         }
       }
     },
@@ -22352,32 +22378,6 @@
       }
     },
     {
-      "id": "USYBL2500011",
-      "artist": "Anthony Naples",
-      "artist_id": "20bB5IFRjHw1EIAHvZ3tgd",
-      "name": "Scanners",
-      "list_count": 1,
-      "genres": "Dub Techno · Lo-Fi House · IDM",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 82,
-          "quote": "glistens like an oil slick on the dancefloor, chords spreading out like blackened rainbows"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7i9ngB9123Gd564BWdmG1B"
-        },
-        "youtube": {
-          "music_id": "T9Zskn44ZrA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/scanners/6769324260?i=6769324261"
-        }
-      }
-    },
-    {
       "id": "QZ8SH2506801",
       "artist": "Wishy",
       "artist_id": "1TkiNxDsrc0PgIWBrATCbe",
@@ -22789,30 +22789,30 @@
       }
     },
     {
-      "id": "FR0D02500002",
-      "artist": "Cerrone & Christine and the Queens",
-      "artist_id": "5SE2sfwTpxL2vXRdG6H5PM",
-      "name": "Catching feelings",
+      "id": "QMFMF2534729",
+      "artist": "Kelsea Ballerini",
+      "artist_id": "3RqBeV12Tt7A8xH3zBDDUF",
+      "name": "I Sit In Parks",
       "list_count": 1,
-      "genres": "Italo Disco · Disco · Hi-Nrg",
+      "genres": "Country · Pop Country",
       "sources": [
         {
-          "name": "Billboard Staff",
-          "rank": 57,
-          "quote": "the producer’s intricate club shimmer is matched by Redcar’s ability to clamp down on a dance melody",
-          "review_url": "https://www.billboard.com/lists/best-songs-2025/cerrone-christine-and-the-queens-catching-feelings-2/"
+          "name": "Rolling Stone",
+          "rank": 90,
+          "quote": "the lyrics read like a conversation with her therapist",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/kelsea-ballerini-i-sit-in-parks-1235468651/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "5WZL03aLF9GVNaa5Q6ATNe"
+          "id": "1eXaJCN3pBxK12D4NjJwBP"
         },
         "youtube": {
-          "video_id": "thrMiVd9QlM",
-          "music_id": "j25UUnotr7o"
+          "video_id": "4Ccgd5MT9s4",
+          "music_id": "s1GAtypcWUE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/catching-feelings/1819900602?i=1819900608"
+          "url": "https://geo.music.apple.com/us/album/i-sit-in-parks/1853638193?i=1853638205"
         }
       }
     },
@@ -22844,30 +22844,30 @@
       }
     },
     {
-      "id": "QMFMF2534729",
-      "artist": "Kelsea Ballerini",
-      "artist_id": "3RqBeV12Tt7A8xH3zBDDUF",
-      "name": "I Sit In Parks",
+      "id": "FR0D02500002",
+      "artist": "Cerrone & Christine and the Queens",
+      "artist_id": "5SE2sfwTpxL2vXRdG6H5PM",
+      "name": "Catching feelings",
       "list_count": 1,
-      "genres": "Country · Pop Country",
+      "genres": "Italo Disco · Disco · Hi-Nrg",
       "sources": [
         {
-          "name": "Rolling Stone",
-          "rank": 90,
-          "quote": "the lyrics read like a conversation with her therapist",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2025-1235468614/kelsea-ballerini-i-sit-in-parks-1235468651/"
+          "name": "Billboard Staff",
+          "rank": 57,
+          "quote": "the producer’s intricate club shimmer is matched by Redcar’s ability to clamp down on a dance melody",
+          "review_url": "https://www.billboard.com/lists/best-songs-2025/cerrone-christine-and-the-queens-catching-feelings-2/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "1eXaJCN3pBxK12D4NjJwBP"
+          "id": "5WZL03aLF9GVNaa5Q6ATNe"
         },
         "youtube": {
-          "video_id": "4Ccgd5MT9s4",
-          "music_id": "s1GAtypcWUE"
+          "video_id": "thrMiVd9QlM",
+          "music_id": "j25UUnotr7o"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/i-sit-in-parks/1853638193?i=1853638205"
+          "url": "https://geo.music.apple.com/us/album/catching-feelings/1819900602?i=1819900608"
         }
       }
     },
@@ -23121,33 +23121,6 @@
       }
     },
     {
-      "id": "GBBPW2401399",
-      "artist": "Stereolab",
-      "artist_id": "3Rj0tDHoX7C5NFq5DKIpHt",
-      "name": "Melodie Is A Wound",
-      "list_count": 1,
-      "genres": "Art Pop · Krautrock · Neo-Psychedelic",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 72,
-          "quote": "a climax whose gradual escalation transcends any contradictions with retro bliss",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/stereolab-melodie-is-a-wound"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1qCOC3y2zuswTq6PZoL2ID"
-        },
-        "youtube": {
-          "music_id": "kLSu3NGHQG0"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/melodie-is-a-wound/1805581599?i=1805581600"
-        }
-      }
-    },
-    {
       "id": "USA2P2539998",
       "artist": "Carín León & Kacey Musgraves",
       "artist_id": "66ihevNkSYNzRAl44dx6jJ",
@@ -23172,6 +23145,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lost-in-translation/1832081483?i=1832081484"
+        }
+      }
+    },
+    {
+      "id": "GBBPW2401399",
+      "artist": "Stereolab",
+      "artist_id": "3Rj0tDHoX7C5NFq5DKIpHt",
+      "name": "Melodie Is A Wound",
+      "list_count": 1,
+      "genres": "Art Pop · Krautrock · Neo-Psychedelic",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 72,
+          "quote": "a climax whose gradual escalation transcends any contradictions with retro bliss",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/stereolab-melodie-is-a-wound"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1qCOC3y2zuswTq6PZoL2ID"
+        },
+        "youtube": {
+          "music_id": "kLSu3NGHQG0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/melodie-is-a-wound/1805581599?i=1805581600"
         }
       }
     },
@@ -23534,29 +23534,28 @@
       }
     },
     {
-      "id": "QM7282553926",
-      "artist": "Open Mike Eagle",
-      "artist_id": "5CuU6SRJjbbZL926nSGGxX",
-      "name": "ok but I'm the phone screen",
+      "id": "GBQLP2500258",
+      "artist": "gyrofield",
+      "artist_id": "2yKb2sD6dystFr0tTmSu2X",
+      "name": "Vegetation Grows Thick",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Underground Hip-Hop",
+      "genres": "Drum and Bass · Liquid Funk",
       "sources": [
         {
-          "name": "Paste",
-          "rank": 64,
-          "quote": "In one of the year’s chillest lo-fi beats to grieve/relax to"
+          "name": "Pitchfork",
+          "rank": 100,
+          "quote": "whose textures feel like mutant organic tissue"
         }
       ],
       "media": {
         "spotify": {
-          "id": "3PfA2PM8z6iO36CPOi7CHq"
+          "id": "58KazDqh3gcrUY1SO1dpql"
         },
         "youtube": {
-          "video_id": "p5POCJJsSZk",
-          "music_id": "DyvG1lMP6zk"
+          "music_id": "rNhLzr-OlWo"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/ok-but-im-the-phone-screen/1817665332?i=1817665558"
+          "url": "https://geo.music.apple.com/us/album/vegetation-grows-thick/1810378773?i=1810378774"
         }
       }
     },
@@ -23589,28 +23588,29 @@
       }
     },
     {
-      "id": "GBQLP2500258",
-      "artist": "gyrofield",
-      "artist_id": "2yKb2sD6dystFr0tTmSu2X",
-      "name": "Vegetation Grows Thick",
+      "id": "QM7282553926",
+      "artist": "Open Mike Eagle",
+      "artist_id": "5CuU6SRJjbbZL926nSGGxX",
+      "name": "ok but I'm the phone screen",
       "list_count": 1,
-      "genres": "Drum and Bass · Liquid Funk",
+      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Underground Hip-Hop",
       "sources": [
         {
-          "name": "Pitchfork",
-          "rank": 100,
-          "quote": "whose textures feel like mutant organic tissue"
+          "name": "Paste",
+          "rank": 64,
+          "quote": "In one of the year’s chillest lo-fi beats to grieve/relax to"
         }
       ],
       "media": {
         "spotify": {
-          "id": "58KazDqh3gcrUY1SO1dpql"
+          "id": "3PfA2PM8z6iO36CPOi7CHq"
         },
         "youtube": {
-          "music_id": "rNhLzr-OlWo"
+          "video_id": "p5POCJJsSZk",
+          "music_id": "DyvG1lMP6zk"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/vegetation-grows-thick/1810378773?i=1810378774"
+          "url": "https://geo.music.apple.com/us/album/ok-but-im-the-phone-screen/1817665332?i=1817665558"
         }
       }
     },
@@ -23861,6 +23861,33 @@
       }
     },
     {
+      "id": "US2U62540001",
+      "artist": "Algernon Cadwallader",
+      "artist_id": "1BfYXNfaB5HBwHn4gxnEQE",
+      "name": "Hawk",
+      "list_count": 1,
+      "genres": "Midwest Emo · Math Rock · Emo",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 84,
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/algernon-cadwaller-hawk"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5cvcTqLPUWGsJSz2m8GGeP"
+        },
+        "youtube": {
+          "video_id": "YgWklrkn5cA",
+          "music_id": "52ubMoqxZaI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hawk/1824654330?i=1824654333"
+        }
+      }
+    },
+    {
       "id": "USSM12504035",
       "artist": "ROSALÍA & Yahritza Y Su Esencia",
       "artist_id": "7ltDVBr6mKbRvohxheJ9h1",
@@ -23885,33 +23912,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/la-perla/1848167516?i=1848167530"
-        }
-      }
-    },
-    {
-      "id": "US2U62540001",
-      "artist": "Algernon Cadwallader",
-      "artist_id": "1BfYXNfaB5HBwHn4gxnEQE",
-      "name": "Hawk",
-      "list_count": 1,
-      "genres": "Midwest Emo · Math Rock · Emo",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 84,
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/algernon-cadwaller-hawk"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5cvcTqLPUWGsJSz2m8GGeP"
-        },
-        "youtube": {
-          "video_id": "YgWklrkn5cA",
-          "music_id": "52ubMoqxZaI"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/hawk/1824654330?i=1824654333"
         }
       }
     },
@@ -24684,32 +24684,6 @@
       }
     },
     {
-      "id": "USQX92503276",
-      "artist": "Tyler, The Creator & Madison McFerrin",
-      "artist_id": "4V8LLVI7PbaPR0K2TGSxFF",
-      "name": "Don't You Worry Baby (feat. Madison McFerrin)",
-      "list_count": 1,
-      "genres": "Rap · Hip-Hop",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 85,
-          "quote": "a totally-‘80s prom breakdown injected with modern trap flavor and sex-on-a-stick swagger"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "45mVT3DCE7AATXgESSdfee"
-        },
-        "youtube": {
-          "music_id": "vaqHcZwlVQM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/dont-you-worry-baby-feat-madison-mcferrin/1827715784?i=1827715799"
-        }
-      }
-    },
-    {
       "id": "USMTD2500202",
       "artist": "David Byrne & Ghost Train Orchestra",
       "artist_id": "20vuBdFblWUo2FCOvUzusB",
@@ -24734,6 +24708,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-avant-garde/1816027264?i=1816027395"
+        }
+      }
+    },
+    {
+      "id": "USQX92503276",
+      "artist": "Tyler, The Creator & Madison McFerrin",
+      "artist_id": "4V8LLVI7PbaPR0K2TGSxFF",
+      "name": "Don't You Worry Baby (feat. Madison McFerrin)",
+      "list_count": 1,
+      "genres": "Rap · Hip-Hop",
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 85,
+          "quote": "a totally-‘80s prom breakdown injected with modern trap flavor and sex-on-a-stick swagger"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "45mVT3DCE7AATXgESSdfee"
+        },
+        "youtube": {
+          "music_id": "vaqHcZwlVQM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dont-you-worry-baby-feat-madison-mcferrin/1827715784?i=1827715799"
         }
       }
     },
@@ -25093,6 +25093,34 @@
       }
     },
     {
+      "id": "QMRSZ2402027",
+      "artist": "Spiritbox",
+      "artist_id": "4MzJMcHQBl9SIYSjwWn8QW",
+      "name": "No Loss, No Love",
+      "list_count": 1,
+      "genres": "Metalcore · Djent · Metal",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 108,
+          "quote": "offering a few quiet moments in which Courtney LaPlante delivers hypnotic spoken-word passages",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/spiritbox-no-loss-no-love"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2wwxE7Ww8UfcDtXCiLlnsB"
+        },
+        "youtube": {
+          "video_id": "YfKlcLKDkz0",
+          "music_id": "711pKH7xZ4A"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/no-loss-no-love/1779147456?i=1779147896"
+        }
+      }
+    },
+    {
       "id": "GBBKS2500116",
       "artist": "keiyaA",
       "artist_id": "542BY6B2YGEdf2XWvBFUJV",
@@ -25144,34 +25172,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/trippin-on-a-yacht-feat-bay-swag-rob49/1891163560?i=1891163561"
-        }
-      }
-    },
-    {
-      "id": "QMRSZ2402027",
-      "artist": "Spiritbox",
-      "artist_id": "4MzJMcHQBl9SIYSjwWn8QW",
-      "name": "No Loss, No Love",
-      "list_count": 1,
-      "genres": "Metalcore · Djent · Metal",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 108,
-          "quote": "offering a few quiet moments in which Courtney LaPlante delivers hypnotic spoken-word passages",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/spiritbox-no-loss-no-love"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2wwxE7Ww8UfcDtXCiLlnsB"
-        },
-        "youtube": {
-          "video_id": "YfKlcLKDkz0",
-          "music_id": "711pKH7xZ4A"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/no-loss-no-love/1779147456?i=1779147896"
         }
       }
     },
@@ -25534,6 +25534,30 @@
       }
     },
     {
+      "id": "NLW3Q2400003",
+      "artist": "The Vices",
+      "artist_id": "6TSjJlhB2taxea58rCkMkj",
+      "name": "How Does It Feel",
+      "list_count": 1,
+      "genres": "Rock · Alternative · Indie Rock",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 116,
+          "quote": "the borderline-militaristic drumming gives \"How Does It Feel\" an unease that makes the song perfect end-credits music",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/the-vices-how-does-it-feel"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7sGnGWXrXiZrzB5V9mns02"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/how-does-it-feel/1881484949?i=1881484953"
+        }
+      }
+    },
+    {
       "id": "USSUB2465401",
       "artist": "DEBBY FRIDAY",
       "artist_id": "5lofelrRCFBwzTF616hSx4",
@@ -25557,30 +25581,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/1-17/1790987365?i=1790987366"
-        }
-      }
-    },
-    {
-      "id": "NLW3Q2400003",
-      "artist": "The Vices",
-      "artist_id": "6TSjJlhB2taxea58rCkMkj",
-      "name": "How Does It Feel",
-      "list_count": 1,
-      "genres": "Rock · Alternative · Indie Rock",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 116,
-          "quote": "the borderline-militaristic drumming gives \"How Does It Feel\" an unease that makes the song perfect end-credits music",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2025-annual-report/the-vices-how-does-it-feel"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7sGnGWXrXiZrzB5V9mns02"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/how-does-it-feel/1881484949?i=1881484953"
         }
       }
     },
