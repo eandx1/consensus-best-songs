@@ -241,6 +241,8 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
   - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
+- **Deferred to v1.3**:
+  - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact banner above `#1` summarizing the active customizations (with quick *Edit* / *Reset* actions) so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
 
 ---
 

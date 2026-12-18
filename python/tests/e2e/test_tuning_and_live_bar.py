@@ -412,3 +412,57 @@ def test_inverse_kbd_style_and_responsive_source_names(
     synthetic_page.set_viewport_size({"width": 390, "height": 844})
     expect(full_span).to_be_hidden()
     expect(short_span).to_be_visible()
+
+
+def test_slider_touch_target_fill_track_and_no_row_dividers(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Source slider rows have no divider lines, range inputs have >=44px hit height, and --range-pct tracks value changes."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+
+    row_styles = synthetic_page.evaluate(
+        """() => Array.from(document.querySelectorAll('.source-sliders-grid .slider-row')).map((row) => {
+            const s = getComputedStyle(row);
+            return {
+                borderBottomStyle: s.borderBottomStyle,
+                borderBottomWidth: s.borderBottomWidth,
+            };
+        })"""
+    )
+    assert len(row_styles) > 0
+    for rs in row_styles:
+        assert rs["borderBottomStyle"] == "none"
+        assert rs["borderBottomWidth"] == "0px"
+
+    curve_slider = synthetic_page.locator("#setting-ranking-curve_position")
+    curve_box = curve_slider.bounding_box()
+    assert curve_box is not None
+    assert curve_box["height"] >= 44
+
+    weight_slider = synthetic_page.locator("#setting-source_weight-pitchfork")
+    weight_box = weight_slider.bounding_box()
+    assert weight_box is not None
+    assert weight_box["height"] >= 44
+
+    assert curve_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "30.00%"
+    curve_slider.fill("75")
+    curve_slider.dispatch_event("input")
+    assert curve_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "75.00%"
+
+    weight_slider.fill("1.5")
+    weight_slider.dispatch_event("input")
+    assert weight_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "100.00%"
+
+    # Live-tuning bar slider also meets >=44px touch target and syncs --range-pct
+    synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
+    live_slider = synthetic_page.locator("#live-curve-slider")
+    expect(live_slider).to_be_visible()
+    live_box = live_slider.bounding_box()
+    assert live_box is not None
+    assert live_box["height"] >= 44
+    assert live_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "75.00%"

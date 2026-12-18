@@ -109,6 +109,7 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [ ] **Revisit songs missing genres**: Review the 13 non-Spotify / non-Apple Music tracks with empty `genres` (`audits["missing_genres"]` in `years/2026/notebooks/03_media_hydration.ipynb` / blank `genres` in `years/2026/checkpoints/03_media.csv`) and decide whether to assign `genres_override` values in `years/2026/overrides/media_overrides.csv`.
 - [ ] **Backfill additional Bandcamp links**: Find and add more `bandcamp_url` entries in `years/2026/overrides/media_overrides.csv` for independent/electronic releases where publications didn't embed a Bandcamp player.
 - [ ] **[v1.2] Re-enable Playwright Docker visual regression checks on PRs**: Once UI and v1.1 skin iteration stabilizes, remove the `workflow_dispatch`-only guard on the `visual` job in [`.github/workflows/test.yml`](.github/workflows/test.yml) so Linux pixel-snapshot checks run automatically on pull requests again.
+- [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when arriving via a customized URL (`?curve=...`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) explaining the active custom tuning with quick *Edit* / *Reset* actions.
 
 ## License
 

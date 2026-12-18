@@ -111,6 +111,16 @@ function clamp(val, min, max) {
   return Math.min(max, Math.max(min, val));
 }
 
+function computeRangePct(val, min, max) {
+  return clamp(((Number(val) - Number(min)) / (Number(max) - Number(min))) * 100, 0, 100);
+}
+
+function syncRangeFill(el) {
+  if (!el) return;
+  const pct = computeRangePct(el.value, el.min || 0, el.max || 100);
+  el.style.setProperty("--range-pct", `${pct.toFixed(2)}%`);
+}
+
 function jsRound(val) {
   return Math.floor(val + 0.5);
 }
@@ -647,12 +657,12 @@ function formatCardCitation(citation) {
   const usesShadow = Boolean(citation.uses_shadow_rank);
   const label = escapeHtml(citation.name);
   if (!usesShadow) {
-    return `<span class="source-pill">${label} <b>#${citation.rank}</b></span>`;
+    return `<span class="source-pill" data-source="${label}">${label} <b>#${citation.rank}</b></span>`;
   }
   const maxSlot = STATE.maxRankedSlot?.[citation.name];
   const topN =
     srcCfg.type === "unranked" ? srcCfg.song_count : maxSlot || srcCfg.song_count;
-  return `<span class="source-pill">${label} <b>Top ${topN}</b></span>`;
+  return `<span class="source-pill" data-source="${label}">${label} <b>Top ${topN}</b></span>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -747,7 +757,10 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   const curveVal = STATE.config.ranking.curve_position;
   const info = RankingEngine.describeCurve(curveVal);
 
-  if (UI.liveSlider) UI.liveSlider.value = String(curveVal);
+  if (UI.liveSlider) {
+    UI.liveSlider.value = String(curveVal);
+    syncRangeFill(UI.liveSlider);
+  }
   if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
   if (UI.liveSummary) {
     UI.liveSummary.textContent = info.label;
@@ -920,7 +933,7 @@ function render() {
 // Modal Renderers: Reviews, Ranking Details, Tune, YouTube, Download, About
 // ============================================================================
 
-function showReviews(idx) {
+function showReviews(idx, targetSource = null) {
   const song = STATE.songs[idx];
   if (!song || !UI.reviewsContent || !UI.reviewsModal) return;
 
@@ -956,8 +969,10 @@ function showReviews(idx) {
         ? `<footer><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener noreferrer" role="button" class="outline">Read Full Review</a></footer>`
         : "";
 
+      const isTargeted = Boolean(targetSource && cit.name === targetSource);
+
       return `
-        <article class="review-entry">
+        <article class="review-entry${isTargeted ? " is-targeted" : ""}" data-source="${escapeHtml(cit.name)}">
           <header class="review-entry-header">
             <div>
               <h4>${escapeHtml(displayName)}</h4>
@@ -974,6 +989,26 @@ function showReviews(idx) {
 
   UI.reviewsContent.innerHTML = contextHtml + entriesHtml;
   UI.reviewsModal.showModal();
+
+  const scrollContainer = UI.reviewsModal.querySelector("article");
+  const allEntries = Array.from(
+    UI.reviewsContent.querySelectorAll("article.review-entry"),
+  );
+  const targetEntry = targetSource
+    ? allEntries.find((el) => el.dataset.source === targetSource)
+    : null;
+  if (scrollContainer) {
+    if (targetEntry && allEntries.indexOf(targetEntry) > 0) {
+      const offset =
+        targetEntry.getBoundingClientRect().top -
+        scrollContainer.getBoundingClientRect().top +
+        scrollContainer.scrollTop -
+        12;
+      scrollContainer.scrollTop = Math.max(0, offset);
+    } else {
+      scrollContainer.scrollTop = 0;
+    }
+  }
 }
 
 function showStats(idx) {
@@ -1347,6 +1382,7 @@ function renderSettingsUI() {
       key === "curve_position" &&
       currentVal >= CONVICTION_SNAP - TOLERANCE;
     const idBase = `setting-${category}-${toSourceSlug(key)}`;
+    const fillPct = computeRangePct(currentVal, bounds.min, bounds.max);
     const hasResponsiveLabel = Boolean(shortLabel && shortLabel !== label);
     const labelTextHtml = hasResponsiveLabel
       ? `<span class="source-name-full">${escapeHtml(label)}</span><span class="source-name-short">${escapeHtml(shortLabel)}</span>`
@@ -1365,6 +1401,7 @@ function renderSettingsUI() {
           max="${bounds.max}"
           step="${bounds.step}"
           value="${currentVal}"
+          style="--range-pct: ${fillPct.toFixed(2)}%"
           data-action="update-setting"
           data-category="${category}"
           data-key="${escapeHtml(key)}"
@@ -1591,6 +1628,7 @@ function updateSetting(category, key, rawValue, idBase = null) {
   if (sliderEl && sliderEl.value !== String(storedVal)) {
     sliderEl.value = String(storedVal);
   }
+  if (sliderEl) syncRangeFill(sliderEl);
   const valEl = document.getElementById(`val-${targetIdBase}`);
   if (valEl) valEl.textContent = displayVal;
 
@@ -2140,7 +2178,8 @@ function wireEvents() {
       e.preventDefault();
       showStats(idx);
     } else if (actionEl.dataset.action === "show-reviews") {
-      showReviews(idx);
+      const pillEl = e.target.closest(".source-pill");
+      showReviews(idx, pillEl ? pillEl.dataset.source : null);
     }
   });
 
