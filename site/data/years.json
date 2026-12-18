@@ -4,5 +4,11 @@
     "label": "2026",
     "default": true,
     "data_path": "/data/2026/data.json"
+  },
+  {
+    "year": 2025,
+    "label": "2025",
+    "default": false,
+    "data_path": "/data/2025/data.json"
   }
 ]

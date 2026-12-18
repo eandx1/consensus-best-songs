@@ -85,9 +85,9 @@ consensus-best-songs/
 
 1. **Purely Additive Single-Curve Model (v1.0)**:
    - Each song's score is strictly the weighted sum of its per-list curve values:
-     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, t)$$
+     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$$
    - **No global boost multipliers** (Podium `#1/#2/#3`, Provocation, Cluster, and Consensus boosts were intentionally retired for 2026).
-   - A single continuous `curve_position` parameter $t \in [0, 100]$ interpolates smoothly from broad consensus (`t = 0`, `K = 50`) through the **Consensus** (`t = 30`, matching 2025 `K = 20`) and **Conviction** (`t = 75`, `P ≈ 0.815`) snap marks, accelerating quadratically from `t = 60` (`P = 0.55`) up to steep `#1` passion at `t = 100` (`P = 1.85`), normalized so $W(1;\, t) = 1.0$.
+   - A single continuous `curve_position` parameter $C \in [0, 100]$ drives the Zipf–Mandelbrot decay curve $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$, normalized so $W(1;\, C) = 1.0$: interpolating smoothly from deep-breadth left overdrive (`C = 0`, `K = 64, P = 1`) through the **Consensus** (`C = 25`, `K = 20.25, P ≈ 1`, default) and **Conviction** (`C = 75`, `K = 0.25, P ≈ 1.36`) snap marks up to pure `1/r^3` `#1` passion at `C = 100` (`K = 0, P = 3`).
    - Unranked lists use a configurable midpoint **Shadow Rank** $\bar{r} = (1 + N) / 2$. Hybrid ranked lists that bundle additional unnumbered picks into a single artist slot (e.g. *The Guardian* 2026, default `15.5`) may also define a source-level `shadow_rank` applied only to citations with `uses_shadow_rank: true` (and must receive a Shadow Rank slider + URL sync whenever `shadow_rank` is defined).
    - Setting a source's `weight` to `0` must completely zero out its score contribution and exclude songs whose remaining active contributions are all zero.
    - Do **not** cap scraped list lengths (e.g., 200-song lists stay intact).
@@ -107,7 +107,7 @@ root (object)
 ├── year (integer: e.g. 2026)
 ├── config (object)
 │   ├── ranking (object)
-│   │   ├── curve_position (number: 0..100, default 30)
+│   │   ├── curve_position (number: 0..100, default 25)
 │   │   └── min_sources (integer: 1..10, default 1)
 │   ├── clusters (object: map of cluster_id -> metadata)
 │   │   └── [cluster_id] (object)

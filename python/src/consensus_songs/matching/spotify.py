@@ -181,6 +181,8 @@ def search_spotify_tracks(
     market: str = "US",
 ) -> list[dict[str, Any]]:
     """Run a cached Spotify track search (`q=query`), caching empty responses as well."""
+    if len(query) > 240:
+        query = query[:240].rsplit(" ", 1)[0].strip() or query[:240]
     cache_key = f"search:{market}:{limit}:{query}"
     cached = cache.get(cache_key)
     # Backward compatibility if bare query key exists in cache
@@ -250,7 +252,7 @@ class CanonicalResolution:
     """Resolved Stage 2 canonical identity and verification audit for one `ParsedEntry`."""
 
     source: str
-    rank: int | None
+    rank: int | float | None
     original_artist: str
     original_title: str
     original_featuring: str | None
@@ -1031,7 +1033,11 @@ def resolutions_to_dataframe(
         )
     df = pd.DataFrame(rows)
     if not df.empty:
-        df["rank"] = df["rank"].astype("Int64")
+        non_null_ranks = [v for v in df["rank"].tolist() if v is not None and not pd.isna(v)]
+        if all(float(v).is_integer() for v in non_null_ranks):
+            df["rank"] = df["rank"].astype("Int64")
+        else:
+            df["rank"] = df["rank"].astype("Float64")
     return df
 
 

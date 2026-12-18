@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import math
 from pathlib import Path
 import sys
 from typing import Literal
@@ -23,19 +24,52 @@ ALLOWED_SCRAPED_MEDIA_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _strip_optional_str(value: str | None) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    return cleaned or None
+
+
+def _normalize_rank_value(value: object) -> int | float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError("rank must be a number, not bool")
+    if isinstance(value, int):
+        if value < 1:
+            raise ValueError(f"rank must be >= 1.0, got {value!r}")
+        return value
+    try:
+        f_val = float(value)  # type: ignore[arg-type]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"Invalid rank value {value!r}") from exc
+    if not math.isfinite(f_val) or f_val < 1.0:
+        raise ValueError(f"rank must be finite and >= 1.0, got {value!r}")
+    rounded = round(f_val, 4)
+    if rounded.is_integer():
+        return int(rounded)
+    return rounded
+
+
 class ParsedEntry(BaseModel):
     """Standardized Stage 1 output record from a per-year BeautifulSoup publication parser."""
 
     model_config = ConfigDict(extra="forbid")
 
     source: str
-    rank: int | None = Field(default=None, ge=1)
+    rank: int | float | None = Field(default=None, ge=1.0)
     artist: str
     title: str
     featuring: str | None = None
     review_text: str | None = None
     review_url: str | None = None
     scraped_media: dict[str, str] = Field(default_factory=dict)
+
+    @field_validator("rank", mode="before")
+    @classmethod
+    def _validate_rank(cls, value: object) -> int | float | None:
+        return _normalize_rank_value(value)
 
     @field_validator("source", "artist", "title")
     @classmethod
@@ -48,10 +82,7 @@ class ParsedEntry(BaseModel):
     @field_validator("featuring", "review_text", "review_url")
     @classmethod
     def _normalize_optional_str(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        cleaned = value.strip()
-        return cleaned or None
+        return _strip_optional_str(value)
 
     @field_validator("scraped_media")
     @classmethod
@@ -73,7 +104,7 @@ class RankingConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    curve_position: float = Field(default=30.0, ge=0.0, le=100.0)
+    curve_position: float = Field(default=25.0, ge=0.0, le=100.0)
     min_sources: int = Field(default=1, ge=1, le=10)
 
 
@@ -97,7 +128,15 @@ class SourceConfig(BaseModel):
     type: Literal["ranked", "unranked"]
     song_count: int = Field(ge=1)
     full_name: str | None = None
+    card_name: str | None = None
+    badge_label: str | None = None
+    note: str | None = None
     shadow_rank: float | None = Field(default=None, gt=0.0)
+
+    @field_validator("card_name", "badge_label", "note")
+    @classmethod
+    def _normalize_optional_str(cls, value: str | None) -> str | None:
+        return _strip_optional_str(value)
 
     @model_validator(mode="after")
     def _check_shadow_rank(self) -> SourceConfig:
@@ -114,6 +153,12 @@ class AppConfig(BaseModel):
     ranking: RankingConfig
     clusters: dict[str, ClusterConfig]
     sources: dict[str, SourceConfig]
+    edition_note: str | None = None
+
+    @field_validator("edition_note")
+    @classmethod
+    def _normalize_edition_note(cls, value: str | None) -> str | None:
+        return _strip_optional_str(value)
 
     @model_validator(mode="after")
     def _check_source_clusters(self) -> AppConfig:
@@ -131,10 +176,15 @@ class SourceCitation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
-    rank: int | None = Field(default=None, ge=1)
+    rank: int | float | None = Field(default=None, ge=1.0)
     uses_shadow_rank: bool | None = None
     quote: str | None = None
     review_url: str | None = None
+
+    @field_validator("rank", mode="before")
+    @classmethod
+    def _validate_rank(cls, value: object) -> int | float | None:
+        return _normalize_rank_value(value)
 
     @model_validator(mode="after")
     def _check_rank_or_shadow(self) -> SourceCitation:

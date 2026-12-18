@@ -42,8 +42,12 @@ class SiteRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if _YEAR_PATH_RE.match(parsed.path):
+            year_seg = parsed.path.strip("/")
             qs = f"?{parsed.query}" if parsed.query else ""
-            self.path = f"/index.html{qs}"
+            if (SITE_DIR / year_seg / "index.html").is_file():
+                self.path = f"/{year_seg}/index.html{qs}"
+            else:
+                self.path = f"/index.html{qs}"
 
         super().do_GET()
 
@@ -101,9 +105,11 @@ def disable_animations(page: Page) -> None:
     """Disable CSS animations and transitions for deterministic UI & visual tests."""
     page.add_style_tag(
         content="""
-        *, *::before, *::after {
+        *, *::before, *::after, dialog::backdrop, dialog[open]::backdrop {
+            animation: none !important;
             animation-duration: 0s !important;
             animation-delay: 0s !important;
+            transition: none !important;
             transition-duration: 0s !important;
             transition-delay: 0s !important;
             scroll-behavior: auto !important;

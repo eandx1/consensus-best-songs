@@ -1,0 +1,105 @@
+"""Unit tests for per-year static HTML shell generation and sync checks."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from consensus_songs.site_shells import (
+    _cli_main,
+    check_year_html_shells,
+    render_year_html,
+    sync_year_html_shells,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+SITE_DIR = REPO_ROOT / "site"
+
+_SAMPLE_TEMPLATE = """<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="canonical" href="https://www.thestereorecord.com/2026/" />
+    <title>The Stereo Record · Best Songs 2026</title>
+    <meta property="og:url" content="https://www.thestereorecord.com/2026/" />
+    <meta property="og:title" content="The Stereo Record · Best Songs 2026" />
+    <meta property="og:description" content="Explore the consensus top songs of 2026 across music publications." />
+    <meta name="twitter:url" content="https://www.thestereorecord.com/2026/" />
+    <meta name="twitter:title" content="The Stereo Record · Best Songs 2026" />
+    <meta name="twitter:description" content="Explore the consensus top songs of 2026 across music publications." />
+  </head>
+  <body>
+    <button id="site-year-pill" type="button" class="year-pill js-year-text">2026</button>
+    <p>Cited in <span class="js-year-text">2026</span>.</p>
+    <p>Publications included in the <span class="js-year-text">2026</span> aggregate</p>
+  </body>
+</html>
+"""
+
+
+def test_render_year_html_2025_and_2026() -> None:
+    assert render_year_html(_SAMPLE_TEMPLATE, 2026) == _SAMPLE_TEMPLATE
+
+    rendered_2025 = render_year_html(_SAMPLE_TEMPLATE, 2025)
+    assert "2026" not in rendered_2025
+    assert rendered_2025.count("https://www.thestereorecord.com/2025/") == 3
+    assert rendered_2025.count("Best Songs 2025") == 3
+    assert rendered_2025.count("top songs of 2025") == 2
+    assert '<button id="site-year-pill" type="button" class="year-pill js-year-text">2025</button>' in rendered_2025
+    assert rendered_2025.count('<span class="js-year-text">2025</span>') == 2
+
+
+def test_render_year_html_full_site_index_has_no_stale_2026() -> None:
+    template = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    assert render_year_html(template, 2026) == template
+
+    rendered_2025 = render_year_html(template, 2025)
+    assert "2026" not in rendered_2025
+    assert "https://www.thestereorecord.com/2025/" in rendered_2025
+    assert "<title>The Stereo Record · Best Songs 2025</title>" in rendered_2025
+
+
+def test_render_year_html_rejects_invalid_years() -> None:
+    with pytest.raises(ValueError):
+        render_year_html(_SAMPLE_TEMPLATE, True)  # type: ignore[arg-type]
+    with pytest.raises(ValueError):
+        render_year_html(_SAMPLE_TEMPLATE, 1999)
+    with pytest.raises(ValueError):
+        render_year_html(_SAMPLE_TEMPLATE, 2101)
+
+
+def test_sync_year_html_shells_writes_and_verifies_tmp_site(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text(_SAMPLE_TEMPLATE, encoding="utf-8")
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True)
+    (data_dir / "years.json").write_text(
+        json.dumps(
+            [
+                {"year": 2026, "label": "2026", "default": True, "data_path": "/data/2026/data.json"},
+                {"year": 2025, "label": "2025", "default": False, "data_path": "/data/2025/data.json"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    written = sync_year_html_shells(tmp_path)
+    assert written == [tmp_path / "2026" / "index.html", tmp_path / "2025" / "index.html"]
+    assert (tmp_path / "2026" / "index.html").read_text(encoding="utf-8") == _SAMPLE_TEMPLATE
+    assert "Best Songs 2025" in (tmp_path / "2025" / "index.html").read_text(encoding="utf-8")
+    assert check_year_html_shells(tmp_path) == []
+    assert _cli_main([str(tmp_path), "--check"]) == 0
+
+    (tmp_path / "2025" / "index.html").write_text("stale", encoding="utf-8")
+    assert check_year_html_shells(tmp_path) == [tmp_path / "2025" / "index.html"]
+    assert _cli_main([str(tmp_path), "--check"]) == 1
+
+
+def test_on_disk_site_shells_in_sync_with_index_html() -> None:
+    template = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    manifest = json.loads((SITE_DIR / "data" / "years.json").read_text(encoding="utf-8"))
+    for entry in manifest:
+        year = int(entry["year"])
+        shell_path = SITE_DIR / str(year) / "index.html"
+        if shell_path.exists():
+            assert shell_path.read_text(encoding="utf-8") == render_year_html(template, year)

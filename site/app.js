@@ -14,7 +14,7 @@ const CONFIG_BOUNDS = {
   shadow_rank: { min: 1.0, max: 100.0, step: 0.1 },
 };
 
-const CONSENSUS_SNAP = 30;
+const CONSENSUS_SNAP = 25;
 const CONVICTION_SNAP = 75;
 const CURVE_DETENTS = [CONSENSUS_SNAP, CONVICTION_SNAP];
 const DETENT_HOLD_RADIUS = 1.8;
@@ -66,6 +66,7 @@ const STATE = {
   songs: [],
   totalSongs: 0,
   maxRankedSlot: {},
+  availableYears: [],
   displayLimit: INITIAL_DISPLAY_LIMIT,
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
@@ -74,6 +75,8 @@ const STATE = {
 
 const UI = {
   siteTitle: document.getElementById("site-title"),
+  yearPillBtn: document.getElementById("site-year-pill"),
+  headerYearMenu: document.getElementById("header-year-menu"),
   songList: document.getElementById("song-list"),
   loadMoreBtn: document.getElementById("load-more"),
   openTuneBtn: document.getElementById("open-tune"),
@@ -199,6 +202,13 @@ function formatCurveNumber(val) {
   return Number(val.toFixed(1)).toString();
 }
 
+function formatRankValue(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return "";
+  if (Number.isInteger(num)) return String(num);
+  return String(Number(num.toFixed(4)));
+}
+
 function cloneConfig(cfg) {
   return JSON.parse(JSON.stringify(cfg));
 }
@@ -243,21 +253,14 @@ const RankingEngine = {
     const r = Math.max(1.0, Number(rank));
     if (r === 1.0) return 1.0;
 
-    const t = clamp(Number(curvePosition), 0.0, 100.0);
-    if (t <= 30.0) {
-      const k = 50.0 - t;
-      return (1.0 + k) / (r + k);
-    }
-    if (t <= 60.0) {
-      const alpha = (t - 30.0) / 30.0;
-      const wConsensus = 21.0 / (r + 20.0);
-      const wMildConv = Math.pow(r, -0.55);
-      return Math.pow(wConsensus, 1.0 - alpha) * Math.pow(wMildConv, alpha);
-    }
-
-    const u = (t - 60.0) / 40.0;
-    const p = 0.55 + 0.35 * u + 0.95 * (u * u);
-    return Math.pow(r, -p);
+    const c = clamp(Number(curvePosition), 0.0, 100.0);
+    const s = c / 100.0;
+    const om = 1.0 - s;
+    const om2 = om * om;
+    const s2 = s * s;
+    const k = 64.0 * (om2 * om2);
+    const p = 1.0 + 2.0 * (s2 * s2 * s2);
+    return Math.pow((1.0 + k) / (r + k), p);
   },
 
   describeCurve(curvePosition) {
@@ -267,9 +270,9 @@ const RankingEngine = {
     const w50 = this.curveWeight(50, t);
     let label = "Balanced Blend";
     if (t <= 10) label = "Ultra-Broad Consensus";
-    else if (t <= 27) label = "Broad Consensus";
-    else if (t <= 33) label = "Consensus";
-    else if (t <= 55) label = "Balanced Blend";
+    else if (t <= 21) label = "Broad Consensus";
+    else if (t <= 28) label = "Consensus";
+    else if (t <= 58) label = "Balanced Blend";
     else if (t <= 71) label = "Mild Conviction";
     else if (t <= 78) label = "Conviction";
     else if (t <= 89) label = "High Conviction";
@@ -622,20 +625,34 @@ const debouncedUpdateURL = debounce(() => updateURL(STATE.config), 140);
 // Data Fetching & Year Routing
 // ============================================================================
 
+async function fetchYearsManifest() {
+  const resp = await fetch("/data/years.json");
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} loading years.json`);
+  const data = await resp.json();
+  return Array.isArray(data) ? data : [];
+}
+
 async function fetchYearPayload() {
   const pathMatch = window.location.pathname.match(/^\/(\d{4})(?:\/|$)/);
   if (pathMatch) {
     const year = pathMatch[1];
-    const resp = await fetch(`/data/${year}/data.json`);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${year}`);
-    return resp.json();
+    const [payload, manifest] = await Promise.all([
+      fetch(`/data/${year}/data.json`).then((resp) => {
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${year}`);
+        return resp.json();
+      }),
+      fetchYearsManifest().catch(() => []),
+    ]);
+    STATE.availableYears = [...manifest].sort(
+      (a, b) => Number(b.year) - Number(a.year),
+    );
+    return payload;
   }
 
-  const manifestResp = await fetch("/data/years.json");
-  if (!manifestResp.ok) {
-    throw new Error(`HTTP ${manifestResp.status} loading years.json`);
-  }
-  const manifest = await manifestResp.json();
+  const manifest = await fetchYearsManifest();
+  STATE.availableYears = [...manifest].sort(
+    (a, b) => Number(b.year) - Number(a.year),
+  );
   const activeEntry =
     manifest.find((e) => e.default) || manifest[0];
   if (!activeEntry || !activeEntry.data_path) {
@@ -658,14 +675,20 @@ function formatCardCitation(citation, idx) {
   if (!srcCfg) return "";
 
   const usesShadow = Boolean(citation.uses_shadow_rank);
-  const label = escapeHtml(citation.name);
+  const sourceKey = escapeHtml(citation.name);
+  const displayLabel = escapeHtml(srcCfg.card_name || citation.name);
+  const titleLabel = escapeHtml(srcCfg.full_name || citation.name);
   if (!usesShadow) {
-    return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${label}" title="Read ${label} review">${label} <b>#${citation.rank}</b></button>`;
+    const rankLabel = escapeHtml(formatRankValue(citation.rank));
+    return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="Read ${titleLabel} review">${displayLabel} <b>#${rankLabel}</b></button>`;
   }
   const maxSlot = STATE.maxRankedSlot?.[citation.name];
   const topN =
     srcCfg.type === "unranked" ? srcCfg.song_count : maxSlot || srcCfg.song_count;
-  return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${label}" title="Read ${label} review">${label} <b>Top ${topN}</b></button>`;
+  const badgeText = srcCfg.badge_label
+    ? escapeHtml(srcCfg.badge_label)
+    : `Top ${topN}`;
+  return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="Read ${titleLabel} review">${displayLabel} <b>${badgeText}</b></button>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -957,7 +980,7 @@ function showReviews(idx, targetSource = null) {
       const usesShadow = Boolean(cit.uses_shadow_rank);
       const badgeHtml = usesShadow
         ? `<abbr class="icon-tooltip review-rank-badge review-shadow-badge" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-end">${renderGhostIcon()}<span>${Number(srcCfg.shadow_rank).toFixed(1)}</span></abbr>`
-        : `<span class="review-rank-badge">${escapeHtml(`#${cit.rank}`)}</span>`;
+        : `<span class="review-rank-badge">${escapeHtml(`#${formatRankValue(cit.rank)}`)}</span>`;
 
       const reviewHref =
         safeExternalUrl(cit.review_url) || safeExternalUrl(srcCfg.url);
@@ -1041,7 +1064,7 @@ function showStats(idx) {
           : "";
       const rankHtml = sd.uses_shadow_rank
         ? `<abbr class="icon-tooltip stats-rank-label is-shadow" tabindex="0" data-tooltip="Shadow Rank (from Settings since source is unranked)" data-placement="top-start">${renderGhostIcon()} <span>${sd.rank.toFixed(1)}</span></abbr>`
-        : `<span class="stats-rank-label">#${sd.rank}</span>`;
+        : `<span class="stats-rank-label">#${escapeHtml(formatRankValue(sd.rank))}</span>`;
       const contribText = sd.filtered
         ? "0.00"
         : `+${sd.contribution.toFixed(2)}`;
@@ -1429,12 +1452,12 @@ function renderSettingsUI() {
     <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
         <h4>Ranking Curve</h4>
-        <p>Slide smoothly from broad multi-list consensus (0–30) to steep #1 critic passion (75–100).</p>
+        <p>Slide smoothly from broad multi-list consensus (C = 0–${CONSENSUS_SNAP}) to steep #1 critic passion (C = ${CONVICTION_SNAP}–100).</p>
       </hgroup>
       ${createSlider({
         category: "ranking",
         key: "curve_position",
-        label: "Curve Position",
+        label: "Curve Position (C)",
         helperHtml: buildCurveHelperHtml(curveVal),
       })}
       <div class="curve-viz-stack" id="curve-viz-stack">
@@ -1442,8 +1465,8 @@ function renderSettingsUI() {
           <div class="curve-viz-header">
             <span class="curve-viz-title">Decay Curve (#1–#100)</span>
             <div class="curve-viz-legend" aria-hidden="true">
-              <span class="curve-legend-item curve-legend-cons">Consensus (30)</span>
-              <span class="curve-legend-item curve-legend-conv">Conviction (75)</span>
+              <span class="curve-legend-item curve-legend-cons">Consensus (C = ${CONSENSUS_SNAP})</span>
+              <span class="curve-legend-item curve-legend-conv">Conviction (C = ${CONVICTION_SNAP})</span>
             </div>
           </div>
           <svg
@@ -1456,7 +1479,7 @@ function renderSettingsUI() {
         <div class="curve-viz-panel curve-viz-equalizer" id="curve-viz-equalizer">
           <div class="curve-viz-header">
             <span class="curve-viz-title">Rank Equalizer</span>
-            <span class="curve-viz-note">Dashed line = Consensus (30)</span>
+            <span class="curve-viz-note">Dashed line = Consensus (C = ${CONSENSUS_SNAP})</span>
           </div>
           <div
             id="tune-equalizer-bars"
@@ -1513,6 +1536,10 @@ function renderSettingsUI() {
                 label: origSrc.full_name || srcKey,
                 shortLabel: srcKey,
                 sublabel: `(${origSrc.song_count})`,
+                helperHtml:
+                  origSrc.note && !hasShadowRank(origSrc)
+                    ? escapeHtml(origSrc.note)
+                    : "",
               });
             })
             .join("")}
@@ -1548,6 +1575,7 @@ function renderSettingsUI() {
                 label: origSrc.full_name || srcKey,
                 shortLabel: srcKey,
                 sublabel: sub,
+                helperHtml: origSrc.note ? escapeHtml(origSrc.note) : "",
               });
             })
             .join("")}
@@ -1921,6 +1949,7 @@ function populateSourcesTables() {
       songCount: src.song_count || 0,
       cluster,
       clusterName: clustersMeta[cluster]?.name || cluster,
+      note: src.note || "",
     };
     if (src.type === "unranked") unranked.push(item);
     else ranked.push(item);
@@ -1943,12 +1972,15 @@ function populateSourcesTables() {
     const nameHtml = s.url
       ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.name)}</a>`
       : escapeHtml(s.name);
+    const sourceTextHtml = s.note
+      ? `<div class="about-source-text">${nameHtml}<span class="about-source-note">${escapeHtml(s.note)}</span></div>`
+      : nameHtml;
     return `
       <tr>
         <td>
           <div class="about-source-cell">
             ${clusterIconHtml}
-            ${nameHtml}
+            ${sourceTextHtml}
           </div>
         </td>
         <td class="num-cell">${s.songCount}</td>
@@ -1987,6 +2019,11 @@ function closeHamburgerMenu() {
   if (UI.hamburgerBtn) UI.hamburgerBtn.setAttribute("aria-expanded", "false");
 }
 
+function closeHeaderYearMenu() {
+  if (UI.headerYearMenu) UI.headerYearMenu.hidden = true;
+  if (UI.yearPillBtn) UI.yearPillBtn.setAttribute("aria-expanded", "false");
+}
+
 function resetAllToDefaults() {
   if (!APP_DATA) return;
   STATE.config = cloneConfig(APP_DATA.config);
@@ -2010,6 +2047,7 @@ function wireEvents() {
   if (UI.openTuneBtn) {
     UI.openTuneBtn.addEventListener("click", () => {
       closeHamburgerMenu();
+      closeHeaderYearMenu();
       setLiveBarOpen(false);
       renderSettingsUI();
       UI.tuneModal?.showModal();
@@ -2081,7 +2119,7 @@ function wireEvents() {
     });
   });
 
-  // Pointer magnetic friction detents at Consensus (30) and Conviction (75) for curve sliders
+  // Pointer magnetic friction detents at Consensus (25) and Conviction (75) for curve sliders
   const isCurveRangeInput = (el) =>
     el &&
     el.tagName === "INPUT" &&
@@ -2224,10 +2262,53 @@ function wireEvents() {
     }
   });
 
+  // Header year-pill switcher
+  if (UI.yearPillBtn && UI.headerYearMenu) {
+    UI.yearPillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (UI.yearPillBtn.disabled || !UI.headerYearMenu.children.length) return;
+      closeHamburgerMenu();
+      const willOpen = UI.headerYearMenu.hidden;
+      UI.headerYearMenu.hidden = !willOpen;
+      UI.yearPillBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !UI.headerYearMenu.hidden &&
+        !UI.headerYearMenu.contains(e.target) &&
+        !UI.yearPillBtn.contains(e.target)
+      ) {
+        closeHeaderYearMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (UI.headerYearMenu.hidden) return;
+      if (e.key === "Escape") {
+        closeHeaderYearMenu();
+        UI.yearPillBtn.focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const opts = Array.from(
+          UI.headerYearMenu.querySelectorAll("a.header-year-option"),
+        );
+        if (!opts.length) return;
+        e.preventDefault();
+        const curIdx = opts.indexOf(document.activeElement);
+        const nextIdx =
+          e.key === "ArrowDown"
+            ? (curIdx + 1) % opts.length
+            : (curIdx - 1 + opts.length) % opts.length;
+        opts[nextIdx].focus();
+      }
+    });
+  }
+
   // Hamburger menu
   if (UI.hamburgerBtn && UI.hamburgerMenu) {
     UI.hamburgerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      closeHeaderYearMenu();
       const willOpen = UI.hamburgerMenu.hidden;
       UI.hamburgerMenu.hidden = !willOpen;
       UI.hamburgerBtn.setAttribute("aria-expanded", String(willOpen));
@@ -2313,7 +2394,9 @@ async function init() {
   }
 
   const year = APP_DATA.year || 2026;
-  document.title = `The Stereo Record · Best Songs ${year}`;
+  const pageTitle = `The Stereo Record · Best Songs ${year}`;
+  const pageDescription = `Explore the consensus top songs of ${year} across music publications and tune the ranking curve and source weights yourself.`;
+  document.title = pageTitle;
   const canonicalHref = `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
   document
     .querySelector('link[rel="canonical"]')
@@ -2322,12 +2405,74 @@ async function init() {
     .querySelector('meta[property="og:url"]')
     ?.setAttribute("content", canonicalHref);
   document
+    .querySelector('meta[property="og:title"]')
+    ?.setAttribute("content", pageTitle);
+  document
+    .querySelector('meta[property="og:description"]')
+    ?.setAttribute("content", pageDescription);
+  document
     .querySelector('meta[name="twitter:url"]')
     ?.setAttribute("content", canonicalHref);
+  document
+    .querySelector('meta[name="twitter:title"]')
+    ?.setAttribute("content", pageTitle);
+  document
+    .querySelector('meta[name="twitter:description"]')
+    ?.setAttribute("content", pageDescription);
   if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
   document.querySelectorAll(".js-year-text").forEach((el) => {
     el.textContent = String(year);
   });
+
+  const availableYears = STATE.availableYears || [];
+  const yearSwitcher = document.getElementById("menu-year-switcher");
+  const yearList = document.getElementById("menu-year-list");
+  if (yearSwitcher && yearList) {
+    if (availableYears.length >= 2) {
+      yearList.innerHTML = availableYears
+        .map((entry) => {
+          const entryYear = Number(entry.year);
+          const isCurrent = entryYear === Number(year);
+          const label = escapeHtml(entry.label || String(entryYear));
+          return `<a href="/${encodeURIComponent(entryYear)}/" class="menu-year-pill ${isCurrent ? "is-active" : ""}"${isCurrent ? ' aria-current="page"' : ""}>${label}</a>`;
+        })
+        .join("");
+      yearSwitcher.hidden = false;
+    } else {
+      yearList.innerHTML = "";
+      yearSwitcher.hidden = true;
+    }
+  }
+
+  if (UI.yearPillBtn && UI.headerYearMenu) {
+    if (availableYears.length >= 2) {
+      UI.headerYearMenu.innerHTML = availableYears
+        .map((entry) => {
+          const entryYear = Number(entry.year);
+          const isCurrent = entryYear === Number(year);
+          const label = escapeHtml(entry.label || String(entryYear));
+          return `<a href="/${encodeURIComponent(entryYear)}/" class="header-year-option ${isCurrent ? "is-active" : ""}"${isCurrent ? ' aria-current="page"' : ""}>${label}</a>`;
+        })
+        .join("");
+      UI.yearPillBtn.disabled = false;
+    } else {
+      UI.headerYearMenu.innerHTML = "";
+      closeHeaderYearMenu();
+      UI.yearPillBtn.disabled = true;
+    }
+  }
+
+  const editionNoteEl = document.getElementById("about-edition-note");
+  if (editionNoteEl) {
+    const noteText = APP_DATA.config?.edition_note;
+    if (noteText) {
+      editionNoteEl.textContent = noteText;
+      editionNoteEl.hidden = false;
+    } else {
+      editionNoteEl.textContent = "";
+      editionNoteEl.hidden = true;
+    }
+  }
 
   const totalSongsEl = document.getElementById("total-songs-count");
   if (totalSongsEl) totalSongsEl.textContent = String(APP_DATA.songs.length);
@@ -2345,10 +2490,11 @@ async function init() {
       if (
         !cit.uses_shadow_rank &&
         typeof cit.rank === "number" &&
-        Number.isInteger(cit.rank)
+        Number.isFinite(cit.rank)
       ) {
-        if (!maxRankedSlot[cit.name] || cit.rank > maxRankedSlot[cit.name]) {
-          maxRankedSlot[cit.name] = cit.rank;
+        const slot = Math.ceil(cit.rank);
+        if (!maxRankedSlot[cit.name] || slot > maxRankedSlot[cit.name]) {
+          maxRankedSlot[cit.name] = slot;
         }
       }
     }

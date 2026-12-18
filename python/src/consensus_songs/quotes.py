@@ -904,5 +904,9 @@ def extract_quotes_for_dataframe(
 
     out_df = pd.DataFrame(out_rows)
     if not out_df.empty and "rank" in out_df.columns:
-        out_df["rank"] = out_df["rank"].astype("Int64")
+        non_null_ranks = [v for v in out_df["rank"].tolist() if v is not None and not pd.isna(v)]
+        if all(float(v).is_integer() for v in non_null_ranks):
+            out_df["rank"] = out_df["rank"].astype("Int64")
+        else:
+            out_df["rank"] = out_df["rank"].astype("Float64")
     return out_df, stats

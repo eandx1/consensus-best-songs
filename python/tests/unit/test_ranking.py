@@ -39,7 +39,7 @@ def _sample_payload() -> DataJson:
     return DataJson(
         year=2026,
         config=AppConfig(
-            ranking=RankingConfig(curve_position=30.0, min_sources=1),
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
             clusters={
                 "Critical Authority": ClusterConfig(
                     name="Critical Authority",
@@ -119,42 +119,48 @@ def _sample_payload() -> DataJson:
 
 
 def test_curve_weight_anchor_benchmarks() -> None:
+    assert DEFAULT_CURVE_POSITION == 25.0
+    assert CONVICTION_CURVE_POSITION == 75.0
+
     # Rank #1 is identically 1.0 across all curve positions
-    for t in (0.0, 15.0, 30.0, 52.5, 75.0, 90.0, 100.0):
-        assert curve_weight(1.0, t) == 1.0
+    for c in (0.0, 15.0, 25.0, 50.0, 75.0, 90.0, 100.0):
+        assert curve_weight(1.0, c) == 1.0
 
-    # t = 0: K = 50, P = 1 -> 51 / (r + 50)
+    # C = 0 (Left Overdrive): K = 64, P = 1 -> 65 / (r + 64)
     for r in (2.0, 10.0, 25.0, 50.0, 200.0):
-        assert math.isclose(curve_weight(r, 0.0), 51.0 / (r + 50.0), rel_tol=1e-12)
+        assert math.isclose(curve_weight(r, 0.0), 65.0 / (r + 64.0), rel_tol=1e-12)
 
-    # t = 30 (Default Consensus): K = 20, P = 1 -> 21 / (r + 20) (exact 2025 Consensus)
+    # C = 25 (Default Consensus): K = 64 * 0.75^4 = 20.25, P = 1 + 2 * 0.25^6
+    k25 = 64.0 * (0.75 ** 4)
+    p25 = 1.0 + 2.0 * (0.25 ** 6)
     for r in (2.0, 5.5, 10.0, 15.5, 50.0, 200.0):
         assert math.isclose(
             curve_weight(r, DEFAULT_CURVE_POSITION),
-            21.0 / (r + 20.0),
+            math.pow((1.0 + k25) / (r + k25), p25),
             rel_tol=1e-12,
         )
 
-    # t = 60 (Mild Conviction anchor): K = 0, P = 0.55 -> r ** -0.55
+    # C = 50 (Balanced Midpoint): K = 64 * 0.5^4 = 4.0, P = 1 + 2 * 0.5^6 = 1.03125
     for r in (2.0, 5.5, 10.0, 15.5, 50.0, 200.0):
         assert math.isclose(
-            curve_weight(r, 60.0),
-            math.pow(r, -0.55),
+            curve_weight(r, 50.0),
+            math.pow(5.0 / (r + 4.0), 1.03125),
             rel_tol=1e-12,
         )
 
-    # t = 75 (Conviction snap mark): u = 15/40 = 0.375 -> P = 0.55 + 0.35*0.375 + 0.95*0.375^2 = 0.81484375
-    expected_p75 = 0.55 + 0.35 * 0.375 + 0.95 * (0.375 * 0.375)
+    # C = 75 (Conviction snap mark): K = 64 * 0.25^4 = 0.25, P = 1 + 2 * 0.75^6
+    k75 = 64.0 * (0.25 ** 4)
+    p75 = 1.0 + 2.0 * (0.75 ** 6)
     for r in (2.0, 5.5, 10.0, 15.5, 50.0, 200.0):
         assert math.isclose(
             curve_weight(r, CONVICTION_CURVE_POSITION),
-            math.pow(r, -expected_p75),
+            math.pow((1.0 + k75) / (r + k75), p75),
             rel_tol=1e-12,
         )
 
-    # t = 100 (Pure #1 Obsession): K = 0, P = 1.85 -> r ** -1.85
+    # C = 100 (Right Overdrive / Pure #1 Obsession): K = 0, P = 3 -> r ** -3
     for r in (2.0, 10.0, 25.0, 50.0, 200.0):
-        assert math.isclose(curve_weight(r, 100.0), math.pow(r, -1.85), rel_tol=1e-12)
+        assert math.isclose(curve_weight(r, 100.0), math.pow(r, -3.0), rel_tol=1e-12)
 
 
 def test_curve_weight_strict_monotonicity_in_rank_and_curve_position() -> None:
@@ -173,15 +179,15 @@ def test_curve_weight_strict_monotonicity_in_rank_and_curve_position() -> None:
 
 def test_purely_additive_scoring_and_hybrid_shadow_rank() -> None:
     payload = _sample_payload()
-    ranked = rank_songs(payload, curve_position=30.0)
+    ranked = rank_songs(payload, curve_position=25.0)
     assert len(ranked) == 3
 
     by_id = {item.song.id: item for item in ranked}
     broad = by_id["SONG_BROAD"]
 
-    expected_ap = 0.6 * (21.0 / (5.5 + 20.0))
-    expected_pf = 1.0 * (21.0 / (8.0 + 20.0))
-    expected_gdn = 0.9 * (21.0 / (15.5 + 20.0))
+    expected_ap = 0.6 * curve_weight(5.5, 25.0)
+    expected_pf = 1.0 * curve_weight(8.0, 25.0)
+    expected_gdn = 0.9 * curve_weight(15.5, 25.0)
     assert math.isclose(
         broad.raw_score,
         expected_ap + expected_pf + expected_gdn,
@@ -192,10 +198,10 @@ def test_purely_additive_scoring_and_hybrid_shadow_rank() -> None:
 
     # Lead Guardian track uses integer rank=2, not shadow_rank=15.5
     lead = by_id["SONG_GUARDIAN_LEAD"]
-    assert math.isclose(lead.raw_score, 0.9 * (21.0 / (2.0 + 20.0)), rel_tol=1e-12)
+    assert math.isclose(lead.raw_score, 0.9 * curve_weight(2.0, 25.0), rel_tol=1e-12)
 
     # Customizing Guardian's shadow_rank updates bundled citations without altering ranked citations
-    ranked_custom_shadow = rank_songs(payload, curve_position=30.0, shadow_ranks={"Guardian": 3.0})
+    ranked_custom_shadow = rank_songs(payload, curve_position=25.0, shadow_ranks={"Guardian": 3.0})
     by_id_custom = {item.song.id: item for item in ranked_custom_shadow}
     assert math.isclose(
         by_id_custom["SONG_GUARDIAN_LEAD"].raw_score,
@@ -207,11 +213,11 @@ def test_purely_additive_scoring_and_hybrid_shadow_rank() -> None:
 
 def test_curve_shift_flips_consensus_vs_passion_winner() -> None:
     payload = _sample_payload()
-    # At Consensus (t=30), 3-list SONG_BROAD beats 1-list Pitchfork #1 SONG_PASSION
-    cons = rank_songs(payload, curve_position=30.0)
+    # At Consensus (C=25), 3-list SONG_BROAD beats 1-list Pitchfork #1 SONG_PASSION
+    cons = rank_songs(payload, curve_position=25.0)
     assert cons[0].song.id == "SONG_BROAD"
 
-    # At Extreme Passion (t=100), Pitchfork #1 (1.0 pts) beats SONG_BROAD (0.6/5.5 + 1/8 + 0.9/15.5 = 0.292 pts)
+    # At Extreme Passion (C=100), Pitchfork #1 (1.0 pts) beats SONG_BROAD
     passion = rank_songs(payload, curve_position=100.0)
     assert passion[0].song.id == "SONG_PASSION"
 
@@ -244,7 +250,7 @@ def test_js_round_and_deterministic_tie_breaking() -> None:
     payload = DataJson(
         year=2026,
         config=AppConfig(
-            ranking=RankingConfig(curve_position=30.0, min_sources=1),
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
             clusters={"C": ClusterConfig(name="C", descriptor="Desc")},
             sources={
                 "S1": SourceConfig(url="https://s1.example", weight=1.0, cluster="C", type="ranked", song_count=10),
@@ -383,10 +389,104 @@ def test_real_2026_data_json_validates_and_ranks() -> None:
     assert len(payload.config.sources) >= 28
     assert len(payload.songs) >= 900
 
-    ranked_cons = rank_songs(payload, curve_position=30.0)
+    ranked_cons = rank_songs(payload, curve_position=25.0)
     ranked_conv = rank_songs(payload, curve_position=75.0)
     assert len(ranked_cons) == len(payload.songs)
     assert len(ranked_conv) == len(payload.songs)
     assert math.isclose(ranked_cons[0].normalized_score, 1.0, rel_tol=1e-12)
     assert math.isclose(ranked_conv[0].normalized_score, 1.0, rel_tol=1e-12)
+
+
+def test_fractional_rank_scoring_and_metadata_roundtrip(tmp_path: Path) -> None:
+    sources_meta = {
+        "The FADER": {
+            "url": "https://www.thefader.com/2025",
+            "weight": 1.0,
+            "short_name": "FADER",
+            "cluster": "Tastemakers",
+            "type": "ranked",
+            "card_name": "FADER",
+            "badge_label": "Fractional",
+            "note": "Published tie-breaker at #6.7",
+        },
+        "Plain Source": {
+            "url": "https://plain.example/2025",
+            "weight": 0.5,
+            "short_name": "Plain",
+            "cluster": "Tastemakers",
+            "type": "unranked",
+            "shadow_rank": 5.5,
+            "card_name": "   ",
+            "badge_label": None,
+            "note": "",
+        },
+    }
+    clusters = {
+        "Tastemakers": {"name": "Tastemakers", "descriptor": "Indie tastemakers."},
+    }
+    media_df = pd.DataFrame(
+        [
+            {"canonical_id": "R6", "canonical_artist": "Artist A", "canonical_title": "Rank Six"},
+            {"canonical_id": "R6_7", "canonical_artist": "Artist B", "canonical_title": "Rank Six Point Seven"},
+            {"canonical_id": "R7", "canonical_artist": "Artist C", "canonical_title": "Rank Seven"},
+        ]
+    )
+    quotes_df = pd.DataFrame(
+        [
+            {"source": "The FADER", "canonical_id": "R6", "rank": 6.0, "uses_shadow_rank": False},
+            {"source": "The FADER", "canonical_id": "R6_7", "rank": 6.7, "uses_shadow_rank": False},
+            {"source": "The FADER", "canonical_id": "R7", "rank": 7.0, "uses_shadow_rank": False},
+            {"source": "Plain Source", "canonical_id": "R7", "rank": pd.NA, "uses_shadow_rank": True},
+        ]
+    )
+
+    payload = build_year_data_json(
+        year=2025,
+        sources_meta=sources_meta,
+        cluster_metadata=clusters,
+        media_df=media_df,
+        quotes_df=quotes_df,
+        edition_note="  2025 archive  ",
+    )
+    assert payload.year == 2025
+    assert payload.config.edition_note == "2025 archive"
+    assert payload.config.sources["FADER"].card_name == "FADER"
+    assert payload.config.sources["FADER"].badge_label == "Fractional"
+    assert payload.config.sources["FADER"].note == "Published tie-breaker at #6.7"
+    assert payload.config.sources["Plain"].card_name is None
+    assert payload.config.sources["Plain"].badge_label is None
+    assert payload.config.sources["Plain"].note is None
+
+    # Check fractional vs whole-int normalization on citations
+    cits_by_id = {s.id: s.sources[0] for s in payload.songs}
+    assert isinstance(cits_by_id["R6"].rank, int)
+    assert cits_by_id["R6"].rank == 6
+    assert isinstance(cits_by_id["R6_7"].rank, float)
+    assert cits_by_id["R6_7"].rank == 6.7
+
+    # Isolate FADER only to verify rank=6.7 scores strictly between rank=6 and rank=7
+    ranked = rank_songs(payload, source_weights={"Plain": 0.0})
+    assert [item.song.id for item in ranked] == ["R6", "R6_7", "R7"]
+    assert ranked[0].raw_score > ranked[1].raw_score > ranked[2].raw_score
+
+    out_file = tmp_path / "data_2025.json"
+    write_data_json(payload, out_file)
+    raw_text = out_file.read_text(encoding="utf-8")
+    assert '"edition_note": "2025 archive"' in raw_text
+    assert '"badge_label": "Fractional"' in raw_text
+    reloaded = load_data_json(out_file)
+    assert reloaded == payload
+
+
+def test_curve_weight_matches_single_unified_product_formula() -> None:
+    """Verify the About modal's Zipf–Mandelbrot W(r) formula matches curve_weight() identically."""
+    for c_step in range(0, 201):
+        c = c_step * 0.5
+        k = 64.0 * ((1.0 - c / 100.0) ** 4)
+        p = 1.0 + 2.0 * ((c / 100.0) ** 6)
+
+        for r in (1.0, 2.0, 3.0, 5.5, 6.7, 10.0, 15.5, 25.0, 50.0, 100.0, 200.0):
+            unified = ((1.0 + k) / (r + k)) ** p
+            assert math.isclose(curve_weight(r, c), unified, rel_tol=1e-13, abs_tol=1e-15)
+
 

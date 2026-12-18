@@ -2,7 +2,7 @@
   "year": 2026,
   "config": {
     "ranking": {
-      "curve_position": 30.0,
+      "curve_position": 25.0,
       "min_sources": 1
     },
     "clusters": {

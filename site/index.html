@@ -341,7 +341,23 @@
             <h1 id="site-title" class="brand-title">The Stereo Record</h1>
             <div class="brand-subtitle">
               <span>Best Songs</span>
-              <span id="site-year-pill" class="year-pill js-year-text">2026</span>
+              <div class="year-picker">
+                <button
+                  id="site-year-pill"
+                  type="button"
+                  class="year-pill js-year-text"
+                  aria-expanded="false"
+                  aria-controls="header-year-menu"
+                  title="Switch year edition"
+                >2026</button>
+                <div
+                  id="header-year-menu"
+                  class="header-year-menu"
+                  role="group"
+                  aria-label="Select year edition"
+                  hidden
+                ></div>
+              </div>
             </div>
           </div>
         </div>
@@ -371,6 +387,10 @@
 
       <aside id="hamburger-menu" class="hamburger-menu" hidden>
         <nav aria-label="Tools and information">
+          <div id="menu-year-switcher" class="menu-year-switcher" hidden>
+            <span class="menu-section-label">Edition</span>
+            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year edition"></div>
+          </div>
           <ul>
             <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
             <li><a href="#" id="open-download-menu">Download playlist</a></li>
@@ -398,16 +418,17 @@
     >
       <div class="live-tune-inner">
         <div class="live-tune-slider-wrap">
+          <span class="live-curve-symbol" aria-hidden="true">C</span>
           <input
             type="range"
             id="live-curve-slider"
             min="0"
             max="100"
             step="1"
-            value="30"
-            aria-label="Ranking curve position"
+            value="25"
+            aria-label="Curve Position (C)"
           />
-          <kbd id="live-curve-val">30</kbd>
+          <kbd id="live-curve-val">25</kbd>
         </div>
         <span id="live-curve-summary" class="live-curve-summary"></span>
         <div class="live-tune-actions">
@@ -605,10 +626,11 @@
               I'm Everett. Each December I read through dozens of
               <strong>"Best Songs of the Year"</strong> lists to find great tracks
               I missed. With <kbd id="total-songs-count">...</kbd> unique songs
-              cited across <kbd id="total-sources-count">...</kbd> lists so far
-              in <span class="js-year-text">2026</span>, ranking the overlap is
+              cited across <kbd id="total-sources-count">...</kbd> lists in
+              <span class="js-year-text">2026</span>, ranking the overlap is
               how I prioritize what to hear first.
             </p>
+            <p id="about-edition-note" class="about-edition-note" hidden></p>
             <p>
               <a
                 href="https://github.com/eandx1/consensus-best-songs"
@@ -634,27 +656,57 @@
               <p>Purely additive single-curve scoring</p>
             </hgroup>
             <p>
-              Every song's score is the sum of its per-list points: each
+              Every song's raw score is the sum of its per-list points: each
               publication's <strong>weight</strong> multiplied by the
-              <strong>ranking curve value</strong> at that rank. Every custom
-              slider change is saved in the URL so you can bookmark or share your
-              exact ranking.
+              <strong>rank-decay curve</strong>
+              <span class="about-inline-math">W(<var>r</var>)</span> at its rank
+              (<span class="about-inline-math"><var>r</var></span>), normalized
+              by the top song's score so #1 equals <kbd>1.0000</kbd>. Every
+              custom slider change is saved in the URL so you can bookmark or
+              share your exact ranking.
             </p>
+            <div class="about-formula-card">
+              <div class="formula-main-wrap">
+                <div class="formula-eq formula-eq-main">
+                  <span><span class="math-fn">W</span>(<var>r</var>)</span>
+                  <span class="math-op">=</span>
+                  <span class="math-pow-group">
+                    <span class="math-paren" aria-hidden="true">(</span>
+                    <span class="math-frac">
+                      <span class="math-num">1 + <var>K</var></span>
+                      <span class="sr-only"> / </span>
+                      <span class="math-den"><var>r</var> + <var>K</var></span>
+                    </span>
+                    <span class="math-paren" aria-hidden="true">)</span>
+                    <sup class="math-exp"><var>P</var></sup>
+                  </span>
+                </div>
+              </div>
+              <div class="formula-params-grid">
+                <div class="formula-param-item">
+                  <var>K</var> = 64(1 &minus; <var class="math-c">C</var> / 100)<sup>4</sup>
+                </div>
+                <div class="formula-param-item">
+                  <var>P</var> = 1 + 2(<var class="math-c">C</var> / 100)<sup>6</sup>
+                </div>
+              </div>
+            </div>
             <div class="about-methodology-grid">
               <div class="about-methodology-box is-consensus">
-                <h5>Consensus (Curve = 30, Default)</h5>
+                <h5>Consensus (C = 25, Default)</h5>
                 <p>
-                  Gentle reciprocal-rank decay (#2 is worth 95% of #1; #10 is
-                  worth 70%). Rewards tracks cited across a broad coalition of
-                  publications.
+                  Gentle reciprocal-rank decay (<span class="about-inline-math"><var>K</var> &approx; 20.3, <var>P</var> &approx; 1</span>;
+                  #2 is worth 96% of #1 and #10 is worth 70%, broadening
+                  further toward <span class="about-inline-math"><var>C</var> = 0</span>).
+                  Rewards tracks cited across a wide coalition of publications.
                 </p>
               </div>
               <div class="about-methodology-box is-conviction">
-                <h5>Conviction (Curve = 75–100)</h5>
+                <h5>Conviction (C = 75–100)</h5>
                 <p>
-                  Steep power-law decay (#2 drops from 57% to 28% of #1). Elevates
-                  passionate #1 and podium picks over broad middle-of-the-pack
-                  agreement.
+                  Steep power-law decay (<span class="about-inline-math"><var>K</var> &rarr; 0, <var>P</var> &approx; 1.36–3.00</span>;
+                  #2 drops from 45% to 12.5% of #1). Elevates passionate #1 and
+                  podium picks over broad middle-of-the-pack agreement.
                 </p>
               </div>
             </div>

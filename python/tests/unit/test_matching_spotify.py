@@ -300,3 +300,31 @@ def test_source_scoped_manual_override_only_remaps_target_publication(tmp_path: 
     assert resolutions[1].canonical_id == "USRC12601059"
     assert resolutions[1].canonical_title == "oh yeah?"
     assert resolutions[1].is_manual_override is True
+
+
+def test_resolutions_to_dataframe_preserves_fractional_ranks(tmp_path: Path) -> None:
+    cache = SpotifyCache(tmp_path / "spotify_cache.json")
+    item = {
+        "id": "0Fscl5Gt6r9UfJR6OWG1wI",
+        "name": "Melatonin",
+        "artists": [{"id": "art1", "name": "Tinashe"}],
+        "external_ids": {"isrc": "USAT22504256"},
+        "album": {"release_date": "2025-08-13"},
+        "popularity": 70,
+        "is_playable": True,
+    }
+    cache.put("search:US:5:year:2024-2025 tinashe melatonin", {"tracks": {"items": [item]}})
+
+    resolutions, _, _ = canonicalize_entries(
+        [
+            ParsedEntry(source="The FADER", rank=6.7, artist="Tinashe", title="Melatonin"),
+            ParsedEntry(source="AP", rank=None, artist="Tinashe", title="Melatonin"),
+        ],
+        cache=cache,
+        sp=None,
+        target_year=2025,
+    )
+    df = resolutions_to_dataframe(resolutions, shadow_ranks={"AP": 5.5})
+    assert df.loc[0, "rank"] == 6.7
+    assert df.loc[0, "effective_rank"] == 6.7
+    assert df.loc[1, "effective_rank"] == 5.5

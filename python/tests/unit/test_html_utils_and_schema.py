@@ -245,3 +245,57 @@ def test_validate_site_data_dir_validates_repo_and_catches_errors(tmp_path: Path
     )
     with pytest.raises(ValueError, match="default=true"):
         validate_site_data_dir(bad_site)
+
+
+def test_fractional_ranks_and_optional_metadata_fields() -> None:
+    p_frac = ParsedEntry(source="The FADER", rank=6.7, artist="A", title="B")
+    assert p_frac.rank == 6.7
+    assert isinstance(p_frac.rank, float)
+
+    p_whole = ParsedEntry(source="The FADER", rank=6.0, artist="A", title="B")
+    assert p_whole.rank == 6
+    assert isinstance(p_whole.rank, int)
+
+    c_frac = SourceCitation(name="FADER", rank=6.7)
+    assert c_frac.rank == 6.7
+    assert isinstance(c_frac.rank, float)
+
+    c_whole = SourceCitation(name="FADER", rank=6.0)
+    assert c_whole.rank == 6
+    assert isinstance(c_whole.rank, int)
+
+    for bad_rank in (0.5, True, False, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            ParsedEntry(source="The FADER", rank=bad_rank, artist="A", title="B")
+        with pytest.raises(ValueError):
+            SourceCitation(name="FADER", rank=bad_rank)
+
+    src_cfg = SourceConfig(
+        url="https://example.com",
+        weight=0.8,
+        cluster="Mainstream",
+        type="ranked",
+        song_count=5,
+        card_name="  FADER  ",
+        badge_label="   ",
+        note="  Editorial tie at #6.7 ",
+    )
+    assert src_cfg.card_name == "FADER"
+    assert src_cfg.badge_label is None
+    assert src_cfg.note == "Editorial tie at #6.7"
+
+    app_cfg = AppConfig(
+        ranking=RankingConfig(),
+        clusters={"Mainstream": ClusterConfig(name="Mainstream", descriptor="Desc")},
+        sources={"FADER": src_cfg},
+        edition_note="  2025 inaugural edition  ",
+    )
+    assert app_cfg.edition_note == "2025 inaugural edition"
+
+    app_cfg_blank = AppConfig(
+        ranking=RankingConfig(),
+        clusters={"Mainstream": ClusterConfig(name="Mainstream", descriptor="Desc")},
+        sources={"FADER": src_cfg},
+        edition_note="   ",
+    )
+    assert app_cfg_blank.edition_note is None

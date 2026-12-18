@@ -1,0 +1,15 @@
+# 2025 Edition Configuration
+year: 2025
+
+ranking:
+  # Single continuous Zipf–Mandelbrot curve parameter C in [0, 100]:
+  #   0   = Left Overdrive (deep-breadth consensus, K=64, P=1)
+  #   25  = Default Consensus benchmark (K=20.25, P≈1)
+  #   50  = Balanced Midpoint (K=4, P≈1.03)
+  #   75  = Conviction benchmark (K=0.25, P≈1.36)
+  #   100 = Right Overdrive (pure 1/r^3 #1 passion)
+  curve_position: 25
+  min_sources: 1
+
+clusters: {}
+sources: {}

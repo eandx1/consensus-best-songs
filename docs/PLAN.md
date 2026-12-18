@@ -145,16 +145,16 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 
 2. **100% transparent, additive score breakdowns:**
    - Every song's score is simply the weighted sum of its per-list curve scores:
-     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, t)$$
+     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$$
    - In the song stats popup, every publication row shows `+X.XX pts` (`weight × curve(rank)`), and the rows literally add up to the displayed total score—no compounding global multipliers to explain, and zero-weight sources naturally contribute `0`.
 
-3. **One Continuous Ranking Curve Slider (`t ∈ [0, 100]`):**
-   - Smoothly traverses a calibrated 1D trajectory $(K(t), P(t))$ through generalized decay $W(r;\, t) = \left(\frac{1 + K(t)}{r + K(t)}\right)^{P(t)}$ (normalized so $W(1;\, t) = 1.0$ everywhere):
-     - **Low $t$ (`0` — Ultra-Broad Consensus)**: Flat shoulder (`K = 50, P = 1`; Rank `#10` = `85%` of `#1`), rewarding songs cited across the widest coalition of lists.
-     - **Consensus Snap Mark (`t = 30`, Default)**: Matches 2025 Consensus (`K = 20, P = 1`; Rank `#2` = `95%`, Rank `#10` = `70%`, Rank `#50` = `30%` of `#1`).
-     - **Mild Conviction (`t = 60`)**: Reaches `K = 0, P = 0.55` (`#2` = `68%`, `#10` = `28%` of `#1`), then accelerates quadratically for `t ∈ (60, 100]`.
-     - **Conviction Snap Mark (`t = 75`)**: `K = 0, P ≈ 0.815` (Rank `#2` = `57%`, Rank `#10` = `15%`, Rank `#50` = `4%` of `#1`), folding 2025's podium steepness smoothly into the curve to surface `#1/#2` critic obsessions without 1-list Top-10 noise.
-     - **High $t$ (`100` — Pure `#1` Obsession)**: Steep accelerating power decay (`K = 0, P = 1.85`; Rank `#2` = `28%`, Rank `#10` = `1.4%` of `#1`).
+3. **One Continuous Zipf–Mandelbrot Ranking Curve Slider (`C ∈ [0, 100]`):**
+   - Smoothly traverses $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ (normalized so $W(1;\, C) = 1.0$ everywhere; see [`years/2026/experiments/curve_comparison/RETROSPECTIVE.md`](../years/2026/experiments/curve_comparison/RETROSPECTIVE.md)):
+     - **Left Overdrive (`C = 0` — Deep Breadth)**: Flat shoulder (`K = 64, P = 1`; Rank `#10` = `88%`, Rank `#50` = `57%` of `#1`), rewarding songs cited across the widest coalition of lists.
+     - **Consensus Snap Mark (`C = 25`, Default)**: Matches 2025 Consensus (`K = 20.25, P ≈ 1`; Rank `#2` = `96%`, Rank `#10` = `70%`, Rank `#50` = `30%` of `#1`).
+     - **Balanced Midpoint (`C = 50`)**: `K = 4, P ≈ 1.03` (`#2` = `83%`, `#5` = `55%`, `#10` = `35%` of `#1`).
+     - **Conviction Snap Mark (`C = 75`)**: `K = 0.25, P ≈ 1.36` (Rank `#2` = `45%`, Rank `#5` = `14%`, Rank `#10` = `5.8%` of `#1`), surfacing `#1/#2` critic obsessions while publication weights naturally gate 1-list `#1` entries.
+     - **Right Overdrive (`C = 100` — Pure `#1` Obsession)**: Steep `1 / r^3` power decay (`K = 0, P = 3`; Rank `#2` = `12.5%`, Rank `#10` = `0.1%` of `#1`).
    - Clicking the **`Consensus`** or **`Conviction`** snap pills above the slider jumps to those familiar benchmarks, while a live plain-English readout updates as you drag: *"Rank #2 is worth **95%** of #1 · Rank #10 is worth **70%** of #1."*
 
 4. **Keep Midpoint Shadow Ranks (`(1 + N) / 2`) for Unranked Lists (+ Hybrid Bundled Slots):**

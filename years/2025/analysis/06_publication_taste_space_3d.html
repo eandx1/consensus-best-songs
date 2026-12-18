@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2025 Publication Taste Space (Interactive 3D MDS)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      height: 100vh;
+      overflow: hidden;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; grid-template-rows: 62vh 38vh; }
+    }
+    #stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .toolbar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+    .toolbar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+    }
+    select, button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.active { background: #0284c7; border-color: #38bdf8; }
+    .legend {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h1 { font-size: 16px; margin: 0; line-height: 1.3; }
+    .sub { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.45; }
+    .card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .stat-box {
+      background: rgba(30, 41, 59, 0.7);
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .stat-box span { display: block; font-size: 10.5px; color: var(--muted); }
+    .nbr-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .nbr-item {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 12px;
+    }
+    .nbr-head { display: flex; justify-content: space-between; font-weight: 600; }
+    .nbr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .nbr-songs { font-size: 11px; color: #cbd5e1; margin-top: 4px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="toolbar">
+      <label>X <select id="sel-x"></select></label>
+      <label>Y <select id="sel-y"></select></label>
+      <label>Z <select id="sel-z"></select></label>
+      <button id="btn-iso">3D Iso</button>
+      <button id="btn-xy">Top (X×Y)</button>
+      <button id="btn-xz">Front (X×Z)</button>
+      <button id="btn-yz">Side (Y×Z)</button>
+      <button id="btn-spin">Auto-Spin</button>
+      <button id="btn-pins" class="active">Drop-Pins</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <aside>
+    <div>
+      <h1>2025 Publication Taste Space (3D+)</h1>
+      <p class="sub" id="var-readout"></p>
+      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Hover or click any bubble to lock and inspect its true 29-D closest peers (with zero pass-through clutter).</p>
+    </div>
+    <div id="inspector" class="card"></div>
+  </aside>
+
+  <script>
+    const DATA = {"year": 2025, "dims": [{"key": "dim1", "index": 0, "pct": 12.8, "label": "Dim 1: Indie/Alt <-> Pop, Rap & Mainstream", "short": "Dim 1 (Indie <-> Mainstream)"}, {"key": "dim2", "index": 1, "pct": 9.9, "label": "Dim 2: Consensus Core <-> High-Exclusivity Niche", "short": "Dim 2 (Core <-> Niche)"}, {"key": "dim3", "index": 2, "pct": 7.5, "label": "Dim 3: Avant-Pop & Hyperpop <-> Roots, Country & Band Rock", "short": "Dim 3 (Avant-Pop <-> Roots/Country)"}, {"key": "dim4", "index": 3, "pct": 6.9, "label": "Dim 4: Rap & Hip-Hop Spoke <-> Country & Pure Pop", "short": "Dim 4 (Rap <-> Country/Pop)"}, {"key": "dim5", "index": 4, "pct": 5.9, "label": "Dim 5: Higher-Order Specialist Residual", "short": "Dim 5 (Residual Spoke)"}], "clusters": {"Critical Authority": "#2563eb", "Tastemakers": "#0d9488", "Specialists": "#9333ea", "Mainstream": "#ea580c"}, "nodes": [{"key": "LA Times", "full_name": "LA Times", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 25, "weight": 1.0, "exclusivity_pct": 16.0, "mean_peer_sim": 0.184, "dims": [0.2562201221136367, 0.13226788706808595, 0.054037051994515695, 0.10228782042418876, -0.054198462817101785], "neighbors": [{"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.385, "shared_songs": 10, "song_overlap_pct": 40.0, "artist_overlap_pct": 60.0, "examples": ["Chappell Roan — The Subway", "Olivia Dean — Man I Need", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Justin Bieber — YUKON"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.373, "shared_songs": 8, "song_overlap_pct": 32.0, "artist_overlap_pct": 68.0, "examples": ["Bad Bunny — BAILE INoLVIDABLE", "Chappell Roan — The Subway", "Kehlani — Folded", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.371, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 50.0, "examples": ["Chappell Roan — The Subway", "Bad Bunny — BAILE INoLVIDABLE", "Olivia Dean — Man I Need", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "Variety", "cluster": "Mainstream", "similarity": 0.347, "shared_songs": 8, "song_overlap_pct": 32.0, "artist_overlap_pct": 72.0, "examples": ["Addison Rae — Fame is a Gun", "Kehlani — Folded", "Charlie Puth — Changes", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.319, "shared_songs": 7, "song_overlap_pct": 28.0, "artist_overlap_pct": 56.0, "examples": ["Bad Bunny — BAILE INoLVIDABLE", "Chappell Roan — The Subway", "Olivia Dean — Man I Need", "Kehlani — Folded"]}]}, {"key": "NPR Top 25", "full_name": "NPR Top 25", "cluster": "Critical Authority", "color": "#2563eb", "type": "unranked", "song_count": 25, "weight": 1.0, "exclusivity_pct": 40.0, "mean_peer_sim": 0.127, "dims": [-0.05550362672722687, 0.10967647490408898, -0.07193200686563112, 0.14291423799067113, 0.4499000692678238], "neighbors": [{"key": "NME", "cluster": "Tastemakers", "similarity": 0.282, "shared_songs": 7, "song_overlap_pct": 28.0, "artist_overlap_pct": 40.0, "examples": ["Geese — Taxes", "Hayley Williams — True Believer", "Bad Bunny — BAILE INoLVIDABLE", "Oklou — blade bird"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.229, "shared_songs": 6, "song_overlap_pct": 24.0, "artist_overlap_pct": 36.0, "examples": ["Wednesday — Townies", "Geese — Taxes", "Oklou — blade bird", "Dijon — Yamaha"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.223, "shared_songs": 7, "song_overlap_pct": 28.0, "artist_overlap_pct": 40.0, "examples": ["Wednesday — Townies", "Bon Iver — Everything Is Peaceful Love", "Hayley Williams — True Believer", "Lucy Dacus — Ankles"]}, {"key": "Variety", "cluster": "Mainstream", "similarity": 0.212, "shared_songs": 5, "song_overlap_pct": 20.0, "artist_overlap_pct": 40.0, "examples": ["Kehlani — Folded", "HAIM — Relationships", "Tyler Childers — Bitin' List", "Dijon — Yamaha"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.208, "shared_songs": 5, "song_overlap_pct": 20.0, "artist_overlap_pct": 36.0, "examples": ["Bad Bunny — BAILE INoLVIDABLE", "Kehlani — Folded", "RAYE — WHERE IS MY HUSBAND!", "Metro Boomin, Quavo, Breskii, YKNIECE, & DJ Spinz — Take Me Thru Dere"]}]}, {"key": "NPR Top 125", "full_name": "NPR Top 125", "cluster": "Critical Authority", "color": "#2563eb", "type": "unranked", "song_count": 100, "weight": 1.0, "exclusivity_pct": 59.0, "mean_peer_sim": 0.098, "dims": [-0.17180822923162378, 0.03355549653984835, 0.21943100008232747, 0.19038718984779657, -0.38141868294692377], "neighbors": [{"key": "NYT (Zoladz)", "cluster": "Critical Authority", "similarity": 0.223, "shared_songs": 6, "song_overlap_pct": 30.0, "artist_overlap_pct": 40.0, "examples": ["Olivia Dean — Man I Need", "Sabrina Carpenter — Manchild", "Perfume Genius — It's a Mirror", "Cardi B — Bodega Baddie"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.222, "shared_songs": 6, "song_overlap_pct": 27.0, "artist_overlap_pct": 45.0, "examples": ["JADE — Plastic Box", "Alex G — Afterlife", "Smerz — You got time and I got money", "Olivia Dean — Man I Need"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.161, "shared_songs": 13, "song_overlap_pct": 13.0, "artist_overlap_pct": 23.0, "examples": ["Smerz — You got time and I got money", "Alex G — Afterlife", "PLUTO & YKNIECE — WHIM WHAMIEE (feat. YKNIECE)", "Tracey & Riko Dan — Sex Life"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.15, "shared_songs": 6, "song_overlap_pct": 12.0, "artist_overlap_pct": 29.0, "examples": ["Saya Gray — ..THUS IS WHY ( I DON’T SPRING 4 LOVE )", "Robyn — Dopamine", "Clipse, Pusha T, & Malice — So Be It", "Sabrina Carpenter — Manchild"]}, {"key": "Slant", "cluster": "Tastemakers", "similarity": 0.148, "shared_songs": 4, "song_overlap_pct": 8.0, "artist_overlap_pct": 35.0, "examples": ["Perfume Genius — It's a Mirror", "caroline & Caroline Polachek — Tell me I never knew that", "Jane Remover — Dreamflasher", "Florry — First it was a movie, then it was a book"]}]}, {"key": "NYT (Caramanica)", "full_name": "New York Times (Jon Caramanica)", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 20, "weight": 1.0, "exclusivity_pct": 45.0, "mean_peer_sim": 0.066, "dims": [-0.07486213470344025, 0.38663155735299976, -0.04277541258338699, -0.3230670743746313, 0.09685380766016259], "neighbors": [{"key": "Complex", "cluster": "Tastemakers", "similarity": 0.209, "shared_songs": 5, "song_overlap_pct": 25.0, "artist_overlap_pct": 30.0, "examples": ["Kehlani — Folded", "EsDeeKid, Rico Ace, & fakemink — LV Sandals", "Drake — NOKIA", "MOLIY, Shenseea, Skillibeng, & Silent Addy — SHAKE IT TO THE MAX (FLY) - REMIX"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.179, "shared_songs": 5, "song_overlap_pct": 25.0, "artist_overlap_pct": 30.0, "examples": ["Kehlani — Folded", "Drake — NOKIA", "MOLIY, Shenseea, Skillibeng, & Silent Addy — SHAKE IT TO THE MAX (FLY) - REMIX", "Tate McRae — Sports car"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.176, "shared_songs": 5, "song_overlap_pct": 25.0, "artist_overlap_pct": 35.0, "examples": ["EsDeeKid, Rico Ace, & fakemink — LV Sandals", "Kehlani — Folded", "Tate McRae — Sports car", "dexter in the newsagent — Special"]}, {"key": "AP", "cluster": "Mainstream", "similarity": 0.161, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 20.0, "examples": ["dexter in the newsagent — Special", "Kehlani — Folded"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.155, "shared_songs": 4, "song_overlap_pct": 20.0, "artist_overlap_pct": 30.0, "examples": ["Kehlani — Folded", "Tate McRae — Sports car", "Drake — NOKIA", "MOLIY, Shenseea, Skillibeng, & Silent Addy — SHAKE IT TO THE MAX (FLY) - REMIX"]}]}, {"key": "NYT (Zoladz)", "full_name": "New York Times (Lindsay Zoladz)", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 20, "weight": 1.0, "exclusivity_pct": 10.0, "mean_peer_sim": 0.189, "dims": [0.22406668559190598, 0.08077217222199684, 0.04463731139270942, 0.18784806052499475, -0.09481852892696507], "neighbors": [{"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.542, "shared_songs": 13, "song_overlap_pct": 65.0, "artist_overlap_pct": 75.0, "examples": ["HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Olivia Dean — Man I Need", "Lady Gaga — Abracadabra", "Sabrina Carpenter — Manchild"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.37, "shared_songs": 8, "song_overlap_pct": 40.0, "artist_overlap_pct": 55.0, "examples": ["HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Lady Gaga — Abracadabra", "Sabrina Carpenter — Manchild", "Olivia Dean — Man I Need"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.37, "shared_songs": 3, "song_overlap_pct": 30.0, "artist_overlap_pct": 60.0, "examples": ["Olivia Dean — Man I Need", "Lady Gaga — Abracadabra", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.348, "shared_songs": 8, "song_overlap_pct": 40.0, "artist_overlap_pct": 65.0, "examples": ["Lady Gaga — Abracadabra", "Perfume Genius — It's a Mirror", "Sabrina Carpenter — Manchild", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.311, "shared_songs": 6, "song_overlap_pct": 30.0, "artist_overlap_pct": 55.0, "examples": ["Olivia Dean — Man I Need", "Sabrina Carpenter — Manchild", "Lady Gaga — Abracadabra", "Tate McRae — Sports car"]}]}, {"key": "Rolling Stone", "full_name": "Rolling Stone", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 100, "weight": 1.0, "exclusivity_pct": 44.0, "mean_peer_sim": 0.232, "dims": [0.3101226645901998, 0.16433541202306426, -0.03785628180330699, -0.06798982230565943, -0.05367828972343221], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.495, "shared_songs": 6, "song_overlap_pct": 60.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "Bad Bunny — BAILE INoLVIDABLE", "Chappell Roan — The Subway", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "AP", "cluster": "Mainstream", "similarity": 0.491, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 90.0, "examples": ["Lady Gaga — Abracadabra", "Kehlani — Folded", "Chappell Roan — The Subway", "Wednesday — Elderberry Wine"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.429, "shared_songs": 27, "song_overlap_pct": 27.0, "artist_overlap_pct": 41.0, "examples": ["Lady Gaga — Abracadabra", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Sabrina Carpenter — Manchild", "Kendrick Lamar & SZA — luther (with sza)"]}, {"key": "Complex", "cluster": "Tastemakers", "similarity": 0.405, "shared_songs": 17, "song_overlap_pct": 34.0, "artist_overlap_pct": 54.0, "examples": ["Kehlani — Folded", "Bad Bunny — BAILE INoLVIDABLE", "YoungBoy Never Broke Again — Shot Callin", "Kendrick Lamar & SZA — luther (with sza)"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.373, "shared_songs": 16, "song_overlap_pct": 33.0, "artist_overlap_pct": 56.0, "examples": ["Lady Gaga — Abracadabra", "Bad Bunny — BAILE INoLVIDABLE", "Kehlani — Folded", "Sabrina Carpenter — Manchild"]}]}, {"key": "Guardian", "full_name": "The Guardian", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 22, "weight": 0.9, "exclusivity_pct": 4.5, "mean_peer_sim": 0.26, "dims": [0.030620391291837922, -0.3779986653530178, -0.0666654594422979, -0.03537612669221248, -0.06175247933156247], "neighbors": [{"key": "NME", "cluster": "Tastemakers", "similarity": 0.53, "shared_songs": 11, "song_overlap_pct": 50.0, "artist_overlap_pct": 80.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Pulp — Spike Island", "Geese — Taxes"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.476, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 60.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra", "PinkPantheress — Illegal", "Lily Allen — Pussy Palace"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.468, "shared_songs": 12, "song_overlap_pct": 55.0, "artist_overlap_pct": 70.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Smerz — You got time and I got money", "Alex G — Afterlife"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.439, "shared_songs": 9, "song_overlap_pct": 41.0, "artist_overlap_pct": 55.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Lady Gaga — Abracadabra", "Alex G — Afterlife"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.43, "shared_songs": 14, "song_overlap_pct": 64.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "Little Simz, Obongjayar, & Moonchild Sanelly — Flood"]}]}, {"key": "Vulture", "full_name": "Vulture", "cluster": "Critical Authority", "color": "#2563eb", "type": "ranked", "song_count": 10, "weight": 1.0, "exclusivity_pct": 50.0, "mean_peer_sim": 0.099, "dims": [-0.22366184046147566, 0.1772790136290408, -0.02858385252922194, 0.3493136640649328, -0.058141715908845634], "neighbors": [{"key": "FADER", "cluster": "Tastemakers", "similarity": 0.217, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 50.0, "examples": ["Jim Legxacy — stick", "Bad Bunny — DtMF"]}, {"key": "Paste", "cluster": "Tastemakers", "similarity": 0.19, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 60.0, "examples": ["Blood Orange, Caroline Polachek, Lorde, & Mustafa — Mind Loaded (feat. Caroline Polachek, Lorde & Mustafa)", "Bad Bunny — DtMF"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.171, "shared_songs": 0, "song_overlap_pct": 0.0, "artist_overlap_pct": 80.0, "examples": []}, {"key": "Quietus", "cluster": "Specialists", "similarity": 0.167, "shared_songs": 1, "song_overlap_pct": 10.0, "artist_overlap_pct": 50.0, "examples": ["Bad Bunny — DtMF"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.162, "shared_songs": 1, "song_overlap_pct": 10.0, "artist_overlap_pct": 50.0, "examples": ["Bad Bunny — DtMF"]}]}, {"key": "Complex", "full_name": "Complex", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 50, "weight": 0.9, "exclusivity_pct": 38.0, "mean_peer_sim": 0.143, "dims": [0.10469530060515579, 0.40569910358117744, -0.0350201128267587, 0.001673812518532068, -0.0662552583610013], "neighbors": [{"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.405, "shared_songs": 17, "song_overlap_pct": 34.0, "artist_overlap_pct": 54.0, "examples": ["Kehlani — Folded", "Bad Bunny — BAILE INoLVIDABLE", "YoungBoy Never Broke Again — Shot Callin", "Kendrick Lamar & SZA — luther (with sza)"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.391, "shared_songs": 19, "song_overlap_pct": 38.0, "artist_overlap_pct": 44.0, "examples": ["Kendrick Lamar & SZA — luther (with sza)", "Kehlani — Folded", "PinkPantheress — Illegal", "Justin Bieber — YUKON"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.295, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 50.0, "examples": ["Bad Bunny — BAILE INoLVIDABLE", "PinkPantheress — Illegal", "Olivia Dean — Man I Need", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "LA Times", "cluster": "Critical Authority", "similarity": 0.24, "shared_songs": 5, "song_overlap_pct": 20.0, "artist_overlap_pct": 32.0, "examples": ["Justin Bieber — YUKON", "Bad Bunny — BAILE INoLVIDABLE", "Kehlani — Folded", "Olivia Dean — Man I Need"]}, {"key": "NYT (Caramanica)", "cluster": "Critical Authority", "similarity": 0.209, "shared_songs": 5, "song_overlap_pct": 25.0, "artist_overlap_pct": 30.0, "examples": ["Kehlani — Folded", "EsDeeKid, Rico Ace, & fakemink — LV Sandals", "Drake — NOKIA", "MOLIY, Shenseea, Skillibeng, & Silent Addy — SHAKE IT TO THE MAX (FLY) - REMIX"]}]}, {"key": "Consequence", "full_name": "Consequence", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 200, "weight": 0.8, "exclusivity_pct": 68.0, "mean_peer_sim": 0.211, "dims": [0.04443026265164656, -0.22127410179567364, -0.039267036313035734, 0.16105055539890847, 0.027310421806082615], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.46, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "Cameron Winter — Love Takes Miles", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Chappell Roan — The Subway"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.43, "shared_songs": 14, "song_overlap_pct": 64.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "Little Simz, Obongjayar, & Moonchild Sanelly — Flood"]}, {"key": "NYT (Zoladz)", "cluster": "Critical Authority", "similarity": 0.348, "shared_songs": 8, "song_overlap_pct": 40.0, "artist_overlap_pct": 65.0, "examples": ["Lady Gaga — Abracadabra", "Perfume Genius — It's a Mirror", "Sabrina Carpenter — Manchild", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.331, "shared_songs": 16, "song_overlap_pct": 32.0, "artist_overlap_pct": 60.0, "examples": ["Hayley Williams — True Believer", "PinkPantheress — Illegal", "Lady Gaga — Abracadabra", "Deftones — milk of the madonna"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.318, "shared_songs": 16, "song_overlap_pct": 32.0, "artist_overlap_pct": 54.0, "examples": ["Wednesday — Townies", "Lady Gaga — Abracadabra", "Momma — I Want You (Fever)", "PinkPantheress — Illegal"]}]}, {"key": "GvsB", "full_name": "Gorilla vs. Bear", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 33, "weight": 0.9, "exclusivity_pct": 75.8, "mean_peer_sim": 0.048, "dims": [-0.4206262778002422, 0.10280779544505217, 0.06546829590102649, -0.09961447679472356, 0.014578792775703382], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.19, "shared_songs": 4, "song_overlap_pct": 12.0, "artist_overlap_pct": 33.0, "examples": ["Smerz — You got time and I got money", "james K — Play", "Maria Somerville — Garden", "Earl Sweatshirt — TOURMALINE"]}, {"key": "Paste", "cluster": "Tastemakers", "similarity": 0.186, "shared_songs": 7, "song_overlap_pct": 21.0, "artist_overlap_pct": 27.0, "examples": ["Nourished by Time — Max Potential", "Armand Hammer, The Alchemist, billy woods, E L U C I D, & Kapwani — Dogeared (feat. Kapwani)", "james K — Play", "Jim Legxacy — '06 wayne rooney"]}, {"key": "Dazed", "cluster": "Specialists", "similarity": 0.154, "shared_songs": 2, "song_overlap_pct": 10.0, "artist_overlap_pct": 25.0, "examples": ["Smerz — You got time and I got money", "Robyn — Dopamine"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.1, "shared_songs": 2, "song_overlap_pct": 6.0, "artist_overlap_pct": 18.0, "examples": ["james K — Play", "Jim Legxacy — '06 wayne rooney"]}, {"key": "NPR Top 25", "cluster": "Critical Authority", "similarity": 0.078, "shared_songs": 1, "song_overlap_pct": 4.0, "artist_overlap_pct": 12.0, "examples": ["Nourished by Time — Max Potential"]}]}, {"key": "NME", "full_name": "NME", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 50, "weight": 0.8, "exclusivity_pct": 20.0, "mean_peer_sim": 0.237, "dims": [0.03950559635317395, -0.20576707091053642, 0.022634681215018278, 0.08338982510007653, 0.19135564157864454], "neighbors": [{"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.53, "shared_songs": 11, "song_overlap_pct": 50.0, "artist_overlap_pct": 80.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Pulp — Spike Island", "Geese — Taxes"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.521, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 90.0, "examples": ["PinkPantheress — Illegal", "Bad Bunny — BAILE INoLVIDABLE", "Olivia Dean — Man I Need", "Lady Gaga — Abracadabra"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.369, "shared_songs": 16, "song_overlap_pct": 32.0, "artist_overlap_pct": 58.0, "examples": ["PinkPantheress — Illegal", "Lady Gaga — Abracadabra", "Olivia Dean — Man I Need", "Lily Allen — Pussy Palace"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.351, "shared_songs": 14, "song_overlap_pct": 28.0, "artist_overlap_pct": 46.0, "examples": ["PinkPantheress — Illegal", "Amaarae — S.M.O.", "Addison Rae — Headphones On", "Geese — Taxes"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.331, "shared_songs": 16, "song_overlap_pct": 32.0, "artist_overlap_pct": 60.0, "examples": ["Hayley Williams — True Believer", "PinkPantheress — Illegal", "Lady Gaga — Abracadabra", "Deftones — milk of the madonna"]}]}, {"key": "Paste", "full_name": "Paste", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 100, "weight": 0.7, "exclusivity_pct": 50.0, "mean_peer_sim": 0.148, "dims": [-0.2932854180374958, -0.07510531942888665, -0.16848014197688652, 0.12026407524333553, 0.09967001648913253], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.329, "shared_songs": 24, "song_overlap_pct": 24.0, "artist_overlap_pct": 43.0, "examples": ["Ryan Davis & the Roadhouse Band — New Threats From The Soul", "Wednesday — Townies", "Dijon — Yamaha", "james K — Play"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.316, "shared_songs": 15, "song_overlap_pct": 30.0, "artist_overlap_pct": 60.0, "examples": ["Wednesday — Townies", "Dijon — Yamaha", "Ethel Cain — Fuck Me Eyes", "james K — Play"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.263, "shared_songs": 5, "song_overlap_pct": 23.0, "artist_overlap_pct": 65.0, "examples": ["JADE — Plastic Box", "Addison Rae — Headphones On", "aya — off to the ESSO", "Alex G — Afterlife"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.232, "shared_songs": 9, "song_overlap_pct": 18.0, "artist_overlap_pct": 44.0, "examples": ["ROSALÍA — Reliquia", "JADE — Plastic Box", "Addison Rae — Headphones On", "Wednesday — Townies"]}, {"key": "Slant", "cluster": "Tastemakers", "similarity": 0.229, "shared_songs": 7, "song_overlap_pct": 14.0, "artist_overlap_pct": 56.0, "examples": ["ROSALÍA — Reliquia", "Addison Rae — Fame is a Gun", "Dijon — Yamaha", "Ethel Cain — Fuck Me Eyes"]}]}, {"key": "Pitchfork", "full_name": "Pitchfork", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 100, "weight": 1.0, "exclusivity_pct": 38.0, "mean_peer_sim": 0.248, "dims": [-0.13873810231802536, -0.10998425366739842, -0.21505340507717652, -0.13477476696103347, -0.006313147275122843], "neighbors": [{"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.468, "shared_songs": 12, "song_overlap_pct": 55.0, "artist_overlap_pct": 70.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Smerz — You got time and I got money", "Alex G — Afterlife"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.463, "shared_songs": 18, "song_overlap_pct": 36.0, "artist_overlap_pct": 60.0, "examples": ["Addison Rae — Headphones On", "Wednesday — Townies", "PinkPantheress — Illegal", "Geese — Taxes"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.395, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 70.0, "examples": ["Cameron Winter — Love Takes Miles", "PinkPantheress — Illegal", "Dijon — Yamaha", "Lady Gaga — Abracadabra"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.351, "shared_songs": 14, "song_overlap_pct": 28.0, "artist_overlap_pct": 46.0, "examples": ["PinkPantheress — Illegal", "Amaarae — S.M.O.", "Addison Rae — Headphones On", "Geese — Taxes"]}, {"key": "Dazed", "cluster": "Specialists", "similarity": 0.342, "shared_songs": 8, "song_overlap_pct": 40.0, "artist_overlap_pct": 55.0, "examples": ["Smerz — You got time and I got money", "PinkPantheress — Illegal", "EsDeeKid, Rico Ace, & fakemink — LV Sandals", "aya — off to the ESSO"]}]}, {"key": "Slant", "full_name": "Slant", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 50, "weight": 0.9, "exclusivity_pct": 40.0, "mean_peer_sim": 0.183, "dims": [0.0007047982297945254, -0.037453879660891226, -0.15831235505835795, 0.06584079243642094, -0.07999365664987568], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.34, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 50.0, "examples": ["Chappell Roan — The Subway", "PinkPantheress — Illegal", "Dijon — Yamaha", "Bad Bunny — BAILE INoLVIDABLE"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.292, "shared_songs": 5, "song_overlap_pct": 23.0, "artist_overlap_pct": 55.0, "examples": ["PinkPantheress — Illegal", "Chappell Roan — The Subway", "Wednesday — Elderberry Wine", "Blood Orange, Tariq Al-Sabir, Caroline Polachek, Daniel Caesar, & The Durutti Column — The Field (feat. The Durutti Column, Tariq Al-Sabir, Caroline Polachek & Daniel Caesar)"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.291, "shared_songs": 9, "song_overlap_pct": 18.0, "artist_overlap_pct": 58.0, "examples": ["PinkPantheress — Illegal", "Dijon — Yamaha", "Perfume Genius — It's a Mirror", "HAIM — Relationships"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.263, "shared_songs": 9, "song_overlap_pct": 18.0, "artist_overlap_pct": 58.0, "examples": ["Perfume Genius — It's a Mirror", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "FKA twigs — Girl Feels Good"]}, {"key": "AP", "cluster": "Mainstream", "similarity": 0.259, "shared_songs": 3, "song_overlap_pct": 30.0, "artist_overlap_pct": 50.0, "examples": ["Wednesday — Elderberry Wine", "Chappell Roan — The Subway", "Lady Gaga — Abracadabra"]}]}, {"key": "Stereogum", "full_name": "Stereogum", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 50, "weight": 0.7, "exclusivity_pct": 30.0, "mean_peer_sim": 0.194, "dims": [-0.1542148112263893, -0.18423626289009337, -0.27148883906888016, -0.08329977154012773, 0.0733705513103853], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.463, "shared_songs": 18, "song_overlap_pct": 36.0, "artist_overlap_pct": 60.0, "examples": ["Addison Rae — Headphones On", "Wednesday — Townies", "PinkPantheress — Illegal", "Geese — Taxes"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.439, "shared_songs": 9, "song_overlap_pct": 41.0, "artist_overlap_pct": 55.0, "examples": ["PinkPantheress — Illegal", "Addison Rae — Headphones On", "Lady Gaga — Abracadabra", "Alex G — Afterlife"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.318, "shared_songs": 16, "song_overlap_pct": 32.0, "artist_overlap_pct": 54.0, "examples": ["Wednesday — Townies", "Lady Gaga — Abracadabra", "Momma — I Want You (Fever)", "PinkPantheress — Illegal"]}, {"key": "Paste", "cluster": "Tastemakers", "similarity": 0.316, "shared_songs": 15, "song_overlap_pct": 30.0, "artist_overlap_pct": 60.0, "examples": ["Wednesday — Townies", "Dijon — Yamaha", "Ethel Cain — Fuck Me Eyes", "james K — Play"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.315, "shared_songs": 10, "song_overlap_pct": 20.0, "artist_overlap_pct": 32.0, "examples": ["Geese — Taxes", "PinkPantheress — Illegal", "Addison Rae — Headphones On", "Amaarae — S.M.O."]}]}, {"key": "FADER", "full_name": "The FADER", "cluster": "Tastemakers", "color": "#0d9488", "type": "ranked", "song_count": 51, "weight": 0.9, "exclusivity_pct": 49.0, "mean_peer_sim": 0.13, "dims": [-0.17619738815957448, 0.21182037487045496, -0.05913297844635758, 0.12792417722977892, 0.07035382966749351], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.228, "shared_songs": 8, "song_overlap_pct": 16.0, "artist_overlap_pct": 33.0, "examples": ["PinkPantheress — Illegal", "Oklou — blade bird", "PLUTO & YKNIECE — WHIM WHAMIEE (feat. YKNIECE)", "Amaarae — S.M.O."]}, {"key": "Vulture", "cluster": "Critical Authority", "similarity": 0.217, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 50.0, "examples": ["Jim Legxacy — stick", "Bad Bunny — DtMF"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.204, "shared_songs": 10, "song_overlap_pct": 20.0, "artist_overlap_pct": 31.0, "examples": ["PinkPantheress — Illegal", "ROSALÍA, Björk, & Yves Tumor — Berghain", "Ella Langley — Choosin' Texas", "Bad Bunny — DtMF"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.202, "shared_songs": 5, "song_overlap_pct": 10.0, "artist_overlap_pct": 28.0, "examples": ["PinkPantheress — Illegal", "Oklou — blade bird", "KATSEYE — Gnarly", "Amaarae — S.M.O."]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.185, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 40.0, "examples": ["PinkPantheress — Illegal", "Sabrina Carpenter — Nobody’s Son"]}]}, {"key": "Crack", "full_name": "Crack Magazine", "cluster": "Specialists", "color": "#9333ea", "type": "ranked", "song_count": 25, "weight": 0.7, "exclusivity_pct": 52.0, "mean_peer_sim": 0.095, "dims": [-0.18011402135179572, -0.20935210314147862, 0.125555521947845, -0.20712818818502648, -0.22504415375899645], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.248, "shared_songs": 8, "song_overlap_pct": 32.0, "artist_overlap_pct": 40.0, "examples": ["Addison Rae — Headphones On", "Alex G — Afterlife", "Tracey & Riko Dan — Sex Life", "Dean Blunt & Elias Rønnenfelt — tears on his rings and chains"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.242, "shared_songs": 4, "song_overlap_pct": 18.0, "artist_overlap_pct": 30.0, "examples": ["ROSALÍA, Björk, & Yves Tumor — Berghain", "Addison Rae — Headphones On", "Alex G — Afterlife", "Chappell Roan — The Subway"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.173, "shared_songs": 5, "song_overlap_pct": 20.0, "artist_overlap_pct": 36.0, "examples": ["Turnstile — BIRDS", "Chappell Roan — The Subway", "Model/Actriz — Cinderella", "Alex G — Afterlife"]}, {"key": "Rough Trade", "cluster": "Specialists", "similarity": 0.154, "shared_songs": 4, "song_overlap_pct": 16.0, "artist_overlap_pct": 24.0, "examples": ["ROSALÍA, Björk, & Yves Tumor — Berghain", "Turnstile — BIRDS", "Addison Rae — Headphones On", "Chappell Roan — The Subway"]}, {"key": "Independent", "cluster": "Mainstream", "similarity": 0.151, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 20.0, "examples": ["Addison Rae — Headphones On", "Chappell Roan — The Subway"]}]}, {"key": "Dazed", "full_name": "Dazed", "cluster": "Specialists", "color": "#9333ea", "type": "ranked", "song_count": 20, "weight": 0.6, "exclusivity_pct": 40.0, "mean_peer_sim": 0.107, "dims": [-0.35424756932493934, 0.08919141250711025, 0.07845632023444295, -0.21019864921755377, -0.06928212756363185], "neighbors": [{"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.342, "shared_songs": 8, "song_overlap_pct": 40.0, "artist_overlap_pct": 55.0, "examples": ["Smerz — You got time and I got money", "PinkPantheress — Illegal", "EsDeeKid, Rico Ace, & fakemink — LV Sandals", "aya — off to the ESSO"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.198, "shared_songs": 2, "song_overlap_pct": 10.0, "artist_overlap_pct": 50.0, "examples": ["PinkPantheress — Illegal", "aya — off to the ESSO"]}, {"key": "Slant", "cluster": "Tastemakers", "similarity": 0.179, "shared_songs": 3, "song_overlap_pct": 15.0, "artist_overlap_pct": 35.0, "examples": ["Model/Actriz — Cinderella", "PinkPantheress — Illegal", "Jim Legxacy — father"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.173, "shared_songs": 3, "song_overlap_pct": 15.0, "artist_overlap_pct": 30.0, "examples": ["PinkPantheress — Illegal", "Jim Legxacy — father", "Zara Larsson — Midnight Sun"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.167, "shared_songs": 3, "song_overlap_pct": 15.0, "artist_overlap_pct": 20.0, "examples": ["Smerz — You got time and I got money", "PinkPantheress — Illegal", "aya — off to the ESSO"]}]}, {"key": "Rough Trade", "full_name": "Rough Trade", "cluster": "Specialists", "color": "#9333ea", "type": "unranked", "song_count": 63, "weight": 0.6, "exclusivity_pct": 58.7, "mean_peer_sim": 0.141, "dims": [-0.07526023248863795, -0.29230861843528594, 0.1267218271829717, 0.03604943993840641, 0.06347646863405665], "neighbors": [{"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.398, "shared_songs": 10, "song_overlap_pct": 45.0, "artist_overlap_pct": 65.0, "examples": ["ROSALÍA, Björk, & Yves Tumor — Berghain", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "Addison Rae — Headphones On"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.322, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 50.0, "examples": ["Chappell Roan — The Subway", "Olivia Dean — Man I Need", "Cameron Winter — Love Takes Miles", "PinkPantheress — Illegal"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.273, "shared_songs": 11, "song_overlap_pct": 22.0, "artist_overlap_pct": 38.0, "examples": ["PinkPantheress — Illegal", "CMAT — Take A Sexy Picture Of Me", "Addison Rae — Headphones On", "Pulp — Spike Island"]}, {"key": "Independent", "cluster": "Mainstream", "similarity": 0.256, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "RAYE — WHERE IS MY HUSBAND!", "Addison Rae — Headphones On", "Lily Allen — Pussy Palace"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.236, "shared_songs": 14, "song_overlap_pct": 22.0, "artist_overlap_pct": 38.0, "examples": ["Clipse, Stove God Cooks, Pusha T, & Malice — F.I.C.O.", "Turnstile — BIRDS", "Cameron Winter — Love Takes Miles", "Chappell Roan — The Subway"]}]}, {"key": "Quietus", "full_name": "The Quietus", "cluster": "Specialists", "color": "#9333ea", "type": "ranked", "song_count": 50, "weight": 0.7, "exclusivity_pct": 56.0, "mean_peer_sim": 0.096, "dims": [-0.2617597771592301, 0.0032373428781038854, -0.14024646853047848, 0.10620860235898315, -0.13728131898603277], "neighbors": [{"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.211, "shared_songs": 4, "song_overlap_pct": 18.0, "artist_overlap_pct": 25.0, "examples": ["ROSALÍA, Björk, & Yves Tumor — Berghain", "PinkPantheress — Illegal", "aya — off to the ESSO", "Pulp — Spike Island"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.209, "shared_songs": 9, "song_overlap_pct": 18.0, "artist_overlap_pct": 30.0, "examples": ["PinkPantheress — Illegal", "aya — off to the ESSO", "Amaarae — S.M.O.", "caroline — Total euphoria"]}, {"key": "Stereogum", "cluster": "Tastemakers", "similarity": 0.193, "shared_songs": 8, "song_overlap_pct": 16.0, "artist_overlap_pct": 24.0, "examples": ["PinkPantheress — Illegal", "aya — off to the ESSO", "Amaarae — S.M.O.", "caroline — Total euphoria"]}, {"key": "Vulture", "cluster": "Critical Authority", "similarity": 0.167, "shared_songs": 1, "song_overlap_pct": 10.0, "artist_overlap_pct": 50.0, "examples": ["Bad Bunny — DtMF"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.159, "shared_songs": 9, "song_overlap_pct": 18.0, "artist_overlap_pct": 30.0, "examples": ["Perfume Genius — It's a Mirror", "PinkPantheress — Illegal", "caroline — Total euphoria", "Jerskin Fendrix — Jerskin Fendrix Freestyle"]}]}, {"key": "AP", "full_name": "Associated Press", "cluster": "Mainstream", "color": "#ea580c", "type": "unranked", "song_count": 10, "weight": 0.6, "exclusivity_pct": 10.0, "mean_peer_sim": 0.168, "dims": [0.2083845705365952, 0.0867334972840007, -0.28879745169941196, -0.25039487345866795, -0.0006790146529336081], "neighbors": [{"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.491, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 90.0, "examples": ["Lady Gaga — Abracadabra", "Kehlani — Folded", "Chappell Roan — The Subway", "Wednesday — Elderberry Wine"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.393, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 70.0, "examples": ["Lady Gaga — Abracadabra", "Chappell Roan — The Subway", "Kehlani — Folded", "Playboi Carti — EVIL J0RDAN"]}, {"key": "Pitchfork", "cluster": "Tastemakers", "similarity": 0.299, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 70.0, "examples": ["Lady Gaga — Abracadabra", "Chappell Roan — The Subway", "Kehlani — Folded", "dexter in the newsagent — Special"]}, {"key": "USA Today", "cluster": "Mainstream", "similarity": 0.279, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.279, "shared_songs": 3, "song_overlap_pct": 30.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra", "Wednesday — Elderberry Wine"]}]}, {"key": "Billboard Staff", "full_name": "Billboard (Staff Picks)", "cluster": "Mainstream", "color": "#ea580c", "type": "ranked", "song_count": 100, "weight": 0.7, "exclusivity_pct": 34.0, "mean_peer_sim": 0.279, "dims": [0.32804538111520826, 0.07376381081516538, 0.028959470444417136, -0.03625127735547944, -0.02735029230581312], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.667, "shared_songs": 9, "song_overlap_pct": 90.0, "artist_overlap_pct": 100.0, "examples": ["Lady Gaga — Abracadabra", "Olivia Dean — Man I Need", "Chappell Roan — The Subway", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "NYT (Zoladz)", "cluster": "Critical Authority", "similarity": 0.542, "shared_songs": 13, "song_overlap_pct": 65.0, "artist_overlap_pct": 75.0, "examples": ["HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Olivia Dean — Man I Need", "Lady Gaga — Abracadabra", "Sabrina Carpenter — Manchild"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.437, "shared_songs": 19, "song_overlap_pct": 40.0, "artist_overlap_pct": 65.0, "examples": ["Lady Gaga — Abracadabra", "Sabrina Carpenter — Manchild", "Olivia Dean — Man I Need", "PinkPantheress — Illegal"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.429, "shared_songs": 27, "song_overlap_pct": 27.0, "artist_overlap_pct": 41.0, "examples": ["Lady Gaga — Abracadabra", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Sabrina Carpenter — Manchild", "Kendrick Lamar & SZA — luther (with sza)"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.422, "shared_songs": 10, "song_overlap_pct": 45.0, "artist_overlap_pct": 60.0, "examples": ["Lady Gaga — Abracadabra", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "Lily Allen — Pussy Palace"]}]}, {"key": "Buzzfeed", "full_name": "Buzzfeed", "cluster": "Mainstream", "color": "#ea580c", "type": "ranked", "song_count": 25, "weight": 0.5, "exclusivity_pct": 72.0, "mean_peer_sim": 0.056, "dims": [-0.0863854261190252, 0.07678256631554554, 0.5218195309574922, -0.11050473454333178, 0.18072330978060475], "neighbors": [{"key": "NME", "cluster": "Tastemakers", "similarity": 0.161, "shared_songs": 4, "song_overlap_pct": 16.0, "artist_overlap_pct": 28.0, "examples": ["RAYE — WHERE IS MY HUSBAND!", "Zara Larsson — Midnight Sun", "Sabrina Carpenter — House Tour", "sombr — 12 to 12"]}, {"key": "ELLE", "cluster": "Mainstream", "similarity": 0.159, "shared_songs": 3, "song_overlap_pct": 12.0, "artist_overlap_pct": 28.0, "examples": ["Zara Larsson — Midnight Sun", "RAYE — WHERE IS MY HUSBAND!", "sombr — 12 to 12"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.155, "shared_songs": 4, "song_overlap_pct": 16.0, "artist_overlap_pct": 24.0, "examples": ["RAYE — WHERE IS MY HUSBAND!", "Zara Larsson — Midnight Sun", "Olivia Dean — Nice To Each Other", "sombr — 12 to 12"]}, {"key": "Independent", "cluster": "Mainstream", "similarity": 0.121, "shared_songs": 1, "song_overlap_pct": 10.0, "artist_overlap_pct": 20.0, "examples": ["RAYE — WHERE IS MY HUSBAND!"]}, {"key": "Dazed", "cluster": "Specialists", "similarity": 0.111, "shared_songs": 2, "song_overlap_pct": 10.0, "artist_overlap_pct": 10.0, "examples": ["Addison Rae — Times Like These", "Zara Larsson — Midnight Sun"]}]}, {"key": "ELLE", "full_name": "ELLE", "cluster": "Mainstream", "color": "#ea580c", "type": "unranked", "song_count": 48, "weight": 0.5, "exclusivity_pct": 29.2, "mean_peer_sim": 0.217, "dims": [0.21671335407571626, -0.01699233768032797, 0.10749217779584737, 0.006261196965909288, -0.031810641504086815], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.459, "shared_songs": 6, "song_overlap_pct": 60.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "Chappell Roan — The Subway", "Olivia Dean — Man I Need", "Bad Bunny — BAILE INoLVIDABLE"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.437, "shared_songs": 19, "song_overlap_pct": 40.0, "artist_overlap_pct": 65.0, "examples": ["Lady Gaga — Abracadabra", "Sabrina Carpenter — Manchild", "Olivia Dean — Man I Need", "PinkPantheress — Illegal"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.373, "shared_songs": 16, "song_overlap_pct": 33.0, "artist_overlap_pct": 56.0, "examples": ["Lady Gaga — Abracadabra", "Bad Bunny — BAILE INoLVIDABLE", "Kehlani — Folded", "Sabrina Carpenter — Manchild"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.364, "shared_songs": 8, "song_overlap_pct": 36.0, "artist_overlap_pct": 60.0, "examples": ["ROSALÍA, Björk, & Yves Tumor — Berghain", "PinkPantheress — Illegal", "Chappell Roan — The Subway", "Lady Gaga — Abracadabra"]}, {"key": "LA Times", "cluster": "Critical Authority", "similarity": 0.319, "shared_songs": 7, "song_overlap_pct": 28.0, "artist_overlap_pct": 56.0, "examples": ["Bad Bunny — BAILE INoLVIDABLE", "Chappell Roan — The Subway", "Olivia Dean — Man I Need", "Kehlani — Folded"]}]}, {"key": "EW", "full_name": "Entertainment Weekly", "cluster": "Mainstream", "color": "#ea580c", "type": "ranked", "song_count": 10, "weight": 0.5, "exclusivity_pct": 0.0, "mean_peer_sim": 0.27, "dims": [0.32804110057289143, -0.1498841327277327, -0.08071256211312854, 0.12916275571040475, 0.01272899041416585], "neighbors": [{"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.667, "shared_songs": 9, "song_overlap_pct": 90.0, "artist_overlap_pct": 100.0, "examples": ["Lady Gaga — Abracadabra", "Olivia Dean — Man I Need", "Chappell Roan — The Subway", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.521, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 90.0, "examples": ["PinkPantheress — Illegal", "Bad Bunny — BAILE INoLVIDABLE", "Olivia Dean — Man I Need", "Lady Gaga — Abracadabra"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.495, "shared_songs": 6, "song_overlap_pct": 60.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "Bad Bunny — BAILE INoLVIDABLE", "Chappell Roan — The Subway", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.476, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 60.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra", "PinkPantheress — Illegal", "Lily Allen — Pussy Palace"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.46, "shared_songs": 7, "song_overlap_pct": 70.0, "artist_overlap_pct": 80.0, "examples": ["Lady Gaga — Abracadabra", "Cameron Winter — Love Takes Miles", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Chappell Roan — The Subway"]}]}, {"key": "Independent", "full_name": "The Independent", "cluster": "Mainstream", "color": "#ea580c", "type": "unranked", "song_count": 10, "weight": 0.6, "exclusivity_pct": 50.0, "mean_peer_sim": 0.132, "dims": [0.11656570847930266, -0.2776010575292918, 0.25959506837560936, -0.1464824313093676, 0.13966385559408218], "neighbors": [{"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.335, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "Addison Rae — Headphones On", "Lily Allen — Pussy Palace", "RAYE — WHERE IS MY HUSBAND!"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.314, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 60.0, "examples": ["Chappell Roan — The Subway", "Lily Allen — Pussy Palace", "RAYE — WHERE IS MY HUSBAND!", "Justin Bieber — DAISIES"]}, {"key": "NME", "cluster": "Tastemakers", "similarity": 0.288, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 50.0, "examples": ["Addison Rae — Headphones On", "RAYE — WHERE IS MY HUSBAND!", "Lily Allen — Pussy Palace", "Chappell Roan — The Subway"]}, {"key": "Rough Trade", "cluster": "Specialists", "similarity": 0.256, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "RAYE — WHERE IS MY HUSBAND!", "Addison Rae — Headphones On", "Lily Allen — Pussy Palace"]}, {"key": "Consequence", "cluster": "Tastemakers", "similarity": 0.223, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 50.0, "examples": ["Chappell Roan — The Subway", "Lily Allen — Pussy Palace", "RAYE — WHERE IS MY HUSBAND!", "Addison Rae — Headphones On"]}]}, {"key": "USA Today", "full_name": "USA Today", "cluster": "Mainstream", "color": "#ea580c", "type": "ranked", "song_count": 10, "weight": 0.5, "exclusivity_pct": 40.0, "mean_peer_sim": 0.126, "dims": [0.2517844135727826, -0.06847986936974994, -0.08100637145871221, -0.20925824723598174, -0.1424706510690084], "neighbors": [{"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.393, "shared_songs": 5, "song_overlap_pct": 50.0, "artist_overlap_pct": 60.0, "examples": ["Lady Gaga — Abracadabra", "Chappell Roan — The Subway", "Bad Bunny — NUEVAYoL", "Doechii — DENIAL IS A RIVER"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.284, "shared_songs": 3, "song_overlap_pct": 30.0, "artist_overlap_pct": 60.0, "examples": ["Lady Gaga — Abracadabra", "Chappell Roan — The Subway", "Miley Cyrus — End of the World"]}, {"key": "AP", "cluster": "Mainstream", "similarity": 0.279, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 40.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra"]}, {"key": "EW", "cluster": "Mainstream", "similarity": 0.266, "shared_songs": 2, "song_overlap_pct": 20.0, "artist_overlap_pct": 30.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra"]}, {"key": "Guardian", "cluster": "Critical Authority", "similarity": 0.259, "shared_songs": 3, "song_overlap_pct": 30.0, "artist_overlap_pct": 30.0, "examples": ["Chappell Roan — The Subway", "Lady Gaga — Abracadabra", "Bad Bunny — NUEVAYoL"]}]}, {"key": "Variety", "full_name": "Variety", "cluster": "Mainstream", "color": "#ea580c", "type": "unranked", "song_count": 61, "weight": 0.5, "exclusivity_pct": 45.9, "mean_peer_sim": 0.171, "dims": [0.20676450532927274, 0.09188375515462822, 0.13052247826880575, 0.10376423422045535, 0.07050266680299773], "neighbors": [{"key": "EW", "cluster": "Mainstream", "similarity": 0.39, "shared_songs": 4, "song_overlap_pct": 40.0, "artist_overlap_pct": 100.0, "examples": ["Cameron Winter — Love Takes Miles", "Lily Allen — Pussy Palace", "Dijon — Yamaha", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "Billboard Staff", "cluster": "Mainstream", "similarity": 0.364, "shared_songs": 18, "song_overlap_pct": 30.0, "artist_overlap_pct": 48.0, "examples": ["HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Bad Bunny — NUEVAYoL", "Sabrina Carpenter — Manchild", "Kendrick Lamar & SZA — luther (with sza)"]}, {"key": "LA Times", "cluster": "Critical Authority", "similarity": 0.347, "shared_songs": 8, "song_overlap_pct": 32.0, "artist_overlap_pct": 72.0, "examples": ["Addison Rae — Fame is a Gun", "Kehlani — Folded", "Charlie Puth — Changes", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden"]}, {"key": "NYT (Zoladz)", "cluster": "Critical Authority", "similarity": 0.303, "shared_songs": 5, "song_overlap_pct": 25.0, "artist_overlap_pct": 65.0, "examples": ["HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Ella Langley — Choosin' Texas", "Sabrina Carpenter — Manchild", "Chappell Roan — The Giver"]}, {"key": "Rolling Stone", "cluster": "Critical Authority", "similarity": 0.295, "shared_songs": 12, "song_overlap_pct": 20.0, "artist_overlap_pct": 46.0, "examples": ["This Is Lorelei & MJ Lenderman — Dancing in the Club - MJ Lenderman Version", "HUNTR/X, EJAE, AUDREY NUNA, REI AMI, & KPop Demon Hunters Cast — Golden", "Kehlani — Folded", "Sabrina Carpenter — Manchild"]}]}]};
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    let axisX = 0, axisY = 1, axisZ = 2;
+    let yaw = -0.68, pitch = 0.36, zoom = 1.0;
+    let showPins = true, autoSpin = false;
+    let hoveredNode = null, lockedNode = null;
+    let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
+    let projectedNodes = [];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initControls() {
+      const sels = [
+        [document.getElementById("sel-x"), 0],
+        [document.getElementById("sel-y"), 1],
+        [document.getElementById("sel-z"), 2],
+      ];
+      sels.forEach(([sel, defIdx]) => {
+        DATA.dims.forEach((d, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = `${d.short} [${d.pct}%]`;
+          if (idx === defIdx) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+      document.getElementById("sel-x").addEventListener("change", (e) => { axisX = +e.target.value; updateVarReadout(); });
+      document.getElementById("sel-y").addEventListener("change", (e) => { axisY = +e.target.value; updateVarReadout(); });
+      document.getElementById("sel-z").addEventListener("change", (e) => { axisZ = +e.target.value; updateVarReadout(); });
+
+      document.getElementById("btn-iso").addEventListener("click", () => { yaw = -0.68; pitch = 0.36; });
+      document.getElementById("btn-xy").addEventListener("click", () => { yaw = 0.0; pitch = 1.55; });
+      document.getElementById("btn-xz").addEventListener("click", () => { yaw = 0.0; pitch = 0.0; });
+      document.getElementById("btn-yz").addEventListener("click", () => { yaw = -1.5708; pitch = 0.0; });
+      const btnSpin = document.getElementById("btn-spin");
+      btnSpin.addEventListener("click", () => {
+        autoSpin = !autoSpin;
+        btnSpin.classList.toggle("active", autoSpin);
+      });
+      const btnPins = document.getElementById("btn-pins");
+      btnPins.addEventListener("click", () => {
+        showPins = !showPins;
+        btnPins.classList.toggle("active", showPins);
+      });
+
+      const leg = document.getElementById("legend");
+      Object.entries(DATA.clusters).forEach(([cname, color]) => {
+        const item = document.createElement("span");
+        item.className = "legend-item";
+        item.innerHTML = `<span class="dot" style="background:${escapeHtml(color)}"></span>${escapeHtml(cname)}`;
+        leg.appendChild(item);
+      });
+
+      updateVarReadout();
+      renderInspector(DATA.nodes.find((n) => n.key === "Guardian") || DATA.nodes[0], false);
+    }
+
+    function updateVarReadout() {
+      const used = new Set([axisX, axisY, axisZ]);
+      let sum = 0;
+      used.forEach((i) => { if (DATA.dims[i]) sum += DATA.dims[i].pct; });
+      document.getElementById("var-readout").textContent =
+        `Active 3D axes capture ${sum.toFixed(1)}% of all ${DATA.nodes.length}-way pairwise taste distances.`;
+    }
+
+    function projectPoint(x, y, z, cx, cy, scale) {
+      // Rotate around vertical axis (Z is vertical up in world space; X right; Y depth)
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const rx = x * cosY - y * sinY;
+      const ry = x * sinY + y * cosY;
+      const rz = z;
+
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const py = ry * cosP - rz * sinP;
+      const pz = ry * sinP + rz * cosP;
+
+      const camDist = 1.65;
+      const persp = camDist / Math.max(0.35, camDist + py * 0.75);
+      return {
+        sx: cx + rx * scale * persp,
+        sy: cy - pz * scale * persp,
+        depth: py,
+        persp,
+      };
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+
+    function renderInspector(node, isLocked) {
+      const box = document.getElementById("inspector");
+      if (!node) return;
+      const nbrHtml = node.neighbors.map((nb, idx) => {
+        const ex = nb.examples.length
+          ? `<div class="nbr-songs">Shared: ${nb.examples.map(escapeHtml).join(" · ")}</div>`
+          : "";
+        return `
+          <div class="nbr-item">
+            <div class="nbr-head">
+              <span>#${idx + 1} ${escapeHtml(nb.key)} <small style="color:#94a3b8;font-weight:400;">(${escapeHtml(nb.cluster)})</small></span>
+              <span style="color:#38bdf8;">${(nb.similarity * 100).toFixed(0)}% sim</span>
+            </div>
+            <div class="nbr-meta">${nb.shared_songs} shared songs (${nb.song_overlap_pct}% song overlap · ${nb.artist_overlap_pct}% artist overlap)</div>
+            ${ex}
+          </div>
+        `;
+      }).join("");
+
+      box.innerHTML = `
+        <span class="badge" style="background:${escapeHtml(node.color)}">${escapeHtml(node.cluster)}</span>
+        ${isLocked ? '<span style="float:right;font-size:11px;color:#38bdf8;">Locked (click empty space to unlock)</span>' : ""}
+        <h2 style="margin:2px 0 0;font-size:17px;">${escapeHtml(node.full_name)}</h2>
+        <div class="stat-grid">
+          <div class="stat-box"><span>List Size & Type</span><strong>${node.song_count} (${escapeHtml(node.type)})</strong></div>
+          <div class="stat-box"><span>Default Weight</span><strong>${node.weight}</strong></div>
+          <div class="stat-box"><span>1-List Unique Songs</span><strong>${node.exclusivity_pct}%</strong></div>
+          <div class="stat-box"><span>Mean Peer Similarity</span><strong>${(node.mean_peer_sim * 100).toFixed(1)}%</strong></div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;font-weight:600;color:#e2e8f0;">Top 5 Closest Peers (Full ${DATA.nodes.length}-D Space):</div>
+        <div class="nbr-list">${nbrHtml}</div>
+      `;
+    }
+
+    function drawFrame() {
+      if (autoSpin && !isDragging) yaw += 0.0045;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5, cy = h * 0.53;
+      const scale = Math.min(w, h) * 0.78 * zoom;
+      const floorZ = -0.38;
+
+      // Floor grid & 3D axes
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = -0.4; g <= 0.401; g += 0.2) {
+        const p1 = projectPoint(g, -0.4, floorZ, cx, cy, scale);
+        const p2 = projectPoint(g, 0.4, floorZ, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+
+        const q1 = projectPoint(-0.4, g, floorZ, cx, cy, scale);
+        const q2 = projectPoint(0.4, g, floorZ, cx, cy, scale);
+        ctx.beginPath(); ctx.moveTo(q1.sx, q1.sy); ctx.lineTo(q2.sx, q2.sy); ctx.stroke();
+      }
+
+      const axes = [
+        [[-0.44, 0, 0], [0.44, 0, 0], DATA.dims[axisX]?.short || "X", "#94a3b8"],
+        [[0, -0.44, 0], [0, 0.44, 0], DATA.dims[axisY]?.short || "Y", "#94a3b8"],
+        [[0, 0, floorZ], [0, 0, 0.44], DATA.dims[axisZ]?.short || "Z", "#38bdf8"],
+      ];
+      axes.forEach(([a, b, lbl, col]) => {
+        const pa = projectPoint(a[0], a[1], a[2], cx, cy, scale);
+        const pb = projectPoint(b[0], b[1], b[2], cx, cy, scale);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+        ctx.fillStyle = col;
+        ctx.font = "600 11px -apple-system, sans-serif";
+        ctx.fillText(lbl, pb.sx + 6, pb.sy + 4);
+      });
+
+      const activeNode = lockedNode || hoveredNode;
+      const activeNeighborMap = new Map();
+      if (activeNode) {
+        activeNode.neighbors.forEach((nb, idx) => activeNeighborMap.set(nb.key, { ...nb, rank: idx + 1 }));
+      }
+
+      const items = DATA.nodes.map((node) => {
+        const x = node.dims[axisX] || 0;
+        const y = node.dims[axisY] || 0;
+        const z = node.dims[axisZ] || 0;
+        const p = projectPoint(x, y, z, cx, cy, scale);
+        const pf = projectPoint(x, y, floorZ, cx, cy, scale);
+        const baseR = 5.5 + Math.sqrt(node.song_count) * 0.95;
+        return { node, x, y, z, p, pf, r: baseR * p.persp };
+      });
+
+      // Drop-pins first
+      if (showPins) {
+        items.forEach((it) => {
+          const dimmed = activeNode && it.node.key !== activeNode.key && !activeNeighborMap.has(it.node.key);
+          ctx.strokeStyle = it.node.color;
+          ctx.globalAlpha = dimmed ? 0.10 : 0.35;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(it.pf.sx, it.pf.sy);
+          ctx.lineTo(it.p.sx, it.p.sy);
+          ctx.stroke();
+          ctx.fillStyle = it.node.color;
+          ctx.beginPath();
+          ctx.arc(it.pf.sx, it.pf.sy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1.0;
+      }
+
+      // Curved neighbor arcs for active hovered/locked node
+      if (activeNode) {
+        const srcIt = items.find((it) => it.node.key === activeNode.key);
+        if (srcIt) {
+          activeNode.neighbors.forEach((nb, idx) => {
+            const dstIt = items.find((it) => it.node.key === nb.key);
+            if (!dstIt) return;
+            const mx = (srcIt.p.sx + dstIt.p.sx) * 0.5;
+            const my = (srcIt.p.sy + dstIt.p.sy) * 0.5 - 24 - idx * 4;
+            ctx.strokeStyle = idx === 0 ? "#38bdf8" : "rgba(56, 189, 248, 0.62)";
+            ctx.lineWidth = idx === 0 ? 2.6 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(srcIt.p.sx, srcIt.p.sy);
+            ctx.quadraticCurveTo(mx, my, dstIt.p.sx, dstIt.p.sy);
+            ctx.stroke();
+
+            // Similarity pill at arc midpoint
+            const lx = 0.25 * srcIt.p.sx + 0.5 * mx + 0.25 * dstIt.p.sx;
+            const ly = 0.25 * srcIt.p.sy + 0.5 * my + 0.25 * dstIt.p.sy;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+            ctx.fillRect(lx - 18, ly - 8, 36, 15);
+            ctx.fillStyle = "#38bdf8";
+            ctx.font = "600 10px -apple-system, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`${(nb.similarity * 100).toFixed(0)}%`, lx, ly + 3);
+            ctx.textAlign = "left";
+          });
+        }
+      }
+
+      // Sort back-to-front by camera depth
+      items.sort((a, b) => b.p.depth - a.p.depth);
+      projectedNodes = items;
+
+      items.forEach((it) => {
+        const isSelf = activeNode && it.node.key === activeNode.key;
+        const isNbr = activeNeighborMap.has(it.node.key);
+        const dimmed = activeNode && !isSelf && !isNbr;
+
+        ctx.globalAlpha = dimmed ? 0.22 : 0.94;
+        ctx.fillStyle = it.node.color;
+        ctx.beginPath();
+        ctx.arc(it.p.sx, it.p.sy, isSelf ? it.r * 1.22 : it.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.lineWidth = isSelf ? 2.6 : isNbr ? 2.0 : 1.1;
+        ctx.strokeStyle = isSelf ? "#ffffff" : isNbr ? "#38bdf8" : "rgba(255,255,255,0.75)";
+        ctx.stroke();
+
+        ctx.globalAlpha = dimmed ? 0.28 : 1.0;
+        ctx.font = `${isSelf || isNbr ? "700" : "600"} ${isSelf ? 12.5 : 11}px -apple-system, sans-serif`;
+        ctx.fillStyle = isSelf ? "#ffffff" : "#e2e8f0";
+        ctx.fillText(it.node.key, it.p.sx + it.r + 5, it.p.sy + 4);
+      });
+      ctx.globalAlpha = 1.0;
+
+      requestAnimationFrame(drawFrame);
+    }
+
+    function hitTest(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = clientX - rect.left, my = clientY - rect.top;
+      // Check front-to-back
+      for (let i = projectedNodes.length - 1; i >= 0; i--) {
+        const it = projectedNodes[i];
+        const dx = mx - it.p.sx, dy = my - it.p.sy;
+        if (dx * dx + dy * dy <= (it.r + 5) * (it.r + 5)) return it.node;
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      dragMoved = false;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (isDragging) {
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+        yaw += dx * 0.0075;
+        pitch = Math.max(-1.55, Math.min(1.55, pitch + dy * 0.0075));
+        lastX = e.clientX;
+        lastY = e.clientY;
+        return;
+      }
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit !== hoveredNode) {
+        hoveredNode = hit;
+        canvas.style.cursor = hit ? "pointer" : "grab";
+        if (!lockedNode && hit) renderInspector(hit, false);
+      }
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      isDragging = false;
+      if (!dragMoved) {
+        const hit = hitTest(e.clientX, e.clientY);
+        lockedNode = (hit && lockedNode === hit) ? null : hit;
+        if (lockedNode) renderInspector(lockedNode, true);
+        else if (hoveredNode) renderInspector(hoveredNode, false);
+      }
+    });
+
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    }, { passive: false });
+
+    resize();
+    initControls();
+    requestAnimationFrame(drawFrame);
+  </script>
+</body>
+</html>
