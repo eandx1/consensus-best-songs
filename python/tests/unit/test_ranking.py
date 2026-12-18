@@ -390,3 +390,84 @@ def test_real_2026_data_json_validates_and_ranks() -> None:
     assert math.isclose(ranked_cons[0].normalized_score, 1.0, rel_tol=1e-12)
     assert math.isclose(ranked_conv[0].normalized_score, 1.0, rel_tol=1e-12)
 
+
+def test_fractional_rank_scoring_and_metadata_roundtrip(tmp_path: Path) -> None:
+    sources_meta = {
+        "The FADER": {
+            "url": "https://www.thefader.com/2025",
+            "weight": 1.0,
+            "short_name": "FADER",
+            "cluster": "Tastemakers",
+            "type": "ranked",
+            "card_name": "FADER",
+            "badge_label": "Fractional",
+            "note": "Published tie-breaker at #6.7",
+        },
+        "Plain Source": {
+            "url": "https://plain.example/2025",
+            "weight": 0.5,
+            "short_name": "Plain",
+            "cluster": "Tastemakers",
+            "type": "unranked",
+            "shadow_rank": 5.5,
+            "card_name": "   ",
+            "badge_label": None,
+            "note": "",
+        },
+    }
+    clusters = {
+        "Tastemakers": {"name": "Tastemakers", "descriptor": "Indie tastemakers."},
+    }
+    media_df = pd.DataFrame(
+        [
+            {"canonical_id": "R6", "canonical_artist": "Artist A", "canonical_title": "Rank Six"},
+            {"canonical_id": "R6_7", "canonical_artist": "Artist B", "canonical_title": "Rank Six Point Seven"},
+            {"canonical_id": "R7", "canonical_artist": "Artist C", "canonical_title": "Rank Seven"},
+        ]
+    )
+    quotes_df = pd.DataFrame(
+        [
+            {"source": "The FADER", "canonical_id": "R6", "rank": 6.0, "uses_shadow_rank": False},
+            {"source": "The FADER", "canonical_id": "R6_7", "rank": 6.7, "uses_shadow_rank": False},
+            {"source": "The FADER", "canonical_id": "R7", "rank": 7.0, "uses_shadow_rank": False},
+            {"source": "Plain Source", "canonical_id": "R7", "rank": pd.NA, "uses_shadow_rank": True},
+        ]
+    )
+
+    payload = build_year_data_json(
+        year=2025,
+        sources_meta=sources_meta,
+        cluster_metadata=clusters,
+        media_df=media_df,
+        quotes_df=quotes_df,
+        edition_note="  2025 archive  ",
+    )
+    assert payload.year == 2025
+    assert payload.config.edition_note == "2025 archive"
+    assert payload.config.sources["FADER"].card_name == "FADER"
+    assert payload.config.sources["FADER"].badge_label == "Fractional"
+    assert payload.config.sources["FADER"].note == "Published tie-breaker at #6.7"
+    assert payload.config.sources["Plain"].card_name is None
+    assert payload.config.sources["Plain"].badge_label is None
+    assert payload.config.sources["Plain"].note is None
+
+    # Check fractional vs whole-int normalization on citations
+    cits_by_id = {s.id: s.sources[0] for s in payload.songs}
+    assert isinstance(cits_by_id["R6"].rank, int)
+    assert cits_by_id["R6"].rank == 6
+    assert isinstance(cits_by_id["R6_7"].rank, float)
+    assert cits_by_id["R6_7"].rank == 6.7
+
+    # Isolate FADER only to verify rank=6.7 scores strictly between rank=6 and rank=7
+    ranked = rank_songs(payload, source_weights={"Plain": 0.0})
+    assert [item.song.id for item in ranked] == ["R6", "R6_7", "R7"]
+    assert ranked[0].raw_score > ranked[1].raw_score > ranked[2].raw_score
+
+    out_file = tmp_path / "data_2025.json"
+    write_data_json(payload, out_file)
+    raw_text = out_file.read_text(encoding="utf-8")
+    assert '"edition_note": "2025 archive"' in raw_text
+    assert '"badge_label": "Fractional"' in raw_text
+    reloaded = load_data_json(out_file)
+    assert reloaded == payload
+

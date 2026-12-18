@@ -490,18 +490,47 @@
     letter-spacing: 0.01em;
   }
 
-  .year-pill {
+  .year-picker {
+    position: relative;
     display: inline-flex;
     align-items: center;
+  }
+
+  .year-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1.25;
+    letter-spacing: inherit;
     padding: 0.05rem 0.38rem;
+    margin: 0;
     border-radius: var(--radius-sm);
     background-color: var(--year-pill-bg);
     color: var(--year-pill-text);
     border: 1px solid var(--year-pill-border);
+  }
+
+  button.year-pill::after {
+    content: "";
+    position: absolute;
+    inset: -0.45rem -0.25rem;
+  }
+
+  button.year-pill:hover,
+  button.year-pill[aria-expanded="true"] {
+    background-color: var(--year-pill-hover-bg, var(--primary-soft));
+    border-color: var(--primary);
+    color: var(--year-pill-text);
+  }
+
+  button.year-pill[disabled] {
+    opacity: 1;
+    cursor: default;
   }
 
   @media (min-width: 640px) {
@@ -631,6 +660,99 @@
   .hamburger-menu li a:hover {
     background-color: var(--primary-soft);
     color: var(--primary-hover);
+  }
+
+  .menu-year-switcher {
+    padding: 0.65rem 1.15rem 0.7rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .menu-section-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .menu-year-pills {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .menu-year-pill {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    background: var(--bg-card-subtle);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .menu-year-pill:hover {
+    border-color: var(--primary);
+    color: var(--primary-hover);
+  }
+
+  .menu-year-pill.is-active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--primary-soft);
+  }
+
+  .header-year-menu {
+    position: absolute;
+    top: calc(100% + 0.38rem);
+    left: 0;
+    z-index: 1000;
+    min-width: 5.25rem;
+    padding: 0.28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .header-year-menu[hidden] {
+    display: none;
+  }
+
+  .header-year-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.36rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .header-year-option:hover {
+    background-color: var(--primary-soft);
+    color: var(--primary-hover);
+  }
+
+  .header-year-option.is-active {
+    background-color: var(--year-pill-bg);
+    border-color: var(--year-pill-border);
+    color: var(--year-pill-text);
   }
 
   /* Tuned Indicators */
@@ -1899,8 +2021,31 @@
 
   .about-source-cell {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.5rem;
+  }
+
+  .about-source-cell > .source-cluster-icon {
+    margin-top: 0.14em;
+    flex-shrink: 0;
+  }
+
+  .about-source-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .about-source-note {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+  }
+
+  .about-edition-note {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
   }
 
   /* Minimized Live-Tuning Bar */

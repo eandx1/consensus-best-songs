@@ -39,15 +39,20 @@ _COMPILATION_ALBUM_RE = re.compile(
     re.IGNORECASE,
 )
 
-APPLE_BEST_CANDIDATE_INSTRUCTIONS = (
-    "Select the Apple Music candidate in apple_music_candidates that matches target_song from a 2026 "
-    "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
-    "Account for featured-artist billing differences, translated/romanized titles, leading 'The', "
-    "soundtrack subtitles, and classical composer prefixes. Reject different songs, older unrelated "
-    "catalog tracks, and tribute/karaoke covers. When multiple candidates represent the exact same "
-    "recording (e.g. single vs. album or clean vs. explicit), prefer isrc_matches_target: true, "
-    "explicit matching prefer_explicit, and standard studio album/single releases over compilations."
-)
+def make_apple_best_candidate_instructions(target_year: int = 2026) -> str:
+    """Build the Apple Music System One `best_candidate` instructions for a given `target_year`."""
+    return (
+        f"Select the Apple Music candidate in apple_music_candidates that matches target_song from a {target_year} "
+        "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
+        "Account for featured-artist billing differences, translated/romanized titles, leading 'The', "
+        "soundtrack subtitles, and classical composer prefixes. Reject different songs, older unrelated "
+        "catalog tracks, and tribute/karaoke covers. When multiple candidates represent the exact same "
+        "recording (e.g. single vs. album or clean vs. explicit), prefer isrc_matches_target: true, "
+        "explicit matching prefer_explicit, and standard studio album/single releases over compilations."
+    )
+
+
+APPLE_BEST_CANDIDATE_INSTRUCTIONS = make_apple_best_candidate_instructions(2026)
 
 APPLE_IS_SAME_SONG_INSTRUCTIONS = (
     "Does at least one candidate in apple_music_candidates represent the same underlying song by the "
@@ -435,6 +440,7 @@ def build_apple_music_systemone_payload(
     ref_duration_ms: int | None,
     review_text: str | None,
     candidates: list[AppleMusicCandidate],
+    target_year: int = 2026,
     model: str = "jev-latest",
 ) -> dict[str, Any]:
     """Build a deterministic TypeSafe Jev `/v1/systemone` payload for Apple Music candidate verification."""
@@ -445,7 +451,7 @@ def build_apple_music_systemone_payload(
             "target_isrc": target_isrc,
             "prefer_explicit": prefer_explicit,
             "reference_duration_s": round(ref_duration_ms / 1000.0, 1) if ref_duration_ms else None,
-            "list_year": 2026,
+            "list_year": target_year,
             "review_excerpt": abbreviate_review_text(review_text, max_chars=2500),
         },
         "apple_music_candidates": [
@@ -484,7 +490,7 @@ def build_apple_music_systemone_payload(
         "questions": {
             "best_candidate": {
                 "type": "choice",
-                "instructions": APPLE_BEST_CANDIDATE_INSTRUCTIONS,
+                "instructions": make_apple_best_candidate_instructions(target_year),
                 "criteria": criteria,
             },
             "is_same_song": {
@@ -547,6 +553,7 @@ def hydrate_apple_music_for_songs(
     apple_cache: JsonDiskCache,
     jev_client: SystemOneClient | None,
     stats: Counter[str],
+    target_year: int = 2026,
     max_jev_workers: int = 10,
     offline_only: bool = False,
 ) -> dict[str, AppleMusicResolution]:
@@ -705,6 +712,7 @@ def hydrate_apple_music_for_songs(
                 ref_duration_ms=s.get("spotify_duration_ms"),
                 review_text=s.get("review_text"),
                 candidates=cands,
+                target_year=target_year,
                 model=jev_client.model,
             )
             meta = {
@@ -767,7 +775,7 @@ def hydrate_apple_music_for_songs(
         target_isrc = str(s.get("isrc") or "").strip().upper() or None
         prefer_explicit = bool(s.get("spotify_explicit", False))
         ref_dur = s.get("spotify_duration_ms")
-        m_query = MatchQuery(artist=artist, title=title, target_year=2026)
+        m_query = MatchQuery(artist=artist, title=title, target_year=target_year)
 
         scored = []
         for idx, cand in enumerate(cands, start=1):

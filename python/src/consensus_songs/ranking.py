@@ -329,6 +329,7 @@ def build_year_data_json(
     quotes_df: pd.DataFrame,
     default_curve_position: float = DEFAULT_CURVE_POSITION,
     default_min_sources: int = DEFAULT_MIN_SOURCES,
+    edition_note: str | None = None,
 ) -> DataJson:
     """Assemble and schema-validate a year's ``DataJson`` payload from pipeline checkpoints.
 
@@ -377,6 +378,9 @@ def build_year_data_json(
             type=src_type,  # type: ignore[arg-type]
             song_count=int(citation_counts[long_name]),
             full_name=full_name,
+            card_name=_clean_optional_str(meta.get("card_name")),
+            badge_label=_clean_optional_str(meta.get("badge_label")),
+            note=_clean_optional_str(meta.get("note")),
             shadow_rank=shadow_rank,
         )
 
@@ -392,9 +396,9 @@ def build_year_data_json(
 
         uses_shadow = bool(row.get("uses_shadow_rank"))
         rank_raw = row.get("rank")
-        if uses_shadow or rank_raw is None or (isinstance(rank_raw, float) and math.isnan(rank_raw)):
+        if uses_shadow or rank_raw is None or pd.isna(rank_raw):
             uses_shadow = True
-            rank_int: int | None = None
+            norm_rank: int | float | None = None
             if src_cfg.shadow_rank is None:
                 raise ValueError(
                     f"Unranked/shadow citation on {long_source!r} ({cid!r}) lacks source shadow_rank"
@@ -402,8 +406,10 @@ def build_year_data_json(
             eff_rank = float(src_cfg.shadow_rank)
         else:
             uses_shadow = False
-            rank_int = int(rank_raw)
-            eff_rank = float(rank_int)
+            f_rank = float(rank_raw)
+            rounded = round(f_rank, 4)
+            norm_rank = int(rounded) if rounded.is_integer() else rounded
+            eff_rank = float(norm_rank)
 
         quote = _clean_optional_str(row.get("quote"))
         raw_review_url = _clean_optional_str(row.get("review_url"))
@@ -413,7 +419,7 @@ def build_year_data_json(
 
         citation = SourceCitation(
             name=src_key,
-            rank=rank_int,
+            rank=norm_rank,
             uses_shadow_rank=True if uses_shadow else None,
             quote=quote,
             review_url=review_url,
@@ -482,6 +488,7 @@ def build_year_data_json(
             ),
             clusters=clusters_cfg,
             sources=sources_cfg,
+            edition_note=_clean_optional_str(edition_note),
         ),
         songs=songs_unsorted,
     )

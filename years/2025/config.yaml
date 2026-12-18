@@ -1,0 +1,14 @@
+# 2025 Edition Configuration
+year: 2025
+
+ranking:
+  # Single continuous curve parameter t in [0, 100]:
+  #   0   = Ultra-broad consensus
+  #   30  = Default Consensus benchmark (matches 2025 K=20)
+  #   75  = Conviction benchmark
+  #   100 = Extreme #1 passion
+  curve_position: 30
+  min_sources: 1
+
+clusters: {}
+sources: {}

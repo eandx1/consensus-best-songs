@@ -307,6 +307,7 @@ def hydrate_stage3_media(
     apple_client: AppleMusicClient | None = None,
     yt_fetcher: ThreadSafeYTMusicFetcher | None = None,
     typesafe_api_key: str | None = None,
+    target_year: int = 2026,
     enable_jev: bool = True,
     max_yt_workers: int = 4,
     max_jev_workers: int = 10,
@@ -378,6 +379,7 @@ def hydrate_stage3_media(
         apple_cache=apple_cache,
         jev_client=jev_apple_client,
         stats=stats,
+        target_year=target_year,
         max_jev_workers=max_jev_workers,
         offline_only=offline_only,
     )
@@ -399,6 +401,7 @@ def hydrate_stage3_media(
         jev_songs_client=jev_ytm_client,
         jev_videos_client=jev_ytv_client,
         stats=stats,
+        target_year=target_year,
         max_yt_workers=max_yt_workers,
         max_jev_workers=max_jev_workers,
         offline_only=offline_only,
