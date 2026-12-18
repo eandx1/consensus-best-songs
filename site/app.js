@@ -2300,6 +2300,16 @@ async function init() {
 
   const year = APP_DATA.year || 2026;
   document.title = `The Stereo Record · Best Songs ${year}`;
+  const canonicalHref = `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
+  document
+    .querySelector('link[rel="canonical"]')
+    ?.setAttribute("href", canonicalHref);
+  document
+    .querySelector('meta[property="og:url"]')
+    ?.setAttribute("content", canonicalHref);
+  document
+    .querySelector('meta[name="twitter:url"]')
+    ?.setAttribute("content", canonicalHref);
   if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
   document.querySelectorAll(".js-year-text").forEach((el) => {
     el.textContent = String(year);

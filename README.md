@@ -94,9 +94,8 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 ## TODOs
 
-- [ ] **Cut over Vercel domain & canonical/OG URLs to `thestereorecord.com` + v1.1 multi-skin selector**:
-  - Connect `thestereorecord.com` / `www.thestereorecord.com` in Vercel, update `<link rel="canonical">`, `og:url`, `og:image`, `twitter:url`, and `twitter:image` in [`site/index.html`](site/index.html) from `www.bestsongs2026.com` to `www.thestereorecord.com/<year>/`, and set up `bestsongs2026.com` -> `www.thestereorecord.com/2026/` redirects.
-  - Ship v1.1 multi-skin support & Skin Selector (`?skin=...`) drawing from the [`years/2026/experiments/brand_exploration/`](years/2026/experiments/brand_exploration/) prototypes, and refresh Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
+- [ ] **v1.1 multi-skin support & Skin Selector**:
+  - Ship multi-skin support & Skin Selector (`?skin=...`) drawing from the [`years/2026/experiments/brand_exploration/`](years/2026/experiments/brand_exploration/) prototypes, and refresh Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
 - [ ] **Expanded 2026 repo analyses & Artist Boost feature**:
   - Add 2025-style deep-dive analyses under `years/2026/analysis/` (artist-level overall acclaim & multi-song vote-splitting leaderboards, genre distributions across critic clusters, release/carryover patterns, and a reader-facing 2026 write-up).
   - Design and ship the **Artist Boost** ranking control (1:1 Python + JS parity in [`ranking.py`](python/src/consensus_songs/ranking.py) and [`site/app.js`](site/app.js)) giving an artist's lead song—or a decaying curve across their catalog of cited songs—a boost when they place multiple tracks across year-end lists.
