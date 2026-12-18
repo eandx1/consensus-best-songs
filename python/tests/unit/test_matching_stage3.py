@@ -516,3 +516,27 @@ def test_youtube_video_prefers_official_mv_over_lyric_visualizer_and_ugc(tmp_pat
     assert drake.youtube_video_id == "8ekJMC8OtGU"
     assert drake.ytv_title == "Drake - NOKIA (Official Music Video)"
 
+    # 3. Third-party lyric re-upload channel (even if YTM Content-ID mislabeled it OMV with artist credit)
+    #    must be flagged `third_party_lyric_channel` and never beat the artist's Official Audio upload.
+    verifier = RapidFuzzMatchVerifier()
+    q_zb = MatchQuery(artist="Zach Bryan & Lana Del Rey", title="Lies (feat. Lana Del Rey)", target_year=2026)
+    spam_lyric = YouTubeCandidate(
+        video_id="yTFHm0BhFhI",
+        title="Lies",
+        artists_or_channel="Zach Bryan & Lana Del Rey",
+        artist_list=("Zach Bryan", "Lana Del Rey"),
+        album_name=None,
+        duration_seconds=215,
+        explicit=False,
+        video_type="MUSIC_VIDEO_TYPE_OMV",
+        views="120K",
+        is_topic_art_track=False,
+        web_title="Zach Bryan - Lies (Lyrics) ft. Lana Del Rey",
+        web_channel="TikTok Bangers",
+    )
+    sp_score, sp_reason, sp_warns = score_yt_video_candidate(q_zb, spam_lyric, verifier, ref_duration_s=215.0)
+    assert sp_score < 0.50
+    assert sp_reason == "third_party_lyric_channel"
+    assert "third_party_lyric_channel" in sp_warns
+
+

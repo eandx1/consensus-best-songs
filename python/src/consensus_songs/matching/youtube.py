@@ -21,29 +21,37 @@ from .verifier import (
     MatchQuery,
     RapidFuzzMatchVerifier,
     TrackCandidate,
+    _fold_text,
 )
 
 _TOPIC_CHANNEL_RE = re.compile(r"(?:\s+-\s+topic|^release\s+-\s+topic)$", re.IGNORECASE)
+_CHANNEL_SUFFIX_RE = re.compile(
+    r"(?:\s*official\s*youtube\s*channel|\s*music|\s*official|\s*vevo)+\s*$",
+    re.IGNORECASE,
+)
 _VIDEO_NOISE_SUFFIX_RE = re.compile(
     r"\s*(?:\(\s*(?:official\s+(?:music\s+)?video|official\s+visuali[sz]er|official\s+lyric\s+video|"
-    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
+    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|m/?v|"
     r"dir\.\s*[^)]+|directed\s+by\s+[^)]+)\s*\)"
     r"|\[\s*(?:official\s+(?:music\s+)?video|official\s+visuali[sz]er|official\s+lyric\s+video|"
-    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|mv|"
+    r"official\s+audio|music\s+video|visuali[sz]er|lyric\s+video|lyrics|audio|hd|4k|hq|m/?v|"
     r"dir\.\s*[^\]]+|directed\s+by\s+[^\]]+)\s*\]"
-    r"|(?:[-–—|]\s*)?\bofficial\s+(?:music\s+video|mv|video|visuali[sz]er|lyric\s+video|audio)\s*$)",
+    r"|\|\s*official\s+[a-z0-9_-]+\s*$"
+    r"|(?:[-–—|]\s*)?\bofficial\s+(?:music\s+video|m/?v|video|visuali[sz]er|lyric\s+video|audio)\s*$"
+    r"|\s+m/?v\s*$)",
     re.IGNORECASE,
 )
 _UNOFFICIAL_TITLE_HINTS_RE = re.compile(
-    r"\b(?:reaction|reacts|cover\s+by|guitar\s+cover|drum\s+cover|bass\s+cover|piano\s+cover|"
+    r"\b(?:unofficial|reaction|reacts|cover\s+by|guitar\s+cover|drum\s+cover|bass\s+cover|piano\s+cover|"
     r"karaoke|tutorial|fan\s+made|fan\s+video|unreleased\s+leak|sped\s+up|slowed\s+and\s+reverb|"
-    r"behind\s+the\s+scenes|making\s+of|bts|commentary|interview)\b",
+    r"behind\s+the\s+scenes|making\s+of|commentary|interview|full\s+album\s+stream)\b",
     re.IGNORECASE,
 )
 _LIVE_RE = re.compile(r"\blive\b", re.IGNORECASE)
 _REMIX_RE = re.compile(r"\bremix\b", re.IGNORECASE)
 _ALT_VERSION_RE = re.compile(
-    r"\b(?:acoustic|demo|instrumental|a\s*cappella|acappella|tiny\s+desk|sped\s+up|slowed|alt\.?\s*ver(?:sion)?)\b",
+    r"(?:\b(?:acoustic|demo|instrumental|a\s*cappella|acappella|tiny\s+desk|sped\s+up|slowed|alt\.?\s*ver(?:sion)?)\b"
+    r"|(?<!single\s)(?<!album\s)(?<!original\s)(?<!explicit\s)(?<!clean\s)(?<!radio\s)\bversion\b)",
     re.IGNORECASE,
 )
 _TEASER_RE = re.compile(r"\b(?:teaser|trailer|snippet|preview)\b", re.IGNORECASE)
@@ -118,21 +126,30 @@ def _is_topic_channel(channel_name: str | None) -> bool:
 def _clean_video_title_for_matching(raw_title: str, artist: str) -> str:
     """Strip standard YouTube `(Official Video)` suffixes and leading `Artist - ` or `Artist "Title"` prefixes."""
     cleaned = _VIDEO_NOISE_SUFFIX_RE.sub("", raw_title).strip()
+    # Strip trailing musical-note symbols sometimes appended by artists (e.g. `underscores — Lovefield (♫)`)
+    cleaned = re.sub(r"\s*[\(\[]?\s*[♫♪♬]+\s*[\)\]]?\s*$", "", cleaned).strip()
     artist_primary = re.split(r",|&|\bfeat\.?\b", artist, maxsplit=1)[0].strip()
-    # Handle `Artist "Song Title"` or `Artist 'Song Title'` without a hyphen (e.g. `Bill Callahan "Lonely City"`)
-    m_quoted = re.match(r"^(.+?)\s+[“\"'‘](.+?)[”\"'’]$", cleaned)
-    if m_quoted and artist_primary:
-        left_cf = m_quoted.group(1).strip().casefold()
-        if artist_primary.casefold() in left_cf or left_cf in artist.casefold():
-            return m_quoted.group(2).strip()
+    artist_primary_f = _fold_text(artist_primary) if artist_primary else ""
+    artist_full_f = _fold_text(artist) if artist else ""
+    # Handle `Artist "Song Title"` or `Artist 'Song Title' (ft. Guest)` without a hyphen
+    m_quoted = re.match(
+        r"^(.+?)\s+[“\"'‘](.+?)[”\"'’](?:\s*(\((?:feat|ft|with)\b[^)]+\)|\[(?:feat|ft|with)\b[^\]]+\]))?$",
+        cleaned,
+        re.IGNORECASE,
+    )
+    if m_quoted and artist_primary_f:
+        left_f = _fold_text(m_quoted.group(1).strip())
+        if left_f and (artist_primary_f in left_f or left_f in artist_full_f):
+            feat_tail = f" {m_quoted.group(3)}" if m_quoted.group(3) else ""
+            return f"{m_quoted.group(2).strip()}{feat_tail}".strip()
     # Many YouTube videos format titles as `Artist - Song Title` or `Artist | Song Title` (sometimes `Artist- Title`)
     if any(sep in cleaned for sep in ("-", "–", "—", "|")):
         parts = re.split(r"\s*[-–—|]\s+", cleaned, maxsplit=1)
         if len(parts) == 2:
             left, right = parts[0].strip(), parts[1].strip()
-            left_cf = left.casefold()
-            if artist_primary and (artist_primary.casefold() in left_cf or left_cf in artist.casefold()):
-                cleaned = right
+            left_f = _fold_text(left)
+            if artist_primary_f and left_f and (artist_primary_f in left_f or left_f in artist_full_f):
+                cleaned = re.sub(r"^\d{1,2}\s*[-–—.]\s+", "", right).strip() or right
     return cleaned.strip() or raw_title.strip()
 
 
@@ -159,7 +176,14 @@ class YouTubeCandidate:
     def to_track_candidate(self, target_artist: str, *, prefer_web_title: bool = False) -> TrackCandidate:
         raw_title = (self.web_title or self.title) if prefer_web_title else self.title
         cleaned_title = _clean_video_title_for_matching(raw_title, target_artist)
-        artist_names = self.artist_list if self.artist_list else (self.artists_or_channel,)
+        if prefer_web_title and self.web_channel:
+            ch = _TOPIC_CHANNEL_RE.sub("", self.web_channel).strip() or self.web_channel
+            stripped_ch = _CHANNEL_SUFFIX_RE.sub("", ch).strip()
+            if len(stripped_ch) >= 2:
+                ch = stripped_ch
+            artist_names: tuple[str, ...] = (ch,)
+        else:
+            artist_names = self.artist_list if self.artist_list else (self.artists_or_channel,)
         return TrackCandidate(
             platform="youtube",
             track_id=self.video_id,
@@ -724,24 +748,41 @@ def score_yt_video_candidate(
     if _ALT_VERSION_RE.search(title_cf) and not _ALT_VERSION_RE.search(query_title_cf):
         warnings.append("unrequested_alt_version")
 
-    # Channel vs. artist similarity: on YouTube Videos, label channels (e.g. Matador, 4AD, XL) often
-    # host official videos with `Artist - Title` in `cand.title`, causing `rf` to penalize channel mismatch.
-    # Evaluate title match separately when the artist name appears directly in `cand.title`!
+    # Channel vs. artist similarity: on YouTube Videos, `cand.web_channel` (`oembed_author`) is the
+    # true YouTube uploader channel, whereas `cand.artists_or_channel` from `ytmusicapi.search` can
+    # reflect YTM Content-ID artist linking even on 3rd-party lyric re-upload channels.
     artist_primary = re.split(r",|&|\bfeat\.?\b", query.artist, maxsplit=1)[0].strip()
-    artist_in_raw_title = bool(
-        artist_primary
-        and re.sub(r"[^a-z0-9]", "", artist_primary.casefold())
-        in re.sub(r"[^a-z0-9]", "", title_cf)
-    )
-    channel_cf = f"{cand.artists_or_channel} {cand.web_channel or ''}".strip().casefold()
-    artist_in_channel = bool(
-        artist_primary
-        and re.sub(r"[^a-z0-9]", "", artist_primary.casefold())
-        in re.sub(r"[^a-z0-9]", "", channel_cf)
-    )
+    if artist_primary == "@":
+        artist_alnum = "@"
+        title_alnum = effective_raw_title
+        uploader_channel = (cand.web_channel or cand.artists_or_channel).strip()
+        channel_alnum = uploader_channel
+    else:
+        artist_alnum = re.sub(r"[^a-z0-9]", "", _fold_text(artist_primary)) if artist_primary else ""
+        title_alnum = re.sub(r"[^a-z0-9]", "", _fold_text(effective_raw_title))
+        uploader_channel = (cand.web_channel or cand.artists_or_channel).strip()
+        channel_alnum = re.sub(r"[^a-z0-9]", "", _fold_text(uploader_channel))
+    artist_in_raw_title = bool(artist_alnum and artist_alnum in title_alnum)
+    artist_in_channel = bool(artist_alnum and artist_alnum in channel_alnum)
+
+    if not artist_in_channel and _LYRIC_TAG_RE.search(title_cf) and "official lyric" not in title_cf:
+        warnings.append("third_party_lyric_channel")
+        return 0.35, "third_party_lyric_channel", tuple(warnings)
 
     score = rf.probability
-    if not artist_in_channel and artist_in_raw_title:
+    if artist_in_channel and score < 0.95 and (
+        "vevo" in uploader_channel.casefold()
+        or cand.video_type in ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC")
+    ):
+        # Handle artist VEVO/OMV channels with handle suffixes or jammed spacing (e.g. `FloLikeThisVEVO`, `MikeDMusicVEVO`)
+        ch_tc = TrackCandidate(
+            platform="youtube",
+            track_id=cand.video_id,
+            title=_clean_video_title_for_matching(effective_raw_title, query.artist),
+            artist_names=(query.artist,),
+        )
+        score = max(score, verifier.verify_match(query, ch_tc).probability)
+    elif not artist_in_channel and artist_in_raw_title:
         # Re-verify using target artist so label-channel videos with `Artist - Title` aren't crushed to 0.30
         label_tc = TrackCandidate(
             platform="youtube",
@@ -1642,6 +1683,7 @@ def hydrate_youtube_for_songs(
                             "unrequested_live",
                             "unrequested_remix",
                             "unrequested_alt_version",
+                            "third_party_lyric_channel",
                             "teaser",
                             "unofficial_title_hint",
                         )
@@ -1674,6 +1716,20 @@ def hydrate_youtube_for_songs(
                         status_v = "accepted"
                         notes_v.append(
                             f"accepted(h={chosen_v_hscore:.3f},jev={jv_choice},same={jv_same:.2f},official={jv_official:.2f})"
+                        )
+                    elif (
+                        has_bad_mod
+                        and best_vs >= 0.96
+                        and not best_vw
+                        and best_vc.video_type
+                        in ("MUSIC_VIDEO_TYPE_OMV", "MUSIC_VIDEO_TYPE_OFFICIAL_SOURCE_MUSIC")
+                        and best_vc.playable_in_embed is not False
+                        and jv_same >= 0.65
+                    ):
+                        chosen_v = best_vc
+                        status_v = "accepted"
+                        notes_v.append(
+                            f"fallback_clean_omv_over_jev_bad_mod(h={best_vs:.3f},jev={jv_choice},same={jv_same:.2f})"
                         )
                     else:
                         if (
