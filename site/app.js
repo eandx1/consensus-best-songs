@@ -75,6 +75,8 @@ const STATE = {
 
 const UI = {
   siteTitle: document.getElementById("site-title"),
+  yearPillBtn: document.getElementById("site-year-pill"),
+  headerYearMenu: document.getElementById("header-year-menu"),
   songList: document.getElementById("song-list"),
   loadMoreBtn: document.getElementById("load-more"),
   openTuneBtn: document.getElementById("open-tune"),
@@ -2024,6 +2026,11 @@ function closeHamburgerMenu() {
   if (UI.hamburgerBtn) UI.hamburgerBtn.setAttribute("aria-expanded", "false");
 }
 
+function closeHeaderYearMenu() {
+  if (UI.headerYearMenu) UI.headerYearMenu.hidden = true;
+  if (UI.yearPillBtn) UI.yearPillBtn.setAttribute("aria-expanded", "false");
+}
+
 function resetAllToDefaults() {
   if (!APP_DATA) return;
   STATE.config = cloneConfig(APP_DATA.config);
@@ -2047,6 +2054,7 @@ function wireEvents() {
   if (UI.openTuneBtn) {
     UI.openTuneBtn.addEventListener("click", () => {
       closeHamburgerMenu();
+      closeHeaderYearMenu();
       setLiveBarOpen(false);
       renderSettingsUI();
       UI.tuneModal?.showModal();
@@ -2261,10 +2269,53 @@ function wireEvents() {
     }
   });
 
+  // Header year-pill switcher
+  if (UI.yearPillBtn && UI.headerYearMenu) {
+    UI.yearPillBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (UI.yearPillBtn.disabled || !UI.headerYearMenu.children.length) return;
+      closeHamburgerMenu();
+      const willOpen = UI.headerYearMenu.hidden;
+      UI.headerYearMenu.hidden = !willOpen;
+      UI.yearPillBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (
+        !UI.headerYearMenu.hidden &&
+        !UI.headerYearMenu.contains(e.target) &&
+        !UI.yearPillBtn.contains(e.target)
+      ) {
+        closeHeaderYearMenu();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (UI.headerYearMenu.hidden) return;
+      if (e.key === "Escape") {
+        closeHeaderYearMenu();
+        UI.yearPillBtn.focus();
+      } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const opts = Array.from(
+          UI.headerYearMenu.querySelectorAll("a.header-year-option"),
+        );
+        if (!opts.length) return;
+        e.preventDefault();
+        const curIdx = opts.indexOf(document.activeElement);
+        const nextIdx =
+          e.key === "ArrowDown"
+            ? (curIdx + 1) % opts.length
+            : (curIdx - 1 + opts.length) % opts.length;
+        opts[nextIdx].focus();
+      }
+    });
+  }
+
   // Hamburger menu
   if (UI.hamburgerBtn && UI.hamburgerMenu) {
     UI.hamburgerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      closeHeaderYearMenu();
       const willOpen = UI.hamburgerMenu.hidden;
       UI.hamburgerMenu.hidden = !willOpen;
       UI.hamburgerBtn.setAttribute("aria-expanded", String(willOpen));
@@ -2380,10 +2431,10 @@ async function init() {
     el.textContent = String(year);
   });
 
+  const availableYears = STATE.availableYears || [];
   const yearSwitcher = document.getElementById("menu-year-switcher");
   const yearList = document.getElementById("menu-year-list");
   if (yearSwitcher && yearList) {
-    const availableYears = STATE.availableYears || [];
     if (availableYears.length >= 2) {
       yearList.innerHTML = availableYears
         .map((entry) => {
@@ -2397,6 +2448,24 @@ async function init() {
     } else {
       yearList.innerHTML = "";
       yearSwitcher.hidden = true;
+    }
+  }
+
+  if (UI.yearPillBtn && UI.headerYearMenu) {
+    if (availableYears.length >= 2) {
+      UI.headerYearMenu.innerHTML = availableYears
+        .map((entry) => {
+          const entryYear = Number(entry.year);
+          const isCurrent = entryYear === Number(year);
+          const label = escapeHtml(entry.label || String(entryYear));
+          return `<a href="/${encodeURIComponent(entryYear)}/" class="header-year-option ${isCurrent ? "is-active" : ""}"${isCurrent ? ' aria-current="page"' : ""}>${label}</a>`;
+        })
+        .join("");
+      UI.yearPillBtn.disabled = false;
+    } else {
+      UI.headerYearMenu.innerHTML = "";
+      closeHeaderYearMenu();
+      UI.yearPillBtn.disabled = true;
     }
   }
 

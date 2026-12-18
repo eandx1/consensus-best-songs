@@ -35,6 +35,10 @@ def render_year_html(template_html: str, year: int) -> str:
             f'<span id="site-year-pill" class="year-pill js-year-text">{target_year}</span>',
         ),
         (
+            f">{_TEMPLATE_YEAR}</button>",
+            f">{target_year}</button>",
+        ),
+        (
             f'<span class="js-year-text">{_TEMPLATE_YEAR}</span>',
             f'<span class="js-year-text">{target_year}</span>',
         ),

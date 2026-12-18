@@ -341,7 +341,23 @@
             <h1 id="site-title" class="brand-title">The Stereo Record</h1>
             <div class="brand-subtitle">
               <span>Best Songs</span>
-              <span id="site-year-pill" class="year-pill js-year-text">2026</span>
+              <div class="year-picker">
+                <button
+                  id="site-year-pill"
+                  type="button"
+                  class="year-pill js-year-text"
+                  aria-expanded="false"
+                  aria-controls="header-year-menu"
+                  title="Switch year edition"
+                >2026</button>
+                <div
+                  id="header-year-menu"
+                  class="header-year-menu"
+                  role="group"
+                  aria-label="Select year edition"
+                  hidden
+                ></div>
+              </div>
             </div>
           </div>
         </div>

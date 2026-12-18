@@ -490,18 +490,47 @@
     letter-spacing: 0.01em;
   }
 
-  .year-pill {
+  .year-picker {
+    position: relative;
     display: inline-flex;
     align-items: center;
+  }
+
+  .year-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
     font-family: var(--font-mono);
     font-size: 0.68rem;
     font-weight: 700;
     line-height: 1.25;
+    letter-spacing: inherit;
     padding: 0.05rem 0.38rem;
+    margin: 0;
     border-radius: var(--radius-sm);
     background-color: var(--year-pill-bg);
     color: var(--year-pill-text);
     border: 1px solid var(--year-pill-border);
+  }
+
+  button.year-pill::after {
+    content: "";
+    position: absolute;
+    inset: -0.45rem -0.25rem;
+  }
+
+  button.year-pill:hover,
+  button.year-pill[aria-expanded="true"] {
+    background-color: var(--year-pill-hover-bg, var(--primary-soft));
+    border-color: var(--primary);
+    color: var(--year-pill-text);
+  }
+
+  button.year-pill[disabled] {
+    opacity: 1;
+    cursor: default;
   }
 
   @media (min-width: 640px) {
@@ -677,6 +706,53 @@
     border-color: var(--primary);
     color: var(--primary);
     background-color: var(--primary-soft);
+  }
+
+  .header-year-menu {
+    position: absolute;
+    top: calc(100% + 0.38rem);
+    left: 0;
+    z-index: 1000;
+    min-width: 5.25rem;
+    padding: 0.28rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .header-year-menu[hidden] {
+    display: none;
+  }
+
+  .header-year-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.36rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .header-year-option:hover {
+    background-color: var(--primary-soft);
+    color: var(--primary-hover);
+  }
+
+  .header-year-option.is-active {
+    background-color: var(--year-pill-bg);
+    border-color: var(--year-pill-border);
+    color: var(--year-pill-text);
   }
 
   /* Tuned Indicators */

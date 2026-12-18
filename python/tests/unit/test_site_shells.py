@@ -30,7 +30,7 @@ _SAMPLE_TEMPLATE = """<!doctype html>
     <meta name="twitter:description" content="Explore the consensus top songs of 2026 across music publications." />
   </head>
   <body>
-    <span id="site-year-pill" class="year-pill js-year-text">2026</span>
+    <button id="site-year-pill" type="button" class="year-pill js-year-text">2026</button>
     <p>Cited in <span class="js-year-text">2026</span>.</p>
     <p>Publications included in the <span class="js-year-text">2026</span> aggregate</p>
   </body>
@@ -46,7 +46,7 @@ def test_render_year_html_2025_and_2026() -> None:
     assert rendered_2025.count("https://www.thestereorecord.com/2025/") == 3
     assert rendered_2025.count("Best Songs 2025") == 3
     assert rendered_2025.count("top songs of 2025") == 2
-    assert '<span id="site-year-pill" class="year-pill js-year-text">2025</span>' in rendered_2025
+    assert '<button id="site-year-pill" type="button" class="year-pill js-year-text">2025</button>' in rendered_2025
     assert rendered_2025.count('<span class="js-year-text">2025</span>') == 2
 
 

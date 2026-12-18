@@ -155,3 +155,50 @@ def test_hamburger_year_switcher_isolates_weights_and_passes_axe(
     page.wait_for_selector("article.song-card")
     assert page.url.endswith("/2026/")
     expect(page.locator("#site-year-pill")).to_have_text("2026")
+
+
+def test_header_year_pill_switcher_has_no_chevron_and_passes_axe(
+    page: Page, server_url: str
+) -> None:
+    """Clicking/touching `#site-year-pill` opens `#header-year-menu` without any dropdown arrow and passes axe."""
+    page.set_viewport_size({"width": 393, "height": 852})
+    page.goto(f"{server_url}/2026/")
+    page.wait_for_selector("article.song-card")
+
+    year_pill = page.locator("#site-year-pill")
+    year_menu = page.locator("#header-year-menu")
+    expect(year_pill).to_be_visible()
+    expect(year_pill).to_have_text("2026")
+    assert year_pill.locator("svg").count() == 0
+    expect(year_pill).to_have_attribute("aria-expanded", "false")
+    expect(year_menu).to_be_hidden()
+
+    # Tap the year badge to open the edition popover
+    year_pill.click()
+    expect(year_pill).to_have_attribute("aria-expanded", "true")
+    expect(year_menu).to_be_visible()
+
+    axe_results = Axe().run(page)
+    serious = [
+        v
+        for v in axe_results.response.get("violations", [])
+        if v.get("impact") in ("critical", "serious")
+    ]
+    assert serious == [], f"WCAG AA violations with header year menu open: {serious}"
+
+    # Escape closes the menu and restores focus to `#site-year-pill`
+    page.keyboard.press("Escape")
+    expect(year_menu).to_be_hidden()
+    expect(year_pill).to_have_attribute("aria-expanded", "false")
+
+    # Re-open and switch to 2025, then back to 2026
+    year_pill.click()
+    opt_2025 = year_menu.locator("a.header-year-option", has_text="2025")
+    expect(year_menu.locator("a.header-year-option", has_text="2026")).to_have_attribute(
+        "aria-current", "page"
+    )
+    opt_2025.click()
+    page.wait_for_selector("article.song-card")
+    assert page.url.endswith("/2025/")
+    expect(page.locator("#site-year-pill")).to_have_text("2025")
+
