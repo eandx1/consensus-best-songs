@@ -770,11 +770,10 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   }
 
   if (UI.liveBar) {
-    UI.liveBar.querySelectorAll("[data-action='snap-curve']").forEach((btn) => {
-      const target = parseFloat(btn.dataset.curve);
-      const active = Math.abs(curveVal - target) < 0.5;
-      btn.classList.toggle("secondary", !active);
-    });
+    UI.liveBar.classList.toggle(
+      "is-conviction",
+      curveVal >= CONVICTION_SNAP - TOLERANCE,
+    );
   }
 }
 
@@ -969,10 +968,8 @@ function showReviews(idx, targetSource = null) {
         ? `<footer><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener noreferrer" role="button" class="outline">Read Full Review</a></footer>`
         : "";
 
-      const isTargeted = Boolean(targetSource && cit.name === targetSource);
-
       return `
-        <article class="review-entry${isTargeted ? " is-targeted" : ""}" data-source="${escapeHtml(cit.name)}">
+        <article class="review-entry" data-source="${escapeHtml(cit.name)}">
           <header class="review-entry-header">
             <div>
               <h4>${escapeHtml(displayName)}</h4>
@@ -2015,11 +2012,6 @@ function wireEvents() {
     if (e.target.closest("[data-action='minimize-tune']")) {
       UI.tuneModal?.close();
       setLiveBarOpen(true);
-    }
-
-    const snapBtn = e.target.closest("[data-action='snap-curve']");
-    if (snapBtn) {
-      updateSetting("ranking", "curve_position", snapBtn.dataset.curve);
     }
 
     const closeBtn = e.target.closest(".close-modal");

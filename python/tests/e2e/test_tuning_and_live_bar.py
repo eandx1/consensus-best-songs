@@ -168,28 +168,26 @@ def test_minimized_live_tuning_bar_lifecycle(
     expect(synthetic_page.locator("#modal-tune")).to_be_hidden()
     live_bar = synthetic_page.locator("#live-tune-bar")
     expect(live_bar).to_be_visible()
+    assert live_bar.locator("[data-action='snap-curve']").count() == 0
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
 
-    # Click Conviction snap pill on live bar -> updates label, shows Reset, syncs URL, and applies Conviction yellow
-    live_conv_btn = live_bar.locator("[data-action='snap-curve'][data-curve='75']")
-    live_conv_btn.click()
-    synthetic_page.mouse.move(0, 0)
+    # Slide to 75 via live slider -> updates label to Conviction Orange, shows Reset, and shifts live bar state
+    live_slider = synthetic_page.locator("#live-curve-slider")
+    live_slider.fill("75")
+    live_slider.dispatch_event("input")
     expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
+    expect(synthetic_page.locator("#live-curve-summary")).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
-    expect(live_conv_btn).to_have_css("color", "rgb(255, 122, 71)")
-    expect(live_conv_btn).to_have_css("border-top-color", "rgb(242, 100, 48)")
-    expect(live_conv_btn).to_have_css("background-color", "rgba(242, 100, 48, 0.14)")
 
-    # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1) and deactivates Conviction pill
-    synthetic_page.locator("#live-curve-slider").fill("95")
-    synthetic_page.locator("#live-curve-slider").dispatch_event("input")
+    # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1)
+    live_slider.fill("95")
+    live_slider.dispatch_event("input")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Pure #1 Obsession")
     expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
         "Obsidian Crown"
     )
-    assert "secondary" in (live_conv_btn.get_attribute("class") or "")
 
     # Expand back to full Tune modal (no modal snap buttons; >=75 turns Curve Position, curve, & EQ orange)
     expand_btn = synthetic_page.locator("#live-tune-expand")
@@ -259,8 +257,7 @@ def test_minimized_live_tuning_bar_mobile_compact_layout(
 
     live_bar = synthetic_page.locator("#live-tune-bar")
     expect(live_bar).to_be_visible()
-    expect(live_bar.locator(".live-snap-pill").nth(0)).to_be_hidden()
-    expect(live_bar.locator(".live-snap-pill").nth(1)).to_be_hidden()
+    assert live_bar.locator(".live-snap-pill").count() == 0
     expect(synthetic_page.locator("#live-curve-val")).to_be_hidden()
     expect(synthetic_page.locator("#live-curve-slider")).to_be_visible()
     expect(synthetic_page.locator("#live-curve-summary")).to_be_visible()

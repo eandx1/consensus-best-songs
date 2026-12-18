@@ -249,46 +249,51 @@ def test_about_modal_dynamic_counts_and_source_tables(
 def test_reviews_modal_pill_click_targets_and_scrolls_to_source(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Clicking a non-first source pill highlights only that review entry and scrolls the modal to it."""
+    """Clicking a non-first source pill scrolls the Reviews modal directly to that entry without extra border styling."""
     synthetic_page.set_viewport_size({"width": 1280, "height": 520})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
 
     card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
-    target_pill = card_1.locator(".source-pill").nth(4)
+    target_pill = card_1.locator(".source-pill").nth(2)
     target_source = target_pill.get_attribute("data-source")
     assert target_source
     target_pill.click()
 
     modal = synthetic_page.locator("#modal-reviews")
     expect(modal).to_be_visible()
-
-    targeted = modal.locator("article.review-entry.is-targeted")
-    assert targeted.count() == 1
-    assert targeted.first.get_attribute("data-source") == target_source
+    assert modal.locator("article.review-entry.is-targeted").count() == 0
 
     scroll_metrics = modal.evaluate(
-        """(dlg) => {
+        """(dlg, src) => {
             const scroller = dlg.querySelector('article');
+            const scrollerRect = scroller.getBoundingClientRect();
+            const entry = Array.from(dlg.querySelectorAll('article.review-entry')).find(
+                (el) => el.dataset.source === src
+            );
+            const entryRect = entry ? entry.getBoundingClientRect() : null;
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
             return {
                 scrollTop: scroller.scrollTop,
+                maxScroll,
                 scrollHeight: scroller.scrollHeight,
                 clientHeight: scroller.clientHeight,
+                entryOffsetFromTop: entryRect ? entryRect.top - scrollerRect.top : null,
+                entryFullyVisible: entryRect
+                    ? entryRect.top >= scrollerRect.top && entryRect.bottom <= scrollerRect.bottom
+                    : false,
             };
-        }"""
+        }""",
+        target_source,
     )
     assert scroll_metrics["scrollHeight"] > scroll_metrics["clientHeight"]
     assert scroll_metrics["scrollTop"] > 0
+    assert scroll_metrics["entryFullyVisible"] is True
+    if scroll_metrics["scrollTop"] < scroll_metrics["maxScroll"] - 1:
+        assert abs(scroll_metrics["entryOffsetFromTop"] - 12) < 4
 
-    # Clicking the first pill highlights the first entry and resets scrollTop to 0
+    # Clicking the first pill resets scrollTop to 0
     modal.locator(".close-modal").first.click()
-    first_pill = card_1.locator(".source-pill").nth(0)
-    first_source = first_pill.get_attribute("data-source")
-    first_pill.click()
+    card_1.locator(".source-pill").nth(0).click()
     expect(modal).to_be_visible()
-    assert modal.locator("article.review-entry.is-targeted").count() == 1
-    assert (
-        modal.locator("article.review-entry.is-targeted").first.get_attribute("data-source")
-        == first_source
-    )
     assert modal.evaluate("(dlg) => dlg.querySelector('article').scrollTop") == 0
