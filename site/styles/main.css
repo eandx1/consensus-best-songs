@@ -633,6 +633,52 @@
     color: var(--primary-hover);
   }
 
+  .menu-year-switcher {
+    padding: 0.65rem 1.15rem 0.7rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .menu-section-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .menu-year-pills {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .menu-year-pill {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.24rem 0.58rem;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    background: var(--bg-card-subtle);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .menu-year-pill:hover {
+    border-color: var(--primary);
+    color: var(--primary-hover);
+  }
+
+  .menu-year-pill.is-active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background-color: var(--primary-soft);
+  }
+
   /* Tuned Indicators */
   #open-tune.tuned {
     color: var(--tuned-fg, var(--primary));
@@ -1899,8 +1945,31 @@
 
   .about-source-cell {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.5rem;
+  }
+
+  .about-source-cell > .source-cluster-icon {
+    margin-top: 0.14em;
+    flex-shrink: 0;
+  }
+
+  .about-source-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .about-source-note {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--text-secondary);
+  }
+
+  .about-edition-note {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
   }
 
   /* Minimized Live-Tuning Bar */

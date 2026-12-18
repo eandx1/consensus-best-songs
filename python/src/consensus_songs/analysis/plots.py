@@ -176,6 +176,8 @@ def plot_publication_taste_map_2d(
     coords_df: pd.DataFrame,
     var_explained: tuple[float, float],
     output_path: Path,
+    *,
+    year: int = 2026,
 ) -> Path:
     """Render 2D classical MDS publication taste map colored by editorial cluster."""
     _apply_clean_rc()
@@ -237,7 +239,7 @@ def plot_publication_taste_map_2d(
 
     total_2d_pct = (var_explained[0] + var_explained[1]) * 100.0
     ax.set_title(
-        "2026 Publication Taste Map (2D MDS Projection of Song & Artist Overlap)\n",
+        f"{year} Publication Taste Map (2D MDS Projection of Song & Artist Overlap)\n",
         pad=16,
         fontsize=13.5,
         color="#0f172a",
@@ -283,6 +285,8 @@ def plot_source_voting_power_and_exclusivity(
     scorecard_df: pd.DataFrame,
     cluster_summary_df: pd.DataFrame,
     output_path: Path,
+    *,
+    year: int = 2026,
 ) -> Path:
     """Render 2-panel horizontal bar chart of song exclusivity vs. actual Top-50 point share."""
     _apply_clean_rc()
@@ -402,7 +406,7 @@ def plot_source_voting_power_and_exclusivity(
     ax_right.legend(loc="lower right", fontsize=8.0, frameon=True, facecolor="#ffffff")
 
     fig.suptitle(
-        "2026 Source Audit: List Length, Song Exclusivity, & Actual Top-50 Voting Power",
+        f"{year} Source Audit: List Length, Song Exclusivity, & Actual Top-50 Voting Power",
         fontsize=13.5,
         fontweight="bold",
         y=0.98,
@@ -508,6 +512,8 @@ def plot_curve_split_half_sensitivity(
 def plot_consensus_vs_conviction_movers(
     comparison_df: pd.DataFrame,
     output_path: Path,
+    *,
+    year: int = 2026,
 ) -> Path:
     """Render 2-panel Consensus (t=30) vs. Conviction (t=75) quadrant + biggest movers dumbbell."""
     _apply_clean_rc()
@@ -628,7 +634,7 @@ def plot_consensus_vs_conviction_movers(
     ax_dumb.legend(loc="lower left", fontsize=8.4, frameon=True, facecolor="#ffffff")
 
     fig.suptitle(
-        "How Dragging the Ranking Curve Slider Reshapes the 2026 Leaderboard",
+        f"How Dragging the Ranking Curve Slider Reshapes the {year} Leaderboard",
         fontsize=13.5,
         fontweight="bold",
         y=0.98,
@@ -660,16 +666,19 @@ def generate_all_stage5_plots(
             payload, matrices, output_dir / "01_publication_similarity_clustermap.svg"
         ),
         "taste_map_2d": plot_publication_taste_map_2d(
-            coords_df, var_explained, output_dir / "02_publication_taste_map_2d.svg"
+            coords_df, var_explained, output_dir / "02_publication_taste_map_2d.svg", year=payload.year
         ),
         "voting_power": plot_source_voting_power_and_exclusivity(
-            scorecard_df, cluster_summary_df, output_dir / "03_source_voting_power_and_exclusivity.svg"
+            scorecard_df,
+            cluster_summary_df,
+            output_dir / "03_source_voting_power_and_exclusivity.svg",
+            year=payload.year,
         ),
         "split_half": plot_curve_split_half_sensitivity(
             split_half_df, output_dir / "04_curve_split_half_sensitivity.svg"
         ),
         "consensus_vs_conviction": plot_consensus_vs_conviction_movers(
-            comparison_df, output_dir / "05_consensus_vs_conviction_movers.svg"
+            comparison_df, output_dir / "05_consensus_vs_conviction_movers.svg", year=payload.year
         ),
     }
 
@@ -678,6 +687,8 @@ def plot_publication_taste_3d_views(
     coords_df: pd.DataFrame,
     var_explained_nd: tuple[float, ...],
     output_path: Path,
+    *,
+    year: int = 2026,
 ) -> Path:
     """Render single-panel 3D drop-pin taste-space SVG with non-overlapping 2D-projected labels."""
     from mpl_toolkits.mplot3d import proj3d
@@ -819,7 +830,7 @@ def plot_publication_taste_3d_views(
     )
 
     fig.suptitle(
-        f"2026 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of {len(coords_df)}-Way Overlap)",
+        f"{year} 3D Publication Taste Space (Top 3 MDS Dimensions Capture {tot_3d:.1f}% of {len(coords_df)}-Way Overlap)",
         fontsize=13.6,
         fontweight="bold",
         y=0.965,

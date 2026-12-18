@@ -1,0 +1,78 @@
+"""Unit tests validating multi-year site payloads (`2025` + `2026`) and 2025 parser registry."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+import sys
+
+from consensus_songs.ranking import rank_songs
+from consensus_songs.schema import validate_site_data_dir
+from consensus_songs.site_shells import check_year_html_shells
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+SITE_DIR = REPO_ROOT / "site"
+YEAR_2025_DIR = REPO_ROOT / "years" / "2025"
+
+
+def test_site_data_dir_validates_both_2025_and_2026_and_shells_in_sync() -> None:
+    validated = validate_site_data_dir(SITE_DIR)
+    assert set(validated.keys()) == {2025, 2026}
+
+    p25 = validated[2025]
+    assert p25.year == 2025
+    assert len(p25.config.sources) == 29
+    assert len(p25.songs) == 882
+
+    # Verify FADER fractional #6.7 rank and NPR card badge metadata
+    assert p25.config.sources["NPR Top 25"].card_name == "NPR"
+    assert p25.config.sources["NPR Top 25"].badge_label == "Top 25"
+    assert p25.config.sources["NPR Top 125"].card_name == "NPR"
+    assert p25.config.sources["NPR Top 125"].badge_label == "Top 125"
+    assert p25.config.sources["Guardian"].shadow_rank == 15.5
+
+    fader_67 = [
+        (s.artist, s.name, c.rank)
+        for s in p25.songs
+        for c in s.sources
+        if c.name == "FADER" and c.rank == 6.7
+    ]
+    assert fader_67 == [("Skrilla", "Doot Doot (6 7)", 6.7)]
+
+    ranked = rank_songs(p25, curve_position=30.0)
+    assert len(ranked) == 882
+    assert ranked[0].song.name == "The Subway"
+
+    assert check_year_html_shells(SITE_DIR) == []
+
+
+def test_2025_sources_and_parsers_registry_alignment() -> None:
+    spec_s = importlib.util.spec_from_file_location("y2025_sources", YEAR_2025_DIR / "sources.py")
+    assert spec_s and spec_s.loader
+    mod_s = importlib.util.module_from_spec(spec_s)
+    spec_s.loader.exec_module(mod_s)
+
+    old_sys_path = list(sys.path)
+    saved_modules = {
+        k: sys.modules.pop(k)
+        for k in list(sys.modules)
+        if k == "parsers" or k.startswith("parsers.")
+    }
+    sys.path.insert(0, str(YEAR_2025_DIR))
+    try:
+        spec_p = importlib.util.spec_from_file_location(
+            "parsers",
+            YEAR_2025_DIR / "parsers" / "__init__.py",
+            submodule_search_locations=[str(YEAR_2025_DIR / "parsers")],
+        )
+        assert spec_p and spec_p.loader
+        mod_p = importlib.util.module_from_spec(spec_p)
+        sys.modules["parsers"] = mod_p
+        spec_p.loader.exec_module(mod_p)
+        assert set(mod_p.PARSERS.keys()) == set(mod_s.SOURCES.keys())
+    finally:
+        for k in list(sys.modules):
+            if k == "parsers" or k.startswith("parsers."):
+                sys.modules.pop(k, None)
+        sys.modules.update(saved_modules)
+        sys.path[:] = old_sys_path

@@ -3,6 +3,30 @@
   "outputDirectory": "site",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "bestsongs2025.com" }],
+      "destination": "https://www.thestereorecord.com/2025/",
+      "statusCode": 308
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.bestsongs2025.com" }],
+      "destination": "https://www.thestereorecord.com/2025/",
+      "statusCode": 308
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "bestsongs2026.com" }],
+      "destination": "https://www.thestereorecord.com/2026/",
+      "statusCode": 308
+    },
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.bestsongs2026.com" }],
+      "destination": "https://www.thestereorecord.com/2026/",
+      "statusCode": 308
+    },
+    {
       "source": "/",
       "destination": "/2026/",
       "statusCode": 307
@@ -10,12 +34,20 @@
   ],
   "rewrites": [
     {
+      "source": "/2025",
+      "destination": "/2025/index.html"
+    },
+    {
+      "source": "/2025/",
+      "destination": "/2025/index.html"
+    },
+    {
       "source": "/2026",
-      "destination": "/index.html"
+      "destination": "/2026/index.html"
     },
     {
       "source": "/2026/",
-      "destination": "/index.html"
+      "destination": "/2026/index.html"
     }
   ]
 }

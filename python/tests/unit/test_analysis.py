@@ -205,3 +205,40 @@ def test_overlap_matrices_cluster_audit_and_power_scorecard(tmp_path: Path) -> N
     assert html_3d.exists()
     assert "Publication Taste Space" in html_3d.read_text(encoding="utf-8")
 
+
+def test_stage5_plots_use_payload_year(tmp_path: Path) -> None:
+    payload = _mini_analysis_payload().model_copy(update={"year": 2025})
+    matrices = compute_overlap_matrices(payload)
+    coords_df, var_exp = compute_publication_taste_coords(payload, matrices)
+    scorecard = compute_source_power_scorecard(payload)
+    cluster_summary = compute_cluster_power_summary(scorecard)
+    split_df = evaluate_curve_split_half(payload, curve_grid=[30.0, 75.0], n_trials=10)
+    comp_df = compare_consensus_vs_conviction(payload)
+
+    svg_paths = generate_all_stage5_plots(
+        payload=payload,
+        matrices=matrices,
+        coords_df=coords_df,
+        var_explained=var_exp,
+        scorecard_df=scorecard,
+        cluster_summary_df=cluster_summary,
+        split_half_df=split_df,
+        comparison_df=comp_df,
+        output_dir=tmp_path / "plots_2025",
+    )
+    expected_titles = {
+        "taste_map_2d": "2025 Publication Taste Map",
+        "voting_power": "2025 Source Audit",
+        "consensus_vs_conviction": "Reshapes the 2025 Leaderboard",
+    }
+    for key, title_fragment in expected_titles.items():
+        svg_text = svg_paths[key].read_text(encoding="utf-8")
+        assert title_fragment in svg_text
+        assert title_fragment.replace("2025", "2026") not in svg_text
+
+    coords_nd, var_nd = compute_publication_taste_coords_nd(payload, matrices, n_dims=5)
+    svg_3d = plot_publication_taste_3d_views(coords_nd, var_nd, tmp_path / "taste_3d_2025.svg", year=2025)
+    svg_3d_text = svg_3d.read_text(encoding="utf-8")
+    assert "2025 3D Publication Taste Space" in svg_3d_text
+    assert "2026 3D Publication Taste Space" not in svg_3d_text
+

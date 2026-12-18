@@ -42,8 +42,12 @@ class SiteRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if _YEAR_PATH_RE.match(parsed.path):
+            year_seg = parsed.path.strip("/")
             qs = f"?{parsed.query}" if parsed.query else ""
-            self.path = f"/index.html{qs}"
+            if (SITE_DIR / year_seg / "index.html").is_file():
+                self.path = f"/{year_seg}/index.html{qs}"
+            else:
+                self.path = f"/index.html{qs}"
 
         super().do_GET()
 

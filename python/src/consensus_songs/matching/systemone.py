@@ -23,15 +23,20 @@ from consensus_songs.matching.verifier import (
 
 TYPESAFE_SYSTEMONE_URL = "https://api.typesafe.ai/v1/systemone"
 
-BEST_CANDIDATE_INSTRUCTIONS = (
-    "Select the Spotify candidate in spotify_candidates that matches target_song from a 2026 "
-    "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
-    "Account for translated or romanized titles (e.g. Japanese or Italian to English), leading "
-    "'The', soundtrack subtitles, classical composer/work prefixes, minor artist spelling typos, "
-    "and featured-artist billing differences. Reject different songs by the same artist, older "
-    "unrelated catalog tracks with partial word overlap, and tribute/karaoke covers. When multiple "
-    "candidates match the same song, prefer playable, explicit: true, standard non-extended mixes."
-)
+def make_spotify_best_candidate_instructions(target_year: int = 2026) -> str:
+    """Build the System One `best_candidate` prompt instructions for a given `target_year`."""
+    return (
+        f"Select the Spotify candidate in spotify_candidates that matches target_song from a {target_year} "
+        "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
+        "Account for translated or romanized titles (e.g. Japanese or Italian to English), leading "
+        "'The', soundtrack subtitles, classical composer/work prefixes, minor artist spelling typos, "
+        "and featured-artist billing differences. Reject different songs by the same artist, older "
+        "unrelated catalog tracks with partial word overlap, and tribute/karaoke covers. When multiple "
+        "candidates match the same song, prefer playable, explicit: true, standard non-extended mixes."
+    )
+
+
+BEST_CANDIDATE_INSTRUCTIONS = make_spotify_best_candidate_instructions(2026)
 
 IS_SAME_SONG_INSTRUCTIONS = (
     "Does at least one candidate in spotify_candidates represent the same underlying song by the "
@@ -110,7 +115,7 @@ def build_spotify_systemone_payload(
         "questions": {
             "best_candidate": {
                 "type": "choice",
-                "instructions": BEST_CANDIDATE_INSTRUCTIONS,
+                "instructions": make_spotify_best_candidate_instructions(query.target_year),
                 "criteria": criteria,
             },
             "is_same_song": {

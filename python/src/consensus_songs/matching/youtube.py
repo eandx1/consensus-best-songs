@@ -42,15 +42,20 @@ _LIVE_RE = re.compile(r"\blive\b", re.IGNORECASE)
 _REMIX_RE = re.compile(r"\bremix\b", re.IGNORECASE)
 _TEASER_RE = re.compile(r"\b(?:teaser|trailer|snippet|preview)\b", re.IGNORECASE)
 
-YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS = (
-    "Select the YouTube Music audio track in ytm_song_candidates that matches target_song from a 2026 "
-    "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
-    "Account for featured-artist billing differences, translated/romanized titles, leading 'The', "
-    "soundtrack subtitles, and classical composer prefixes. Reject different songs, covers, karaoke, "
-    "and unrelated older tracks. When multiple candidates represent the same studio song, prefer "
-    "video_type: MUSIC_VIDEO_TYPE_ATV, explicit matching prefer_explicit, and duration_s closest to "
-    "reference_duration_s."
-)
+def make_ytm_best_candidate_instructions(target_year: int = 2026) -> str:
+    """Build the YouTube Music System One `best_candidate` instructions for a given `target_year`."""
+    return (
+        f"Select the YouTube Music audio track in ytm_song_candidates that matches target_song from a {target_year} "
+        "'Best Songs of the Year' critic list, or 'none' if target_song is not among the candidates. "
+        "Account for featured-artist billing differences, translated/romanized titles, leading 'The', "
+        "soundtrack subtitles, and classical composer prefixes. Reject different songs, covers, karaoke, "
+        "and unrelated older tracks. When multiple candidates represent the same studio song, prefer "
+        "video_type: MUSIC_VIDEO_TYPE_ATV, explicit matching prefer_explicit, and duration_s closest to "
+        "reference_duration_s."
+    )
+
+
+YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS = make_ytm_best_candidate_instructions(2026)
 
 YTM_SONG_IS_SAME_INSTRUCTIONS = (
     "Does at least one candidate in ytm_song_candidates represent the same underlying song by the "
@@ -63,16 +68,22 @@ YTM_SONG_IS_STUDIO_INSTRUCTIONS = (
     "or teaser/snippet mismatch?"
 )
 
-YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS = (
-    "Select the best official YouTube video in youtube_video_candidates for target_song from a 2026 "
-    "'Best Songs of the Year' critic list, or 'none' if no genuine official artist/label video exists. "
-    "Prefer Official Music Videos first, then Official Visualizers, then Official Lyric/Audio Videos "
-    "uploaded directly by the artist, VEVO, an official record label (e.g. Matador, 4AD, XL, Warp, "
-    "Sub Pop, Thrill Jockey, AD 93, Hyperdub, etc.), or an official music series (e.g. COLORS, Adult Swim). "
-    "Select 'none' if the only candidates are auto-generated 'Artist - Topic' / 'Release - Topic' "
-    "static art tracks (is_topic_art_track: true), unauthorized fan/third-party re-uploads, covers, "
-    "reaction videos, short teasers, unrequested live performances, or different songs."
-)
+
+def make_yt_video_best_candidate_instructions(target_year: int = 2026) -> str:
+    """Build the YouTube Video System One `best_candidate` instructions for a given `target_year`."""
+    return (
+        f"Select the best official YouTube video in youtube_video_candidates for target_song from a {target_year} "
+        "'Best Songs of the Year' critic list, or 'none' if no genuine official artist/label video exists. "
+        "Prefer Official Music Videos first, then Official Visualizers, then Official Lyric/Audio Videos "
+        "uploaded directly by the artist, VEVO, an official record label (e.g. Matador, 4AD, XL, Warp, "
+        "Sub Pop, Thrill Jockey, AD 93, Hyperdub, etc.), or an official music series (e.g. COLORS, Adult Swim). "
+        "Select 'none' if the only candidates are auto-generated 'Artist - Topic' / 'Release - Topic' "
+        "static art tracks (is_topic_art_track: true), unauthorized fan/third-party re-uploads, covers, "
+        "reaction videos, short teasers, unrequested live performances, or different songs."
+    )
+
+
+YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS = make_yt_video_best_candidate_instructions(2026)
 
 YT_VIDEO_IS_SAME_INSTRUCTIONS = (
     "Does the selected video in youtube_video_candidates present the target song by the target artist "
@@ -605,6 +616,7 @@ def build_ytm_song_systemone_payload(
     ref_duration_s: float | None,
     review_text: str | None,
     candidates: list[YouTubeCandidate],
+    target_year: int = 2026,
     model: str = "jev-latest",
 ) -> dict[str, Any]:
     """Build `/v1/systemone` payload for YouTube Music audio (`music_id`) selection & verification."""
@@ -614,7 +626,7 @@ def build_ytm_song_systemone_payload(
             "title": title,
             "prefer_explicit": prefer_explicit,
             "reference_duration_s": round(ref_duration_s, 1) if ref_duration_s else None,
-            "list_year": 2026,
+            "list_year": target_year,
             "review_excerpt": abbreviate_review_text(review_text, max_chars=2500),
         },
         "ytm_song_candidates": [
@@ -651,7 +663,7 @@ def build_ytm_song_systemone_payload(
         "questions": {
             "best_candidate": {
                 "type": "choice",
-                "instructions": YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS,
+                "instructions": make_ytm_best_candidate_instructions(target_year),
                 "criteria": criteria,
             },
             "is_same_song": {
@@ -673,6 +685,7 @@ def build_yt_video_systemone_payload(
     ref_duration_s: float | None,
     review_text: str | None,
     candidates: list[YouTubeCandidate],
+    target_year: int = 2026,
     model: str = "jev-latest",
 ) -> dict[str, Any]:
     """Build `/v1/systemone` payload for Official YouTube Video (`video_id`) selection & verification."""
@@ -681,7 +694,7 @@ def build_yt_video_systemone_payload(
             "artist": artist,
             "title": title,
             "reference_audio_duration_s": round(ref_duration_s, 1) if ref_duration_s else None,
-            "list_year": 2026,
+            "list_year": target_year,
             "review_excerpt": abbreviate_review_text(review_text, max_chars=2500),
         },
         "youtube_video_candidates": [
@@ -720,7 +733,7 @@ def build_yt_video_systemone_payload(
         "questions": {
             "best_candidate": {
                 "type": "choice",
-                "instructions": YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS,
+                "instructions": make_yt_video_best_candidate_instructions(target_year),
                 "criteria": criteria,
             },
             "is_same_song": {
@@ -786,6 +799,7 @@ def hydrate_youtube_for_songs(
     jev_songs_client: SystemOneClient | None,
     jev_videos_client: SystemOneClient | None,
     stats: Counter[str],
+    target_year: int = 2026,
     max_yt_workers: int = 4,
     max_jev_workers: int = 10,
     offline_only: bool = False,
@@ -1061,6 +1075,7 @@ def hydrate_youtube_for_songs(
                 ref_duration_s=s.get("ref_duration_s"),
                 review_text=s.get("review_text"),
                 candidates=cands,
+                target_year=target_year,
                 model=jev_songs_client.model,
             )
             meta = {
@@ -1105,6 +1120,7 @@ def hydrate_youtube_for_songs(
                 ref_duration_s=s.get("ref_duration_s"),
                 review_text=s.get("review_text"),
                 candidates=cands,
+                target_year=target_year,
                 model=jev_videos_client.model,
             )
             meta = {
@@ -1144,7 +1160,7 @@ def hydrate_youtube_for_songs(
         title = str(s["canonical_title"])
         prefer_explicit = bool(s.get("spotify_explicit", False))
         ref_dur_s: float | None = s.get("ref_duration_s")
-        m_query = MatchQuery(artist=artist, title=title, target_year=2026)
+        m_query = MatchQuery(artist=artist, title=title, target_year=target_year)
 
         # --- A. Finalize YTM Audio (`music_id`) ---
         if cid not in song_resolutions:

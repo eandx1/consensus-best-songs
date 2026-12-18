@@ -4,14 +4,31 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from consensus_songs.matching.apple_music import (
+    APPLE_BEST_CANDIDATE_INSTRUCTIONS,
+    AppleMusicCandidate,
+    build_apple_music_systemone_payload,
+    make_apple_best_candidate_instructions,
+)
 from consensus_songs.matching.spotify import SpotifyCache, canonicalize_entries
 from consensus_songs.matching.systemone import (
+    BEST_CANDIDATE_INSTRUCTIONS,
     SystemOneCache,
     SystemOneClient,
     abbreviate_review_text,
     build_spotify_systemone_payload,
     compute_payload_cache_key,
+    make_spotify_best_candidate_instructions,
     parse_systemone_response,
+)
+from consensus_songs.matching.youtube import (
+    YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS,
+    YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS,
+    YouTubeCandidate,
+    build_yt_video_systemone_payload,
+    build_ytm_song_systemone_payload,
+    make_yt_video_best_candidate_instructions,
+    make_ytm_best_candidate_instructions,
 )
 from consensus_songs.matching.verifier import MatchQuery, TrackCandidate
 from consensus_songs.schema import ParsedEntry
@@ -180,3 +197,85 @@ def test_ensemble_canonicalize_routes_disagreement_to_review(tmp_path: Path) -> 
     assert stats["jev_cache_hits"] == 1
     assert len(review_df) == 1
     assert "jev_rejected_candidate" in review_df.iloc[0]["warnings"]
+
+
+def test_target_year_parameterization_preserves_2026_and_updates_2025() -> None:
+    import json
+
+    assert make_spotify_best_candidate_instructions(2026) == BEST_CANDIDATE_INSTRUCTIONS
+    assert make_apple_best_candidate_instructions(2026) == APPLE_BEST_CANDIDATE_INSTRUCTIONS
+    assert make_ytm_best_candidate_instructions(2026) == YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS
+    assert make_yt_video_best_candidate_instructions(2026) == YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS
+
+    sp_payload = build_spotify_systemone_payload(
+        MatchQuery(artist="A", title="B", target_year=2025),
+        [TrackCandidate(platform="spotify", track_id="id1", artist_names=("A",), title="B")],
+    )
+    assert json.loads(sp_payload["state"])["target_song"]["list_year"] == 2025
+    assert "2025" in sp_payload["questions"]["best_candidate"]["instructions"]
+    assert "2026" not in sp_payload["questions"]["best_candidate"]["instructions"]
+
+    am_payload = build_apple_music_systemone_payload(
+        artist="A",
+        title="B",
+        target_isrc=None,
+        prefer_explicit=False,
+        ref_duration_ms=200000,
+        review_text=None,
+        candidates=[
+            AppleMusicCandidate(
+                track_id="1",
+                artist_name="A",
+                title="B",
+                album_name="Album",
+                url="https://music.apple.com/us/album/b/1?i=1",
+                geo_url="https://geo.music.apple.com/us/album/b/1?i=1",
+                isrc=None,
+                release_date="2025-05-01",
+                duration_ms=200000,
+                explicit=False,
+                genres=("Pop",),
+            )
+        ],
+        target_year=2025,
+    )
+    assert json.loads(am_payload["state"])["target_song"]["list_year"] == 2025
+    assert "2025" in am_payload["questions"]["best_candidate"]["instructions"]
+    assert "2026" not in am_payload["questions"]["best_candidate"]["instructions"]
+
+    yt_cand = YouTubeCandidate(
+        video_id="vid12345678",
+        title="B",
+        artists_or_channel="A",
+        artist_list=("A",),
+        album_name="Album",
+        duration_seconds=200,
+        explicit=False,
+        video_type="MUSIC_VIDEO_TYPE_ATV",
+        views="1K",
+        is_topic_art_track=False,
+    )
+    ytm_payload = build_ytm_song_systemone_payload(
+        artist="A",
+        title="B",
+        prefer_explicit=False,
+        ref_duration_s=200.0,
+        review_text=None,
+        candidates=[yt_cand],
+        target_year=2025,
+    )
+    assert json.loads(ytm_payload["state"])["target_song"]["list_year"] == 2025
+    assert "2025" in ytm_payload["questions"]["best_candidate"]["instructions"]
+    assert "2026" not in ytm_payload["questions"]["best_candidate"]["instructions"]
+
+    ytv_payload = build_yt_video_systemone_payload(
+        artist="A",
+        title="B",
+        ref_duration_s=200.0,
+        review_text=None,
+        candidates=[yt_cand],
+        target_year=2025,
+    )
+    assert json.loads(ytv_payload["state"])["target_song"]["list_year"] == 2025
+    assert "2025" in ytv_payload["questions"]["best_candidate"]["instructions"]
+    assert "2026" not in ytv_payload["questions"]["best_candidate"]["instructions"]
