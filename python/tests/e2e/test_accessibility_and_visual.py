@@ -96,14 +96,24 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
 def test_keyboard_focus_mode_and_escape_dismissal(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Tab toggles `body.using-keyboard` focus-ring mode; Escape closes menus and dialogs."""
+    """Keyboard Tab triggers native `:focus-visible` outlines; Escape closes menus and dialogs."""
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
 
     synthetic_page.keyboard.press("Tab")
-    assert synthetic_page.evaluate(
-        "() => document.body.classList.contains('using-keyboard')"
+    focus_info = synthetic_page.evaluate(
+        """() => {
+            const el = document.activeElement;
+            return {
+                hasUsingKeyboardClass: document.body.classList.contains('using-keyboard'),
+                matchesFocusVisible: Boolean(el && el.matches(':focus-visible')),
+                outlineStyle: el ? getComputedStyle(el).outlineStyle : null,
+            };
+        }"""
     )
+    assert focus_info["hasUsingKeyboardClass"] is False
+    assert focus_info["matchesFocusVisible"] is True
+    assert focus_info["outlineStyle"] == "solid"
 
     synthetic_page.locator("#hamburger-btn").click()
     expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
@@ -114,6 +124,29 @@ def test_keyboard_focus_mode_and_escape_dismissal(
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
     synthetic_page.keyboard.press("Escape")
     expect(synthetic_page.locator("#modal-tune")).to_be_hidden()
+
+
+def test_prefers_reduced_motion_disables_smooth_scroll_and_animations(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """`prefers-reduced-motion: reduce` sets `scroll-behavior: auto` and collapses animations."""
+    synthetic_page.emulate_media(reduced_motion="reduce")
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    scroll_behavior = synthetic_page.evaluate(
+        "() => getComputedStyle(document.documentElement).scrollBehavior"
+    )
+    assert scroll_behavior == "auto"
+
+    synthetic_page.locator("#open-tune").click()
+    modal = synthetic_page.locator("#modal-tune")
+    expect(modal).to_be_visible()
+
+    animation_seconds = synthetic_page.evaluate(
+        "() => parseFloat(getComputedStyle(document.getElementById('modal-tune')).animationDuration)"
+    )
+    assert animation_seconds <= 0.001
 
 
 @pytest.mark.visual

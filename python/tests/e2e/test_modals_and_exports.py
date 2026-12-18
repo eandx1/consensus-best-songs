@@ -99,9 +99,12 @@ def test_ranking_details_modal_simplified_scoring_and_category_indicators(
     assert first_indicator.get_attribute("data-placement") == "right"
     expect(first_indicator.locator(".sr-only")).to_have_text("Critical Authority")
 
-    # Shadow-ranked source displays ghost icon + tooltip (top-start) + numeric shadow rank
+    # Shadow-ranked source & ranked sources display orange monospace rank labels matching song cards
+    ranked_label = modal.locator(".stats-rank-label:not(.is-shadow)").first
+    expect(ranked_label).to_have_css("color", "rgb(255, 115, 64)")
     shadow_label = modal.locator(".stats-rank-label.is-shadow")
     assert shadow_label.count() == 1
+    expect(shadow_label).to_have_css("color", "rgb(255, 115, 64)")
     assert shadow_label.locator("svg.ghost-icon").count() == 1
     expect(shadow_label).to_contain_text("30.5")
     assert (
@@ -180,7 +183,7 @@ def test_download_csv_export_columns_escaping_and_post_download_links(
     with synthetic_page.expect_download() as dl_info:
         modal.locator("[data-action='download-csv']").click()
     download = dl_info.value
-    assert download.suggested_filename == "consensus-best-songs-2026-top-30.csv"
+    assert download.suggested_filename == "the-stereo-record-2026-top-30.csv"
 
     csv_text = download.path().read_text(encoding="utf-8")
     rows = list(csv.DictReader(io.StringIO(csv_text)))
@@ -241,3 +244,56 @@ def test_about_modal_dynamic_counts_and_source_tables(
     first_about_icon = modal.locator("#ranked-sources-table .source-cluster-icon").first
     assert first_about_icon.get_attribute("data-placement") == "right"
     assert first_about_icon.get_attribute("data-tooltip")
+
+
+def test_reviews_modal_pill_click_targets_and_scrolls_to_source(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Clicking a non-first source pill scrolls the Reviews modal directly to that entry without extra border styling."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 520})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    target_pill = card_1.locator(".source-pill").nth(2)
+    target_source = target_pill.get_attribute("data-source")
+    assert target_source
+    target_pill.click()
+
+    modal = synthetic_page.locator("#modal-reviews")
+    expect(modal).to_be_visible()
+    assert modal.locator("article.review-entry.is-targeted").count() == 0
+
+    scroll_metrics = modal.evaluate(
+        """(dlg, src) => {
+            const scroller = dlg.querySelector('article');
+            const scrollerRect = scroller.getBoundingClientRect();
+            const entry = Array.from(dlg.querySelectorAll('article.review-entry')).find(
+                (el) => el.dataset.source === src
+            );
+            const entryRect = entry ? entry.getBoundingClientRect() : null;
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            return {
+                scrollTop: scroller.scrollTop,
+                maxScroll,
+                scrollHeight: scroller.scrollHeight,
+                clientHeight: scroller.clientHeight,
+                entryOffsetFromTop: entryRect ? entryRect.top - scrollerRect.top : null,
+                entryFullyVisible: entryRect
+                    ? entryRect.top >= scrollerRect.top && entryRect.bottom <= scrollerRect.bottom
+                    : false,
+            };
+        }""",
+        target_source,
+    )
+    assert scroll_metrics["scrollHeight"] > scroll_metrics["clientHeight"]
+    assert scroll_metrics["scrollTop"] > 0
+    assert scroll_metrics["entryFullyVisible"] is True
+    if scroll_metrics["scrollTop"] < scroll_metrics["maxScroll"] - 1:
+        assert abs(scroll_metrics["entryOffsetFromTop"] - 12) < 4
+
+    # Clicking the first pill resets scrollTop to 0
+    modal.locator(".close-modal").first.click()
+    card_1.locator(".source-pill").nth(0).click()
+    expect(modal).to_be_visible()
+    assert modal.evaluate("(dlg) => dlg.querySelector('article').scrollTop") == 0

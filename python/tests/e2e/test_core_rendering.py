@@ -61,15 +61,24 @@ def test_video_embed_priority_music_fallback_and_placeholder(
 def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Cards render `#rank`, `(Top N)` for unranked/hybrid shadow citations, and all 7 first-tier Listen links."""
+    """Cards render `.source-pill` chips with `<b>#rank</b>` / `<b>Top N</b>`, header W10 lockup, and all 7 Listen links."""
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
 
+    # Header branding lockup: H1 "The Stereo Record", W10 logo, and 2026 year badge
+    expect(synthetic_page.locator("h1#site-title")).to_have_text("The Stereo Record")
+    expect(synthetic_page.locator("#site-year-pill")).to_have_text("2026")
+    assert (
+        synthetic_page.locator("svg.brand-mark use").get_attribute("href")
+        == "#logo-w10"
+    )
+
     card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    assert card_1.locator("button.song-sources .source-pill").count() == 5
     sources_text = card_1.locator("button.song-sources").inner_text()
-    assert "Pitchfork#4" in sources_text
-    assert "Guardian#3" in sources_text
-    assert "Rough Trade (Top 60)" in sources_text
+    assert "Pitchfork #4" in sources_text
+    assert "Guardian #3" in sources_text
+    assert "Rough Trade Top 60" in sources_text
 
     # All 7 Listen platforms rendered simultaneously on Song 1
     listen_links = card_1.locator(".listen-nav a")
@@ -88,9 +97,9 @@ def test_ranked_unranked_and_hybrid_citation_badges_and_7_listen_platforms(
         assert link.get_attribute("target") == "_blank"
         assert link.get_attribute("rel") == "noopener noreferrer"
 
-    # Hybrid Guardian unnumbered citation renders as `Guardian (Top N)` using max ranked slot (3 in fixture)
+    # Hybrid Guardian unnumbered citation renders as `Guardian Top N` using max ranked slot (3 in fixture)
     card_hybrid = synthetic_page.locator("article.song-card[data-song-id='USRC12600003']")
-    assert "Guardian (Top 3)" in card_hybrid.locator("button.song-sources").inner_text()
+    assert "Guardian Top 3" in card_hybrid.locator("button.song-sources").inner_text()
 
 
 def test_xss_escaping_in_song_cards_and_modals(

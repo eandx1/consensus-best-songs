@@ -426,14 +426,56 @@
       .track-artist { font-size: 1.05rem; font-weight: 500; color: var(--ink-mid); }
       .track-spec-tag {
         font-family: "JetBrains Mono", monospace;
-        font-size: 0.68rem;
+        font-size: 0.72rem;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        padding: 0.14rem 0.45rem;
-        background: var(--well);
-        border: 1px solid var(--seam);
-        border-radius: 3px;
+        color: var(--te-blue);
+      }
+      .track-spec-under { margin-top: 0.22rem; }
+      body:not([data-genre-pos="right"]) .genre-slot-right { display: none; }
+      body[data-genre-pos="right"] .genre-slot-under { display: none; }
+            body[data-details-ui="icon-box"] .track-head button.keycap {
+        padding: 0.34rem 0.44rem !important;
+      }
+      body[data-details-ui="icon-box"] .track-head button.keycap span {
+        display: none;
+      }
+      body[data-details-ui="icon"] .track-head button.keycap {
+        padding: 0.25rem !important;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        color: var(--ink-dim) !important;
+      }
+      body[data-details-ui="icon"] .track-head button.keycap span {
+        display: none;
+      }
+      .te-opt-strip {
+        margin-bottom: 0.65rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
         color: var(--ink-mid);
+      }
+      .te-opt-strip button {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.22rem 0.55rem;
+        border-radius: 4px;
+        border: 1px solid var(--seam);
+        background: var(--module);
+        color: var(--ink-mid);
+        cursor: pointer;
+      }
+      .te-opt-strip button.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--module);
       }
 
       .patch-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
@@ -713,22 +755,21 @@
 
     <div class="exp-bar">
       <div class="exp-bar-inner">
-        <span>BRAND LAB (keys 0–8):</span>
+        <span>BRAND LAB (keys 0–6):</span>
         <div class="exp-links">
-          <a href="00-logo-variations.html" class="">00 · Logo Lab</a>
-          <a href="01-listening-room.html" class="">01 · Listening Room</a>
-          <a href="02-midnight-blue-note.html" class="">02 · Midnight Blue</a>
-          <a href="03-braun-graphite.html" class="">03 · Braun Graphite</a>
-          <a href="04-archival-liner-notes.html" class="">04 · Liner Notes</a>
-          <a href="05-teenage-engineering.html" class="active">05 · TE Light (OP-1)</a>
-          <a href="06-hyperpop-chrome-acid.html" class="">06 · Hyperpop Acid</a>
-          <a href="07-hyperpop-y2k-brutalist.html" class="">07 · Hyperpop Y2K</a>
-          <a href="08-teenage-engineering-dark.html" class="">08 · TE Dark (OP-XY)</a>
+          <a href="00-logo-variations.html" class="">0 · Logo Lab</a>
+          <a href="01-listening-room.html" class="">1 · Listening Room</a>
+          <a href="02-midnight-blue-note.html" class="">2 · Midnight Blue</a>
+          <a href="03-live-site-dark.html" class="">3 · Live Site Dark</a>
+          <a href="04-archival-liner-notes.html" class="">4 · Liner Notes</a>
+          <a href="05-teenage-engineering.html" class="active">5 · TE Light (OP-1)</a>
+          <a href="07-hyperpop-y2k-brutalist.html" class="">6 · Hyperpop Y2K</a>
         </div>
       </div>
     </div>
 
     <div class="chassis-wrap">
+      <div class="te-opt-strip"><span>GENRES:</span><button type="button" class="active" data-genre-opt="under">UNDER ARTIST</button><button type="button" data-genre-opt="right">NEXT TO DETAILS</button><span style="opacity:0.4;margin-inline:0.2rem">|</span><span>RANKING INFO:</span><button type="button" data-details-opt="button">ⓘ DETAILS</button><button type="button" class="active" data-details-opt="icon-box">BOXED ⓘ</button><button type="button" data-details-opt="icon">BARE ⓘ</button></div>
       <div class="field-unit">
         <header class="unit-topbar">
           <div class="te-brand">
@@ -850,10 +891,11 @@
                 <div>
                   <h3 class="track-title">Melatonin</h3>
                   <h4 class="track-artist">Tinashe</h4>
+                  <div class="track-spec-tag track-spec-under genre-slot-under">ALT R&amp;B</div>
                 </div>
-                <div style="display:flex;align-items:center;gap:0.4rem;">
-                  <span class="track-spec-tag">ALT R&amp;B</span>
-                  <button type="button" class="keycap" style="padding:0.3rem 0.5rem;">INFO</button>
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                  <span class="track-spec-tag genre-slot-right">ALT R&amp;B</span>
+                  <button type="button" class="keycap" style="padding:0.3rem 0.58rem;"><svg style="width:1em;height:1em"><use href="#icon-info"/></svg><span>DETAILS</span></button>
                 </div>
               </div>
               <div class="patch-tags">
@@ -899,10 +941,11 @@
                 <div>
                   <h3 class="track-title">brand new chanel$</h3>
                   <h4 class="track-artist">Slayyyter</h4>
+                  <div class="track-spec-tag track-spec-under genre-slot-under">HYPERPOP</div>
                 </div>
-                <div style="display:flex;align-items:center;gap:0.4rem;">
-                  <span class="track-spec-tag">HYPERPOP</span>
-                  <button type="button" class="keycap" style="padding:0.3rem 0.5rem;">INFO</button>
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                  <span class="track-spec-tag genre-slot-right">HYPERPOP</span>
+                  <button type="button" class="keycap" style="padding:0.3rem 0.58rem;"><svg style="width:1em;height:1em"><use href="#icon-info"/></svg><span>DETAILS</span></button>
                 </div>
               </div>
               <div class="patch-tags">
@@ -944,10 +987,11 @@
                 <div>
                   <h3 class="track-title">Nicole Kidman</h3>
                   <h4 class="track-artist">ADÉLA</h4>
+                  <div class="track-spec-tag track-spec-under genre-slot-under">POP · DANCE-POP</div>
                 </div>
-                <div style="display:flex;align-items:center;gap:0.4rem;">
-                  <span class="track-spec-tag">POP</span>
-                  <button type="button" class="keycap" style="padding:0.3rem 0.5rem;">INFO</button>
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                  <span class="track-spec-tag genre-slot-right">POP · DANCE-POP</span>
+                  <button type="button" class="keycap" style="padding:0.3rem 0.58rem;"><svg style="width:1em;height:1em"><use href="#icon-info"/></svg><span>DETAILS</span></button>
                 </div>
               </div>
               <div class="patch-tags">
@@ -959,7 +1003,7 @@
                 <span class="patch-tag">EW <b>#3</b></span>
                 <span class="patch-tag">TIME OUT <b>#8</b></span>
                 <span class="patch-tag">CRACK <b>#14</b></span>
-                <span class="patch-tag">USA TODAY <b>TOP 12</b></span>
+                <span class="patch-tag">VARIETY <b>TOP 72</b></span>
                 <span class="patch-tag">ELLE <b>TOP 50</b></span>
                 <span class="patch-tag">SLANT <b>#45</b></span>
                 <span class="patch-tag">PITCHFORK <b>#100</b></span>
@@ -1033,12 +1077,10 @@
         "00-logo-variations.html",
         "01-listening-room.html",
         "02-midnight-blue-note.html",
-        "03-braun-graphite.html",
+        "03-live-site-dark.html",
         "04-archival-liner-notes.html",
         "05-teenage-engineering.html",
-        "06-hyperpop-chrome-acid.html",
-        "07-hyperpop-y2k-brutalist.html",
-        "08-teenage-engineering-dark.html"
+        "07-hyperpop-y2k-brutalist.html"
       ];
       window.addEventListener("keydown", (e) => {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
@@ -1073,6 +1115,42 @@
           flipBtn.textContent = isLeft ? "Side: Left ⇄" : "Side: Right ⇄";
         }
       });
+    </script>
+    <script>
+      (function () {
+        function applyCardOpts(genrePos, detailsUi) {
+          document.body.dataset.genrePos = genrePos;
+          document.body.dataset.detailsUi = detailsUi;
+          document.querySelectorAll("button[data-genre-opt]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.genreOpt === genrePos);
+          });
+          document.querySelectorAll("button[data-details-opt]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.detailsOpt === detailsUi);
+          });
+        }
+        let savedGenre = "under";
+        let savedDetails = "icon-box";
+        try {
+          savedGenre = sessionStorage.getItem("tsr_genre_pos_v3") || "under";
+          savedDetails = sessionStorage.getItem("tsr_details_ui_v3") || "icon-box";
+        } catch (_) {}
+        applyCardOpts(savedGenre, savedDetails);
+
+        document.addEventListener("click", (e) => {
+          const gBtn = e.target.closest("button[data-genre-opt]");
+          if (gBtn) {
+            savedGenre = gBtn.dataset.genreOpt;
+            try { sessionStorage.setItem("tsr_genre_pos_v3", savedGenre); } catch (_) {}
+            applyCardOpts(savedGenre, savedDetails);
+          }
+          const dBtn = e.target.closest("button[data-details-opt]");
+          if (dBtn) {
+            savedDetails = dBtn.dataset.detailsOpt;
+            try { sessionStorage.setItem("tsr_details_ui_v3", savedDetails); } catch (_) {}
+            applyCardOpts(savedGenre, savedDetails);
+          }
+        });
+      })();
     </script>
   </body>
 </html>

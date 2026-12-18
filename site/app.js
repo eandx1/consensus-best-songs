@@ -16,8 +16,41 @@ const CONFIG_BOUNDS = {
 
 const CONSENSUS_SNAP = 30;
 const CONVICTION_SNAP = 75;
+const CURVE_DETENTS = [CONSENSUS_SNAP, CONVICTION_SNAP];
+const DETENT_HOLD_RADIUS = 1.8;
+const DETENT_RAMP_RADIUS = 5.0;
 const INITIAL_DISPLAY_LIMIT = 25;
 const TOLERANCE = 1e-4;
+
+let activeCurveDrag = null;
+
+function applyCurveDetent(rawPos) {
+  const x = clamp(rawPos, 0, 100);
+  for (const d of CURVE_DETENTS) {
+    const diff = x - d;
+    const abs = Math.abs(diff);
+    if (abs <= DETENT_HOLD_RADIUS) {
+      return d;
+    }
+    if (abs < DETENT_RAMP_RADIUS) {
+      const sign = diff < 0 ? -1 : 1;
+      const t =
+        (abs - DETENT_HOLD_RADIUS) / (DETENT_RAMP_RADIUS - DETENT_HOLD_RADIUS);
+      const mappedOffset = 0.51 + t * (DETENT_RAMP_RADIUS - 0.51);
+      return clamp(Math.round(d + sign * mappedOffset), 0, 100);
+    }
+  }
+  return clamp(Math.round(x), 0, 100);
+}
+
+function pointerRawCurveValue(sliderEl, clientX) {
+  const rect = sliderEl.getBoundingClientRect();
+  const rootPx =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const thumbHalf = 0.425 * rootPx;
+  const usable = Math.max(1, rect.width - thumbHalf * 2);
+  return clamp(((clientX - rect.left - thumbHalf) / usable) * 100, 0, 100);
+}
 
 const CLUSTER_ORDER = [
   "Critical Authority",
@@ -78,6 +111,16 @@ const UI = {
 function clamp(val, min, max) {
   if (Number.isNaN(val)) return min;
   return Math.min(max, Math.max(min, val));
+}
+
+function computeRangePct(val, min, max) {
+  return clamp(((Number(val) - Number(min)) / (Number(max) - Number(min))) * 100, 0, 100);
+}
+
+function syncRangeFill(el) {
+  if (!el) return;
+  const pct = computeRangePct(el.value, el.min || 0, el.max || 100);
+  el.style.setProperty("--range-pct", `${pct.toFixed(2)}%`);
 }
 
 function jsRound(val) {
@@ -616,12 +659,12 @@ function formatCardCitation(citation) {
   const usesShadow = Boolean(citation.uses_shadow_rank);
   const label = escapeHtml(citation.name);
   if (!usesShadow) {
-    return `<span>${label}#${citation.rank}</span>`;
+    return `<span class="source-pill" data-source="${label}">${label} <b>#${citation.rank}</b></span>`;
   }
   const maxSlot = STATE.maxRankedSlot?.[citation.name];
   const topN =
     srcCfg.type === "unranked" ? srcCfg.song_count : maxSlot || srcCfg.song_count;
-  return `<span>${label} (Top ${topN})</span>`;
+  return `<span class="source-pill" data-source="${label}">${label} <b>Top ${topN}</b></span>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -690,7 +733,7 @@ function buildListenLinksHtml(media) {
   }
 
   if (items.length === 0) return "";
-  return `<nav class="listen-nav" aria-label="Listen links"><ul>${items.join("")}</ul></nav>`;
+  return `<div class="listen-nav" role="group" aria-label="Listen links"><ul>${items.join("")}</ul></div>`;
 }
 
 function updateTuneIndicators() {
@@ -716,7 +759,10 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   const curveVal = STATE.config.ranking.curve_position;
   const info = RankingEngine.describeCurve(curveVal);
 
-  if (UI.liveSlider) UI.liveSlider.value = String(curveVal);
+  if (UI.liveSlider) {
+    UI.liveSlider.value = String(curveVal);
+    syncRangeFill(UI.liveSlider);
+  }
   if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
   if (UI.liveSummary) {
     UI.liveSummary.textContent = info.label;
@@ -726,11 +772,10 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   }
 
   if (UI.liveBar) {
-    UI.liveBar.querySelectorAll("[data-action='snap-curve']").forEach((btn) => {
-      const target = parseFloat(btn.dataset.curve);
-      const active = Math.abs(curveVal - target) < 0.5;
-      btn.classList.toggle("secondary", !active);
-    });
+    UI.liveBar.classList.toggle(
+      "is-conviction",
+      curveVal >= CONVICTION_SNAP - TOLERANCE,
+    );
   }
 }
 
@@ -834,7 +879,7 @@ function render() {
       const sourcesHtml = (song.sources || [])
         .map(formatCardCitation)
         .filter(Boolean)
-        .join(" · ");
+        .join(" ");
 
       const genresHtml = song.genres
         ? `<p class="song-genres">${escapeHtml(song.genres)}</p>`
@@ -845,7 +890,7 @@ function render() {
       return `
         <article class="song-card" data-song-id="${escapeHtml(song.id)}">
           <div class="song-card-layout">
-            <aside class="rank-display" aria-label="Rank ${song.rank}">#${song.rank}</aside>
+            <aside class="rank-display" aria-label="Rank ${song.rank}">${song.rank}</aside>
             <figure class="video-figure">${videoHtml}</figure>
             <div class="song-info">
               <header>
@@ -889,7 +934,7 @@ function render() {
 // Modal Renderers: Reviews, Ranking Details, Tune, YouTube, Download, About
 // ============================================================================
 
-function showReviews(idx) {
+function showReviews(idx, targetSource = null) {
   const song = STATE.songs[idx];
   if (!song || !UI.reviewsContent || !UI.reviewsModal) return;
 
@@ -926,7 +971,7 @@ function showReviews(idx) {
         : "";
 
       return `
-        <article class="review-entry">
+        <article class="review-entry" data-source="${escapeHtml(cit.name)}">
           <header class="review-entry-header">
             <div>
               <h4>${escapeHtml(displayName)}</h4>
@@ -943,6 +988,26 @@ function showReviews(idx) {
 
   UI.reviewsContent.innerHTML = contextHtml + entriesHtml;
   UI.reviewsModal.showModal();
+
+  const scrollContainer = UI.reviewsModal.querySelector("article");
+  const allEntries = Array.from(
+    UI.reviewsContent.querySelectorAll("article.review-entry"),
+  );
+  const targetEntry = targetSource
+    ? allEntries.find((el) => el.dataset.source === targetSource)
+    : null;
+  if (scrollContainer) {
+    if (targetEntry && allEntries.indexOf(targetEntry) > 0) {
+      const offset =
+        targetEntry.getBoundingClientRect().top -
+        scrollContainer.getBoundingClientRect().top +
+        scrollContainer.scrollTop -
+        12;
+      scrollContainer.scrollTop = Math.max(0, offset);
+    } else {
+      scrollContainer.scrollTop = 0;
+    }
+  }
 }
 
 function showStats(idx) {
@@ -1103,14 +1168,14 @@ function mountCurveVisualizations(initialCurvePosition) {
   grad.appendChild(
     createSvgElement("stop", {
       offset: "0%",
-      "stop-color": "var(--primary)",
+      "stop-color": "var(--curve-viz-accent, var(--primary))",
       "stop-opacity": "0.32",
     }),
   );
   grad.appendChild(
     createSvgElement("stop", {
       offset: "100%",
-      "stop-color": "var(--primary-solid)",
+      "stop-color": "var(--curve-viz-accent, var(--primary-solid))",
       "stop-opacity": "0.02",
     }),
   );
@@ -1311,7 +1376,12 @@ function renderSettingsUI() {
     }
 
     const isModified = Math.abs(currentVal - defaultVal) > TOLERANCE;
+    const isConvictionCurve =
+      category === "ranking" &&
+      key === "curve_position" &&
+      currentVal >= CONVICTION_SNAP - TOLERANCE;
     const idBase = `setting-${category}-${toSourceSlug(key)}`;
+    const fillPct = computeRangePct(currentVal, bounds.min, bounds.max);
     const hasResponsiveLabel = Boolean(shortLabel && shortLabel !== label);
     const labelTextHtml = hasResponsiveLabel
       ? `<span class="source-name-full">${escapeHtml(label)}</span><span class="source-name-short">${escapeHtml(shortLabel)}</span>`
@@ -1319,7 +1389,7 @@ function renderSettingsUI() {
 
     return `
       <div class="slider-row">
-        <label id="label-${idBase}" for="${idBase}" class="slider-header ${isModified ? "customized-label" : ""}">
+        <label id="label-${idBase}" for="${idBase}" class="slider-header ${isModified ? "customized-label" : ""} ${isConvictionCurve ? "is-conviction" : ""}">
           <span class="slider-label-text">${labelTextHtml}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
           <kbd id="val-${idBase}">${escapeHtml(displayVal)}</kbd>
         </label>
@@ -1330,6 +1400,7 @@ function renderSettingsUI() {
           max="${bounds.max}"
           step="${bounds.step}"
           value="${currentVal}"
+          style="--range-pct: ${fillPct.toFixed(2)}%"
           data-action="update-setting"
           data-category="${category}"
           data-key="${escapeHtml(key)}"
@@ -1341,33 +1412,14 @@ function renderSettingsUI() {
   };
 
   const curveVal = ranking.curve_position;
-  const isConsSnap = Math.abs(curveVal - CONSENSUS_SNAP) < 0.5;
-  const isConvSnap = Math.abs(curveVal - CONVICTION_SNAP) < 0.5;
+  const isConvictionMode = curveVal >= CONVICTION_SNAP - TOLERANCE;
 
   let html = `
-    <section class="tune-section">
+    <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
         <h4>Ranking Curve</h4>
         <p>Slide smoothly from broad multi-list consensus (0–30) to steep #1 critic passion (75–100).</p>
       </hgroup>
-      <div class="curve-snap-bar">
-        <button
-          type="button"
-          class="curve-snap-btn ${isConsSnap ? "" : "outline secondary"}"
-          data-action="snap-curve"
-          data-curve="${CONSENSUS_SNAP}"
-        >
-          Consensus (${CONSENSUS_SNAP})
-        </button>
-        <button
-          type="button"
-          class="curve-snap-btn ${isConvSnap ? "" : "outline secondary"}"
-          data-action="snap-curve"
-          data-curve="${CONVICTION_SNAP}"
-        >
-          Conviction (${CONVICTION_SNAP})
-        </button>
-      </div>
       ${createSlider({
         category: "ranking",
         key: "curve_position",
@@ -1575,6 +1627,7 @@ function updateSetting(category, key, rawValue, idBase = null) {
   if (sliderEl && sliderEl.value !== String(storedVal)) {
     sliderEl.value = String(storedVal);
   }
+  if (sliderEl) syncRangeFill(sliderEl);
   const valEl = document.getElementById(`val-${targetIdBase}`);
   if (valEl) valEl.textContent = displayVal;
 
@@ -1587,20 +1640,17 @@ function updateSetting(category, key, rawValue, idBase = null) {
   }
 
   if (category === "ranking" && key === "curve_position") {
+    const isConvictionMode = storedVal >= CONVICTION_SNAP - TOLERANCE;
+    if (labelEl) {
+      labelEl.classList.toggle("is-conviction", isConvictionMode);
+    }
+    const curveSectionEl = document.getElementById("tune-curve-section");
+    if (curveSectionEl) {
+      curveSectionEl.classList.toggle("is-conviction", isConvictionMode);
+    }
     const helperEl = document.getElementById(`helper-${targetIdBase}`);
     if (helperEl) helperEl.innerHTML = buildCurveHelperHtml(storedVal);
     if (updateActiveCurveViz) updateActiveCurveViz(storedVal);
-
-    if (UI.tuneContent) {
-      UI.tuneContent
-        .querySelectorAll("[data-action='snap-curve']")
-        .forEach((btn) => {
-          const snapVal = parseFloat(btn.dataset.curve);
-          const active = Math.abs(storedVal - snapVal) < 0.5;
-          btn.classList.toggle("outline", !active);
-          btn.classList.toggle("secondary", !active);
-        });
-    }
   }
 
   render();
@@ -1827,7 +1877,7 @@ function downloadCSV(count) {
 
   const link = document.createElement("a");
   link.href = blobUrl;
-  link.download = `consensus-best-songs-${year}-top-${songsToExport.length}.csv`;
+  link.download = `the-stereo-record-${year}-top-${songsToExport.length}.csv`;
   link.style.display = "none";
   document.body.appendChild(link);
   link.click();
@@ -1966,11 +2016,6 @@ function wireEvents() {
       setLiveBarOpen(true);
     }
 
-    const snapBtn = e.target.closest("[data-action='snap-curve']");
-    if (snapBtn) {
-      updateSetting("ranking", "curve_position", snapBtn.dataset.curve);
-    }
-
     const closeBtn = e.target.closest(".close-modal");
     if (closeBtn) {
       closeBtn.closest("dialog")?.close();
@@ -1990,7 +2035,12 @@ function wireEvents() {
     if (bttTrigger) {
       const dialogArticle = bttTrigger.closest("dialog > article");
       const scrollTarget = dialogArticle || window;
-      scrollTarget.scrollTo({ top: 0, behavior: "smooth" });
+      const prefersReduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      scrollTarget.scrollTo({
+        top: 0,
+        behavior: prefersReduced ? "auto" : "smooth",
+      });
     }
 
     const tooltipEl = e.target.closest("[data-tooltip]");
@@ -2020,9 +2070,69 @@ function wireEvents() {
     });
   });
 
+  // Pointer magnetic friction detents at Consensus (30) and Conviction (75) for curve sliders
+  const isCurveRangeInput = (el) =>
+    el &&
+    el.tagName === "INPUT" &&
+    el.type === "range" &&
+    (el.id === "live-curve-slider" ||
+      (el.dataset.category === "ranking" &&
+        el.dataset.key === "curve_position"));
+
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      const slider = e.target.closest?.("input[type='range']");
+      if (!isCurveRangeInput(slider)) return;
+      activeCurveDrag = {
+        slider,
+        raw: pointerRawCurveValue(slider, e.clientX),
+        lastDetented: Number(slider.value),
+      };
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!activeCurveDrag) return;
+      activeCurveDrag.raw = pointerRawCurveValue(
+        activeCurveDrag.slider,
+        e.clientX,
+      );
+    },
+    true,
+  );
+
+  const clearCurveDrag = () => {
+    activeCurveDrag = null;
+  };
+  document.addEventListener("pointerup", clearCurveDrag, true);
+  document.addEventListener("pointercancel", clearCurveDrag, true);
+
+  const resolveCurveInputVal = (slider) => {
+    if (activeCurveDrag && activeCurveDrag.slider === slider) {
+      const detented = applyCurveDetent(activeCurveDrag.raw);
+      if (
+        detented !== activeCurveDrag.lastDetented &&
+        CURVE_DETENTS.includes(detented)
+      ) {
+        try {
+          navigator.vibrate?.(6);
+        } catch (_) {}
+      }
+      activeCurveDrag.lastDetented = detented;
+      slider.value = String(detented);
+      return detented;
+    }
+    return slider.value;
+  };
+
   // Live-Tuning Bar controls
   UI.liveSlider?.addEventListener("input", (e) => {
-    updateSetting("ranking", "curve_position", e.target.value);
+    const val = resolveCurveInputVal(e.target);
+    updateSetting("ranking", "curve_position", val);
   });
 
   UI.liveResetBtn?.addEventListener("click", resetAllToDefaults);
@@ -2045,10 +2155,13 @@ function wireEvents() {
   UI.tuneModal?.addEventListener("input", (e) => {
     const slider = e.target.closest("[data-action='update-setting']");
     if (!slider) return;
+    const val = isCurveRangeInput(slider)
+      ? resolveCurveInputVal(slider)
+      : slider.value;
     updateSetting(
       slider.dataset.category,
       slider.dataset.key,
-      slider.value,
+      val,
       slider.dataset.idBase,
     );
   });
@@ -2064,7 +2177,8 @@ function wireEvents() {
       e.preventDefault();
       showStats(idx);
     } else if (actionEl.dataset.action === "show-reviews") {
-      showReviews(idx);
+      const pillEl = e.target.closest(".source-pill");
+      showReviews(idx, pillEl ? pillEl.dataset.source : null);
     }
   });
 
@@ -2160,18 +2274,14 @@ function wireEvents() {
   );
 }
 
-// Track keyboard usage so focus rings appear only during keyboard navigation
+// Dismiss open tooltips on Escape
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Tab") document.body.classList.add("using-keyboard");
   if (e.key === "Escape") {
     closeOpenTooltips();
     if (document.activeElement?.matches?.("[data-tooltip]")) {
       document.activeElement.blur();
     }
   }
-});
-document.addEventListener("mousedown", () => {
-  document.body.classList.remove("using-keyboard");
 });
 
 async function init() {
@@ -2189,8 +2299,18 @@ async function init() {
   }
 
   const year = APP_DATA.year || 2026;
-  document.title = `Consensus Best Songs ${year}`;
-  if (UI.siteTitle) UI.siteTitle.textContent = `Consensus Best Songs ${year}`;
+  document.title = `The Stereo Record · Best Songs ${year}`;
+  const canonicalHref = `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
+  document
+    .querySelector('link[rel="canonical"]')
+    ?.setAttribute("href", canonicalHref);
+  document
+    .querySelector('meta[property="og:url"]')
+    ?.setAttribute("content", canonicalHref);
+  document
+    .querySelector('meta[name="twitter:url"]')
+    ?.setAttribute("content", canonicalHref);
+  if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
   document.querySelectorAll(".js-year-text").forEach((el) => {
     el.textContent = String(year);
   });
