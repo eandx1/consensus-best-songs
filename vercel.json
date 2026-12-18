@@ -3,25 +3,25 @@
   "outputDirectory": "site",
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "bestsongs2025.com" }],
       "destination": "https://www.thestereorecord.com/2025/",
       "statusCode": 308
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.bestsongs2025.com" }],
       "destination": "https://www.thestereorecord.com/2025/",
       "statusCode": 308
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "bestsongs2026.com" }],
       "destination": "https://www.thestereorecord.com/2026/",
       "statusCode": 308
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.bestsongs2026.com" }],
       "destination": "https://www.thestereorecord.com/2026/",
       "statusCode": 308

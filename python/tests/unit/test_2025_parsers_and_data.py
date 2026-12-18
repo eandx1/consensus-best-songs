@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 import sys
 
@@ -76,3 +77,29 @@ def test_2025_sources_and_parsers_registry_alignment() -> None:
                 sys.modules.pop(k, None)
         sys.modules.update(saved_modules)
         sys.path[:] = old_sys_path
+
+
+def test_vercel_json_host_redirects_match_root_and_trailing_slashes() -> None:
+    """Ensure host-matched year redirects use `/(.*)` (not `/:path*`, which skips `/` and trailing slashes in `@vercel/routing-utils`)."""
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    redirects = vercel_cfg["redirects"]
+    host_rules = [r for r in redirects if "has" in r]
+    assert len(host_rules) == 4
+
+    expected = {
+        "bestsongs2025.com": "https://www.thestereorecord.com/2025/",
+        "www.bestsongs2025.com": "https://www.thestereorecord.com/2025/",
+        "bestsongs2026.com": "https://www.thestereorecord.com/2026/",
+        "www.bestsongs2026.com": "https://www.thestereorecord.com/2026/",
+    }
+    seen_hosts: dict[str, str] = {}
+    for rule in host_rules:
+        assert rule["source"] == "/(.*)", "Use `/(.*)` so root `/` and trailing-slash paths match on Vercel"
+        assert rule["statusCode"] == 308
+        host_cond = rule["has"][0]
+        assert host_cond["type"] == "host"
+        seen_hosts[host_cond["value"]] = rule["destination"]
+
+    assert seen_hosts == expected
+    # Catch-all `/` -> `/2026/` temporary redirect must stay after host-specific rules
+    assert redirects[-1] == {"source": "/", "destination": "/2026/", "statusCode": 307}
