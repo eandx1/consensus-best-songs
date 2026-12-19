@@ -156,9 +156,17 @@ def test_vendored_lite_youtube_metadata_license_and_sha256_integrity() -> None:
     assert "Copyright (c) 2019 Justin Ribeiro" in license_text
 
     recorded_hashes = dict(
-        re.findall(r"#\s+(LICENSE|lite-youtube\.js(?:\.map)?):\s+([0-9a-f]{64})", metadata_text)
+        re.findall(
+            r"#\s+(LICENSE|lite-youtube\.js(?:\.map)?|0001-escape-iframe-title\.patch):\s+([0-9a-f]{64})",
+            metadata_text,
+        )
     )
-    assert set(recorded_hashes.keys()) == {"LICENSE", "lite-youtube.js", "lite-youtube.js.map"}
+    assert set(recorded_hashes.keys()) == {
+        "LICENSE",
+        "lite-youtube.js",
+        "lite-youtube.js.map",
+        "0001-escape-iframe-title.patch",
+    }
     for filename, expected_sha256 in recorded_hashes.items():
         actual_sha256 = hashlib.sha256((tp_dir / filename).read_bytes()).hexdigest()
         assert actual_sha256 == expected_sha256, f"SHA-256 mismatch for {filename}"

@@ -115,6 +115,34 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert xss_card.locator("h3 b").count() == 0
     assert xss_card.locator("h4 script").count() == 0
 
+    # Verify `<lite-youtube nocookie disablenoscript>` preserves exact visual characters in
+    # hover tooltip & click-to-play `<iframe title>` without attribute breakout or DoubleClick preconnects
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+    yt_el = xss_card.locator("lite-youtube")
+    expected_raw_title = 'Signal <b>Check</b> by Lab <script>window.__xss=1</script> & "Quotes", Inc.'
+    assert yt_el.get_attribute("title") == f"Play: {expected_raw_title}"
+    assert yt_el.locator("noscript").count() == 0
+
+    yt_el.dispatch_event("pointerover")
+    preconnect_hrefs = synthetic_page.evaluate(
+        "() => Array.from(document.querySelectorAll('link[rel=\"preconnect\"]'), l => l.href)"
+    )
+    assert any("youtube-nocookie.com" in h for h in preconnect_hrefs)
+    assert not any("doubleclick.net" in h for h in preconnect_hrefs)
+    assert not any("www.google.com" in h for h in preconnect_hrefs)
+
+    yt_el.click()
+    iframe_info = yt_el.evaluate(
+        """el => {
+            const ifr = el.shadowRoot?.querySelector('iframe');
+            return ifr ? { title: ifr.getAttribute('title'), src: ifr.getAttribute('src') } : null;
+        }"""
+    )
+    assert iframe_info is not None
+    assert iframe_info["title"] == expected_raw_title
+    assert iframe_info["src"].startswith("https://www.youtube-nocookie.com/embed/CevxZvSJLk8?")
+    assert synthetic_page.evaluate("() => window.__xss") is None
+
     xss_card.locator("[data-action='show-reviews']").first.click()
     quote_block = synthetic_page.locator("#reviews-content blockquote").first
     expect(quote_block).to_contain_text("<img src=x onerror=alert(1)>")

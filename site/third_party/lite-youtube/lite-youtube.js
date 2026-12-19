@@ -216,6 +216,12 @@ export class LiteYTEmbed extends HTMLElement {
         let autoplay = isIntersectionObserver ? 0 : 1;
         let autoPause = this.autoPause ? '&enablejsapi=1' : '';
         const wantsNoCookie = this.noCookie ? '-nocookie' : '';
+        const safeTitle = this.videoTitle
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
         let embedTarget;
         if (this.playlistId) {
             embedTarget = `?listType=playlist&list=${this.playlistId}&`;
@@ -228,7 +234,7 @@ export class LiteYTEmbed extends HTMLElement {
             autoplay = 1;
         }
         return `
-<iframe credentialless frameborder="0" title="${this.videoTitle}"
+<iframe credentialless frameborder="0" title="${safeTitle}"
   referrerpolicy="strict-origin-when-cross-origin"
   allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
   src="https://www.youtube${wantsNoCookie}.com/embed/${embedTarget}autoplay=${autoplay}${autoPause}&${this.params}"

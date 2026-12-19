@@ -82,13 +82,21 @@ _TINY_1X1_GIF = (
 
 @pytest.fixture(autouse=True)
 def stub_external_cdn_requests(page: Page) -> None:
-    """Stub external YouTube thumbnail requests so E2E tests run fast and 100% offline."""
+    """Stub external YouTube thumbnail & nocookie embed requests so E2E tests run fast and 100% offline."""
     page.route(
         "https://i.ytimg.com/**",
         lambda route: route.fulfill(
             status=200,
             content_type="image/gif",
             body=_TINY_1X1_GIF,
+        ),
+    )
+    page.route(
+        "https://www.youtube-nocookie.com/**",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="<!doctype html><title>stubbed youtube-nocookie embed</title>",
         ),
     )
 
