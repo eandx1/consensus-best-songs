@@ -202,11 +202,23 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#5")
     _wait_for_player_video_id(synthetic_page, "kJQP7kiw5Fk")
 
+    # Jump to #25 and click Next -> crosses the initial 25-card boundary to #26 and auto-expands pagination
+    card_25 = synthetic_page.locator("article.song-card").nth(24)
+    card_25.locator("lite-youtube").click()
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#25")
+    assert synthetic_page.locator("article.song-card").count() == 25
+    synthetic_page.locator("#mini-player-next").click()
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#26")
+    assert synthetic_page.locator("article.song-card").count() == 30
+    expect(synthetic_page.locator("article.song-card.is-playing .rank-display")).to_have_text(
+        "26"
+    )
+
     # Close via top-right X removes the iframe completely and resets header button
     synthetic_page.locator("#mini-player-close").click()
     expect(synthetic_page.locator("#mini-player")).to_be_hidden()
     expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-    expect(toggle_btn).to_have_attribute("aria-label", "Play through the list")
+    expect(toggle_btn).to_have_attribute("aria-label", "Play all songs from #1")
     assert synthetic_page.locator("#mini-player-frame-wrap iframe").count() == 0
 
 

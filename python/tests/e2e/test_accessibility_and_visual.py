@@ -6,6 +6,8 @@ from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Page, expect
 import pytest
 
+from .conftest import disable_animations
+
 SNAPSHOT_THRESHOLD = 0.1
 
 
@@ -53,6 +55,7 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
 
     _assert_zero_serious_axe_violations(synthetic_page, "Default song list")
 
