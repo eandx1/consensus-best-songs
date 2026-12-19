@@ -260,13 +260,15 @@ def test_about_modal_dynamic_counts_and_source_tables(
     assert first_about_icon.get_attribute("data-placement") == "right"
     assert first_about_icon.get_attribute("data-tooltip")
 
-    # Unified single-expression Zipf–Mandelbrot W(r) formula appears in "How it works" directly above Consensus/Conviction boxes
+    # Unified Zipf–Mandelbrot Raw Score summation formula appears in "How it works" directly above Consensus/Conviction boxes
     formula_card = modal.locator("#about-methodology .about-formula-card")
     expect(formula_card).to_be_visible()
-    expect(formula_card).to_contain_text("W(r)")
+    expect(formula_card).to_contain_text("Raw Score")
+    expect(formula_card).to_contain_text("∑")
+    expect(formula_card).to_contain_text("ws")
+    expect(formula_card).to_contain_text("rs + K")
     expect(formula_card).to_contain_text("K = 64(1 − C / 100)4")
     expect(formula_card).to_contain_text("P = 1 + 2(C / 100)6")
-    assert "Score(i)" not in formula_card.inner_text()
     expect(modal.locator(".about-methodology-box.is-consensus h5")).to_have_text(
         "Consensus (C = 25, Default)"
     )
@@ -274,7 +276,12 @@ def test_about_modal_dynamic_counts_and_source_tables(
         "Conviction (C = 75–100)"
     )
 
-    # Ensure formula sits above Consensus/Conviction boxes and fits without horizontal overflow on desktop & mobile
+    url_note = modal.locator("#about-methodology p.about-url-note")
+    expect(url_note).to_have_text(
+        "Every custom slider change is saved in the URL so you can bookmark or share your exact ranking."
+    )
+
+    # Ensure formula sits on one horizontal row above Consensus/Conviction boxes, URL note sits at bottom of section, and nothing overflows
     for viewport in [{"width": 1280, "height": 800}, {"width": 375, "height": 812}]:
         synthetic_page.set_viewport_size(viewport)
         formula_metrics = modal.evaluate(
@@ -282,10 +289,18 @@ def test_about_modal_dynamic_counts_and_source_tables(
                 const body = dlg.querySelector('.modal-body');
                 const card = dlg.querySelector('.about-formula-card');
                 const grid = dlg.querySelector('.about-methodology-grid');
+                const listEl = dlg.querySelector('#about-methodology ul');
+                const noteEl = dlg.querySelector('#about-methodology p.about-url-note');
+                const lhsRect = card.querySelector('.math-fn').getBoundingClientRect();
+                const powRect = card.querySelector('.math-pow-group').getBoundingClientRect();
                 const cardRect = card.getBoundingClientRect();
                 const gridRect = grid.getBoundingClientRect();
+                const listRect = listEl.getBoundingClientRect();
+                const noteRect = noteEl.getBoundingClientRect();
                 return {
                     cardAboveGrid: cardRect.bottom <= gridRect.top + 1,
+                    noteBelowList: noteRect.top >= listRect.bottom - 1,
+                    singleLineFormula: Math.abs((lhsRect.top + lhsRect.height / 2) - (powRect.top + powRect.height / 2)) < 14,
                     cardScrollWidth: card.scrollWidth,
                     cardClientWidth: card.clientWidth,
                     bodyScrollWidth: body.scrollWidth,
@@ -294,6 +309,8 @@ def test_about_modal_dynamic_counts_and_source_tables(
             }"""
         )
         assert formula_metrics["cardAboveGrid"] is True
+        assert formula_metrics["noteBelowList"] is True
+        assert formula_metrics["singleLineFormula"] is True
         assert formula_metrics["cardScrollWidth"] <= formula_metrics["cardClientWidth"] + 1
         assert formula_metrics["bodyScrollWidth"] <= formula_metrics["bodyClientWidth"] + 1
 
