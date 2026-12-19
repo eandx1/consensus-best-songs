@@ -149,6 +149,93 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert quote_block.locator("img").count() == 0
 
 
+def test_lite_youtube_title_escaping_across_tooltip_aria_iframe_and_noscript(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Exercise quote/tag breakout payloads across tooltip `title`, button/poster `aria-label`, `<iframe>`, and `<noscript>`."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+
+    payload_title = (
+        'LOS DESPECHAOS by Tito "El Bambino" & Friends '
+        '\'" onload="window.__xss=1" data-injected="1"</noscript><img id="noscript-breakout" src=x onerror="window.__xss=1">'
+    )
+
+    result = synthetic_page.evaluate(
+        """(payload) => {
+            // 1. Standard site configuration (`nocookie` + `disablenoscript`)
+            const el = document.createElement('lite-youtube');
+            el.setAttribute('nocookie', '');
+            el.setAttribute('disablenoscript', '');
+            el.setAttribute('videoid', 'dQw4w9WgXcQ');
+            el.setAttribute('videotitle', payload);
+            document.body.appendChild(el);
+
+            const hostTooltip = el.getAttribute('title');
+            const playBtnAria = el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label');
+            const imgAria = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('aria-label');
+            const imgAlt = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('alt');
+
+            // Click to mount live `<iframe>` via `insertAdjacentHTML`
+            el.click();
+            const ifr = el.shadowRoot?.querySelector('iframe');
+            const iframeTitle = ifr?.getAttribute('title');
+            const iframeAttrNames = ifr ? Array.from(ifr.attributes, a => a.name).sort() : [];
+
+            // 2. Also exercise `injectSearchNoScript()` (when `disablenoscript` is omitted)
+            const elWithNoscript = document.createElement('lite-youtube');
+            elWithNoscript.setAttribute('nocookie', '');
+            elWithNoscript.setAttribute('videoid', 'dQw4w9WgXcQ');
+            elWithNoscript.setAttribute('videotitle', payload);
+            document.body.appendChild(elWithNoscript);
+            const brokenOutImg = elWithNoscript.querySelector('#noscript-breakout');
+
+            el.remove();
+            elWithNoscript.remove();
+
+            return {
+                hostTooltip,
+                playBtnAria,
+                imgAria,
+                imgAlt,
+                iframeTitle,
+                iframeAttrNames,
+                hasBrokenOutImg: Boolean(brokenOutImg),
+                xssTriggered: Boolean(window.__xss),
+            };
+        }""",
+        payload_title,
+    )
+
+    expected_prefixed = f"Play: {payload_title}"
+    # Exact raw characters preserved (no `&quot;` or `&lt;` leakage in plain-text attributes)
+    assert result["hostTooltip"] == expected_prefixed
+    assert result["playBtnAria"] == expected_prefixed
+    assert result["imgAria"] == expected_prefixed
+    assert result["imgAlt"] == expected_prefixed
+    assert "&quot;" not in result["hostTooltip"]
+    assert "&lt;" not in result["hostTooltip"]
+
+    # Exact raw characters decoded onto `<iframe title>` with zero injected attributes
+    assert result["iframeTitle"] == payload_title
+    assert "onload" not in result["iframeAttrNames"]
+    assert "data-injected" not in result["iframeAttrNames"]
+    assert result["iframeAttrNames"] == [
+        "allow",
+        "allowfullscreen",
+        "credentialless",
+        "frameborder",
+        "referrerpolicy",
+        "src",
+        "title",
+    ]
+
+    # Even without `disablenoscript`, `</noscript>` cannot break out of `<noscript>`
+    assert result["hasBrokenOutImg"] is False
+    assert result["xssTriggered"] is False
+
+
 def test_data_load_failure_renders_clean_error_state(
     page: Page, server_url: str
 ) -> None:
