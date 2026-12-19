@@ -139,14 +139,54 @@ def format_apple_music_genres(raw_genres: list[str] | None) -> list[str]:
     return out
 
 
+_APPLE_REDUNDANCY_STEMS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("hip-hop", "rap"), ("hip-hop", "rap")),
+    (("pop",), ("pop",)),
+    (("rock",), ("rock",)),
+    (("country",), ("country",)),
+    (("electronic",), ("electronic", "electro")),
+    (("r&b",), ("r&b",)),
+    (("metal",), ("metal",)),
+    (("punk",), ("punk",)),
+    (("folk",), ("folk",)),
+    (("jazz",), ("jazz",)),
+    (("latin",), ("latin",)),
+)
+
+_DANCE_WORD_RE = re.compile(r"\bdance\b", re.IGNORECASE)
+
+
+def _is_apple_genre_redundant(apple_genre: str, existing_genres: list[str]) -> bool:
+    """Return True if an Apple Music main genre is generic (`Alternative`) or covered by `existing_genres`."""
+    am_cf = apple_genre.strip().casefold()
+    if not am_cf or am_cf == "alternative":
+        return True
+    existing_cfs = [g.casefold() for g in existing_genres]
+    if am_cf in existing_cfs:
+        return True
+    joined_existing = " | ".join(existing_cfs)
+    for am_needles, sp_needles in _APPLE_REDUNDANCY_STEMS:
+        if any(n in am_cf for n in am_needles) and any(sn in joined_existing for sn in sp_needles):
+            return True
+    if _DANCE_WORD_RE.search(am_cf) and _DANCE_WORD_RE.search(joined_existing):
+        return True
+    return False
+
+
 def select_display_genres(
     spotify_genres: list[str] | str | None,
     apple_music_genres: list[str] | str | None,
     *,
     override_genres: str | None = None,
     max_genres: int = 3,
+    max_chars: int = 38,
 ) -> str | None:
-    """Choose up to `max_genres` display genres (`' · '`-joined), preferring Spotify `artist0` over Apple Music."""
+    """Choose up to `max_genres` display genres (`' · '`-joined) within `max_chars`.
+
+    Uses Spotify `artist0` genres as primary, supplements with Apple Music's main track genre
+    when non-redundant (dropping Apple's catch-all `'Alternative'` and substring family overlaps),
+    and falls back to Apple Music genres when Spotify has none.
+    """
     if override_genres is not None:
         ov = override_genres.strip()
         if ov.casefold() == "none":
@@ -163,17 +203,32 @@ def select_display_genres(
             parts = [str(p).strip() for p in val if str(p).strip()]
         if is_apple:
             return format_apple_music_genres(parts)
-        return parts
+        return format_spotify_genres(parts)
 
     sp_list = _split_tags(spotify_genres, is_apple=False)
-    if sp_list:
-        return " · ".join(sp_list[:max_genres])
-
     am_list = _split_tags(apple_music_genres, is_apple=True)
-    if am_list:
-        return " · ".join(am_list[:max_genres])
 
-    return None
+    selected: list[str] = []
+
+    def _try_append(tag: str) -> None:
+        if len(selected) >= max_genres:
+            return
+        trial = " · ".join([*selected, tag])
+        if not selected or max_chars <= 0 or len(trial) <= max_chars:
+            selected.append(tag)
+
+    if sp_list:
+        for tag in sp_list:
+            _try_append(tag)
+        if am_list and len(selected) < max_genres:
+            am_main = am_list[0]
+            if not _is_apple_genre_redundant(am_main, selected):
+                _try_append(am_main)
+    elif am_list:
+        for tag in am_list:
+            _try_append(tag)
+
+    return " · ".join(selected) if selected else None
 
 
 def fetch_spotify_artist_genres_batch(

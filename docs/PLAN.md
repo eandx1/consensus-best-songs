@@ -237,6 +237,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
      - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
      - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
 - **Deferred to v1.2**:
+  - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
   - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
