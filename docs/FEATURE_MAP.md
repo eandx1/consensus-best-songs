@@ -73,8 +73,9 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 ```text
 2026 Site (/2026/ — Vanilla Modern CSS, Zero Build, Skin-Ready Dark Mode Default)
 ├── Header & Nav
-│   ├── [UPGRADE] Clean editorial title ("Consensus Best Songs 2026")
+│   ├── [UPGRADE] Clean editorial title ("The Stereo Record · Best Songs <year>") with clickable year switcher
 │   ├── [v1.1]    View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, deferred to v1.1)
+│   ├── [v1.1]    "Play" button -> launches continuous Mini-Player and syncs 1:1 as solid-cyan "Pause" <-> "Play"
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
 │   │   ├── [KEEP] Listen on YouTube
@@ -85,10 +86,12 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   └── [v1.1]    Filter Bar above list: Instant Search (artist/title) + clickable Genre/Publication filter pills
 │
-├── Sticky / Minimized Live-Tuning Bar & Audio Bar
+├── Sticky / Minimized Live-Tuning Bar & Mini-Player
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
-│   │             [Consensus ━━●━━ Conviction] + live "#10 = X% of #1" readout + [Reset] + [Expand Tune ⤢]
-│   └── [v1.1]    In-Page "Play Through the List" Continuous Player Bar (deferred to v1.1)
+│   │             [C ━━●━━] + floating HUD mode pill + [Reset] + [Expand Tune ⤢]
+│   └── [v1.1]    In-Page Continuous Mini-Player (bottom-right desktop / top-docked mobile split shelf;
+│                 persistent `youtube-nocookie.com` iframe via `postMessage`, `video_id` -> `music_id` fallback,
+│                 `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` rank tracking & debounced exclusion auto-advance)
 │
 ├── Main Song List & Page Controls
 │   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode deferred to v1.1)

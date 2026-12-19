@@ -71,6 +71,18 @@ const STATE = {
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
   liveBarOpen: false,
+  player: {
+    open: false,
+    songId: null,
+    songSnapshot: null,
+    lastKnownRank: 1,
+    embedId: "",
+    candidateIdx: 0,
+    isPlaying: false,
+    bridgeReady: false,
+    failedSongIds: new Set(),
+    consecutiveErrors: 0,
+  },
 };
 
 const UI = {
@@ -79,10 +91,27 @@ const UI = {
   headerYearMenu: document.getElementById("header-year-menu"),
   songList: document.getElementById("song-list"),
   loadMoreBtn: document.getElementById("load-more"),
+  togglePlayerBtn: document.getElementById("toggle-player"),
+  togglePlayerIcon: document.getElementById("toggle-player-icon"),
+  togglePlayerLabel: document.getElementById("toggle-player-label"),
   openTuneBtn: document.getElementById("open-tune"),
   openTuneLabel: document.getElementById("open-tune-label"),
   hamburgerBtn: document.getElementById("hamburger-btn"),
   hamburgerMenu: document.getElementById("hamburger-menu"),
+  miniPlayer: document.getElementById("mini-player"),
+  miniPlayerFrameWrap: document.getElementById("mini-player-frame-wrap"),
+  miniPlayerRank: document.getElementById("mini-player-rank"),
+  miniPlayerTitle: document.getElementById("mini-player-title"),
+  miniPlayerArtist: document.getElementById("mini-player-artist"),
+  miniPlayerStatus: document.getElementById("mini-player-status"),
+  miniPlayerPrev: document.getElementById("mini-player-prev"),
+  miniPlayerPlayPause: document.getElementById("mini-player-playpause"),
+  miniPlayerPlayPauseIcon: document.getElementById(
+    "mini-player-playpause-icon",
+  ),
+  miniPlayerNext: document.getElementById("mini-player-next"),
+  miniPlayerLocate: document.getElementById("mini-player-locate"),
+  miniPlayerClose: document.getElementById("mini-player-close"),
   tuneModal: document.getElementById("modal-tune"),
   tuneContent: document.getElementById("tune-content"),
   statsModal: document.getElementById("modal-stats"),
@@ -913,6 +942,8 @@ function updateLoadMoreButton() {
 }
 
 function renderErrorState(title, message) {
+  stopMiniPlayer();
+  if (UI.togglePlayerBtn) UI.togglePlayerBtn.disabled = true;
   if (UI.songList) {
     UI.songList.innerHTML = `
       <article class="state-card error-state">
@@ -955,7 +986,9 @@ function renderEmptyFilterState() {
     `;
   }
   if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
+  if (UI.togglePlayerBtn) UI.togglePlayerBtn.disabled = !STATE.player.open;
   updateTuneIndicators();
+  syncMiniPlayerWithRanking();
 }
 
 function render() {
@@ -974,13 +1007,18 @@ function render() {
     return;
   }
 
+  if (UI.togglePlayerBtn) {
+    UI.togglePlayerBtn.disabled =
+      !STATE.player.open && !hasAnyPlayableSong();
+  }
+
   const visible = STATE.songs.slice(0, STATE.displayLimit);
 
   UI.songList.innerHTML = visible
     .map((song, idx) => {
       const embedId =
         song.media?.youtube?.video_id || song.media?.youtube?.music_id || "";
-      const safeEmbedId = /^[A-Za-z0-9_-]{6,20}$/.test(embedId) ? embedId : "";
+      const safeEmbedId = isValidYouTubeId(embedId) ? embedId : "";
 
       const posterLoadingAttr = idx < 2 ? ' posterloading="eager"' : "";
       const videoHtml = safeEmbedId
@@ -1000,9 +1038,12 @@ function render() {
         : "";
 
       const linksHtml = buildListenLinksHtml(song.media);
+      const isPlayingCard =
+        STATE.player.open && STATE.player.songId === song.id;
+      const cardClass = isPlayingCard ? "song-card is-playing" : "song-card";
 
       return `
-        <article class="song-card" data-song-id="${escapeHtml(song.id)}">
+        <article class="${cardClass}" data-song-id="${escapeHtml(song.id)}">
           <div class="song-card-layout">
             <aside class="rank-display" aria-label="Rank ${song.rank}">${song.rank}</aside>
             <figure class="video-figure">${videoHtml}</figure>
@@ -1040,6 +1081,697 @@ function render() {
 
   updateLoadMoreButton();
   updateTuneIndicators();
+  syncMiniPlayerWithRanking();
+}
+
+// ============================================================================
+// Continuous Mini-Player (Persistent YouTube No-Cookie Embed + Queue Tracking)
+// ============================================================================
+
+const PLAYER_WIDGET_ID = "stereo-mini-player";
+const PLAYER_EXCLUSION_DEBOUNCE_MS = 350;
+const PLAYER_STATUS_HIDE_MS = 2800;
+
+let playerIframeEl = null;
+let playerHandshakeTimer = null;
+let playerExclusionTimer = null;
+let playerStatusTimer = null;
+let playerTransitionLockUntil = 0;
+let lastObservedPlayerState = null;
+
+function isValidYouTubeId(id) {
+  return typeof id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(id);
+}
+
+function getSongYouTubeCandidates(song) {
+  const yt = song?.media?.youtube;
+  if (!yt) return [];
+  const out = [];
+  for (const raw of [yt.video_id, yt.music_id]) {
+    if (isValidYouTubeId(raw) && !out.includes(raw)) {
+      out.push(raw);
+    }
+  }
+  return out;
+}
+
+function hasAnyPlayableSong() {
+  return STATE.songs.some(
+    (song) => getSongYouTubeCandidates(song).length > 0,
+  );
+}
+
+function isSongPlayable(song) {
+  if (!song) return false;
+  if (STATE.player.failedSongIds.has(song.id)) return false;
+  return getSongYouTubeCandidates(song).length > 0;
+}
+
+function findPlayableSongIndex(startIdx, direction = 1) {
+  const step = direction < 0 ? -1 : 1;
+  for (let i = startIdx; i >= 0 && i < STATE.songs.length; i += step) {
+    if (isSongPlayable(STATE.songs[i])) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function deactivateInlineLiteYouTubeEmbeds() {
+  if (!UI.songList) return;
+  UI.songList.querySelectorAll("lite-youtube").forEach((el) => {
+    const root = el.shadowRoot;
+    const iframe = root?.querySelector("iframe");
+    if (iframe) {
+      try {
+        iframe.contentWindow?.postMessage(
+          '{"event":"command","func":"pauseVideo","args":""}',
+          "*",
+        );
+      } catch {
+        // Ignore cross-origin frame teardown errors.
+      }
+      iframe.remove();
+    }
+    root?.querySelector("#frame")?.classList.remove("activated");
+    el.isIframeLoaded = false;
+  });
+}
+
+function buildMiniPlayerEmbedSrc(embedId) {
+  const originParam =
+    window.location.origin && window.location.origin !== "null"
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : "";
+  return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(embedId)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${originParam}`;
+}
+
+function stopPlayerHandshakeLoop() {
+  if (playerHandshakeTimer) {
+    clearInterval(playerHandshakeTimer);
+    playerHandshakeTimer = null;
+  }
+}
+
+function sendPlayerHandshake() {
+  const win = playerIframeEl?.contentWindow;
+  if (!win) return;
+  try {
+    win.postMessage(
+      JSON.stringify({
+        event: "listening",
+        id: PLAYER_WIDGET_ID,
+        channel: "widget",
+      }),
+      "*",
+    );
+    for (const evt of ["onReady", "onStateChange", "onError"]) {
+      win.postMessage(
+        JSON.stringify({
+          event: "command",
+          func: "addEventListener",
+          args: [evt],
+          id: PLAYER_WIDGET_ID,
+          channel: "widget",
+        }),
+        "*",
+      );
+    }
+  } catch {
+    // Ignore transient postMessage errors while iframe is navigating.
+  }
+}
+
+function startPlayerHandshakeLoop() {
+  stopPlayerHandshakeLoop();
+  sendPlayerHandshake();
+  let attempts = 0;
+  playerHandshakeTimer = setInterval(() => {
+    attempts += 1;
+    if (
+      !STATE.player.open ||
+      STATE.player.bridgeReady ||
+      attempts >= 12
+    ) {
+      stopPlayerHandshakeLoop();
+      return;
+    }
+    sendPlayerHandshake();
+  }, 220);
+}
+
+function postPlayerCommand(func, args = []) {
+  const win = playerIframeEl?.contentWindow;
+  if (!win) return false;
+  try {
+    win.postMessage(
+      JSON.stringify({
+        event: "command",
+        func,
+        args,
+        id: PLAYER_WIDGET_ID,
+        channel: "widget",
+      }),
+      "*",
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mountOrSwitchPlayerEmbed(embedId, song) {
+  if (!UI.miniPlayerFrameWrap) return;
+  const titleLabel = song
+    ? `${song.name} by ${song.artist}`
+    : "Song video player";
+
+  if (!playerIframeEl || !UI.miniPlayerFrameWrap.contains(playerIframeEl)) {
+    STATE.player.bridgeReady = false;
+    UI.miniPlayerFrameWrap.innerHTML = "";
+    const iframe = document.createElement("iframe");
+    iframe.title = titleLabel;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allow =
+      "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.src = buildMiniPlayerEmbedSrc(embedId);
+    iframe.addEventListener("load", () => {
+      if (STATE.player.open && playerIframeEl === iframe) {
+        startPlayerHandshakeLoop();
+      }
+    });
+    playerIframeEl = iframe;
+    UI.miniPlayerFrameWrap.appendChild(iframe);
+    return;
+  }
+
+  playerIframeEl.title = titleLabel;
+  playerTransitionLockUntil = performance.now() + 450;
+  lastObservedPlayerState = null;
+
+  if (STATE.player.bridgeReady) {
+    postPlayerCommand("loadVideoById", [embedId]);
+  } else {
+    playerIframeEl.src = buildMiniPlayerEmbedSrc(embedId);
+  }
+}
+
+function showMiniPlayerStatus(text) {
+  if (playerStatusTimer) {
+    clearTimeout(playerStatusTimer);
+    playerStatusTimer = null;
+  }
+  if (!UI.miniPlayerStatus) return;
+  if (!text) {
+    UI.miniPlayerStatus.textContent = "";
+    UI.miniPlayerStatus.hidden = true;
+    return;
+  }
+  UI.miniPlayerStatus.textContent = text;
+  UI.miniPlayerStatus.hidden = false;
+  playerStatusTimer = setTimeout(() => {
+    playerStatusTimer = null;
+    if (UI.miniPlayerStatus) {
+      UI.miniPlayerStatus.textContent = "";
+      UI.miniPlayerStatus.hidden = true;
+    }
+  }, PLAYER_STATUS_HIDE_MS);
+}
+
+function syncPlayingCardHighlight() {
+  if (!UI.songList) return;
+  const activeId = STATE.player.open ? STATE.player.songId : null;
+  UI.songList
+    .querySelectorAll("article.song-card.is-playing")
+    .forEach((el) => {
+      if (el.dataset.songId !== activeId) {
+        el.classList.remove("is-playing");
+      }
+    });
+  if (activeId) {
+    const match = Array.from(
+      UI.songList.querySelectorAll("article.song-card"),
+    ).find((el) => el.dataset.songId === activeId);
+    if (match) match.classList.add("is-playing");
+  }
+}
+
+function syncHeaderPlayerToggleUI() {
+  const open = STATE.player.open;
+  const playing = open && STATE.player.isPlaying;
+  const pausedOpen = open && !STATE.player.isPlaying;
+
+  document.body.classList.toggle("player-open", open);
+  if (UI.miniPlayer) UI.miniPlayer.hidden = !open;
+  if (!UI.togglePlayerBtn) return;
+
+  UI.togglePlayerBtn.classList.toggle("outline", !playing);
+  UI.togglePlayerBtn.classList.toggle("secondary", !playing);
+  UI.togglePlayerBtn.classList.toggle("is-playing", playing);
+  UI.togglePlayerBtn.classList.toggle("is-paused-open", pausedOpen);
+
+  const actionLabel = playing
+    ? "Pause"
+    : open
+      ? "Play"
+      : "Play all songs from #1";
+  UI.togglePlayerBtn.setAttribute("aria-label", actionLabel);
+  UI.togglePlayerBtn.setAttribute("title", actionLabel);
+  if (UI.togglePlayerIcon) {
+    UI.togglePlayerIcon.setAttribute(
+      "href",
+      playing ? "#icon-pause" : "#icon-play",
+    );
+  }
+  if (UI.togglePlayerLabel) {
+    UI.togglePlayerLabel.textContent = playing ? "Pause" : "Play";
+  }
+}
+
+function syncMiniPlayerTextOverflow() {
+  for (const el of [UI.miniPlayerTitle, UI.miniPlayerArtist]) {
+    if (!el) continue;
+    const overflowing = el.scrollWidth > el.clientWidth + 1;
+    el.classList.toggle("is-overflowing", overflowing);
+    if (overflowing) {
+      el.setAttribute("title", el.textContent || "");
+    } else {
+      el.removeAttribute("title");
+    }
+  }
+}
+
+function syncMiniPlayerTransportUI() {
+  syncHeaderPlayerToggleUI();
+  const open = STATE.player.open;
+  if (!open) return;
+
+  if (UI.miniPlayerPlayPause && UI.miniPlayerPlayPauseIcon) {
+    const playing = STATE.player.isPlaying;
+    UI.miniPlayerPlayPause.classList.toggle("outline", !playing);
+    UI.miniPlayerPlayPause.classList.toggle("secondary", !playing);
+    UI.miniPlayerPlayPause.setAttribute(
+      "aria-label",
+      playing ? "Pause" : "Play",
+    );
+    UI.miniPlayerPlayPause.setAttribute("title", playing ? "Pause" : "Play");
+    UI.miniPlayerPlayPauseIcon.setAttribute(
+      "href",
+      playing ? "#icon-pause" : "#icon-play",
+    );
+  }
+
+  const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  const inList = curIdx !== -1;
+
+  if (UI.miniPlayerRank) {
+    if (inList) {
+      UI.miniPlayerRank.textContent = `#${STATE.songs[curIdx].rank}`;
+      UI.miniPlayerRank.classList.remove("is-filtered");
+    } else {
+      UI.miniPlayerRank.textContent = "#—";
+      UI.miniPlayerRank.classList.add("is-filtered");
+    }
+  }
+
+  const song = inList ? STATE.songs[curIdx] : STATE.player.songSnapshot;
+  if (song) {
+    if (UI.miniPlayerTitle) UI.miniPlayerTitle.textContent = song.name;
+    if (UI.miniPlayerArtist) UI.miniPlayerArtist.textContent = song.artist;
+    syncMiniPlayerTextOverflow();
+  }
+
+  const prevStart = inList
+    ? curIdx - 1
+    : clamp((STATE.player.lastKnownRank || 1) - 2, -1, STATE.songs.length - 1);
+  const nextStart = inList
+    ? curIdx + 1
+    : clamp((STATE.player.lastKnownRank || 1) - 1, 0, STATE.songs.length);
+
+  if (UI.miniPlayerPrev) {
+    UI.miniPlayerPrev.disabled = findPlayableSongIndex(prevStart, -1) === -1;
+  }
+  if (UI.miniPlayerNext) {
+    UI.miniPlayerNext.disabled = findPlayableSongIndex(nextStart, 1) === -1;
+  }
+  if (UI.miniPlayerLocate) {
+    UI.miniPlayerLocate.disabled = !inList;
+  }
+
+  syncMediaSession();
+}
+
+function syncMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if (!STATE.player.open || !STATE.player.songSnapshot) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = "none";
+      return;
+    }
+    const song = STATE.player.songSnapshot;
+    const artwork = STATE.player.embedId
+      ? [
+          {
+            src: `https://i.ytimg.com/vi/${encodeURIComponent(STATE.player.embedId)}/hqdefault.jpg`,
+            sizes: "480x360",
+            type: "image/jpeg",
+          },
+        ]
+      : [];
+    if (typeof MediaMetadata === "function") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song.name,
+        artist: song.artist,
+        album: `The Stereo Record · Best Songs ${APP_DATA?.year || ""}`.trim(),
+        artwork,
+      });
+    }
+    navigator.mediaSession.playbackState = STATE.player.isPlaying
+      ? "playing"
+      : "paused";
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (STATE.player.open && !STATE.player.isPlaying) {
+        toggleMiniPlayerPlayPause();
+      }
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      if (STATE.player.open && STATE.player.isPlaying) {
+        toggleMiniPlayerPlayPause();
+      }
+    });
+    navigator.mediaSession.setActionHandler("previoustrack", () => {
+      if (STATE.player.open) advanceMiniPlayer(-1);
+    });
+    navigator.mediaSession.setActionHandler("nexttrack", () => {
+      if (STATE.player.open) advanceMiniPlayer(1);
+    });
+    navigator.mediaSession.setActionHandler("stop", () => {
+      if (STATE.player.open) stopMiniPlayer();
+    });
+  } catch {
+    // Ignore unsupported MediaSession action handlers.
+  }
+}
+
+function ensureSongIndexRendered(songIdx) {
+  if (songIdx < 0 || songIdx < STATE.displayLimit) return false;
+  if (songIdx < 100) STATE.displayLimit = Math.min(100, STATE.songs.length);
+  else if (songIdx < 200) STATE.displayLimit = Math.min(200, STATE.songs.length);
+  else if (songIdx < 500) STATE.displayLimit = Math.min(500, STATE.songs.length);
+  else STATE.displayLimit = STATE.songs.length;
+  render();
+  debouncedUpdateURL();
+  return true;
+}
+
+function loadMiniPlayerSong(
+  song,
+  { candidateIdx = 0, statusMsg = "" } = {},
+) {
+  if (!song) return false;
+  const candidates = getSongYouTubeCandidates(song);
+  const embedId = candidates[candidateIdx];
+  if (!embedId) return false;
+
+  if (playerExclusionTimer) {
+    clearTimeout(playerExclusionTimer);
+    playerExclusionTimer = null;
+  }
+
+  deactivateInlineLiteYouTubeEmbeds();
+
+  STATE.player.open = true;
+  STATE.player.songId = song.id;
+  STATE.player.songSnapshot = song;
+  if (typeof song.rank === "number" && Number.isFinite(song.rank)) {
+    STATE.player.lastKnownRank = song.rank;
+  }
+  STATE.player.embedId = embedId;
+  STATE.player.candidateIdx = candidateIdx;
+  STATE.player.isPlaying = true;
+
+  syncHeaderPlayerToggleUI();
+  mountOrSwitchPlayerEmbed(embedId, song);
+
+  const songIdx = STATE.songs.findIndex((s) => s.id === song.id);
+  const didRerender = ensureSongIndexRendered(songIdx);
+  if (!didRerender) {
+    syncPlayingCardHighlight();
+    syncMiniPlayerTransportUI();
+  }
+  showMiniPlayerStatus(statusMsg);
+  return true;
+}
+
+function startMiniPlayer(startIdx = 0) {
+  STATE.player.failedSongIds.clear();
+  STATE.player.consecutiveErrors = 0;
+  const targetIdx = findPlayableSongIndex(Math.max(0, startIdx), 1);
+  if (targetIdx === -1) return false;
+  const statusMsg =
+    targetIdx > startIdx ? "Skipped track without YouTube preview" : "";
+  return loadMiniPlayerSong(STATE.songs[targetIdx], {
+    candidateIdx: 0,
+    statusMsg,
+  });
+}
+
+function stopMiniPlayer() {
+  if (playerExclusionTimer) {
+    clearTimeout(playerExclusionTimer);
+    playerExclusionTimer = null;
+  }
+  stopPlayerHandshakeLoop();
+  showMiniPlayerStatus("");
+
+  STATE.player.open = false;
+  STATE.player.songId = null;
+  STATE.player.songSnapshot = null;
+  STATE.player.embedId = "";
+  STATE.player.candidateIdx = 0;
+  STATE.player.isPlaying = false;
+  STATE.player.bridgeReady = false;
+  STATE.player.consecutiveErrors = 0;
+  lastObservedPlayerState = null;
+
+  if (playerIframeEl) {
+    playerIframeEl.remove();
+    playerIframeEl = null;
+  }
+  if (UI.miniPlayerFrameWrap) {
+    UI.miniPlayerFrameWrap.innerHTML = "";
+  }
+
+  syncHeaderPlayerToggleUI();
+  syncPlayingCardHighlight();
+  syncMediaSession();
+
+  if (UI.togglePlayerBtn) {
+    UI.togglePlayerBtn.disabled =
+      STATE.songs.length === 0 || !hasAnyPlayableSong();
+  }
+}
+
+function toggleMiniPlayerPlayPause() {
+  if (!STATE.player.open) return;
+  if (STATE.player.isPlaying) {
+    postPlayerCommand("pauseVideo", []);
+    STATE.player.isPlaying = false;
+  } else {
+    postPlayerCommand("playVideo", []);
+    STATE.player.isPlaying = true;
+  }
+  syncMiniPlayerTransportUI();
+}
+
+function advanceMiniPlayer(
+  direction = 1,
+  { autoEnded = false, statusMsg = "" } = {},
+) {
+  if (!STATE.player.open) return false;
+  if (playerExclusionTimer) {
+    clearTimeout(playerExclusionTimer);
+    playerExclusionTimer = null;
+  }
+
+  const step = direction < 0 ? -1 : 1;
+  const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  let searchStart;
+  if (curIdx !== -1) {
+    searchStart = curIdx + step;
+  } else if (step > 0) {
+    searchStart = clamp(
+      (STATE.player.lastKnownRank || 1) - 1,
+      0,
+      STATE.songs.length - 1,
+    );
+  } else {
+    searchStart = clamp(
+      (STATE.player.lastKnownRank || 1) - 2,
+      0,
+      STATE.songs.length - 1,
+    );
+  }
+
+  const nextIdx = findPlayableSongIndex(searchStart, step);
+  if (nextIdx === -1) {
+    if (autoEnded) {
+      stopMiniPlayer();
+    } else {
+      syncMiniPlayerTransportUI();
+    }
+    return false;
+  }
+
+  const skippedMissing =
+    curIdx !== -1 && Math.abs(nextIdx - curIdx) > 1 && !statusMsg
+      ? "Skipped track without YouTube preview"
+      : statusMsg;
+  return loadMiniPlayerSong(STATE.songs[nextIdx], {
+    candidateIdx: 0,
+    statusMsg: skippedMissing,
+  });
+}
+
+function scrollToMiniPlayerCard() {
+  if (!STATE.player.open || !STATE.player.songId) return;
+  const songIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  if (songIdx === -1) return;
+  ensureSongIndexRendered(songIdx);
+  const card = Array.from(
+    UI.songList?.querySelectorAll("article.song-card") || [],
+  ).find((el) => el.dataset.songId === STATE.player.songId);
+  if (!card) return;
+  const prefersReduced = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)",
+  )?.matches;
+  card.scrollIntoView({
+    behavior: prefersReduced ? "auto" : "smooth",
+    block: "start",
+  });
+}
+
+function handleExcludedPlayingSongSettled() {
+  playerExclusionTimer = null;
+  if (!STATE.player.open) return;
+
+  const stillIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  if (stillIdx !== -1) {
+    syncMiniPlayerWithRanking();
+    return;
+  }
+
+  if (STATE.songs.length === 0) {
+    stopMiniPlayer();
+    return;
+  }
+
+  const targetStart = clamp(
+    (STATE.player.lastKnownRank || 1) - 1,
+    0,
+    STATE.songs.length - 1,
+  );
+  let nextIdx = findPlayableSongIndex(targetStart, 1);
+  if (nextIdx === -1) {
+    nextIdx = findPlayableSongIndex(targetStart - 1, -1);
+  }
+  if (nextIdx === -1) {
+    stopMiniPlayer();
+    return;
+  }
+
+  loadMiniPlayerSong(STATE.songs[nextIdx], {
+    candidateIdx: 0,
+    statusMsg: "Advanced after filter change",
+  });
+}
+
+function syncMiniPlayerWithRanking() {
+  if (!STATE.player.open) return;
+
+  const idx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  if (idx !== -1) {
+    if (playerExclusionTimer) {
+      clearTimeout(playerExclusionTimer);
+      playerExclusionTimer = null;
+    }
+    STATE.player.songSnapshot = STATE.songs[idx];
+    STATE.player.lastKnownRank = STATE.songs[idx].rank;
+    syncPlayingCardHighlight();
+    syncMiniPlayerTransportUI();
+    return;
+  }
+
+  syncPlayingCardHighlight();
+  syncMiniPlayerTransportUI();
+
+  if (playerExclusionTimer) {
+    clearTimeout(playerExclusionTimer);
+  }
+  playerExclusionTimer = setTimeout(
+    handleExcludedPlayingSongSettled,
+    PLAYER_EXCLUSION_DEBOUNCE_MS,
+  );
+}
+
+function handleMiniPlayerStateChange(state) {
+  if (!STATE.player.open) return;
+  if (state === 1) {
+    playerTransitionLockUntil = 0;
+    STATE.player.consecutiveErrors = 0;
+    STATE.player.isPlaying = true;
+    lastObservedPlayerState = 1;
+    syncMiniPlayerTransportUI();
+  } else if (state === 3) {
+    STATE.player.isPlaying = true;
+    lastObservedPlayerState = 3;
+    syncMiniPlayerTransportUI();
+  } else if (state === 2 || state === 5) {
+    STATE.player.isPlaying = false;
+    lastObservedPlayerState = state;
+    syncMiniPlayerTransportUI();
+  } else if (state === 0) {
+    if (
+      performance.now() < playerTransitionLockUntil ||
+      lastObservedPlayerState === 0
+    ) {
+      return;
+    }
+    lastObservedPlayerState = 0;
+    advanceMiniPlayer(1, { autoEnded: true });
+  } else {
+    lastObservedPlayerState = state;
+  }
+}
+
+function handleMiniPlayerEmbedError() {
+  if (!STATE.player.open || !STATE.player.songSnapshot) return;
+  const song = STATE.player.songSnapshot;
+  const candidates = getSongYouTubeCandidates(song);
+  const nextCandidateIdx = STATE.player.candidateIdx + 1;
+  if (nextCandidateIdx < candidates.length) {
+    loadMiniPlayerSong(song, {
+      candidateIdx: nextCandidateIdx,
+      statusMsg: "Switched to audio track",
+    });
+    return;
+  }
+
+  STATE.player.failedSongIds.add(song.id);
+  STATE.player.consecutiveErrors += 1;
+  if (
+    STATE.player.consecutiveErrors >=
+    Math.min(8, Math.max(1, STATE.songs.length))
+  ) {
+    stopMiniPlayer();
+    return;
+  }
+  advanceMiniPlayer(1, {
+    autoEnded: true,
+    statusMsg: "Skipped unavailable preview",
+  });
 }
 
 // ============================================================================
@@ -2330,6 +3062,102 @@ function wireEvents() {
     );
   });
 
+  // Mini-Player controls & YouTube postMessage bridge
+  UI.togglePlayerBtn?.addEventListener("click", () => {
+    closeHeaderYearMenu();
+    closeHamburgerMenu();
+    if (STATE.player.open) {
+      toggleMiniPlayerPlayPause();
+    } else {
+      startMiniPlayer(0);
+    }
+  });
+
+  UI.miniPlayerClose?.addEventListener("click", () => {
+    stopMiniPlayer();
+  });
+
+  UI.miniPlayerPlayPause?.addEventListener("click", () => {
+    toggleMiniPlayerPlayPause();
+  });
+
+  UI.miniPlayerPrev?.addEventListener("click", () => {
+    advanceMiniPlayer(-1);
+  });
+
+  UI.miniPlayerNext?.addEventListener("click", () => {
+    advanceMiniPlayer(1);
+  });
+
+  UI.miniPlayerLocate?.addEventListener("click", () => {
+    scrollToMiniPlayerCard();
+  });
+
+  window.addEventListener("message", (e) => {
+    if (
+      !STATE.player.open ||
+      !playerIframeEl ||
+      e.source !== playerIframeEl.contentWindow
+    ) {
+      return;
+    }
+    if (typeof e.data !== "string") return;
+    let msg;
+    try {
+      msg = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (!msg || typeof msg !== "object") return;
+
+    if (!STATE.player.bridgeReady) {
+      STATE.player.bridgeReady = true;
+      stopPlayerHandshakeLoop();
+      sendPlayerHandshake();
+    }
+
+    if (msg.event === "onError" && msg.info !== undefined) {
+      handleMiniPlayerEmbedError();
+      return;
+    }
+
+    let nextState = null;
+    if (msg.event === "onStateChange" && typeof msg.info === "number") {
+      nextState = msg.info;
+    } else if (
+      msg.event === "infoDelivery" &&
+      msg.info &&
+      typeof msg.info.playerState === "number"
+    ) {
+      nextState = msg.info.playerState;
+    }
+
+    if (nextState !== null) {
+      handleMiniPlayerStateChange(nextState);
+    }
+  });
+
+  // When mini-player is open, clicking a card's <lite-youtube> preview jumps the active queue to that song
+  UI.songList?.addEventListener(
+    "click",
+    (e) => {
+      if (!STATE.player.open) return;
+      const liteEl = e.target.closest("lite-youtube");
+      if (!liteEl) return;
+      const cardEl = liteEl.closest("article.song-card");
+      const songId = cardEl?.dataset?.songId;
+      if (!songId) return;
+      const targetSong = STATE.songs.find((s) => s.id === songId);
+      if (!targetSong || getSongYouTubeCandidates(targetSong).length === 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      loadMiniPlayerSong(targetSong, { candidateIdx: 0 });
+    },
+    true,
+  );
+
   // Song card actions (stats & reviews)
   UI.songList?.addEventListener("click", (e) => {
     const actionEl = e.target.closest("[data-action]");
@@ -2474,7 +3302,15 @@ function wireEvents() {
       UI.aboutModal?.showModal();
     });
 
-  // Floating Back to Top visibility
+  // Floating Back to Top visibility & responsive text-fade recalculation
+  window.addEventListener(
+    "resize",
+    () => {
+      if (STATE.player.open) syncMiniPlayerTextOverflow();
+    },
+    { passive: true },
+  );
+
   window.addEventListener(
     "scroll",
     () => {
