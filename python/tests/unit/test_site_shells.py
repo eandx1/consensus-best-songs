@@ -1,15 +1,17 @@
-"""Unit tests for per-year static HTML shell generation and sync checks."""
+"""Unit tests for per-year static HTML shell generation, sitemap.xml, and robots.txt."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 import pytest
 
 from consensus_songs.site_shells import (
     _cli_main,
     check_year_html_shells,
+    render_sitemap_xml,
     render_year_html,
     sync_year_html_shells,
 )
@@ -84,14 +86,26 @@ def test_sync_year_html_shells_writes_and_verifies_tmp_site(tmp_path: Path) -> N
     )
 
     written = sync_year_html_shells(tmp_path)
-    assert written == [tmp_path / "2026" / "index.html", tmp_path / "2025" / "index.html"]
+    assert written == [
+        tmp_path / "2026" / "index.html",
+        tmp_path / "2025" / "index.html",
+        tmp_path / "sitemap.xml",
+    ]
     assert (tmp_path / "2026" / "index.html").read_text(encoding="utf-8") == _SAMPLE_TEMPLATE
     assert "Best Songs 2025" in (tmp_path / "2025" / "index.html").read_text(encoding="utf-8")
+    assert "https://www.thestereorecord.com/2026/" in (tmp_path / "sitemap.xml").read_text(
+        encoding="utf-8"
+    )
     assert check_year_html_shells(tmp_path) == []
     assert _cli_main([str(tmp_path), "--check"]) == 0
 
     (tmp_path / "2025" / "index.html").write_text("stale", encoding="utf-8")
     assert check_year_html_shells(tmp_path) == [tmp_path / "2025" / "index.html"]
+    assert _cli_main([str(tmp_path), "--check"]) == 1
+
+    sync_year_html_shells(tmp_path)
+    (tmp_path / "sitemap.xml").write_text("stale", encoding="utf-8")
+    assert check_year_html_shells(tmp_path) == [tmp_path / "sitemap.xml"]
     assert _cli_main([str(tmp_path), "--check"]) == 1
 
 
@@ -103,3 +117,27 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
         shell_path = SITE_DIR / str(year) / "index.html"
         if shell_path.exists():
             assert shell_path.read_text(encoding="utf-8") == render_year_html(template, year)
+
+
+def test_render_sitemap_xml_and_on_disk_robots_txt() -> None:
+    with pytest.raises(ValueError):
+        render_sitemap_xml([])
+    with pytest.raises(ValueError):
+        render_sitemap_xml([True])  # type: ignore[list-item]
+
+    manifest = json.loads((SITE_DIR / "data" / "years.json").read_text(encoding="utf-8"))
+    years = [int(entry["year"]) for entry in manifest]
+
+    sitemap_text = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
+    assert sitemap_text == render_sitemap_xml(years)
+
+    ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    root = ET.fromstring(sitemap_text)
+    assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+    locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
+    assert locs == [f"https://www.thestereorecord.com/{year}/" for year in years]
+
+    robots_text = (SITE_DIR / "robots.txt").read_text(encoding="utf-8")
+    assert "User-agent: *\nAllow: /" in robots_text
+    assert "Disallow:" not in robots_text
+    assert "Sitemap: https://www.thestereorecord.com/sitemap.xml" in robots_text
