@@ -1976,10 +1976,20 @@
     margin-bottom: 0.35rem;
   }
 
+  .about-section > p.about-url-note {
+    margin-bottom: 0;
+  }
+
   .about-inline-math {
     font-family: Georgia, "Times New Roman", Cambria, serif;
     font-size: 1.03em;
     white-space: nowrap;
+  }
+
+  .about-inline-math sup,
+  .about-inline-math sub {
+    font-size: 0.74em;
+    line-height: 0;
   }
 
   .about-inline-math var,
@@ -1992,7 +2002,7 @@
     background-color: var(--bg-card-subtle);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
-    padding: 1rem 1.1rem;
+    padding: 0.9rem 0.65rem;
     margin: 1rem 0;
   }
 
@@ -2007,19 +2017,20 @@
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.22rem;
     font-family: Georgia, "Times New Roman", Cambria, serif;
-    font-size: 1.05rem;
+    font-size: 0.88rem;
     line-height: 1.3;
     color: var(--text-primary);
   }
 
   .formula-eq-main {
-    font-size: 1.18rem;
+    font-size: 0.88rem;
     justify-content: center;
   }
 
   .formula-eq sup,
+  .formula-eq sub,
   .formula-param-item sup {
     font-size: 0.74em;
     line-height: 0;
@@ -2027,10 +2038,37 @@
 
   .math-fn {
     font-style: normal;
+    white-space: nowrap;
   }
 
   .formula-eq-main .math-fn {
     font-weight: 600;
+  }
+
+  .math-sum {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    margin-inline: 0.04rem 0.06rem;
+    transform: translateY(0.18em);
+  }
+
+  .math-sigma {
+    font-size: 1.46em;
+    line-height: 0.92;
+    font-style: normal;
+  }
+
+  .math-sum-sub {
+    font-size: 0.72em;
+    line-height: 1;
+    margin-top: 0.12em;
+  }
+
+  .math-term {
+    white-space: nowrap;
   }
 
   .math-c {
@@ -2103,6 +2141,19 @@
   }
 
   @media (min-width: 640px) {
+    .about-formula-card {
+      padding: 1rem 1.1rem;
+    }
+
+    .formula-eq {
+      font-size: 1.04rem;
+      gap: 0.34rem;
+    }
+
+    .formula-eq-main {
+      font-size: 1.04rem;
+    }
+
     .formula-params-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
