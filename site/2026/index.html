@@ -269,6 +269,58 @@
       </symbol>
 
       <symbol
+        id="icon-play"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M7 5.25v13.5L18.5 12 7 5.25z" />
+      </symbol>
+
+      <symbol
+        id="icon-pause"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="6.5" y="5.5" width="3.8" height="13" rx="1" />
+        <rect x="13.7" y="5.5" width="3.8" height="13" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-prev"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="5.5" y="6" width="2.3" height="12" rx="0.8" />
+        <path d="M18.2 6.2v11.6L9.2 12l9-5.8z" />
+      </symbol>
+
+      <symbol
+        id="icon-next"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M5.8 6.2v11.6l9-5.8-9-5.8z" />
+        <rect x="16.2" y="6" width="2.3" height="12" rx="0.8" />
+      </symbol>
+
+      <symbol
+        id="icon-locate"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2.2" />
+        <path d="M12 2v3" />
+        <path d="M12 19v3" />
+        <path d="M2 12h3" />
+        <path d="M19 12h3" />
+      </symbol>
+
+      <symbol
         id="icon-cat-authority"
         viewBox="0 0 24 24"
         fill="none"
@@ -395,6 +447,20 @@
         </div>
         <ul class="nav-actions">
           <li>
+            <button
+              id="toggle-player"
+              type="button"
+              class="outline secondary"
+              aria-label="Play through the list"
+              title="Play through the list"
+            >
+              <svg aria-hidden="true">
+                <use id="toggle-player-icon" href="#icon-play"></use>
+              </svg>
+              <span id="toggle-player-label">Play</span>
+            </button>
+          </li>
+          <li>
             <button id="open-tune" type="button" class="outline secondary">
               <svg class="tune-icon" aria-hidden="true">
                 <use href="#icon-sliders"></use>
@@ -431,6 +497,89 @@
         </nav>
       </aside>
     </header>
+
+    <aside
+      id="mini-player"
+      class="mini-player"
+      aria-label="Continuous song player"
+      hidden
+    >
+      <div class="mini-player-inner">
+        <div class="mini-player-stage">
+          <div id="mini-player-frame-wrap" class="mini-player-frame-wrap"></div>
+        </div>
+        <div class="mini-player-body">
+          <div class="mini-player-meta">
+            <div class="mini-player-eyebrow">
+              <span id="mini-player-rank" class="mini-player-rank">#1</span>
+              <button
+                type="button"
+                id="mini-player-close"
+                class="icon-close-btn mini-player-close"
+                aria-label="Stop and close player"
+                title="Stop and close player"
+              >
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </div>
+            <p id="mini-player-title" class="mini-player-title"></p>
+            <p id="mini-player-artist" class="mini-player-artist"></p>
+            <p
+              id="mini-player-status"
+              class="mini-player-status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </div>
+          <div class="mini-player-controls">
+            <div
+              class="mini-player-transport"
+              role="group"
+              aria-label="Playback controls"
+            >
+              <button
+                type="button"
+                id="mini-player-prev"
+                class="secondary mini-ctrl-btn"
+                aria-label="Previous song"
+                title="Previous song"
+              >
+                <svg aria-hidden="true"><use href="#icon-prev"></use></svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-playpause"
+                class="mini-ctrl-btn mini-ctrl-primary"
+                aria-label="Pause"
+                title="Pause"
+              >
+                <svg aria-hidden="true">
+                  <use id="mini-player-playpause-icon" href="#icon-pause"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-next"
+                class="secondary mini-ctrl-btn"
+                aria-label="Next song"
+                title="Next song"
+              >
+                <svg aria-hidden="true"><use href="#icon-next"></use></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              id="mini-player-locate"
+              class="outline secondary mini-ctrl-btn"
+              aria-label="Scroll to current song card"
+              title="Scroll to current song card"
+            >
+              <svg aria-hidden="true"><use href="#icon-locate"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
 
     <main class="container" id="app">
       <div id="song-list"></div>

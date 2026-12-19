@@ -208,6 +208,20 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
     `[Consensus ━━●━━ Conviction]` + live rank-ratio readout + `[Reset]` + `[Expand Tune ⤢]`.
   - *(Deferred to v1.1: `Cards / Compact` dense row view toggle and live `▲ +N / ▼ -N` rank-delta pills comparing against default Consensus.)*
 
+### In-Page Continuous Mini-Player ("Play Through the List" — *v1.1*)
+Let visitors play sequentially through the active ranking while reading critic quotes and live-tuning the curve, without loading third-party scripts upfront or breaking mobile autoplay:
+- **Single Persistent `youtube-nocookie.com` Embed (`enablejsapi=1&playsinline=1`)**:
+  - Hosted in a fixed `#mini-player` container outside `#song-list` and controlled via JSON `postMessage` (`loadVideoById`, `playVideo`, `pauseVideo`, `onStateChange`, `onError`), preserving continuous track-to-track mobile audio autoplay and surviving 60fps `#song-list` re-renders untouched.
+- **Responsive Non-Colliding Split-Shelf Layout**:
+  - **Desktop (`>= 768px`)**: Bottom-right floating split-shelf card (`16:9` video on the left + track info, top-right `✕`, and transport controls on the right), automatically lifting above `#live-tune-bar` when open and shifting `#fixed-btt` clear.
+  - **Mobile (`< 768px`)**: Top-docked sticky split shelf (`top: 0`, `16:9` inline video on the left + track info & controls on the right), leaving `#live-tune-bar` at `bottom: 0` completely unobstructed.
+- **Controls, Error Fallback, & Single-Audio Hygiene**:
+  - Header **`Play` ↔ `Pause`** button next to `Tune` synced 1:1 with the in-player **`Play` ↔ `Pause`** (`▶` / `⏸`) button (both sharing solid cyan fill with dark ink while actively playing), persistent top-right `✕` close button on the mini-player, `⏮` / `⏭`, and `⌖` jump-to-card, with `video_id` preferred and automatic fallback to `music_id` when missing or on YouTube embed error before auto-skipping unplayable songs.
+  - Mutual exclusion with inline `<lite-youtube>` song card embeds so two tracks never play simultaneously, plus `navigator.mediaSession` metadata and hardware media-key handlers.
+- **Live Re-Ranking Semantics ("Follow the Current Song" + Debounced Exclusion Skip)**:
+  - Keyed by immutable `song.id`: re-sorting the list updates the active song's displayed `#rank` live without interrupting audio, and advances next from the song's *new* rank position.
+  - If a filter or zeroed source weight (`0.00`) excludes the currently playing song completely, wait for a short slider-settle debounce (`~350ms` / `change`) and auto-advance immediately to the song now occupying its previous rank `#N` (or stop cleanly if `0` songs remain).
+
 ### Tone, Copy, & Skin Plan
 - **Direct editorial/engineering voice**: Strip LLM filler phrases and decorative heading emojis; use crisp inline SVGs and clean typographic badges (`UNRANKED · 25.5`, direct `#anchor` links on review links).
 - **v1.0 Default Skin — Studio Dark (`[data-skin="dark"]`)**:
@@ -234,7 +248,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
      - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
      - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default `t = 30` Consensus while tuning).
      - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
-     - **In-Page "Play Through the List" Continuous Player Bar** (dockable YouTube player bar stepping automatically through the current ranking).
+     - **In-Page "Play Through the List" Continuous Mini-Player** (bottom-right desktop / top-docked mobile split shelf stepping automatically through the live ranking with live re-ranking queue tracking).
      - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
 - **Deferred to v1.2**:
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
