@@ -103,3 +103,15 @@ def test_vercel_json_host_redirects_match_root_and_trailing_slashes() -> None:
     assert seen_hosts == expected
     # Catch-all `/` -> `/2026/` temporary redirect must stay after host-specific rules
     assert redirects[-1] == {"source": "/", "destination": "/2026/", "statusCode": 307}
+
+
+def test_vercel_analytics_loader_present_in_all_html_shells() -> None:
+    """Verify `site/index.html` and all synced per-year shells contain the prod-gated Vercel Analytics loader."""
+    site_dir = REPO_ROOT / "site"
+    assert check_year_html_shells(site_dir) == []
+
+    for rel in ("index.html", "2025/index.html", "2026/index.html"):
+        html = (site_dir / rel).read_text(encoding="utf-8")
+        assert "/_vercel/insights/script.js" in html, f"Missing Vercel insights script in {rel}"
+        assert 'host === "thestereorecord.com" || host.endsWith(".thestereorecord.com")' in html
+        assert 'getItem("va-disable") === "true"' in html

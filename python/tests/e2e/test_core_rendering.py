@@ -134,3 +134,25 @@ def test_data_load_failure_renders_clean_error_state(
     expect(error_card).to_be_visible()
     expect(error_card.locator("h3")).to_have_text("Unable to load song data")
     expect(page.locator("#load-more")).to_be_hidden()
+
+
+def test_vercel_analytics_gated_off_on_localhost(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """On non-production hosts (`127.0.0.1`), `window.va` stub exists without requesting `/_vercel/insights/script.js`."""
+    insights_requests: list[str] = []
+    synthetic_page.on(
+        "request",
+        lambda req: insights_requests.append(req.url)
+        if "/_vercel/insights/" in req.url
+        else None,
+    )
+
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    assert insights_requests == []
+    assert (
+        synthetic_page.locator('script[src="/_vercel/insights/script.js"]').count() == 0
+    )
+    assert synthetic_page.evaluate("() => typeof window.va") == "function"
