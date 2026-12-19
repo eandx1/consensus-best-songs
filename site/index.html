@@ -68,6 +68,30 @@
       src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.js"
     ></script>
     <script src="/app.js" defer></script>
+    <script>
+      (function () {
+        window.va =
+          window.va ||
+          function () {
+            (window.vaq = window.vaq || []).push(arguments);
+          };
+        const host = window.location.hostname;
+        const isProd =
+          host === "thestereorecord.com" || host.endsWith(".thestereorecord.com");
+        let isOptedOut = false;
+        try {
+          isOptedOut = window.localStorage.getItem("va-disable") === "true";
+        } catch {
+          // Ignore storage access errors in strict privacy modes.
+        }
+        if (isProd && !isOptedOut) {
+          const script = document.createElement("script");
+          script.src = "/_vercel/insights/script.js";
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+      })();
+    </script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
