@@ -6,6 +6,8 @@ from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Page, expect
 import pytest
 
+from .conftest import disable_animations
+
 SNAPSHOT_THRESHOLD = 0.1
 
 
@@ -29,7 +31,7 @@ def _prepare_visual_page(
             transition-delay: 0s !important;
             scroll-behavior: auto !important;
         }
-        lite-youtube, .video-placeholder {
+        lite-youtube, .video-placeholder, #mini-player-frame-wrap {
             visibility: hidden !important;
         }
         """
@@ -53,6 +55,7 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
 
     _assert_zero_serious_axe_violations(synthetic_page, "Default song list")
 
@@ -64,6 +67,20 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
     expect(synthetic_page.locator("#live-tune-bar")).to_be_visible()
     _assert_zero_serious_axe_violations(synthetic_page, "Minimized Live-Tuning Bar")
+
+    # 1b. Continuous Mini-Player alongside Minimized Live-Tuning Bar (desktop & mobile)
+    synthetic_page.locator("#toggle-player").click()
+    expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    _assert_zero_serious_axe_violations(
+        synthetic_page, "Mini-Player + Live-Tuning Bar (desktop)"
+    )
+    synthetic_page.set_viewport_size({"width": 375, "height": 812})
+    _assert_zero_serious_axe_violations(
+        synthetic_page, "Mini-Player + Live-Tuning Bar (375px mobile)"
+    )
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.locator("#mini-player-close").click()
+    expect(synthetic_page.locator("#mini-player")).to_be_hidden()
     synthetic_page.locator("#live-tune-close").click()
 
     # 2. Ranking Details & Reviews modals
@@ -191,6 +208,32 @@ class TestVisualRegression:
         assert_snapshot(
             bar.screenshot(),
             name="dark-live-tune-bar.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_desktop_mini_player(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
+        synthetic_page.locator("#toggle-player").click()
+        player = synthetic_page.locator("#mini-player")
+        expect(player).to_be_visible()
+        assert_snapshot(
+            player.screenshot(),
+            name="dark-desktop-mini-player.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_mobile_mini_player(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=390, height=844)
+        synthetic_page.locator("#toggle-player").click()
+        player = synthetic_page.locator("#mini-player")
+        expect(player).to_be_visible()
+        assert_snapshot(
+            player.screenshot(),
+            name="dark-mobile-mini-player.png",
             threshold=SNAPSHOT_THRESHOLD,
         )
 

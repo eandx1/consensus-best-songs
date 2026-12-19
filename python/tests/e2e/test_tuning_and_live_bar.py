@@ -167,29 +167,62 @@ def test_minimized_live_tuning_bar_lifecycle(
 
     expect(synthetic_page.locator("#modal-tune")).to_be_hidden()
     live_bar = synthetic_page.locator("#live-tune-bar")
+    live_hud = synthetic_page.locator("#live-curve-hud")
+    live_slider = synthetic_page.locator("#live-curve-slider")
     expect(live_bar).to_be_visible()
     assert live_bar.locator("[data-action='snap-curve']").count() == 0
     expect(live_bar.locator(".live-curve-symbol")).to_have_text("C")
+    expect(live_hud).to_be_hidden()
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
 
-    # Slide to 75 via live slider -> updates label to Conviction Orange, shows Reset, and shifts live bar state
-    live_slider = synthetic_page.locator("#live-curve-slider")
+    initial_slider_box = live_slider.bounding_box()
+    assert initial_slider_box is not None
+
+    # Slide to 75 via live slider -> HUD fades in after short dwell in Conviction Orange, Reset appears, slider never shifts
     live_slider.fill("75")
     live_slider.dispatch_event("input")
+    expect(live_hud).to_be_visible()
     expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
     expect(live_bar.locator(".live-curve-symbol")).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
     expect(synthetic_page.locator("#live-curve-summary")).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
 
-    # Slide to 95 via live slider -> reorders live cards underneath to Obsidian Crown (#1)
-    live_slider.fill("95")
-    live_slider.dispatch_event("input")
+    for check_val in ("5", "50", "100", "25"):
+        live_slider.fill(check_val)
+        live_slider.dispatch_event("input")
+        box_now = live_slider.bounding_box()
+        assert box_now is not None
+        assert abs(box_now["x"] - initial_slider_box["x"]) < 0.5
+        assert abs(box_now["width"] - initial_slider_box["width"]) < 0.5
+
+    # Fast scrub across intermediate buckets (25 -> 45 -> 65 -> 85 -> 95) skips intermediate HUD updates
+    synthetic_page.evaluate(
+        """() => {
+            window.__hudSummaryMutations = [];
+            const el = document.getElementById('live-curve-summary');
+            const obs = new MutationObserver(() => {
+                window.__hudSummaryMutations.push(el.textContent);
+            });
+            obs.observe(el, { childList: true, characterData: true, subtree: true });
+            const slider = document.getElementById('live-curve-slider');
+            for (const v of [45, 65, 85, 95]) {
+                slider.value = String(v);
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }"""
+    )
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Pure #1 Obsession")
+    expect(synthetic_page.locator("#live-curve-val")).to_have_text("95")
+    mutations = synthetic_page.evaluate("() => window.__hudSummaryMutations")
+    assert mutations == ["Pure #1 Obsession"]
     expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
         "Obsidian Crown"
     )
+
+    # After linger delay (~1.15s + fade-out), desktop HUD fades back out to hidden at rest
+    expect(live_hud).to_be_hidden(timeout=3000)
 
     # Expand back to full Tune modal (no modal snap buttons; >=75 turns Curve Position, curve, & EQ orange)
     expand_btn = synthetic_page.locator("#live-tune-expand")

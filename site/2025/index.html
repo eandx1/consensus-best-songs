@@ -269,6 +269,58 @@
       </symbol>
 
       <symbol
+        id="icon-play"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M7 5.25v13.5L18.5 12 7 5.25z" />
+      </symbol>
+
+      <symbol
+        id="icon-pause"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="6.5" y="5.5" width="3.8" height="13" rx="1" />
+        <rect x="13.7" y="5.5" width="3.8" height="13" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-prev"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="5.5" y="6" width="2.3" height="12" rx="0.8" />
+        <path d="M18.2 6.2v11.6L9.2 12l9-5.8z" />
+      </symbol>
+
+      <symbol
+        id="icon-next"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M5.8 6.2v11.6l9-5.8-9-5.8z" />
+        <rect x="16.2" y="6" width="2.3" height="12" rx="0.8" />
+      </symbol>
+
+      <symbol
+        id="icon-locate"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2.2" />
+        <path d="M12 2v3" />
+        <path d="M12 19v3" />
+        <path d="M2 12h3" />
+        <path d="M19 12h3" />
+      </symbol>
+
+      <symbol
         id="icon-cat-authority"
         viewBox="0 0 24 24"
         fill="none"
@@ -395,6 +447,20 @@
         </div>
         <ul class="nav-actions">
           <li>
+            <button
+              id="toggle-player"
+              type="button"
+              class="outline secondary"
+              aria-label="Play all songs from #1"
+              title="Play all songs from #1"
+            >
+              <svg aria-hidden="true">
+                <use id="toggle-player-icon" href="#icon-play"></use>
+              </svg>
+              <span id="toggle-player-label">Play</span>
+            </button>
+          </li>
+          <li>
             <button id="open-tune" type="button" class="outline secondary">
               <svg class="tune-icon" aria-hidden="true">
                 <use href="#icon-sliders"></use>
@@ -432,6 +498,89 @@
       </aside>
     </header>
 
+    <aside
+      id="mini-player"
+      class="mini-player"
+      aria-label="Continuous song player"
+      hidden
+    >
+      <div class="mini-player-inner">
+        <div class="mini-player-stage">
+          <div id="mini-player-frame-wrap" class="mini-player-frame-wrap"></div>
+        </div>
+        <div class="mini-player-body">
+          <div class="mini-player-meta">
+            <div class="mini-player-eyebrow">
+              <span id="mini-player-rank" class="mini-player-rank">#1</span>
+              <button
+                type="button"
+                id="mini-player-close"
+                class="icon-close-btn mini-player-close"
+                aria-label="Stop and close player"
+                title="Stop and close player"
+              >
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </div>
+            <p id="mini-player-title" class="mini-player-title"></p>
+            <p id="mini-player-artist" class="mini-player-artist"></p>
+            <p
+              id="mini-player-status"
+              class="mini-player-status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </div>
+          <div class="mini-player-controls">
+            <div
+              class="mini-player-transport"
+              role="group"
+              aria-label="Playback controls"
+            >
+              <button
+                type="button"
+                id="mini-player-prev"
+                class="secondary mini-ctrl-btn"
+                aria-label="Previous song"
+                title="Previous song"
+              >
+                <svg aria-hidden="true"><use href="#icon-prev"></use></svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-playpause"
+                class="mini-ctrl-btn mini-ctrl-primary"
+                aria-label="Pause"
+                title="Pause"
+              >
+                <svg aria-hidden="true">
+                  <use id="mini-player-playpause-icon" href="#icon-pause"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-next"
+                class="secondary mini-ctrl-btn"
+                aria-label="Next song"
+                title="Next song"
+              >
+                <svg aria-hidden="true"><use href="#icon-next"></use></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              id="mini-player-locate"
+              class="outline secondary mini-ctrl-btn"
+              aria-label="Scroll to current song card"
+              title="Scroll to current song card"
+            >
+              <svg aria-hidden="true"><use href="#icon-locate"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
     <main class="container" id="app">
       <div id="song-list"></div>
 
@@ -460,15 +609,16 @@
             value="25"
             aria-label="Curve Position (C)"
           />
-          <kbd id="live-curve-val">25</kbd>
         </div>
-        <span id="live-curve-summary" class="live-curve-summary"></span>
+        <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
+          <kbd id="live-curve-val">25</kbd>
+          <span id="live-curve-summary" class="live-curve-summary"></span>
+        </div>
         <div class="live-tune-actions">
           <button
             type="button"
             id="live-tune-reset"
-            class="secondary"
-            hidden
+            class="secondary is-reset-hidden"
           >
             Reset
           </button>
@@ -688,26 +838,31 @@
               <p>Purely additive single-curve scoring</p>
             </hgroup>
             <p>
-              Every song's raw score is the sum of its per-list points: each
-              publication's <strong>weight</strong> multiplied by the
-              <strong>rank-decay curve</strong>
-              <span class="about-inline-math">W(<var>r</var>)</span> at its rank
-              (<span class="about-inline-math"><var>r</var></span>), normalized
-              by the top song's score so #1 equals <kbd>1.0000</kbd>. Every
-              custom slider change is saved in the URL so you can bookmark or
-              share your exact ranking.
+              Every song's <strong>raw score</strong> is the sum across its
+              citing lists (<span class="about-inline-math"><var>s</var></span>)
+              of each publication's <strong>weight</strong>
+              (<span class="about-inline-math"><var>w</var><sub><var>s</var></sub></span>)
+              multiplied by the <strong>rank-decay curve</strong> at its rank
+              (<span class="about-inline-math"><var>r</var><sub><var>s</var></sub></span>),
+              normalized by the top song's score so #1 equals <kbd>1.0000</kbd>.
             </p>
             <div class="about-formula-card">
               <div class="formula-main-wrap">
                 <div class="formula-eq formula-eq-main">
-                  <span><span class="math-fn">W</span>(<var>r</var>)</span>
+                  <span class="math-fn">Raw Score</span>
                   <span class="math-op">=</span>
+                  <span class="math-sum">
+                    <span class="math-sigma">&sum;</span>
+                    <span class="math-sum-sub"><var>s</var></span>
+                  </span>
+                  <span class="math-term"><var>w</var><sub><var>s</var></sub></span>
+                  <span class="math-op">&middot;</span>
                   <span class="math-pow-group">
                     <span class="math-paren" aria-hidden="true">(</span>
                     <span class="math-frac">
                       <span class="math-num">1 + <var>K</var></span>
                       <span class="sr-only"> / </span>
-                      <span class="math-den"><var>r</var> + <var>K</var></span>
+                      <span class="math-den"><var>r</var><sub><var>s</var></sub> + <var>K</var></span>
                     </span>
                     <span class="math-paren" aria-hidden="true">)</span>
                     <sup class="math-exp"><var>P</var></sup>
@@ -723,6 +878,20 @@
                 </div>
               </div>
             </div>
+            <p>
+              The decay term is a normalized <strong>Zipf&ndash;Mandelbrot</strong>
+              curve, extending <strong>Reciprocal Rank Fusion</strong>
+              (<span class="about-inline-math"><var>P</var> = 1</span>) with an
+              exponent <span class="about-inline-math"><var>P</var></span> so
+              one formula spans both gentle reciprocal-rank decay and steep
+              power-law decay
+              (<span class="about-inline-math">1/<var>r</var><sup><var>P</var></sup></span>).
+              Mapping <span class="about-inline-math"><var>K</var></span> and
+              <span class="about-inline-math"><var>P</var></span> to the curve
+              slider <span class="about-inline-math"><var class="math-c">C</var></span>
+              keeps tuning gradual through the middle while giving accelerating
+              overdrive toward both extremes (0 and 100).
+            </p>
             <div class="about-methodology-grid">
               <div class="about-methodology-box is-consensus">
                 <h5>Consensus (C = 25, Default)</h5>
@@ -760,6 +929,10 @@
                 citing lists to focus purely on multi-list overlap.
               </li>
             </ul>
+            <p class="about-url-note">
+              Every custom slider change is saved in the URL so you can bookmark
+              or share your exact ranking.
+            </p>
           </section>
 
           <hr />

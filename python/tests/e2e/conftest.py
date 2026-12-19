@@ -133,10 +133,10 @@ def disable_animations(page: Page) -> None:
 
 
 def mask_video_embeds(page: Page) -> None:
-    """Hide `lite-youtube` video boxes during visual snapshots so frames stay deterministic."""
+    """Hide video embed frames during visual snapshots so frames stay deterministic."""
     page.add_style_tag(
         content="""
-        lite-youtube, .video-placeholder {
+        lite-youtube, .video-placeholder, #mini-player-frame-wrap {
             visibility: hidden !important;
         }
         """

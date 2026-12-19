@@ -2001,7 +2001,7 @@
       "artist_id": "0NKaRcyqHnynkv7UMsOhEH",
       "name": "off to the ESSO",
       "list_count": 6,
-      "genres": "Experimental",
+      "genres": "Experimental · Electronic",
       "sources": [
         {
           "name": "Quietus",
@@ -2108,7 +2108,7 @@
       "artist_id": "3TVXtAsR1Inumwj472S9r4",
       "name": "NOKIA",
       "list_count": 5,
-      "genres": "Rap",
+      "genres": "Rap · R&B",
       "sources": [
         {
           "name": "Complex",
@@ -2439,7 +2439,7 @@
       "artist_id": "7Ah0xZVyWfAL3Vd7OVvKuo",
       "name": "New Threats From The Soul",
       "list_count": 4,
-      "genres": "Alt Country · Indie Folk",
+      "genres": "Alt Country · Indie Folk · Indie Rock",
       "sources": [
         {
           "name": "Paste",
@@ -3052,7 +3052,7 @@
       "artist_id": "2hVWBpjLW4Q7fboYz2pVYK",
       "name": "SHAKE IT TO THE MAX (FLY) - REMIX",
       "list_count": 5,
-      "genres": "Alté",
+      "genres": "Alté · Afrobeats",
       "sources": [
         {
           "name": "Complex",
@@ -3102,7 +3102,7 @@
       "artist_id": "3bAdh9KH0kxlwrfz7Uh5Aa",
       "name": "Special",
       "list_count": 5,
-      "genres": "Lo-Fi Indie · UK R&B",
+      "genres": "Lo-Fi Indie · UK R&B · Indie Pop",
       "sources": [
         {
           "name": "AP",
@@ -3203,7 +3203,7 @@
       "artist_id": "7zNkqI6qRr0OJ4XO1Pw29g",
       "name": "Max Potential",
       "list_count": 3,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "GvsB",
@@ -3889,7 +3889,7 @@
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
       "name": "BIRDS",
       "list_count": 3,
-      "genres": "Hardcore Punk · Hardcore",
+      "genres": "Hardcore Punk · Hardcore · Rock",
       "sources": [
         {
           "name": "Crack",
@@ -4019,7 +4019,7 @@
       "artist_id": "3qdQnBjEBHrk5nZYxXdV1U",
       "name": "Doot Doot (6 7)",
       "list_count": 3,
-      "genres": "Chicago Drill",
+      "genres": "Chicago Drill · Hip-Hop",
       "sources": [
         {
           "name": "FADER",
@@ -4270,7 +4270,7 @@
       "artist_id": "6nB0iY1cjSY1KyhYyuIIKH",
       "name": "Girl Feels Good",
       "list_count": 3,
-      "genres": "Art Pop · Alternative R&B",
+      "genres": "Art Pop · Alternative R&B · Electronic",
       "sources": [
         {
           "name": "Consequence",
@@ -4419,7 +4419,7 @@
       "artist_id": "7zNkqI6qRr0OJ4XO1Pw29g",
       "name": "9 2 5",
       "list_count": 3,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "Quietus",
@@ -4615,7 +4615,7 @@
       "artist_id": "2i0QIuHqoui64KdE9xxAbL",
       "name": "MTV's Pimp My Ride",
       "list_count": 4,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "FADER",
@@ -5003,7 +5003,7 @@
       "artist_id": "4O0acxqHYUQGGMqOICiSeI",
       "name": "Bounce House",
       "list_count": 4,
-      "genres": "Indie Electronic · Alternative Pop · Indie Dance",
+      "genres": "Indie Electronic · Alternative Pop",
       "sources": [
         {
           "name": "Paste",
@@ -5086,7 +5086,7 @@
       "artist_id": "3SCI7sXHUZIeDKMWC5NT9C",
       "name": "Dogeared (feat. Kapwani)",
       "list_count": 2,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Paste",
@@ -5119,7 +5119,7 @@
       "artist_id": "3A5tHz1SfngyOZM2gItYKu",
       "name": "TOURMALINE",
       "list_count": 3,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "GvsB",
@@ -5195,7 +5195,7 @@
       "artist_id": "6nB0iY1cjSY1KyhYyuIIKH",
       "name": "HARD",
       "list_count": 2,
-      "genres": "Art Pop · Alternative R&B",
+      "genres": "Art Pop · Alternative R&B · Electronic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -5424,7 +5424,7 @@
       "artist_id": "6Ghvu1VvMGScGpOUJBAHNH",
       "name": "ecdysis",
       "list_count": 1,
-      "genres": "Nu Metal · Alternative Metal · Rap Metal",
+      "genres": "Nu Metal · Alternative Metal · Rock",
       "sources": [
         {
           "name": "Vulture",
@@ -6077,7 +6077,7 @@
       "artist_id": "2bnV4zuMP2tBXzsGbPmkuo",
       "name": "Get Jiggy",
       "list_count": 1,
-      "genres": "Jersey Club · Sexy Drill",
+      "genres": "Jersey Club · Sexy Drill · Hip-Hop",
       "sources": [
         {
           "name": "NYT (Caramanica)",
@@ -6132,7 +6132,7 @@
       "artist_id": "39vtb2iiz3079nqfL5nfFc",
       "name": "Misery",
       "list_count": 3,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · East Coast Hip-Hop",
+      "genres": "Experimental Hip-Hop · Experimental",
       "sources": [
         {
           "name": "Quietus",
@@ -6269,7 +6269,7 @@
       "artist_id": "1bdnGJxkbIIys5Jhk1T74v",
       "name": "Hard Fought Hallelujah (with Jelly Roll)",
       "list_count": 1,
-      "genres": "Worship · Christian · Country Christian",
+      "genres": "Worship · Christian · Ccm",
       "sources": [
         {
           "name": "NYT (Caramanica)",
@@ -6443,7 +6443,7 @@
       "artist_id": "5QdEbQJ3ylBnc3gsIASAT5",
       "name": "Went Legit",
       "list_count": 1,
-      "genres": "Chicago Drill · Drill",
+      "genres": "Chicago Drill · Drill · Hip-Hop",
       "sources": [
         {
           "name": "Complex",
@@ -6470,7 +6470,7 @@
       "artist_id": "2rLGlNI6htigNxx172qxLu",
       "name": "JRJRJR",
       "list_count": 3,
-      "genres": "Hyperpop · Electroclash",
+      "genres": "Hyperpop · Electroclash · Hip-Hop",
       "sources": [
         {
           "name": "Stereogum",
@@ -6542,7 +6542,7 @@
       "artist_id": "39vtb2iiz3079nqfL5nfFc",
       "name": "Corinthians",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · East Coast Hip-Hop",
+      "genres": "Experimental Hip-Hop · Experimental",
       "sources": [
         {
           "name": "Vulture",
@@ -6826,7 +6826,7 @@
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
       "name": "LOOK OUT FOR ME",
       "list_count": 2,
-      "genres": "Hardcore Punk · Hardcore",
+      "genres": "Hardcore Punk · Hardcore · Rock",
       "sources": [
         {
           "name": "NME",
@@ -7012,7 +7012,7 @@
       "artist_id": "6Ghvu1VvMGScGpOUJBAHNH",
       "name": "milk of the madonna",
       "list_count": 2,
-      "genres": "Nu Metal · Alternative Metal · Rap Metal",
+      "genres": "Nu Metal · Alternative Metal · Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -7079,7 +7079,7 @@
       "artist_id": "5DDuwU1X2Aqdp3CxfXstRe",
       "name": "Julia's War",
       "list_count": 3,
-      "genres": "Shoegaze",
+      "genres": "Shoegaze · Indie Rock",
       "sources": [
         {
           "name": "Stereogum",
@@ -7409,7 +7409,7 @@
       "artist_id": "2rLGlNI6htigNxx172qxLu",
       "name": "Dreamflasher",
       "list_count": 2,
-      "genres": "Hyperpop · Electroclash",
+      "genres": "Hyperpop · Electroclash · Hip-Hop",
       "sources": [
         {
           "name": "Slant",
@@ -7506,7 +7506,7 @@
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
       "name": "NEVER ENOUGH",
       "list_count": 3,
-      "genres": "Hardcore Punk · Hardcore",
+      "genres": "Hardcore Punk · Hardcore · Rock",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -7652,7 +7652,7 @@
       "artist_id": "00Af3oygT0HC6ld0c2HwFX",
       "name": "Autumn",
       "list_count": 2,
-      "genres": "Alt Country",
+      "genres": "Alt Country · Americana",
       "sources": [
         {
           "name": "Paste",
@@ -7776,7 +7776,7 @@
       "artist_id": "0ys2OFYzWYB5hRDLCsBqxt",
       "name": "Marlboro Rojo",
       "list_count": 3,
-      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
+      "genres": "Corrido · Corridos Tumbados · Sierreño",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -7815,7 +7815,7 @@
       "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
       "name": "Delusional",
       "list_count": 2,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Electronic",
       "sources": [
         {
           "name": "ELLE",
@@ -8136,7 +8136,7 @@
       "artist_id": "60ciIY5MouLc2Y9n34DJdA",
       "name": "BLKWMN",
       "list_count": 1,
-      "genres": "Neo Soul",
+      "genres": "Neo Soul · R&B",
       "sources": [
         {
           "name": "NPR Top 25",
@@ -8299,7 +8299,7 @@
       "artist_id": "7hzn6FoCsEaUNPnPn7TJWd",
       "name": "Snapping Turtle",
       "list_count": 1,
-      "genres": "Southern Gothic · Alt Country · Americana",
+      "genres": "Southern Gothic · Alt Country",
       "sources": [
         {
           "name": "NPR Top 25",
@@ -8353,7 +8353,7 @@
       "artist_id": "7lX7XpPF2roqIKTOqLVG4x",
       "name": "Tip",
       "list_count": 1,
-      "genres": "Plunderphonics · Musique Concrète · Electroacoustic",
+      "genres": "Plunderphonics · Musique Concrète",
       "sources": [
         {
           "name": "NPR Top 25",
@@ -8526,7 +8526,7 @@
       "artist_id": "7hzn6FoCsEaUNPnPn7TJWd",
       "name": "Heaven Song",
       "list_count": 2,
-      "genres": "Southern Gothic · Alt Country · Americana",
+      "genres": "Southern Gothic · Alt Country",
       "sources": [
         {
           "name": "Consequence",
@@ -8697,7 +8697,7 @@
       "artist_id": "09yvLritEUxHrzx5TlFvbl",
       "name": "Don’t Let The Bastards Get You Down",
       "list_count": 2,
-      "genres": "Americana · Outlaw Country · Alt Country",
+      "genres": "Americana · Outlaw Country",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -8851,7 +8851,7 @@
       "artist_id": "6nB0iY1cjSY1KyhYyuIIKH",
       "name": "Striptease",
       "list_count": 1,
-      "genres": "Art Pop · Alternative R&B",
+      "genres": "Art Pop · Alternative R&B · Electronic",
       "sources": [
         {
           "name": "Slant",
@@ -8878,7 +8878,7 @@
       "artist_id": "4Xq6oL4TFErO5QbPg298CG",
       "name": "Canaan Land",
       "list_count": 1,
-      "genres": "Dub",
+      "genres": "Dub · Reggae",
       "sources": [
         {
           "name": "Quietus",
@@ -8905,7 +8905,7 @@
       "artist_id": "15Va8zoP4v4Z3T8qwCYAXG",
       "name": "no good",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Ambient · Experimental",
+      "genres": "Experimental Hip-Hop · Ambient · Drone",
       "sources": [
         {
           "name": "Paste",
@@ -8932,7 +8932,7 @@
       "artist_id": "4Qz9zunHeyCoIJvPzS99yo",
       "name": "Pitstop 2024",
       "list_count": 1,
-      "genres": "Experimental",
+      "genres": "Experimental · Electronic",
       "sources": [
         {
           "name": "Crack",
@@ -9121,7 +9121,7 @@
       "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
       "name": "Miss",
       "list_count": 1,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Electronic",
       "sources": [
         {
           "name": "GvsB",
@@ -9362,7 +9362,7 @@
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
       "name": "LIGHT DESIGN",
       "list_count": 1,
-      "genres": "Hardcore Punk · Hardcore",
+      "genres": "Hardcore Punk · Hardcore · Rock",
       "sources": [
         {
           "name": "GvsB",
@@ -9475,7 +9475,7 @@
       "artist_id": "6O2zJ0tId7g07yzHtX0yap",
       "name": "Pour The Henny",
       "list_count": 2,
-      "genres": "Old School Hip-Hop · East Coast Hip-Hop · Hip-Hop",
+      "genres": "Old School Hip-Hop · Hip-Hop",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -9546,7 +9546,7 @@
       "artist_id": "64kN9EkSTHYhda2FupL0KI",
       "name": "NOS",
       "list_count": 1,
-      "genres": "Techno · IDM",
+      "genres": "Techno · IDM · Electronic",
       "sources": [
         {
           "name": "Quietus",
@@ -9782,7 +9782,7 @@
       "artist_id": "0uCCBpmg6MrPb1KY2msceF",
       "name": "Imaginary Festival",
       "list_count": 1,
-      "genres": "IDM · Ambient",
+      "genres": "IDM · Ambient · Electronic",
       "sources": [
         {
           "name": "GvsB",
@@ -9810,7 +9810,7 @@
       "artist_id": "053q0ukIDRgzwTr4vNSwab",
       "name": "Artificial Angels",
       "list_count": 1,
-      "genres": "Art Pop",
+      "genres": "Art Pop · Electronic",
       "sources": [
         {
           "name": "Consequence",
@@ -9954,7 +9954,7 @@
       "artist_id": "6Ghvu1VvMGScGpOUJBAHNH",
       "name": "infinite source",
       "list_count": 2,
-      "genres": "Nu Metal · Alternative Metal · Rap Metal",
+      "genres": "Nu Metal · Alternative Metal · Rock",
       "sources": [
         {
           "name": "Stereogum",
@@ -9987,7 +9987,7 @@
       "artist_id": "5Kmr0b3ip8g9P2i0dLTC3Z",
       "name": "No Broke Boys",
       "list_count": 2,
-      "genres": "Stutter House",
+      "genres": "Stutter House · Dance",
       "sources": [
         {
           "name": "Complex",
@@ -10136,7 +10136,7 @@
       "artist_id": "4LC4vkseYrSEDd6MjZvOO9",
       "name": "cosa rara",
       "list_count": 2,
-      "genres": "Experimental · Electroacoustic · Art Pop",
+      "genres": "Experimental · Electroacoustic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -10229,7 +10229,7 @@
       "artist_id": "3MekbRujJg5VZThubOlrkR",
       "name": "Fuck My Computer",
       "list_count": 1,
-      "genres": "Hyperpop · Electroclash",
+      "genres": "Hyperpop · Electroclash · Dance",
       "sources": [
         {
           "name": "Stereogum",
@@ -10362,7 +10362,7 @@
       "artist_id": "3tKCbo0CRuCBd3QhBDYyTm",
       "name": "Just Another One",
       "list_count": 1,
-      "genres": "Americana",
+      "genres": "Americana · Country",
       "sources": [
         {
           "name": "Independent",
@@ -10469,7 +10469,7 @@
       "artist_id": "2sG4zTOLvjKG1PSoOyf5Ej",
       "name": "Returning To Myself",
       "list_count": 1,
-      "genres": "Folk · Americana",
+      "genres": "Folk · Americana · Singer-Songwriter",
       "sources": [
         {
           "name": "Independent",
@@ -10929,7 +10929,7 @@
       "artist_id": "1peoXq0RPx7czVoFjloeDQ",
       "name": "Landgrab (feat. Earl Sweatshirt)",
       "list_count": 2,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Jazz Rap",
+      "genres": "Experimental Hip-Hop · Jazz Rap",
       "sources": [
         {
           "name": "Paste",
@@ -11062,7 +11062,7 @@
       "artist_id": "1wlzPS1hSNrkriIIwLFTmU",
       "name": "man in the mirror",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Jazz Rap",
+      "genres": "Experimental Hip-Hop · Jazz Rap",
       "sources": [
         {
           "name": "FADER",
@@ -11174,7 +11174,7 @@
       "artist_id": "0uCCBpmg6MrPb1KY2msceF",
       "name": "Comafields",
       "list_count": 1,
-      "genres": "IDM · Ambient",
+      "genres": "IDM · Ambient · Electronic",
       "sources": [
         {
           "name": "Quietus",
@@ -11201,7 +11201,7 @@
       "artist_id": "0nnECIkl6LBEbZdov3nTEj",
       "name": "LivFlare (broadway market)",
       "list_count": 1,
-      "genres": "Stutter House",
+      "genres": "Stutter House · Hip-Hop",
       "sources": [
         {
           "name": "Crack",
@@ -11420,7 +11420,7 @@
       "artist_id": "4b99uGDv75xD1n2QHuPRDN",
       "name": "Slapped By My Life",
       "list_count": 1,
-      "genres": "Art Pop",
+      "genres": "Art Pop · Electronic",
       "sources": [
         {
           "name": "GvsB",
@@ -11500,7 +11500,7 @@
       "artist_id": "72VywtXEoONiBLNu3ibGI7",
       "name": "Dime",
       "list_count": 2,
-      "genres": "Latin Folk · Latin Indie · Mexican Indie",
+      "genres": "Latin Folk · Latin Indie",
       "sources": [
         {
           "name": "Pitchfork",
@@ -11532,7 +11532,7 @@
       "artist_id": "39vtb2iiz3079nqfL5nfFc",
       "name": "BLK XMAS",
       "list_count": 2,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · East Coast Hip-Hop",
+      "genres": "Experimental Hip-Hop · Experimental",
       "sources": [
         {
           "name": "Stereogum",
@@ -11675,7 +11675,7 @@
       "artist_id": "42ktBPs67SvwvkWZDtn6TW",
       "name": "Jerskin Fendrix Freestyle",
       "list_count": 2,
-      "genres": "Score",
+      "genres": "Score · Hip-Hop",
       "sources": [
         {
           "name": "Quietus",
@@ -11732,7 +11732,7 @@
       "artist_id": "3IxsVnysqUrIyJ3eKdpugA",
       "name": "Tree of Heaven",
       "list_count": 1,
-      "genres": "Alt Country",
+      "genres": "Alt Country · Singer-Songwriter",
       "sources": [
         {
           "name": "Stereogum",
@@ -11762,7 +11762,7 @@
       "artist_id": "7wDfZhaCORLgP3K62R3MJK",
       "name": "Back in the Game",
       "list_count": 1,
-      "genres": "IDM",
+      "genres": "IDM · Electronic",
       "sources": [
         {
           "name": "Consequence",
@@ -11959,7 +11959,7 @@
       "artist_id": "3SozjO3Lat463tQICI9LcE",
       "name": "MR. MEDIA",
       "list_count": 1,
-      "genres": "Afrobeats",
+      "genres": "Afrobeats · Pop",
       "sources": [
         {
           "name": "FADER",
@@ -12097,7 +12097,7 @@
       "artist_id": "3MM3uKNdJbvefUael12dl3",
       "name": "The Boy",
       "list_count": 1,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Pop",
       "sources": [
         {
           "name": "Stereogum",
@@ -12153,7 +12153,7 @@
       "artist_id": "228pVneav5qwbCGQrrqQo4",
       "name": "sueña lindo, corazón",
       "list_count": 1,
-      "genres": "Latin Indie · Mexican Indie · Sad Sierreño",
+      "genres": "Latin Indie · Mexican Indie",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -12239,7 +12239,7 @@
       "artist_id": "0HRGx78eQaMqoHoopLfi2h",
       "name": "My World",
       "list_count": 1,
-      "genres": "Chicago Drill",
+      "genres": "Chicago Drill · Hip-Hop",
       "sources": [
         {
           "name": "Complex",
@@ -12266,7 +12266,7 @@
       "artist_id": "39vtb2iiz3079nqfL5nfFc",
       "name": "Waterproof Mascara",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · East Coast Hip-Hop",
+      "genres": "Experimental Hip-Hop · Experimental",
       "sources": [
         {
           "name": "GvsB",
@@ -12291,7 +12291,7 @@
       "artist_id": "5k8cbLF5EZnAhwDvHN6Toj",
       "name": "Chicago Four",
       "list_count": 1,
-      "genres": "Ambient Jazz · Experimental Jazz · Indie Jazz",
+      "genres": "Ambient Jazz · Experimental Jazz",
       "sources": [
         {
           "name": "Paste",
@@ -12317,7 +12317,7 @@
       "artist_id": "7ug2B8FOnKHqwtVlD9vrQX",
       "name": "Cross Passage",
       "list_count": 1,
-      "genres": "Dub Techno · Minimal Techno",
+      "genres": "Dub Techno · Minimal Techno · Dance",
       "sources": [
         {
           "name": "Crack",
@@ -12503,7 +12503,7 @@
       "artist_id": "6MzWbIkpg9it7v13OQkDdp",
       "name": "Get to Choose",
       "list_count": 1,
-      "genres": "Slowcore",
+      "genres": "Slowcore · Indie Rock",
       "sources": [
         {
           "name": "Paste",
@@ -12530,7 +12530,7 @@
       "artist_id": "3MM3uKNdJbvefUael12dl3",
       "name": "Ladida",
       "list_count": 2,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Pop",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -12642,7 +12642,7 @@
       "artist_id": "4yRSUmhuSJ3KcIMljdh4fH",
       "name": "Radioactive Dreams",
       "list_count": 2,
-      "genres": "Noise Rock · Sludge Metal · Drone Metal",
+      "genres": "Noise Rock · Sludge Metal",
       "sources": [
         {
           "name": "Stereogum",
@@ -12765,7 +12765,7 @@
       "artist_id": "6qJSWLT4bvL49hEyXxc3G9",
       "name": "Undertow - Vince Clarke Remix",
       "list_count": 1,
-      "genres": "Queercore",
+      "genres": "Queercore · House",
       "sources": [
         {
           "name": "Quietus",
@@ -12821,7 +12821,7 @@
       "artist_id": "0iGCVyBwI59sh7Nejb8wrF",
       "name": "Wolf In Sheep’s Clothes",
       "list_count": 1,
-      "genres": "Americana",
+      "genres": "Americana · Alternative Folk",
       "sources": [
         {
           "name": "GvsB",
@@ -12899,7 +12899,7 @@
       "artist_id": "41f6TKH0EoBnj3N4xIp26g",
       "name": "now 2",
       "list_count": 1,
-      "genres": "Hyperpop",
+      "genres": "Hyperpop · Dance",
       "sources": [
         {
           "name": "Slant",
@@ -12925,7 +12925,7 @@
       "artist_id": "3MekbRujJg5VZThubOlrkR",
       "name": "iPod Touch",
       "list_count": 2,
-      "genres": "Hyperpop · Electroclash",
+      "genres": "Hyperpop · Electroclash · Dance",
       "sources": [
         {
           "name": "Consequence",
@@ -12985,7 +12985,7 @@
       "artist_id": "61VfHXWMs8Am1Sg5HeFbJw",
       "name": "Nutrition Position (Type I)",
       "list_count": 1,
-      "genres": "Acid House",
+      "genres": "Acid House · Indie Pop",
       "sources": [
         {
           "name": "Crack",
@@ -13572,7 +13572,7 @@
       "artist_id": "0xBkYJzwFzcIYev4fOkvk0",
       "name": "The Rust Belt",
       "list_count": 1,
-      "genres": "IDM · Plunderphonics · Musique Concrète",
+      "genres": "IDM · Plunderphonics · Electroacoustic",
       "sources": [
         {
           "name": "Quietus",
@@ -13957,7 +13957,7 @@
       "artist_id": "2DwWHe8gOHsUzMn1saNYjw",
       "name": "MY UNNIES",
       "list_count": 1,
-      "genres": "Hyperpop · Electroclash",
+      "genres": "Hyperpop · Electroclash · Dance",
       "sources": [
         {
           "name": "Dazed",
@@ -13984,7 +13984,7 @@
       "artist_id": "70BYFdaZbEKbeauJ670ysI",
       "name": "Three Six Five",
       "list_count": 1,
-      "genres": "Post-Grunge · Alternative Metal",
+      "genres": "Post-Grunge · Alternative Metal · Rock",
       "sources": [
         {
           "name": "USA Today",
@@ -14073,7 +14073,7 @@
       "artist_id": "1mcTU81TzQhprhouKaTkpq",
       "name": "Carita Linda",
       "list_count": 1,
-      "genres": "Reggaeton · Urbano Latino · Trap Latino",
+      "genres": "Reggaeton · Urbano Latino · Latin",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -14101,7 +14101,7 @@
       "artist_id": "2oM7LMPFu882oC6jSwEqjd",
       "name": "uncomfy (feat. OsamaSon)",
       "list_count": 1,
-      "genres": "Cloud Rap · Underground Hip-Hop · Rage Rap",
+      "genres": "Cloud Rap · Underground Hip-Hop",
       "sources": [
         {
           "name": "Pitchfork",
@@ -14242,7 +14242,7 @@
       "artist_id": "1wlzPS1hSNrkriIIwLFTmU",
       "name": "Prezzy",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Jazz Rap",
+      "genres": "Experimental Hip-Hop · Jazz Rap",
       "sources": [
         {
           "name": "Consequence",
@@ -14299,7 +14299,7 @@
       "artist_id": "7HrVZurdKyYpQamwyD1gBi",
       "name": "Will You Dare",
       "list_count": 1,
-      "genres": "Indie Folk · Free Jazz · Alternative Pop",
+      "genres": "Indie Folk · Free Jazz",
       "sources": [
         {
           "name": "Paste",
@@ -14468,7 +14468,7 @@
       "artist_id": "2sG4zTOLvjKG1PSoOyf5Ej",
       "name": "Church & State",
       "list_count": 1,
-      "genres": "Folk · Americana",
+      "genres": "Folk · Americana · Singer-Songwriter",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -14496,7 +14496,7 @@
       "artist_id": "4ckH39T1k1Dz6Lmo6dmno6",
       "name": "Enter Claim",
       "list_count": 1,
-      "genres": "Indie Electronic · Bedroom Pop · Alternative R&B",
+      "genres": "Indie Electronic · Bedroom Pop",
       "sources": [
         {
           "name": "Quietus",
@@ -14523,7 +14523,7 @@
       "artist_id": "4GfEnw0dFSSzB9M65k0dA1",
       "name": "sobe sobe",
       "list_count": 1,
-      "genres": "IDM",
+      "genres": "IDM · Electronic",
       "sources": [
         {
           "name": "Crack",
@@ -14602,7 +14602,7 @@
       "artist_id": "5DDuwU1X2Aqdp3CxfXstRe",
       "name": "Candle",
       "list_count": 1,
-      "genres": "Shoegaze",
+      "genres": "Shoegaze · Indie Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -14629,7 +14629,7 @@
       "artist_id": "0mpZpEH8VcL0tYoGLhR8sd",
       "name": "Sé Miimii",
       "list_count": 1,
-      "genres": "Shatta · Soca",
+      "genres": "Shatta · Soca · Caribbean",
       "sources": [
         {
           "name": "Pitchfork",
@@ -14682,7 +14682,7 @@
       "artist_id": "3SozjO3Lat463tQICI9LcE",
       "name": "PUSH 2 START",
       "list_count": 1,
-      "genres": "Afrobeats",
+      "genres": "Afrobeats · Pop",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -14764,7 +14764,7 @@
       "artist_id": "6Sbl0NT50roqWvy746MfVf",
       "name": "7 DÍAS",
       "list_count": 1,
-      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
+      "genres": "Corrido · Corridos Tumbados · Banda",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -14874,7 +14874,7 @@
       "artist_id": "6nB0iY1cjSY1KyhYyuIIKH",
       "name": "Drums of Death",
       "list_count": 1,
-      "genres": "Art Pop · Alternative R&B",
+      "genres": "Art Pop · Alternative R&B · Electronic",
       "sources": [
         {
           "name": "FADER",
@@ -14901,7 +14901,7 @@
       "artist_id": "7aA592KWirLsnfb5ulGWvU",
       "name": "Lift You Up",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Complex",
@@ -15011,7 +15011,7 @@
       "artist_id": "205i7E8fNVfojowcQSfK9m",
       "name": "No Room For A Saint (From F1® The Movie)",
       "list_count": 1,
-      "genres": "House · Tech House",
+      "genres": "House · Tech House · Dance",
       "sources": [
         {
           "name": "Consequence",
@@ -15407,7 +15407,7 @@
       "artist_id": "6O2zJ0tId7g07yzHtX0yap",
       "name": "Down For You",
       "list_count": 1,
-      "genres": "Old School Hip-Hop · East Coast Hip-Hop · Hip-Hop",
+      "genres": "Old School Hip-Hop · Hip-Hop",
       "sources": [
         {
           "name": "Complex",
@@ -15571,7 +15571,7 @@
       "artist_id": "39vtb2iiz3079nqfL5nfFc",
       "name": "A Doll Fulla Pins",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · East Coast Hip-Hop",
+      "genres": "Experimental Hip-Hop · Experimental",
       "sources": [
         {
           "name": "Paste",
@@ -15811,7 +15811,7 @@
       "artist_id": "3MM3uKNdJbvefUael12dl3",
       "name": "Bite The Bait",
       "list_count": 1,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Pop",
       "sources": [
         {
           "name": "Consequence",
@@ -16055,7 +16055,7 @@
       "artist_id": "6UIpxj5ggLdOebFVCOxVax",
       "name": "Two Faced",
       "list_count": 1,
-      "genres": "Sexy Drill",
+      "genres": "Sexy Drill · Hip-Hop",
       "sources": [
         {
           "name": "FADER",
@@ -16112,7 +16112,7 @@
       "artist_id": "4dvr9obBIY0MKRAHlbnZBi",
       "name": "I'm Not Here",
       "list_count": 1,
-      "genres": "IDM",
+      "genres": "IDM · Electronic",
       "sources": [
         {
           "name": "Quietus",
@@ -16578,7 +16578,7 @@
       "artist_id": "6UWpEjVhzsIs3BXOacciov",
       "name": "for Whom The Fools toll",
       "list_count": 1,
-      "genres": "EBM",
+      "genres": "EBM · Dance",
       "sources": [
         {
           "name": "Quietus",
@@ -16793,7 +16793,7 @@
       "artist_id": "2rDxtYUzTAYJJE3Bl3Z5IN",
       "name": "Enough",
       "list_count": 1,
-      "genres": "Alt Country · Americana · Singer-Songwriter",
+      "genres": "Alt Country · Americana · Rock",
       "sources": [
         {
           "name": "Paste",
@@ -16957,7 +16957,7 @@
       "artist_id": "2i0QIuHqoui64KdE9xxAbL",
       "name": "Work it Out",
       "list_count": 1,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "Stereogum",
@@ -17125,7 +17125,7 @@
       "artist_id": "24nUVBIlCGi4twz4nYxJum",
       "name": "LIKE YOU BETTER",
       "list_count": 1,
-      "genres": "K-Pop · Bubblegum Pop",
+      "genres": "K-Pop · Bubblegum Pop · Dance",
       "sources": [
         {
           "name": "Quietus",
@@ -17207,7 +17207,7 @@
       "artist_id": "7iIrU7sHGT5yo0TOKIe6D9",
       "name": "2 lungs",
       "list_count": 1,
-      "genres": "UK Grime · Grime",
+      "genres": "UK Grime · Grime · Hip-Hop",
       "sources": [
         {
           "name": "Rough Trade",
@@ -17234,7 +17234,7 @@
       "artist_id": "2yQf6b8hxahZaT5dHlWaB1",
       "name": "600 School",
       "list_count": 1,
-      "genres": "East Coast Hip-Hop · Old School Hip-Hop · Hardcore Hip-Hop",
+      "genres": "East Coast Hip-Hop · Hardcore Hip-Hop",
       "sources": [
         {
           "name": "Rough Trade",
@@ -17484,7 +17484,7 @@
       "artist_id": "0lopEzYZq2mwBPDlpP4Bcw",
       "name": "Downup",
       "list_count": 1,
-      "genres": "Progressive Rock · Art Rock · Avant-Garde",
+      "genres": "Progressive Rock · Art Rock · Egg Punk",
       "sources": [
         {
           "name": "Rough Trade",
@@ -17539,7 +17539,7 @@
       "artist_id": "0nV7SiEIVtPLTSJ6NwWDGj",
       "name": "Headstones",
       "list_count": 1,
-      "genres": "Horror Punk",
+      "genres": "Horror Punk · Rock",
       "sources": [
         {
           "name": "Rough Trade",
@@ -17789,7 +17789,7 @@
       "artist_id": "3PubLnxnO5N2Avr3UvG1Vc",
       "name": "Mum Does the Washing",
       "list_count": 1,
-      "genres": "Spoken Word",
+      "genres": "Spoken Word · Dance",
       "sources": [
         {
           "name": "Rough Trade",
@@ -17844,7 +17844,7 @@
       "artist_id": "1iX0eIvL5iHnaDny7BBtWH",
       "name": "Nineteen Sixty Five",
       "list_count": 1,
-      "genres": "Spoken Word",
+      "genres": "Spoken Word · Electronic",
       "sources": [
         {
           "name": "Rough Trade",
@@ -18196,7 +18196,7 @@
       "artist_id": "64kN9EkSTHYhda2FupL0KI",
       "name": "WTF",
       "list_count": 1,
-      "genres": "Techno · IDM",
+      "genres": "Techno · IDM · Electronic",
       "sources": [
         {
           "name": "Rough Trade",
@@ -18224,7 +18224,7 @@
       "artist_id": "0PD7wCo7ybcKXouWDCWgfW",
       "name": "Mchakamchaka",
       "list_count": 1,
-      "genres": "Singeli",
+      "genres": "Singeli · Electronic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -18479,7 +18479,7 @@
       "artist_id": "7wXTWO45lqpUejDkike0Gf",
       "name": "Corazón",
       "list_count": 1,
-      "genres": "Lo-Fi House",
+      "genres": "Lo-Fi House · Electronic",
       "sources": [
         {
           "name": "ELLE",
@@ -18535,7 +18535,7 @@
       "artist_id": "1mcTU81TzQhprhouKaTkpq",
       "name": "El Cuc0.0",
       "list_count": 1,
-      "genres": "Reggaeton · Urbano Latino · Trap Latino",
+      "genres": "Reggaeton · Urbano Latino · Latin",
       "sources": [
         {
           "name": "ELLE",
@@ -18871,7 +18871,7 @@
       "artist_id": "0cTSCsVx04SSht9V6cpKN0",
       "name": "Sad and Beautiful World",
       "list_count": 1,
-      "genres": "Soul",
+      "genres": "Soul · R&B",
       "sources": [
         {
           "name": "Pitchfork",
@@ -19061,7 +19061,7 @@
       "artist_id": "6pV5zH2LzjOUHaAvENdMMa",
       "name": "Morena",
       "list_count": 1,
-      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
+      "genres": "Corrido · Corridos Tumbados",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -19089,7 +19089,7 @@
       "artist_id": "7aA592KWirLsnfb5ulGWvU",
       "name": "Copycats",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Consequence",
@@ -19167,7 +19167,7 @@
       "artist_id": "51yGpqOaCT6TlLzV3LefDV",
       "name": "Scene 2: The Run",
       "list_count": 1,
-      "genres": "Sludge Metal · Drone Metal · Stoner Metal",
+      "genres": "Sludge Metal · Drone Metal · Drone",
       "sources": [
         {
           "name": "Consequence",
@@ -19194,7 +19194,7 @@
       "artist_id": "7xkfvmfvOfMBZmIGKaLtzi",
       "name": "Mortals",
       "list_count": 1,
-      "genres": "IDM · Breakbeat",
+      "genres": "IDM · Breakbeat · Electronic",
       "sources": [
         {
           "name": "Quietus",
@@ -19273,7 +19273,7 @@
       "artist_id": "3qdQnBjEBHrk5nZYxXdV1U",
       "name": "Rich Sinners (feat. Lil Yachty)",
       "list_count": 1,
-      "genres": "Chicago Drill",
+      "genres": "Chicago Drill · Hip-Hop",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -19593,7 +19593,7 @@
       "artist_id": "4Sl3fpSDeo9cMb3ouKm0rV",
       "name": "Diversey Beach",
       "list_count": 1,
-      "genres": "Experimental Jazz · Ambient Jazz · Jazz House",
+      "genres": "Experimental Jazz · Ambient Jazz",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -19645,7 +19645,7 @@
       "artist_id": "4QZdOCb3UacKbQ1ybDFAKM",
       "name": "Endless Tree",
       "list_count": 1,
-      "genres": "Folk · Americana",
+      "genres": "Folk · Americana · Soul",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -19861,7 +19861,7 @@
       "artist_id": "5W10uJRsbt9bROJDKoI1Wn",
       "name": "Hey Girl(s)",
       "list_count": 1,
-      "genres": "Art Pop · Indie Soul",
+      "genres": "Art Pop · Indie Soul · Neo-Soul",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -19915,7 +19915,7 @@
       "artist_id": "1EpyA68dKpjf7jXmQL88Hy",
       "name": "Hundred Acres",
       "list_count": 1,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Hip-Hop",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20020,7 +20020,7 @@
       "artist_id": "6YP6iGwynI5kEyNYxfxVeC",
       "name": "Lonely Road",
       "list_count": 1,
-      "genres": "Christian Lo-Fi",
+      "genres": "Christian Lo-Fi · Alternative Folk",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20046,7 +20046,7 @@
       "artist_id": "3BJX1nYizKvWpZTY5HOAr4",
       "name": "Lonesome Drifter",
       "list_count": 1,
-      "genres": "Americana · Outlaw Country · Alt Country",
+      "genres": "Americana · Outlaw Country · Red Dirt",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20073,7 +20073,7 @@
       "artist_id": "4bMTBaNiudO7K7Tz8jzNRF",
       "name": "Miles Away",
       "list_count": 1,
-      "genres": "Americana · Alt Country",
+      "genres": "Americana · Alt Country · Soundtrack",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20206,7 +20206,7 @@
       "artist_id": "2rDxtYUzTAYJJE3Bl3Z5IN",
       "name": "New Orleans",
       "list_count": 1,
-      "genres": "Alt Country · Americana · Singer-Songwriter",
+      "genres": "Alt Country · Americana · Rock",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20232,7 +20232,7 @@
       "artist_id": "2P6ygesd9xg5DPOBnda2jg",
       "name": "Nunc dimittis",
       "list_count": 1,
-      "genres": "Minimalism · Contemporary Classical · Classical",
+      "genres": "Minimalism · Contemporary Classical",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20366,7 +20366,7 @@
       "artist_id": "6tQissAhe4I0cIuX7bkAqT",
       "name": "Passacaglia on a Theme by Radiohead",
       "list_count": 1,
-      "genres": "Contemporary Classical · Classical Piano · Impressionism",
+      "genres": "Contemporary Classical · Impressionism",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20553,7 +20553,7 @@
       "artist_id": "6jas9NK79dEF6hU1LvmfHB",
       "name": "Rose Ave. (feat. Niontay)",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20661,7 +20661,7 @@
       "artist_id": "0iGCVyBwI59sh7Nejb8wrF",
       "name": "Stranger",
       "list_count": 1,
-      "genres": "Americana",
+      "genres": "Americana · Alternative Folk",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20687,7 +20687,7 @@
       "artist_id": "0sliyVP2MuwzYsv4Mb3P7O",
       "name": "Subió El Maldito Dolar",
       "list_count": 1,
-      "genres": "Latin Indie",
+      "genres": "Latin Indie · Indie Rock",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20847,7 +20847,7 @@
       "artist_id": "5ZZsFnpO7frU8h5xH1wtjT",
       "name": "WAZIRA / وزيرة",
       "list_count": 1,
-      "genres": "Arabic Hip-Hop",
+      "genres": "Arabic Hip-Hop · Arabic",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20873,7 +20873,7 @@
       "artist_id": "7E3BRXV9ZbCt5lQTCXMTia",
       "name": "We Didn’t Know We Were Ready (feat. Niamh Regan & Ye Vagabonds)",
       "list_count": 1,
-      "genres": "Neoclassical · Contemporary Classical · Minimalism",
+      "genres": "Neoclassical · Contemporary Classical",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -20954,7 +20954,7 @@
       "artist_id": "0iBeDti8V9DLGVPA2xHMeO",
       "name": "Wildfire Season",
       "list_count": 1,
-      "genres": "Americana",
+      "genres": "Americana · Folk",
       "sources": [
         {
           "name": "NPR Top 125",
@@ -21036,7 +21036,7 @@
       "artist_id": "4Cedjq5BQL3MhapRvDpFED",
       "name": "Wreck",
       "list_count": 1,
-      "genres": "Alt Country · Southern Gothic · Americana",
+      "genres": "Alt Country · Southern Gothic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -21118,7 +21118,7 @@
       "artist_id": "6FD0unjzGQhX3b6eMccMJe",
       "name": "The Trial",
       "list_count": 1,
-      "genres": "East Coast Hip-Hop · Hardcore Hip-Hop · Hip-Hop",
+      "genres": "East Coast Hip-Hop · Hardcore Hip-Hop",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -21280,7 +21280,7 @@
       "artist_id": "7zNkqI6qRr0OJ4XO1Pw29g",
       "name": "Tossed Away",
       "list_count": 1,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "Stereogum",
@@ -21335,7 +21335,7 @@
       "artist_id": "3ztRX1UoIOsFqpD7dB6R8O",
       "name": "777",
       "list_count": 1,
-      "genres": "Riot Grrrl",
+      "genres": "Riot Grrrl · Rock",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -21363,7 +21363,7 @@
       "artist_id": "4HcUiDJk4PN2Ac2b1ZJT3E",
       "name": "Secret City",
       "list_count": 1,
-      "genres": "Free Jazz",
+      "genres": "Free Jazz · Electronic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -21443,7 +21443,7 @@
       "artist_id": "2GHvHovCwFqoSUmIR8l16q",
       "name": "Get In Line",
       "list_count": 1,
-      "genres": "Industrial · Techno",
+      "genres": "Industrial · Techno · Dance",
       "sources": [
         {
           "name": "Quietus",
@@ -21658,7 +21658,7 @@
       "artist_id": "2sG4zTOLvjKG1PSoOyf5Ej",
       "name": "A Long Goodbye",
       "list_count": 1,
-      "genres": "Folk · Americana",
+      "genres": "Folk · Americana · Singer-Songwriter",
       "sources": [
         {
           "name": "Variety",
@@ -22077,7 +22077,7 @@
       "artist_id": "0l5iOYpiSkQFYR3uPNoMDe",
       "name": "Ocean City",
       "list_count": 1,
-      "genres": "Alt Country · Americana · Outlaw Country",
+      "genres": "Alt Country · Americana · Bluegrass",
       "sources": [
         {
           "name": "Variety",
@@ -22188,7 +22188,7 @@
       "artist_id": "3SCI7sXHUZIeDKMWC5NT9C",
       "name": "Scandinavia",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Variety",
@@ -22215,7 +22215,7 @@
       "artist_id": "2DaxqgrOhkeH0fpeiQq2f4",
       "name": "Slide Away (Live from Cardiff, 4 July '25)",
       "list_count": 1,
-      "genres": "Britpop",
+      "genres": "Britpop · Adult Alternative",
       "sources": [
         {
           "name": "Variety",
@@ -22243,7 +22243,7 @@
       "artist_id": "2qnpHrOzdmOo1S4ox3j17x",
       "name": "SOLE",
       "list_count": 1,
-      "genres": "Hardcore Punk · Hardcore",
+      "genres": "Hardcore Punk · Hardcore · Rock",
       "sources": [
         {
           "name": "Variety",
@@ -22383,7 +22383,7 @@
       "artist_id": "1TkiNxDsrc0PgIWBrATCbe",
       "name": "Fly",
       "list_count": 1,
-      "genres": "Shoegaze",
+      "genres": "Shoegaze · Indie Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -22629,7 +22629,7 @@
       "artist_id": "3TBOFVWrSRdDxKjNxBdlKZ",
       "name": "Angus Valley",
       "list_count": 1,
-      "genres": "Alt Country",
+      "genres": "Alt Country · Folk",
       "sources": [
         {
           "name": "Paste",
@@ -22933,7 +22933,7 @@
       "artist_id": "6pV5zH2LzjOUHaAvENdMMa",
       "name": "Loco",
       "list_count": 1,
-      "genres": "Corrido · Corridos Tumbados · Corridos Bélicos",
+      "genres": "Corrido · Corridos Tumbados",
       "sources": [
         {
           "name": "Rolling Stone",
@@ -23209,7 +23209,7 @@
       "artist_id": "519lIb4ZQM267yqJrVFhhY",
       "name": "Lamp Fall",
       "list_count": 1,
-      "genres": "Dub Techno",
+      "genres": "Dub Techno · Electronic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -23263,7 +23263,7 @@
       "artist_id": "5CuU6SRJjbbZL926nSGGxX",
       "name": "my co-worker clark kent's secret black box",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Underground Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Pitchfork",
@@ -23398,7 +23398,7 @@
       "artist_id": "7lQKE6HaKQcCsgLRMhsh5W",
       "name": "Environmental Catastrophe Film",
       "list_count": 1,
-      "genres": "Post-Hardcore · Midwest Emo · Spoken Word",
+      "genres": "Post-Hardcore · Midwest Emo · Screamo",
       "sources": [
         {
           "name": "Paste",
@@ -23565,7 +23565,7 @@
       "artist_id": "6WP8xxDLcPKNgdQWjU3BzN",
       "name": "Groucho Marx",
       "list_count": 1,
-      "genres": "Power Pop",
+      "genres": "Power Pop · Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -23593,7 +23593,7 @@
       "artist_id": "5CuU6SRJjbbZL926nSGGxX",
       "name": "ok but I'm the phone screen",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Underground Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Paste",
@@ -23702,7 +23702,7 @@
       "artist_id": "6nB0iY1cjSY1KyhYyuIIKH",
       "name": "Stereo Boy",
       "list_count": 1,
-      "genres": "Art Pop · Alternative R&B",
+      "genres": "Art Pop · Alternative R&B · Electronic",
       "sources": [
         {
           "name": "Paste",
@@ -23729,7 +23729,7 @@
       "artist_id": "2Mz1PQnanSTGMp5lYkNY94",
       "name": "Babe III",
       "list_count": 1,
-      "genres": "Indie Pop · Alternative · Singer-Songwriter",
+      "genres": "Indie Pop · Alternative",
       "sources": [
         {
           "name": "Consequence",
@@ -23976,7 +23976,7 @@
       "artist_id": "7zNkqI6qRr0OJ4XO1Pw29g",
       "name": "BABY BABY",
       "list_count": 1,
-      "genres": "Indie Electronic",
+      "genres": "Indie Electronic · R&B",
       "sources": [
         {
           "name": "Paste",
@@ -24059,7 +24059,7 @@
       "artist_id": "2tAenwuqCVpHawjoT7ZgFJ",
       "name": "Lord Bateman",
       "list_count": 1,
-      "genres": "Electroacoustic",
+      "genres": "Electroacoustic · Folk",
       "sources": [
         {
           "name": "Paste",
@@ -24279,7 +24279,7 @@
       "artist_id": "30XB6UJMhn7v7ZDX2GlIsM",
       "name": "PO Box 96",
       "list_count": 1,
-      "genres": "Noise Rock · Garage Rock",
+      "genres": "Noise Rock · Garage Rock · Punk",
       "sources": [
         {
           "name": "Consequence",
@@ -24388,7 +24388,7 @@
       "artist_id": "5HJ2kX5UTwN4Ns8fB5Rn1I",
       "name": "Dodger",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Horrorcore · Experimental",
+      "genres": "Experimental Hip-Hop · Horrorcore",
       "sources": [
         {
           "name": "Paste",
@@ -24468,7 +24468,7 @@
       "artist_id": "1nIJEqPyIj5qutlgWNmQB0",
       "name": "You Can't Always Get What You Want",
       "list_count": 1,
-      "genres": "Alternative R&B",
+      "genres": "Alternative R&B · Electronic",
       "sources": [
         {
           "name": "Consequence",
@@ -24935,7 +24935,7 @@
       "artist_id": "1wlzPS1hSNrkriIIwLFTmU",
       "name": "Artist of the Century",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Jazz Rap",
+      "genres": "Experimental Hip-Hop · Jazz Rap",
       "sources": [
         {
           "name": "Paste",
@@ -25071,7 +25071,7 @@
       "artist_id": "6fqjJNsLs7g6F3PXy01Xnw",
       "name": "Whatx2",
       "list_count": 1,
-      "genres": "Hyphy",
+      "genres": "Hyphy · Hip-Hop",
       "sources": [
         {
           "name": "Consequence",
@@ -25153,7 +25153,7 @@
       "artist_id": "2R0CFyeMDiRbfkhkIMbyl1",
       "name": "Trippin on a Yacht",
       "list_count": 1,
-      "genres": "Sexy Drill · Jersey Club",
+      "genres": "Sexy Drill · Jersey Club · Hip-Hop",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -25181,7 +25181,7 @@
       "artist_id": "3BJX1nYizKvWpZTY5HOAr4",
       "name": "Crucified Son",
       "list_count": 1,
-      "genres": "Americana · Outlaw Country · Alt Country",
+      "genres": "Americana · Outlaw Country · Red Dirt",
       "sources": [
         {
           "name": "Consequence",
@@ -25208,7 +25208,7 @@
       "artist_id": "6VcsqZOR5AtEOGeAtmutCZ",
       "name": "Triple Lavada",
       "list_count": 1,
-      "genres": "Electro Corridos · Dembow Belico · Corrido",
+      "genres": "Electro Corridos · Dembow Belico",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -25347,7 +25347,7 @@
       "artist_id": "01ts5a7R3WkeE2oKIouXEK",
       "name": "Dear Time",
       "list_count": 1,
-      "genres": "Bluegrass · Newgrass",
+      "genres": "Bluegrass · Newgrass · Americana",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -25375,7 +25375,7 @@
       "artist_id": "4Cedjq5BQL3MhapRvDpFED",
       "name": "Destination",
       "list_count": 1,
-      "genres": "Alt Country · Southern Gothic · Americana",
+      "genres": "Alt Country · Southern Gothic",
       "sources": [
         {
           "name": "Paste",
@@ -25455,7 +25455,7 @@
       "artist_id": "2vfT28l8lKF4o9HuVkJ3Pw",
       "name": "Teteo in The Bronx",
       "list_count": 1,
-      "genres": "Bedroom Pop · Alternative R&B · Latin Indie",
+      "genres": "Bedroom Pop · Alternative R&B · Latin",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -25590,7 +25590,7 @@
       "artist_id": "5j93hwFBNo29RJMsWvtzj8",
       "name": "Push Me Around",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Consequence",
@@ -25617,7 +25617,7 @@
       "artist_id": "0EEwD5PTnNLxUfAS22mErL",
       "name": "I Lied to You",
       "list_count": 1,
-      "genres": "Southern Gothic",
+      "genres": "Southern Gothic · Soundtrack",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -26034,7 +26034,7 @@
       "artist_id": "7rlAAAiWScpsT1hmgURAmh",
       "name": "Portrait of My Heart",
       "list_count": 1,
-      "genres": "Art Pop · Baroque Pop",
+      "genres": "Art Pop · Baroque Pop · Indie Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -26199,7 +26199,7 @@
       "artist_id": "48vPmCPO40d0QFRnrpWcoC",
       "name": "Style Watching",
       "list_count": 1,
-      "genres": "G-Funk",
+      "genres": "G-Funk · Hip-Hop",
       "sources": [
         {
           "name": "Consequence",
@@ -26365,7 +26365,7 @@
       "artist_id": "4uOeSBqJoBz5OrxrsrTboH",
       "name": "Bambi’s Theme",
       "list_count": 1,
-      "genres": "Melodic Hardcore · Midwest Emo · Pop Punk",
+      "genres": "Melodic Hardcore · Midwest Emo",
       "sources": [
         {
           "name": "Consequence",
@@ -26393,7 +26393,7 @@
       "artist_id": "0X380XXQSNBYuleKzav5UO",
       "name": "As Alive As You Need Me To Be",
       "list_count": 1,
-      "genres": "Industrial Rock · Industrial · Industrial Metal",
+      "genres": "Industrial Rock · Industrial",
       "sources": [
         {
           "name": "Consequence",
@@ -26913,7 +26913,7 @@
       "artist_id": "5CuU6SRJjbbZL926nSGGxX",
       "name": "me and aquil stealing stuff from work",
       "list_count": 1,
-      "genres": "Experimental Hip-Hop · Alternative Hip-Hop · Underground Hip-Hop",
+      "genres": "Experimental Hip-Hop",
       "sources": [
         {
           "name": "Consequence",
@@ -27049,7 +27049,7 @@
       "artist_id": "2UwJRAgSOi1zcLkvUNc8XL",
       "name": "Magnet",
       "list_count": 1,
-      "genres": "Vocaloid",
+      "genres": "Vocaloid · Indie Rock",
       "sources": [
         {
           "name": "Consequence",

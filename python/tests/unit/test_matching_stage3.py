@@ -72,13 +72,34 @@ def test_genre_casing_and_display_selection() -> None:
         "Alternative",
         "Rock",
     ]
-    # Prefer Spotify genres up to 3, fall back to Apple Music excluding "Music"
+    # Prefer Spotify genres up to 3, supplement with non-redundant Apple main genre, and cap to 38 chars
     assert (
         select_display_genres(
             ["Art Pop", "IDM", "Hyperpop", "Pop"],
             ["Alternative"],
         )
         == "Art Pop · IDM · Hyperpop"
+    )
+    assert select_display_genres(["Alternative R&B"], ["Pop", "Music"]) == "Alternative R&B · Pop"
+    assert select_display_genres(["Hyphy"], ["Hip-Hop/Rap", "Music"]) == "Hyphy · Hip-Hop"
+    assert (
+        select_display_genres(["Dub Techno", "Lo-Fi House"], ["Electronic", "Music"])
+        == "Dub Techno · Lo-Fi House · Electronic"
+    )
+    # Drop Apple's generic "Alternative" and substring family duplicates
+    assert select_display_genres(["Post-Punk"], ["Alternative", "Music"]) == "Post-Punk"
+    assert select_display_genres(["Rap"], ["Hip-Hop/Rap", "Music"]) == "Rap"
+    assert select_display_genres(["Cloud Rap"], ["Hip-Hop/Rap", "Music"]) == "Cloud Rap"
+    assert select_display_genres(["Hyperpop"], ["Pop", "Music"]) == "Hyperpop"
+    assert select_display_genres(["Math Rock"], ["Rock", "Music"]) == "Math Rock"
+    assert select_display_genres(["Alt Country"], ["Country", "Music"]) == "Alt Country"
+    assert select_display_genres(["Electroclash"], ["Electronic", "Music"]) == "Electroclash"
+    assert select_display_genres(["Alternative R&B"], ["Contemporary R&B", "Music"]) == "Alternative R&B"
+    assert select_display_genres(["Dancehall"], ["Dance", "Music"]) == "Dancehall · Dance"
+    # Enforce single-line mobile character budget (default 38 chars)
+    assert (
+        select_display_genres(["Cloud Rap", "Underground Hip-Hop", "Rage Rap"], ["Hip-Hop/Rap"])
+        == "Cloud Rap · Underground Hip-Hop"
     )
     assert select_display_genres([], ["Music", "Indie Rock", "Alternative"]) == "Indie Rock · Alternative"
     assert select_display_genres(["Pop"], ["Rock"], override_genres="none") is None
