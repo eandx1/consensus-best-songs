@@ -460,15 +460,16 @@
             value="25"
             aria-label="Curve Position (C)"
           />
-          <kbd id="live-curve-val">25</kbd>
         </div>
-        <span id="live-curve-summary" class="live-curve-summary"></span>
+        <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
+          <kbd id="live-curve-val">25</kbd>
+          <span id="live-curve-summary" class="live-curve-summary"></span>
+        </div>
         <div class="live-tune-actions">
           <button
             type="button"
             id="live-tune-reset"
-            class="secondary"
-            hidden
+            class="secondary is-reset-hidden"
           >
             Reset
           </button>
