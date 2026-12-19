@@ -893,8 +893,9 @@ function render() {
         song.media?.youtube?.video_id || song.media?.youtube?.music_id || "";
       const safeEmbedId = /^[A-Za-z0-9_-]{6,20}$/.test(embedId) ? embedId : "";
 
+      const posterLoadingAttr = idx < 2 ? ' posterloading="eager"' : "";
       const videoHtml = safeEmbedId
-        ? `<lite-youtube videoid="${escapeHtml(safeEmbedId)}" playlabel="Play ${escapeHtml(song.name)} by ${escapeHtml(song.artist)}"></lite-youtube>`
+        ? `<lite-youtube videoid="${escapeHtml(safeEmbedId)}"${posterLoadingAttr} playlabel="Play ${escapeHtml(song.name)} by ${escapeHtml(song.artist)}"></lite-youtube>`
         : `<div class="video-placeholder" role="img" aria-label="No video preview available for ${escapeHtml(song.name)}">
              <svg aria-hidden="true"><use href="#icon-disc"></use></svg>
              <span>Preview unavailable</span>
@@ -2380,10 +2381,11 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function init() {
+  const payloadPromise = fetchYearPayload();
   wireEvents();
 
   try {
-    APP_DATA = await fetchYearPayload();
+    APP_DATA = await payloadPromise;
   } catch (err) {
     console.error("Failed to load song payload:", err);
     renderErrorState(

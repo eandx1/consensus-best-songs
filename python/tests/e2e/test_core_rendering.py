@@ -156,3 +156,37 @@ def test_vercel_analytics_gated_off_on_localhost(
         synthetic_page.locator('script[src="/_vercel/insights/script.js"]').count() == 0
     )
     assert synthetic_page.evaluate("() => typeof window.va") == "function"
+
+
+def test_preload_reuse_year_isolation_and_eager_lcp_posters(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `posterloading='eager'` on top 2 cards."""
+    data_2026_requests: list[str] = []
+    data_2025_requests: list[str] = []
+    preload_warnings: list[str] = []
+
+    def on_request(req) -> None:
+        if "/data/2026/data.json" in req.url:
+            data_2026_requests.append(req.url)
+        elif "/data/2025/data.json" in req.url:
+            data_2025_requests.append(req.url)
+
+    def on_console(msg) -> None:
+        if "preload" in msg.text.lower() or msg.type == "error":
+            preload_warnings.append(f"{msg.type}: {msg.text}")
+
+    synthetic_page.on("request", on_request)
+    synthetic_page.on("console", on_console)
+
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    assert len(data_2026_requests) == 1, f"Expected single preloaded fetch, got {data_2026_requests}"
+    assert data_2025_requests == []
+    assert preload_warnings == []
+
+    yt_embeds = synthetic_page.locator("article.song-card lite-youtube")
+    assert yt_embeds.nth(0).get_attribute("posterloading") == "eager"
+    assert yt_embeds.nth(1).get_attribute("posterloading") == "eager"
+    assert yt_embeds.nth(2).get_attribute("posterloading") is None

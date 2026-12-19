@@ -115,3 +115,27 @@ def test_vercel_analytics_loader_present_in_all_html_shells() -> None:
         assert "/_vercel/insights/script.js" in html, f"Missing Vercel insights script in {rel}"
         assert 'host === "thestereorecord.com" || host.endsWith(".thestereorecord.com")' in html
         assert 'getItem("va-disable") === "true"' in html
+
+
+def test_per_year_preload_and_font_cache_headers() -> None:
+    """Verify year-isolated `data.json` preloads, initial CLS guards, and `/fonts/*` immutable Cache-Control."""
+    site_dir = REPO_ROOT / "site"
+    html_2025 = (site_dir / "2025" / "index.html").read_text(encoding="utf-8")
+    html_2026 = (site_dir / "2026" / "index.html").read_text(encoding="utf-8")
+
+    assert 'href="/data/2025/data.json"' in html_2025
+    assert "/data/2026/data.json" not in html_2025
+    assert 'href="/data/2026/data.json"' in html_2026
+    assert "/data/2025/data.json" not in html_2026
+
+    for html in (html_2025, html_2026):
+        assert 'href="/data/years.json"' in html
+        assert "Sora-latin-ext.woff2" not in html
+        assert '<link rel="preconnect" href="https://i.ytimg.com" />' in html
+        assert 'id="load-more" type="button" class="outline secondary" hidden>' in html
+
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    font_rules = [r for r in vercel_cfg.get("headers", []) if r.get("source") == "/fonts/(.*)"]
+    assert len(font_rules) == 1
+    header_map = {h["key"]: h["value"] for h in font_rules[0]["headers"]}
+    assert header_map.get("Cache-Control") == "public, max-age=31536000, immutable"
