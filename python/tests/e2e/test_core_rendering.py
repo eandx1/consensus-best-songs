@@ -190,3 +190,10 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert yt_embeds.nth(0).get_attribute("posterloading") == "eager"
     assert yt_embeds.nth(1).get_attribute("posterloading") == "eager"
     assert yt_embeds.nth(2).get_attribute("posterloading") is None
+
+    # Verify self-hosted `lite-youtube` v1.9.0 custom element upgraded with accessible playButton label
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+    play_aria = yt_embeds.nth(0).evaluate(
+        "el => el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label')"
+    )
+    assert play_aria and "Play:" in play_aria and "by" in play_aria

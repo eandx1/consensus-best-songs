@@ -1,0 +1,34 @@
+# Format: Google third_party METADATA (textproto)
+# https://opensource.google/documentation/reference/thirdparty/metadata
+
+name: "@justinribeiro/lite-youtube"
+description: "A web component that loads YouTube embed iframes faster. Shadow DOM based version of Paul Irish's concept."
+
+third_party {
+  url {
+    type: HOMEPAGE
+    value: "https://github.com/justinribeiro/lite-youtube"
+  }
+  url {
+    type: GIT
+    value: "https://github.com/justinribeiro/lite-youtube.git"
+  }
+  url {
+    type: ARCHIVE
+    value: "https://registry.npmjs.org/@justinribeiro/lite-youtube/-/lite-youtube-1.9.0.tgz"
+  }
+  version: "1.9.0"
+  # Upstream git commit (package.json gitHead): d307f1b5775595b5fb0ce60f189dbba9903cb36a
+  # npm tarball integrity: sha512-+VZutWCVEpXNGR00ch/8g8snexv5q8zN0NCJWrXdRBYQe0Oel1HKDl9BVEM7FzZbf/IWPGIdWs4WcGMxXITFKA==
+  # File SHA-256 digests (unmodified upstream files):
+  #   LICENSE:             c15f57e04d797b1d20fa558ddefbaff23565f1bcc5a8212babae897fe8d1037e
+  #   lite-youtube.js:     9cee0bb6dd83756aeb96dcea6488f3470177fbcf30ab1a464693a778e51cde30
+  #   lite-youtube.js.map: 1a9dc2659e24c9271d6aea3ab8926908290052e66c5ff1fbadc524ec32a25083
+  # Local modifications: None
+  license_type: NOTICE
+  last_upgrade_date {
+    year: 2026
+    month: 12
+    day: 19
+  }
+}

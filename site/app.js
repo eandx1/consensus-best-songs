@@ -895,7 +895,7 @@ function render() {
 
       const posterLoadingAttr = idx < 2 ? ' posterloading="eager"' : "";
       const videoHtml = safeEmbedId
-        ? `<lite-youtube videoid="${escapeHtml(safeEmbedId)}"${posterLoadingAttr} playlabel="Play ${escapeHtml(song.name)} by ${escapeHtml(song.artist)}"></lite-youtube>`
+        ? `<lite-youtube videoid="${escapeHtml(safeEmbedId)}"${posterLoadingAttr} videotitle="${escapeHtml(song.name)} by ${escapeHtml(song.artist)}"></lite-youtube>`
         : `<div class="video-placeholder" role="img" aria-label="No video preview available for ${escapeHtml(song.name)}">
              <svg aria-hidden="true"><use href="#icon-disc"></use></svg>
              <span>Preview unavailable</span>
