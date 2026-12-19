@@ -1,4 +1,4 @@
-"""Generate and verify thin per-year static HTML shells from ``site/index.html``."""
+"""Generate and verify thin per-year static HTML shells and ``sitemap.xml``."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 _TEMPLATE_YEAR = 2026
+CANONICAL_ORIGIN = "https://www.thestereorecord.com"
 
 
 def _validate_year(year: int) -> int:
@@ -25,8 +26,8 @@ def render_year_html(template_html: str, year: int) -> str:
 
     replacements = (
         (
-            f"https://www.thestereorecord.com/{_TEMPLATE_YEAR}/",
-            f"https://www.thestereorecord.com/{target_year}/",
+            f"{CANONICAL_ORIGIN}/{_TEMPLATE_YEAR}/",
+            f"{CANONICAL_ORIGIN}/{target_year}/",
         ),
         (
             f"/data/{_TEMPLATE_YEAR}/data.json",
@@ -54,6 +55,23 @@ def render_year_html(template_html: str, year: int) -> str:
     return rendered
 
 
+def render_sitemap_xml(years: list[int]) -> str:
+    """Render a deterministic ``sitemap.xml`` listing canonical per-year URLs."""
+    if not years:
+        raise ValueError("years must be non-empty")
+    validated = [_validate_year(year) for year in years]
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for year in validated:
+        lines.append("  <url>")
+        lines.append(f"    <loc>{CANONICAL_ORIGIN}/{year}/</loc>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
 def _load_manifest_years(manifest_path: Path) -> list[int]:
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing years manifest: {manifest_path}")
@@ -69,7 +87,7 @@ def _load_manifest_years(manifest_path: Path) -> list[int]:
 
 
 def sync_year_html_shells(site_dir: Path) -> list[Path]:
-    """Write ``site/<year>/index.html`` for every year listed in ``site/data/years.json``."""
+    """Write ``site/<year>/index.html`` and ``site/sitemap.xml`` from ``site/data/years.json``."""
     site_path = Path(site_dir)
     template_path = site_path / "index.html"
     if not template_path.is_file():
@@ -85,11 +103,15 @@ def sync_year_html_shells(site_dir: Path) -> list[Path]:
         out_path = out_dir / "index.html"
         out_path.write_text(render_year_html(template_html, year), encoding="utf-8")
         written.append(out_path)
+
+    sitemap_path = site_path / "sitemap.xml"
+    sitemap_path.write_text(render_sitemap_xml(years), encoding="utf-8")
+    written.append(sitemap_path)
     return written
 
 
 def check_year_html_shells(site_dir: Path) -> list[Path]:
-    """Return any per-year shell paths that are missing or out of sync with ``index.html``."""
+    """Return any per-year shell paths or ``sitemap.xml`` missing or out of sync."""
     site_path = Path(site_dir)
     template_path = site_path / "index.html"
     if not template_path.is_file():
@@ -104,6 +126,11 @@ def check_year_html_shells(site_dir: Path) -> list[Path]:
         expected = render_year_html(template_html, year)
         if not shell_path.is_file() or shell_path.read_text(encoding="utf-8") != expected:
             mismatched.append(shell_path)
+
+    sitemap_path = site_path / "sitemap.xml"
+    expected_sitemap = render_sitemap_xml(years)
+    if not sitemap_path.is_file() or sitemap_path.read_text(encoding="utf-8") != expected_sitemap:
+        mismatched.append(sitemap_path)
     return mismatched
 
 
