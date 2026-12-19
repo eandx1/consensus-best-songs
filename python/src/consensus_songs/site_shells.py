@@ -28,6 +28,10 @@ def render_year_html(template_html: str, year: int) -> str:
             f"https://www.thestereorecord.com/{_TEMPLATE_YEAR}/",
             f"https://www.thestereorecord.com/{target_year}/",
         ),
+        (
+            f"/data/{_TEMPLATE_YEAR}/data.json",
+            f"/data/{target_year}/data.json",
+        ),
         (f"Best Songs {_TEMPLATE_YEAR}", f"Best Songs {target_year}"),
         (f"top songs of {_TEMPLATE_YEAR}", f"top songs of {target_year}"),
         (

@@ -607,6 +607,10 @@
     padding-bottom: 3.5rem;
   }
 
+  #song-list:empty {
+    min-height: 75vh;
+  }
+
   .page-controls {
     display: flex;
     justify-content: center;

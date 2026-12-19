@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import sys
 
 from consensus_songs.ranking import rank_songs
@@ -103,3 +105,73 @@ def test_vercel_json_host_redirects_match_root_and_trailing_slashes() -> None:
     assert seen_hosts == expected
     # Catch-all `/` -> `/2026/` temporary redirect must stay after host-specific rules
     assert redirects[-1] == {"source": "/", "destination": "/2026/", "statusCode": 307}
+
+
+def test_vercel_analytics_loader_present_in_all_html_shells() -> None:
+    """Verify `site/index.html` and all synced per-year shells contain the prod-gated Vercel Analytics loader."""
+    site_dir = REPO_ROOT / "site"
+    assert check_year_html_shells(site_dir) == []
+
+    for rel in ("index.html", "2025/index.html", "2026/index.html"):
+        html = (site_dir / rel).read_text(encoding="utf-8")
+        assert "/_vercel/insights/script.js" in html, f"Missing Vercel insights script in {rel}"
+        assert 'host === "thestereorecord.com" || host.endsWith(".thestereorecord.com")' in html
+        assert 'getItem("va-disable") === "true"' in html
+
+
+def test_per_year_preload_and_font_cache_headers() -> None:
+    """Verify year-isolated `data.json` preloads, initial CLS guards, and `/fonts/*` immutable Cache-Control."""
+    site_dir = REPO_ROOT / "site"
+    html_2025 = (site_dir / "2025" / "index.html").read_text(encoding="utf-8")
+    html_2026 = (site_dir / "2026" / "index.html").read_text(encoding="utf-8")
+
+    assert 'href="/data/2025/data.json"' in html_2025
+    assert "/data/2026/data.json" not in html_2025
+    assert 'href="/data/2026/data.json"' in html_2026
+    assert "/data/2025/data.json" not in html_2026
+
+    for html in (html_2025, html_2026):
+        assert 'href="/data/years.json"' in html
+        assert "Sora-latin-ext.woff2" not in html
+        assert '<link rel="preconnect" href="https://i.ytimg.com" />' in html
+        assert 'id="load-more" type="button" class="outline secondary" hidden>' in html
+
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    font_rules = [r for r in vercel_cfg.get("headers", []) if r.get("source") == "/fonts/(.*)"]
+    assert len(font_rules) == 1
+    header_map = {h["key"]: h["value"] for h in font_rules[0]["headers"]}
+    assert header_map.get("Cache-Control") == "public, max-age=31536000, immutable"
+
+
+def test_vendored_lite_youtube_metadata_license_and_sha256_integrity() -> None:
+    """Verify vendored `site/third_party/lite-youtube/` files match `METADATA` SHA-256 digests and no jsDelivr links remain."""
+    site_dir = REPO_ROOT / "site"
+    tp_dir = site_dir / "third_party" / "lite-youtube"
+    metadata_text = (tp_dir / "METADATA").read_text(encoding="utf-8")
+    license_text = (tp_dir / "LICENSE").read_text(encoding="utf-8")
+
+    assert 'name: "@justinribeiro/lite-youtube"' in metadata_text
+    assert 'version: "1.9.0"' in metadata_text
+    assert "MIT License" in license_text
+    assert "Copyright (c) 2019 Justin Ribeiro" in license_text
+
+    recorded_hashes = dict(
+        re.findall(
+            r"#\s+(LICENSE|lite-youtube\.js(?:\.map)?|0001-escape-iframe-title\.patch):\s+([0-9a-f]{64})",
+            metadata_text,
+        )
+    )
+    assert set(recorded_hashes.keys()) == {
+        "LICENSE",
+        "lite-youtube.js",
+        "lite-youtube.js.map",
+        "0001-escape-iframe-title.patch",
+    }
+    for filename, expected_sha256 in recorded_hashes.items():
+        actual_sha256 = hashlib.sha256((tp_dir / filename).read_bytes()).hexdigest()
+        assert actual_sha256 == expected_sha256, f"SHA-256 mismatch for {filename}"
+
+    for rel in ("index.html", "2025/index.html", "2026/index.html"):
+        html = (site_dir / rel).read_text(encoding="utf-8")
+        assert 'src="/third_party/lite-youtube/lite-youtube.js"' in html
+        assert "jsdelivr.net" not in html

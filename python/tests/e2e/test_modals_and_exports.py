@@ -395,11 +395,14 @@ def test_mobile_header_stats_single_line_and_touch_pill_jump(
     try:
         page = context.new_page()
         page.route(
-            "https://cdn.jsdelivr.net/**",
+            "https://i.ytimg.com/**",
             lambda route: route.fulfill(
                 status=200,
-                content_type="application/javascript",
-                body="/* stubbed lite-youtube CDN module for offline E2E */",
+                content_type="image/gif",
+                body=(
+                    b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!"
+                    b"\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+                ),
             ),
         )
         page.route(

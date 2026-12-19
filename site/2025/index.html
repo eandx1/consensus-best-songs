@@ -39,14 +39,21 @@
 
     <link
       rel="preload"
-      href="/fonts/Sora-latin.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
+      href="/data/2025/data.json"
+      as="fetch"
+      type="application/json"
+      crossorigin="anonymous"
     />
     <link
       rel="preload"
-      href="/fonts/Sora-latin-ext.woff2"
+      href="/data/years.json"
+      as="fetch"
+      type="application/json"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/Sora-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -59,15 +66,40 @@
       crossorigin
     />
 
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
     <link rel="stylesheet" href="/styles/main.css" />
     <link rel="stylesheet" href="/styles/skins/dark.css" />
 
     <script
       type="module"
-      src="https://cdn.jsdelivr.net/npm/@justinribeiro/lite-youtube@1/lite-youtube.js"
+      async
+      src="/third_party/lite-youtube/lite-youtube.js"
     ></script>
     <script src="/app.js" defer></script>
+    <script>
+      (function () {
+        window.va =
+          window.va ||
+          function () {
+            (window.vaq = window.vaq || []).push(arguments);
+          };
+        const host = window.location.hostname;
+        const isProd =
+          host === "thestereorecord.com" || host.endsWith(".thestereorecord.com");
+        let isOptedOut = false;
+        try {
+          isOptedOut = window.localStorage.getItem("va-disable") === "true";
+        } catch {
+          // Ignore storage access errors in strict privacy modes.
+        }
+        if (isProd && !isOptedOut) {
+          const script = document.createElement("script");
+          script.src = "/_vercel/insights/script.js";
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+      })();
+    </script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
@@ -404,7 +436,7 @@
       <div id="song-list"></div>
 
       <section class="page-controls">
-        <button id="load-more" type="button" class="outline secondary">
+        <button id="load-more" type="button" class="outline secondary" hidden>
           Show More
         </button>
       </section>
