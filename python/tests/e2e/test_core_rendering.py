@@ -115,10 +115,125 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert xss_card.locator("h3 b").count() == 0
     assert xss_card.locator("h4 script").count() == 0
 
+    # Verify `<lite-youtube nocookie disablenoscript>` preserves exact visual characters in
+    # hover tooltip & click-to-play `<iframe title>` without attribute breakout or DoubleClick preconnects
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+    yt_el = xss_card.locator("lite-youtube")
+    expected_raw_title = 'Signal <b>Check</b> by Lab <script>window.__xss=1</script> & "Quotes", Inc.'
+    assert yt_el.get_attribute("title") == f"Play: {expected_raw_title}"
+    assert yt_el.locator("noscript").count() == 0
+
+    yt_el.dispatch_event("pointerover")
+    preconnect_hrefs = synthetic_page.evaluate(
+        "() => Array.from(document.querySelectorAll('link[rel=\"preconnect\"]'), l => l.href)"
+    )
+    assert any("youtube-nocookie.com" in h for h in preconnect_hrefs)
+    assert not any("doubleclick.net" in h for h in preconnect_hrefs)
+    assert not any("www.google.com" in h for h in preconnect_hrefs)
+
+    yt_el.click()
+    iframe_info = yt_el.evaluate(
+        """el => {
+            const ifr = el.shadowRoot?.querySelector('iframe');
+            return ifr ? { title: ifr.getAttribute('title'), src: ifr.getAttribute('src') } : null;
+        }"""
+    )
+    assert iframe_info is not None
+    assert iframe_info["title"] == expected_raw_title
+    assert iframe_info["src"].startswith("https://www.youtube-nocookie.com/embed/CevxZvSJLk8?")
+    assert synthetic_page.evaluate("() => window.__xss") is None
+
     xss_card.locator("[data-action='show-reviews']").first.click()
     quote_block = synthetic_page.locator("#reviews-content blockquote").first
     expect(quote_block).to_contain_text("<img src=x onerror=alert(1)>")
     assert quote_block.locator("img").count() == 0
+
+
+def test_lite_youtube_title_escaping_across_tooltip_aria_iframe_and_noscript(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Exercise quote/tag breakout payloads across tooltip `title`, button/poster `aria-label`, `<iframe>`, and `<noscript>`."""
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+
+    payload_title = (
+        'LOS DESPECHAOS by Tito "El Bambino" & Friends '
+        '\'" onload="window.__xss=1" data-injected="1"</noscript><img id="noscript-breakout" src=x onerror="window.__xss=1">'
+    )
+
+    result = synthetic_page.evaluate(
+        """(payload) => {
+            // 1. Standard site configuration (`nocookie` + `disablenoscript`)
+            const el = document.createElement('lite-youtube');
+            el.setAttribute('nocookie', '');
+            el.setAttribute('disablenoscript', '');
+            el.setAttribute('videoid', 'dQw4w9WgXcQ');
+            el.setAttribute('videotitle', payload);
+            document.body.appendChild(el);
+
+            const hostTooltip = el.getAttribute('title');
+            const playBtnAria = el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label');
+            const imgAria = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('aria-label');
+            const imgAlt = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('alt');
+
+            // Click to mount live `<iframe>` via `insertAdjacentHTML`
+            el.click();
+            const ifr = el.shadowRoot?.querySelector('iframe');
+            const iframeTitle = ifr?.getAttribute('title');
+            const iframeAttrNames = ifr ? Array.from(ifr.attributes, a => a.name).sort() : [];
+
+            // 2. Also exercise `injectSearchNoScript()` (when `disablenoscript` is omitted)
+            const elWithNoscript = document.createElement('lite-youtube');
+            elWithNoscript.setAttribute('nocookie', '');
+            elWithNoscript.setAttribute('videoid', 'dQw4w9WgXcQ');
+            elWithNoscript.setAttribute('videotitle', payload);
+            document.body.appendChild(elWithNoscript);
+            const brokenOutImg = elWithNoscript.querySelector('#noscript-breakout');
+
+            el.remove();
+            elWithNoscript.remove();
+
+            return {
+                hostTooltip,
+                playBtnAria,
+                imgAria,
+                imgAlt,
+                iframeTitle,
+                iframeAttrNames,
+                hasBrokenOutImg: Boolean(brokenOutImg),
+                xssTriggered: Boolean(window.__xss),
+            };
+        }""",
+        payload_title,
+    )
+
+    expected_prefixed = f"Play: {payload_title}"
+    # Exact raw characters preserved (no `&quot;` or `&lt;` leakage in plain-text attributes)
+    assert result["hostTooltip"] == expected_prefixed
+    assert result["playBtnAria"] == expected_prefixed
+    assert result["imgAria"] == expected_prefixed
+    assert result["imgAlt"] == expected_prefixed
+    assert "&quot;" not in result["hostTooltip"]
+    assert "&lt;" not in result["hostTooltip"]
+
+    # Exact raw characters decoded onto `<iframe title>` with zero injected attributes
+    assert result["iframeTitle"] == payload_title
+    assert "onload" not in result["iframeAttrNames"]
+    assert "data-injected" not in result["iframeAttrNames"]
+    assert result["iframeAttrNames"] == [
+        "allow",
+        "allowfullscreen",
+        "credentialless",
+        "frameborder",
+        "referrerpolicy",
+        "src",
+        "title",
+    ]
+
+    # Even without `disablenoscript`, `</noscript>` cannot break out of `<noscript>`
+    assert result["hasBrokenOutImg"] is False
+    assert result["xssTriggered"] is False
 
 
 def test_data_load_failure_renders_clean_error_state(
@@ -156,3 +271,44 @@ def test_vercel_analytics_gated_off_on_localhost(
         synthetic_page.locator('script[src="/_vercel/insights/script.js"]').count() == 0
     )
     assert synthetic_page.evaluate("() => typeof window.va") == "function"
+
+
+def test_preload_reuse_year_isolation_and_eager_lcp_posters(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `posterloading='eager'` on top 2 cards."""
+    data_2026_requests: list[str] = []
+    data_2025_requests: list[str] = []
+    preload_warnings: list[str] = []
+
+    def on_request(req) -> None:
+        if "/data/2026/data.json" in req.url:
+            data_2026_requests.append(req.url)
+        elif "/data/2025/data.json" in req.url:
+            data_2025_requests.append(req.url)
+
+    def on_console(msg) -> None:
+        if "preload" in msg.text.lower() or msg.type == "error":
+            preload_warnings.append(f"{msg.type}: {msg.text}")
+
+    synthetic_page.on("request", on_request)
+    synthetic_page.on("console", on_console)
+
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    assert len(data_2026_requests) == 1, f"Expected single preloaded fetch, got {data_2026_requests}"
+    assert data_2025_requests == []
+    assert preload_warnings == []
+
+    yt_embeds = synthetic_page.locator("article.song-card lite-youtube")
+    assert yt_embeds.nth(0).get_attribute("posterloading") == "eager"
+    assert yt_embeds.nth(1).get_attribute("posterloading") == "eager"
+    assert yt_embeds.nth(2).get_attribute("posterloading") is None
+
+    # Verify self-hosted `lite-youtube` v1.9.0 custom element upgraded with accessible playButton label
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+    play_aria = yt_embeds.nth(0).evaluate(
+        "el => el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label')"
+    )
+    assert play_aria and "Play:" in play_aria and "by" in play_aria

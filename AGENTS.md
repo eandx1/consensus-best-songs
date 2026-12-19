@@ -19,7 +19,7 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
   - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`).
   - Vanilla JavaScript (ES6+), zero frameworks (no React/Vue), **zero build steps** (no Webpack/Vite/Tailwind CLI).
   - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, and CSS custom properties (`[data-skin="dark"]` high-readability dark mode in v1.0, architected for multi-skin expansion in v1.1)—not Pico CSS.
-  - **Video Embeds**: `@justinribeiro/lite-youtube` (v1+ web component) for lazy YouTube previews (`video_id` preferred, `music_id` fallback), styled via `::part(playButton)`.
+  - **Video Embeds**: `@justinribeiro/lite-youtube` (v1+ web component, self-hosted under `site/third_party/lite-youtube/`) for lazy YouTube previews (`video_id` preferred, `music_id` fallback), styled via `::part(playButton)`.
   - **Typography**: Self-hosted WOFF2 fonts under `site/fonts/` to avoid layout shift (CLS).
 - **Per-Year Data Isolation**:
   - Each year ships a standalone `site/data/<year>/data.json` indexed by `site/data/years.json`. Never merge multiple years into a single payload.

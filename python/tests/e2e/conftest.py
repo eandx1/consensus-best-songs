@@ -74,15 +74,29 @@ def synthetic_data_bytes() -> bytes:
     return TEST_DATA_2026_PATH.read_bytes()
 
 
+_TINY_1X1_GIF = (
+    b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!"
+    b"\xf9\x04\x01\x00\x00\x00\x00,\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+)
+
+
 @pytest.fixture(autouse=True)
 def stub_external_cdn_requests(page: Page) -> None:
-    """Stub third-party CDN requests so E2E tests run fast and 100% offline."""
+    """Stub external YouTube thumbnail & nocookie embed requests so E2E tests run fast and 100% offline."""
     page.route(
-        "https://cdn.jsdelivr.net/**",
+        "https://i.ytimg.com/**",
         lambda route: route.fulfill(
             status=200,
-            content_type="application/javascript",
-            body="/* stubbed lite-youtube CDN module for offline E2E */",
+            content_type="image/gif",
+            body=_TINY_1X1_GIF,
+        ),
+    )
+    page.route(
+        "https://www.youtube-nocookie.com/**",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body="<!doctype html><title>stubbed youtube-nocookie embed</title>",
         ),
     )
 
