@@ -1282,6 +1282,7 @@
     flex: 1 1 auto;
     min-height: 0;
     max-height: calc(88vh - 2px);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -2009,6 +2010,16 @@
     display: flex;
     align-items: flex-start;
     gap: 0.42rem;
+  }
+
+  @media (max-width: 639.98px) {
+    .stats-source-cell {
+      position: relative;
+    }
+
+    .stats-source-cell .stats-rank-label.icon-tooltip {
+      position: static;
+    }
   }
 
   .stats-source-cell > .cluster-indicator {
