@@ -69,6 +69,12 @@ def server_url() -> Iterator[str]:
 
 
 @pytest.fixture(scope="session")
+def browser_context_args(browser_context_args: dict) -> dict:
+    """Default Playwright contexts to dark OS color-scheme; light-mode tests emulate `light` explicitly."""
+    return {**browser_context_args, "color_scheme": "dark"}
+
+
+@pytest.fixture(scope="session")
 def synthetic_data_bytes() -> bytes:
     """Raw UTF-8 bytes of the deterministic 30-song `test_data_2026.json` payload."""
     return TEST_DATA_2026_PATH.read_bytes()

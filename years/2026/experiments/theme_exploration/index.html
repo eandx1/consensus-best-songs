@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="en" data-skin="studio-paper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Theme Lab — The Stereo Record</title>
+    <meta name="theme-color" content="#f4f0e6" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="site-base.css" />
+    <link rel="stylesheet" href="../../../../site/styles/skins/dark.css" />
+    <link rel="stylesheet" href="themes.css" />
+    <style>
+      .exp-lab-bar {
+        position: sticky;
+        top: 0;
+        z-index: 1200;
+        background: #0b0e14;
+        color: #e2e8f0;
+        border-bottom: 1px solid #232b3a;
+        padding: 0.42rem 0.85rem;
+        font-family: "Sora", -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 0.74rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+      .exp-lab-bar[hidden] { display: none; }
+      .exp-lab-inner {
+        max-width: 1240px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.32rem;
+      }
+      .exp-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.3rem;
+      }
+      .exp-row-sub {
+        padding-top: 0.26rem;
+        border-top: 1px solid #1a2130;
+        gap: 0.35rem 0.75rem;
+      }
+      .exp-tag {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #38bdf8;
+        margin-right: 0.1rem;
+      }
+      .exp-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.24rem;
+        flex: 1 1 auto;
+      }
+      .exp-sep {
+        width: 1px;
+        height: 1.05rem;
+        background: #283244;
+        margin-inline: 0.06rem;
+      }
+      button.exp-pill,
+      button.exp-sub-btn,
+      button.exp-collapse-btn,
+      button.exp-restore-pill,
+      button.exp-dialog-chip {
+        min-height: 0;
+        font-family: inherit;
+        line-height: 1.2;
+        border-radius: 4px;
+        cursor: pointer;
+        transform: none;
+        box-shadow: none;
+      }
+      button.exp-pill {
+        padding: 0.21rem 0.42rem;
+        font-size: 0.69rem;
+        font-weight: 600;
+        background: #141a24;
+        border: 1px solid #283244;
+        color: #cbd5e1;
+        gap: 0.26rem;
+      }
+      button.exp-pill:hover {
+        background: #1d2636;
+        border-color: #475569;
+        color: #ffffff;
+      }
+      button.exp-pill.is-active {
+        background: #f8fafc;
+        border-color: #f8fafc;
+        color: #0b0e14;
+        font-weight: 700;
+      }
+      button.exp-pill em {
+        font-style: normal;
+        font-size: 0.62rem;
+        font-weight: 500;
+        color: #94a3b8;
+      }
+      button.exp-pill.is-active em {
+        color: #334155;
+      }
+      .exp-dot {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        flex-shrink: 0;
+      }
+      .exp-duo {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: linear-gradient(90deg, var(--c2) 50%, var(--c1) 50%);
+        border: 1px solid rgba(148, 163, 184, 0.55);
+        flex-shrink: 0;
+      }
+      button.exp-collapse-btn {
+        padding: 0.2rem 0.44rem;
+        font-size: 0.66rem;
+        font-weight: 600;
+        background: transparent;
+        border: 1px solid #2b3648;
+        color: #94a3b8;
+      }
+      button.exp-collapse-btn:hover {
+        color: #fff;
+        border-color: #64748b;
+        background: #171f2c;
+      }
+      .exp-sub-cluster {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2rem;
+      }
+      .exp-lbl {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.65rem;
+        color: #94a3b8;
+        margin-right: 0.1rem;
+      }
+      button.exp-sub-btn {
+        padding: 0.17rem 0.4rem;
+        font-size: 0.67rem;
+        font-weight: 600;
+        background: #131923;
+        border: 1px solid #263042;
+        color: #cbd5e1;
+        gap: 0.25rem;
+      }
+      button.exp-sub-btn:hover {
+        background: #1c2534;
+        border-color: #475569;
+        color: #fff;
+      }
+      button.exp-sub-btn.is-active {
+        background: #0369a1;
+        border-color: #38bdf8;
+        color: #ffffff;
+      }
+      button.exp-sub-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+      .exp-swatches {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.24rem;
+        flex-wrap: wrap;
+      }
+      .exp-swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.22rem;
+        padding: 0.1rem 0.32rem 0.1rem 0.16rem;
+        border-radius: 3px;
+        background: #131923;
+        border: 1px solid #263042;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 0.63rem;
+        color: #cbd5e1;
+      }
+      .exp-swatch i {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+      button.exp-restore-pill {
+        position: fixed;
+        top: 0.55rem;
+        right: 0.75rem;
+        z-index: 1250;
+        padding: 0.28rem 0.6rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: #0b0e14;
+        color: #f8fafc;
+        border: 1px solid #38bdf8;
+        border-radius: 999px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      }
+      button.exp-restore-pill[hidden] { display: none; }
+
+      .exp-dialog-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.22rem;
+        padding: 0.34rem 0.8rem;
+        background: #0b0e14;
+        border-bottom: 1px solid #242e40;
+        font-family: "Sora", -apple-system, sans-serif;
+        font-size: 0.67rem;
+        color: #94a3b8;
+      }
+      .exp-dialog-strip span {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-weight: 700;
+        color: #38bdf8;
+        margin-right: 0.14rem;
+      }
+      button.exp-dialog-chip {
+        padding: 0.14rem 0.36rem;
+        font-size: 0.65rem;
+        font-weight: 600;
+        background: #151c27;
+        border: 1px solid #2a3548;
+        color: #cbd5e1;
+      }
+      button.exp-dialog-chip:hover {
+        background: #1f293a;
+        color: #fff;
+      }
+      button.exp-dialog-chip.is-active {
+        background: #f8fafc;
+        border-color: #f8fafc;
+        color: #0b0e14;
+        font-weight: 700;
+      }
+    </style>
+    <script src="payload.js"></script>
+    <script>
+      (function () {
+        const origReplace = window.history.replaceState.bind(window.history);
+        window.history.replaceState = function (state, title, url) {
+          try {
+            return origReplace(state, title, url);
+          } catch {
+            return undefined;
+          }
+        };
+
+        const origFetch = window.fetch ? window.fetch.bind(window) : null;
+        window.fetch = async function (input, init) {
+          const url = typeof input === "string" ? input : input?.url || "";
+          if (url.endsWith("/data/years.json") || url === "data/years.json") {
+            return new Response(JSON.stringify(window.__EXP_YEARS__), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (url.includes("/data/2026/data.json") || url.includes("/data/2025/data.json")) {
+            if (window.location.protocol.startsWith("http") && origFetch) {
+              try {
+                const rel = url.includes("2025")
+                  ? "../../../../site/data/2025/data.json"
+                  : "../../../../site/data/2026/data.json";
+                const resp = await origFetch(rel, init);
+                if (resp.ok) return resp;
+              } catch {
+                // Fall back to embedded 2026 payload below
+              }
+            }
+            return new Response(JSON.stringify(window.__EXP_DATA_2026__), {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          if (origFetch) return origFetch(input, init);
+          throw new Error("Offline fetch unavailable for " + url);
+        };
+      })();
+    </script>
+    <script type="module">class LiteYTEmbed extends HTMLElement {
+    constructor() {
+        super();
+        this.isIframeLoaded = false;
+        this.isPlaylistThumbnailLoaded = false;
+        this.setupDom();
+    }
+    static get observedAttributes() {
+        return ['videoid', 'playlistid', 'videoplay', 'videotitle'];
+    }
+    connectedCallback() {
+        this.addEventListener('pointerover', () => LiteYTEmbed.warmConnections(this), {
+            once: true,
+        });
+        this.addEventListener('click', () => this.addIframe());
+    }
+    get videoId() {
+        return encodeURIComponent(this.getAttribute('videoid') || '');
+    }
+    set videoId(id) {
+        this.setAttribute('videoid', id);
+    }
+    get playlistId() {
+        return encodeURIComponent(this.getAttribute('playlistid') || '');
+    }
+    set playlistId(id) {
+        this.setAttribute('playlistid', id);
+    }
+    get videoTitle() {
+        return this.getAttribute('videotitle') || 'Video';
+    }
+    set videoTitle(title) {
+        this.setAttribute('videotitle', title);
+    }
+    get videoPlay() {
+        return this.getAttribute('videoplay') || 'Play';
+    }
+    set videoPlay(name) {
+        this.setAttribute('videoplay', name);
+    }
+    get videoStartAt() {
+        return this.getAttribute('videoStartAt') || '0';
+    }
+    get autoLoad() {
+        return this.hasAttribute('autoload');
+    }
+    get autoPause() {
+        return this.hasAttribute('autopause');
+    }
+    get noCookie() {
+        return this.hasAttribute('nocookie');
+    }
+    get posterQuality() {
+        return this.getAttribute('posterquality') || 'hqdefault';
+    }
+    get posterLoading() {
+        return (this.getAttribute('posterloading') ||
+            'lazy');
+    }
+    get params() {
+        return `start=${this.videoStartAt}&${this.getAttribute('params')}`;
+    }
+    set params(opts) {
+        this.setAttribute('params', opts);
+    }
+    set posterQuality(opts) {
+        this.setAttribute('posterquality', opts);
+    }
+    get disableNoscript() {
+        return this.hasAttribute('disablenoscript');
+    }
+    setupDom() {
+        const shadowDom = this.attachShadow({ mode: 'open' });
+        let nonce = '';
+        if (window.liteYouTubeNonce) {
+            nonce = `nonce="${window.liteYouTubeNonce}"`;
+        }
+        shadowDom.innerHTML = `
+      <style ${nonce}>
+        :host {
+          --aspect-ratio: var(--lite-youtube-aspect-ratio, 16 / 9);
+          --aspect-ratio-short: var(--lite-youtube-aspect-ratio-short, 9 / 16);
+          --frame-shadow-visible: var(--lite-youtube-frame-shadow-visible, yes);
+          contain: content;
+          display: block;
+          position: relative;
+          width: 100%;
+          aspect-ratio: var(--aspect-ratio);
+        }
+
+        @media (max-width: 40em) {
+          :host([short]) {
+            aspect-ratio: var(--aspect-ratio-short);
+          }
+        }
+
+        #frame, #fallbackPlaceholder, iframe {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          left: 0;
+          top: 0;
+        }
+
+        #frame {
+          cursor: pointer;
+        }
+
+        #fallbackPlaceholder, slot[name=image]::slotted(*) {
+          object-fit: cover;
+          width: 100%;
+          height: 100%;
+        }
+
+        @container style(--frame-shadow-visible: yes) {
+          #frame::before {
+            content: '';
+            display: block;
+            position: absolute;
+            top: 0;
+            background-image: linear-gradient(180deg, #111 -20%, transparent 90%);
+            height: 60px;
+            width: 100%;
+            z-index: 1;
+          }
+        }
+
+        #playButton {
+          width: 68px;
+          height: 48px;
+          background-color: transparent;
+          background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 48"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24 27 14v20" fill="white"/></svg>');
+          z-index: 1;
+          border: 0;
+          border-radius: inherit;
+        }
+
+        #playButton:before {
+          content: '';
+          border-style: solid;
+          border-width: 11px 0 11px 19px;
+          border-color: transparent transparent transparent #fff;
+        }
+
+        #playButton,
+        #playButton:before {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate3d(-50%, -50%, 0);
+          cursor: inherit;
+        }
+
+        /* Post-click styles */
+        .activated {
+          cursor: unset;
+        }
+
+        #frame.activated::before,
+        #frame.activated > #playButton {
+          display: none;
+        }
+      </style>
+      <div id="frame">
+        <picture>
+          <slot name="image">
+            <source id="webpPlaceholder" type="image/webp">
+            <source id="jpegPlaceholder" type="image/jpeg">
+            <img id="fallbackPlaceholder" referrerpolicy="origin" loading="lazy">
+          </slot>
+        </picture>
+        <button id="playButton" part="playButton"></button>
+      </div>
+    `;
+        this.domRefFrame = shadowDom.querySelector('#frame');
+        this.domRefImg = {
+            fallback: shadowDom.querySelector('#fallbackPlaceholder'),
+            webp: shadowDom.querySelector('#webpPlaceholder'),
+            jpeg: shadowDom.querySelector('#jpegPlaceholder'),
+        };
+        this.domRefPlayButton = shadowDom.querySelector('#playButton');
+    }
+    setupComponent() {
+        const hasImgSlot = this.shadowRoot.querySelector('slot[name=image]');
+        if (hasImgSlot.assignedNodes().length === 0) {
+            this.initImagePlaceholder();
+        }
+        this.domRefPlayButton.setAttribute('aria-label', `${this.videoPlay}: ${this.videoTitle}`);
+        this.setAttribute('title', `${this.videoPlay}: ${this.videoTitle}`);
+        if (this.autoLoad || this.isYouTubeShort() || this.autoPause) {
+            this.initIntersectionObserver();
+        }
+        if (!this.disableNoscript) {
+            this.injectSearchNoScript();
+        }
+    }
+    attributeChangedCallback(name, oldVal, newVal) {
+        if (oldVal !== newVal) {
+            if (name === 'playlistid' && oldVal !== null && oldVal !== newVal) {
+                this.isPlaylistThumbnailLoaded = false;
+            }
+            this.setupComponent();
+            if (this.domRefFrame.classList.contains('activated')) {
+                this.domRefFrame.classList.remove('activated');
+                this.shadowRoot.querySelector('iframe').remove();
+                this.isIframeLoaded = false;
+            }
+        }
+    }
+    injectSearchNoScript() {
+        const eleNoScript = document.createElement('noscript');
+        this.prepend(eleNoScript);
+        eleNoScript.innerHTML = this.generateIframe();
+    }
+    generateIframe(isIntersectionObserver = false) {
+        let autoplay = isIntersectionObserver ? 0 : 1;
+        let autoPause = this.autoPause ? '&enablejsapi=1' : '';
+        const wantsNoCookie = this.noCookie ? '-nocookie' : '';
+        const safeTitle = this.videoTitle
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        let embedTarget;
+        if (this.playlistId) {
+            embedTarget = `?listType=playlist&list=${this.playlistId}&`;
+        }
+        else {
+            embedTarget = `${this.videoId}?`;
+        }
+        if (this.isYouTubeShort()) {
+            this.params = `loop=1&mute=1&modestbranding=1&playsinline=1&rel=0&enablejsapi=1&playlist=${this.videoId}`;
+            autoplay = 1;
+        }
+        return `
+<iframe credentialless frameborder="0" title="${safeTitle}"
+  referrerpolicy="strict-origin-when-cross-origin"
+  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
+  src="https://www.youtube${wantsNoCookie}.com/embed/${embedTarget}autoplay=${autoplay}${autoPause}&${this.params}"
+></iframe>`;
+    }
+    addIframe(isIntersectionObserver = false) {
+        if (!this.isIframeLoaded) {
+            const iframeHTML = this.generateIframe(isIntersectionObserver);
+            this.domRefFrame.insertAdjacentHTML('beforeend', iframeHTML);
+            this.domRefFrame.classList.add('activated');
+            this.isIframeLoaded = true;
+            this.attemptShortAutoPlay();
+            this.dispatchEvent(new CustomEvent('liteYoutubeIframeLoaded', {
+                detail: {
+                    videoId: this.videoId,
+                },
+                bubbles: true,
+                cancelable: true,
+            }));
+        }
+    }
+    initImagePlaceholder() {
+        if (this.playlistId && !this.videoId) {
+            this.loadPlaylistThumbnail();
+        }
+        else {
+            this.testPosterImage();
+        }
+        this.domRefImg.fallback.setAttribute('aria-label', `${this.videoPlay}: ${this.videoTitle}`);
+        this.domRefImg?.fallback?.setAttribute('alt', `${this.videoPlay}: ${this.videoTitle}`);
+    }
+    async loadPlaylistThumbnail() {
+        if (this.isPlaylistThumbnailLoaded) {
+            return;
+        }
+        this.isPlaylistThumbnailLoaded = true;
+        try {
+            const oEmbedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/playlist?list=${this.playlistId}&format=json`;
+            const response = await fetch(oEmbedUrl);
+            if (!response.ok) {
+                throw new Error(`Failed to fetch playlist thumbnail: ${response.status}`);
+            }
+            const data = await response.json();
+            if (data.thumbnail_url) {
+                const thumbnailUrl = data.thumbnail_url;
+                const videoIdMatch = thumbnailUrl.match(/\/vi\/([^\/]+)\//);
+                if (videoIdMatch) {
+                    const extractedVideoId = videoIdMatch[1];
+                    this.loadThumbnailImages(extractedVideoId);
+                }
+                else {
+                    this.domRefImg.fallback.src = thumbnailUrl;
+                    this.domRefImg.fallback.loading = this.posterLoading;
+                }
+            }
+        }
+        catch (error) {
+            console.warn('Failed to load playlist thumbnail:', error);
+        }
+    }
+    loadThumbnailImages(videoId) {
+        const posterUrlWebp = `https://i.ytimg.com/vi_webp/${videoId}/${this.posterQuality}.webp`;
+        this.domRefImg.webp.srcset = posterUrlWebp;
+        const posterUrlJpeg = `https://i.ytimg.com/vi/${videoId}/${this.posterQuality}.jpg`;
+        this.domRefImg.jpeg.srcset = posterUrlJpeg;
+        this.domRefImg.fallback.src = posterUrlJpeg;
+        this.domRefImg.fallback.loading = this.posterLoading;
+    }
+    async testPosterImage() {
+        setTimeout(() => {
+            const webpUrl = `https://i.ytimg.com/vi_webp/${this.videoId}/${this.posterQuality}.webp`;
+            const img = new Image();
+            img.fetchPriority = 'low';
+            img.referrerPolicy = 'origin';
+            img.src = webpUrl;
+            img.onload = async (e) => {
+                const target = e.target;
+                const noPoster = target?.naturalHeight == 90 && target?.naturalWidth == 120;
+                if (noPoster) {
+                    this.posterQuality = 'hqdefault';
+                }
+                this.loadThumbnailImages(this.videoId);
+            };
+        }, 100);
+    }
+    initIntersectionObserver() {
+        const options = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0,
+        };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !this.isIframeLoaded) {
+                    LiteYTEmbed.warmConnections(this);
+                    this.addIframe(true);
+                    observer.unobserve(this);
+                }
+            });
+        }, options);
+        observer.observe(this);
+        if (this.autoPause) {
+            const windowPause = new IntersectionObserver((e, o) => {
+                e.forEach(entry => {
+                    if (entry.intersectionRatio !== 1) {
+                        this.shadowRoot
+                            .querySelector('iframe')
+                            ?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                    }
+                });
+            }, { threshold: 1 });
+            windowPause.observe(this);
+        }
+    }
+    attemptShortAutoPlay() {
+        if (this.isYouTubeShort()) {
+            setTimeout(() => {
+                this.shadowRoot
+                    .querySelector('iframe')
+                    ?.contentWindow?.postMessage('{"event":"command","func":"' + 'playVideo' + '","args":""}', '*');
+            }, 2000);
+        }
+    }
+    isYouTubeShort() {
+        return (this.getAttribute('short') === '' &&
+            window.matchMedia('(max-width: 40em)').matches);
+    }
+    static addPrefetch(kind, url) {
+        const linkElem = document.createElement('link');
+        linkElem.rel = kind;
+        linkElem.href = url;
+        linkElem.crossOrigin = 'true';
+        document.head.append(linkElem);
+    }
+    static warmConnections(context) {
+        if (LiteYTEmbed.isPreconnected || window.liteYouTubeIsPreconnected)
+            return;
+        LiteYTEmbed.addPrefetch('preconnect', 'https://i.ytimg.com/');
+        LiteYTEmbed.addPrefetch('preconnect', 'https://s.ytimg.com');
+        if (!context.noCookie) {
+            LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube.com');
+            LiteYTEmbed.addPrefetch('preconnect', 'https://www.google.com');
+            LiteYTEmbed.addPrefetch('preconnect', 'https://googleads.g.doubleclick.net');
+            LiteYTEmbed.addPrefetch('preconnect', 'https://static.doubleclick.net');
+        }
+        else {
+            LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube-nocookie.com');
+        }
+        LiteYTEmbed.isPreconnected = true;
+        window.liteYouTubeIsPreconnected = true;
+    }
+}
+LiteYTEmbed.isPreconnected = false;
+customElements.define('lite-youtube', LiteYTEmbed);
+//# sourceMappingURL=lite-youtube.js.map</script>
+    <script src="../../../../site/app.js" defer></script>
+    <script defer>
+      (function () {
+        const SKINS = [
+          { id: "dark", key: "0", short: "0·Dark" },
+          { id: "studio-paper", key: "1", short: "1·Paper" },
+          { id: "daylight-ivory", key: "2", short: "2·Ivory" },
+          { id: "liner-notes", key: "3", short: "3·Liner" },
+          { id: "vinyl-spruce", key: "4", short: "4·Spruce" },
+          { id: "jazz-gatefold", key: "5", short: "5·Jazz" },
+          { id: "quiet-braun", key: "6", short: "6·Braun" },
+          { id: "indie-riso", key: "7", short: "7·Riso" },
+          { id: "listening-room", key: "8", short: "8·Vinyl" },
+          { id: "silver-aluminum", key: "9", short: "9·Silver" },
+          { id: "silver-solid", key: "s", short: "S·Silver Solid" },
+          { id: "hifi-deck", key: "p", short: "P·Putty" },
+          { id: "auto", key: "a", short: "A·Auto" },
+        ];
+
+        const mqLight = window.matchMedia("(prefers-color-scheme: light)");
+        let selectedMode = "studio-paper";
+
+        function updateOsBadge() {
+          const el = document.getElementById("exp-os-detected");
+          if (el) {
+            el.textContent = mqLight.matches ? "OS: Light" : "OS: Dark";
+          }
+        }
+
+        function resolveSkin(mode) {
+          if (mode === "auto") {
+            return mqLight.matches ? "studio-paper" : "dark";
+          }
+          return mode;
+        }
+
+        function refreshSwatches() {
+          const box = document.getElementById("exp-swatches");
+          if (!box) return;
+          const cs = getComputedStyle(document.documentElement);
+          const pairs = [
+            ["Canvas", cs.getPropertyValue("--bg-canvas").trim()],
+            ["Card", cs.getPropertyValue("--bg-card").trim()],
+            ["Ink", cs.getPropertyValue("--text-primary").trim()],
+            ["Ch.R", cs.getPropertyValue("--primary").trim()],
+            ["Ch.L", cs.getPropertyValue("--conviction-accent").trim()],
+          ];
+          box.innerHTML = pairs
+            .map(
+              ([lbl, hex]) =>
+                `<span class="exp-swatch"><i style="background:${hex}"></i>${lbl} ${hex.toUpperCase()}</span>`
+            )
+            .join("");
+
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta && pairs[0][1]) {
+            themeMeta.setAttribute("content", pairs[0][1]);
+          }
+        }
+
+        function resetOverridesToThemeDefault() {
+          document.documentElement.removeAttribute("data-exp-palette");
+          document.documentElement.removeAttribute("data-exp-font");
+          document.querySelectorAll("[data-set-palette]").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.setPalette === "default");
+          });
+          document.querySelectorAll("[data-set-font]").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.setFont === "default");
+          });
+        }
+
+        function syncPaletteControlAvailability(effectiveSkin) {
+          const isDark =
+            effectiveSkin === "dark" || effectiveSkin === "listening-room";
+          document.querySelectorAll("[data-set-palette]").forEach((btn) => {
+            if (btn.dataset.setPalette !== "default") {
+              btn.disabled = isDark;
+            }
+          });
+        }
+
+        function applyMode(mode, { resetOverrides = true } = {}) {
+          selectedMode = mode;
+          if (resetOverrides) {
+            resetOverridesToThemeDefault();
+          }
+          const effective = resolveSkin(mode);
+          document.documentElement.setAttribute("data-skin", effective);
+
+          document.querySelectorAll("[data-set-skin]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.setSkin === mode);
+          });
+          document.querySelectorAll("[data-dialog-skin]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.dialogSkin === mode);
+          });
+
+          syncPaletteControlAvailability(effective);
+          refreshSwatches();
+        }
+
+        mqLight.addEventListener("change", () => {
+          updateOsBadge();
+          if (selectedMode === "auto") applyMode("auto", { resetOverrides: false });
+        });
+
+        function injectDialogStrips() {
+          document.querySelectorAll("dialog").forEach((dlg) => {
+            const article = dlg.querySelector("article");
+            if (!article || article.querySelector(".exp-dialog-strip")) return;
+            const strip = document.createElement("div");
+            strip.className = "exp-dialog-strip";
+            strip.innerHTML =
+              `<span>THEME:</span>` +
+              SKINS.map(
+                (s) =>
+                  `<button type="button" tabindex="-1" class="exp-dialog-chip${
+                    s.id === selectedMode ? " is-active" : ""
+                  }" data-dialog-skin="${s.id}">${s.short}</button>`
+              ).join("");
+            article.insertBefore(strip, article.firstChild);
+          });
+        }
+
+        document.addEventListener("click", (e) => {
+          const skinBtn = e.target.closest("[data-set-skin]");
+          if (skinBtn) {
+            applyMode(skinBtn.dataset.setSkin);
+            return;
+          }
+          const dlgSkinBtn = e.target.closest("[data-dialog-skin]");
+          if (dlgSkinBtn) {
+            applyMode(dlgSkinBtn.dataset.dialogSkin);
+            return;
+          }
+          const palBtn = e.target.closest("[data-set-palette]");
+          if (palBtn && !palBtn.disabled) {
+            const val = palBtn.dataset.setPalette;
+            if (val === "default") {
+              document.documentElement.removeAttribute("data-exp-palette");
+            } else {
+              document.documentElement.setAttribute("data-exp-palette", val);
+            }
+            document.querySelectorAll("[data-set-palette]").forEach((b) => {
+              b.classList.toggle("is-active", b === palBtn);
+            });
+            refreshSwatches();
+            return;
+          }
+          const fontBtn = e.target.closest("[data-set-font]");
+          if (fontBtn) {
+            const val = fontBtn.dataset.setFont;
+            if (val === "default") {
+              document.documentElement.removeAttribute("data-exp-font");
+            } else {
+              document.documentElement.setAttribute("data-exp-font", val);
+            }
+            document.querySelectorAll("[data-set-font]").forEach((b) => {
+              b.classList.toggle("is-active", b === fontBtn);
+            });
+            return;
+          }
+          const kbdBtn = e.target.closest("[data-set-kbd]");
+          if (kbdBtn) {
+            const val = kbdBtn.dataset.setKbd;
+            if (val === "inverted") {
+              document.documentElement.removeAttribute("data-exp-kbd");
+            } else {
+              document.documentElement.setAttribute("data-exp-kbd", val);
+            }
+            document.querySelectorAll("[data-set-kbd]").forEach((b) => {
+              b.classList.toggle("is-active", b === kbdBtn);
+            });
+            return;
+          }
+          const actBtn = e.target.closest("[data-exp-action]");
+          if (actBtn) {
+            const act = actBtn.dataset.expAction;
+            if (act === "live-bar") {
+              const bar = document.getElementById("live-tune-bar");
+              if (bar?.hidden) {
+                document.getElementById("open-tune")?.click();
+                document.querySelector('[data-action="minimize-tune"]')?.click();
+              } else {
+                document.getElementById("live-tune-close")?.click();
+              }
+              actBtn.classList.toggle(
+                "is-active",
+                !document.getElementById("live-tune-bar")?.hidden
+              );
+            } else if (act === "conviction") {
+              const liveSlider = document.getElementById("live-curve-slider");
+              const wasOpen = !document.getElementById("live-tune-bar")?.hidden;
+              if (!wasOpen) {
+                document.getElementById("open-tune")?.click();
+                document.querySelector('[data-action="minimize-tune"]')?.click();
+              }
+              if (liveSlider) {
+                const next = Number(liveSlider.value) >= 50 ? 25 : 75;
+                liveSlider.value = String(next);
+                liveSlider.dispatchEvent(new Event("input", { bubbles: true }));
+                liveSlider.dispatchEvent(new Event("change", { bubbles: true }));
+                actBtn.classList.toggle("is-active", next === 75);
+              }
+            } else if (act === "modal-tune") {
+              document.getElementById("open-tune")?.click();
+            } else if (act === "modal-stats") {
+              document.querySelector(".stats-btn")?.click();
+            } else if (act === "modal-reviews") {
+              document.querySelector(".source-pill")?.click();
+            } else if (act === "modal-about") {
+              document.getElementById("modal-about")?.showModal();
+            }
+          }
+        });
+
+        function toggleBarVisibility() {
+          const bar = document.getElementById("exp-lab-bar");
+          const pill = document.getElementById("exp-restore-pill");
+          if (!bar || !pill) return;
+          const hide = !bar.hidden;
+          bar.hidden = hide;
+          pill.hidden = !hide;
+        }
+
+        document
+          .getElementById("exp-hide-btn")
+          ?.addEventListener("click", toggleBarVisibility);
+        document
+          .getElementById("exp-restore-pill")
+          ?.addEventListener("click", toggleBarVisibility);
+
+        document.addEventListener("keydown", (e) => {
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          const tag = document.activeElement?.tagName || "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          const k = e.key.toLowerCase();
+          if (k === "h") {
+            e.preventDefault();
+            toggleBarVisibility();
+            return;
+          }
+          const match = SKINS.find((s) => s.key === k);
+          if (match) {
+            e.preventDefault();
+            applyMode(match.id);
+          }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+          updateOsBadge();
+          injectDialogStrips();
+          applyMode("studio-paper");
+          setTimeout(() => {
+            const totalEl = document.getElementById("total-songs-count");
+            if (
+              totalEl &&
+              window.__EXP_FULL_SONG_COUNT__ &&
+              Number(totalEl.textContent) < window.__EXP_FULL_SONG_COUNT__
+            ) {
+              totalEl.textContent = String(window.__EXP_FULL_SONG_COUNT__);
+            }
+          }, 120);
+        });
+      })();
+    </script>
+  </head>
+  <body>
+    
+    <aside id="exp-lab-bar" class="exp-lab-bar" aria-label="Theme Exploration Controls">
+      <div class="exp-lab-inner">
+        <div class="exp-row">
+          <div class="exp-btn-group" role="group" aria-label="Select theme">
+            <span class="exp-tag">THEMES (0–9, S, P, A)</span>
+            <button type="button" class="exp-pill is-active" data-set-skin="studio-paper" title="Key: 1 — Direct Light Re-Color of Current Theme onto Liner Notes soft whites (#F4F0E6 / #FAF8F2, Sora)">
+              <i class="exp-duo" style="--c1:#0369a1;--c2:#eb5622"></i>
+              <span>1 · Studio Paper</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="daylight-ivory" title="Key: 2 — Brighter soft ivory/alabaster re-color (#F3F2ED / #FBFAF7, Sora)">
+              <i class="exp-duo" style="--c1:#0269a4;--c2:#ee5824"></i>
+              <span>2 · Daylight Ivory</span>
+            </button>
+            <span class="exp-sep" aria-hidden="true"></span>
+            <button type="button" class="exp-pill" data-set-skin="liner-notes" title="Key: 3 — Editorial Newsreader serif + Plus Jakarta UI, Letterpress Navy (#1B365D) &amp; Rust">
+              <i class="exp-duo" style="--c1:#1b365d;--c2:#d95d39"></i>
+              <span>3 · Liner Notes</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="vinyl-spruce" title="Key: 4 — Sage-linen sleeve (#EFECE2 / #FAF8F1), Fraunces + Jakarta, Vinyl Spruce (#155B46) &amp; Terracotta">
+              <i class="exp-duo" style="--c1:#155b46;--c2:#d94e28"></i>
+              <span>4 · Vinyl Spruce</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="jazz-gatefold" title="Key: 5 — 1960s Impulse!/Verve vellum jacket (#F2EAE0 / #FBF6EE), Newsreader + Jakarta, Oxblood (#7D1B30) &amp; Brass">
+              <i class="exp-duo" style="--c1:#7d1b30;--c2:#c97a10"></i>
+              <span>5 · Jazz Gatefold</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="quiet-braun" title="Key: 6 — Dieter Rams matte snow-stone (#EDEDEA / #F8F8F6), Plus Jakarta, Monochrome Graphite &amp; Signal Vermilion">
+              <i class="exp-duo" style="--c1:#22252b;--c2:#ea4310"></i>
+              <span>6 · Quiet Braun</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="indie-riso" title="Key: 7 — Two-Ink Risograph Zine (#F3EFE6 / #FCFBF7), Sora + IBM Plex Mono, Riso Pine-Teal &amp; Berry + 3px ink shadow">
+              <i class="exp-duo" style="--c1:#0a5e57;--c2:#e01e6d"></i>
+              <span>7 · Indie Riso</span>
+            </button>
+            <span class="exp-sep" aria-hidden="true"></span>
+            <button type="button" class="exp-pill" data-set-skin="listening-room" title="Key: 8 — Zero-blue warm vinyl dark mode (#121110) with VU Amber &amp; Coral">
+              <i class="exp-duo" style="--c1:#f0a432;--c2:#f26a4b"></i>
+              <span>8 · Listening Room</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="silver-aluminum" title="Key: 9 — Brushed anodized silver-face aluminum receiver (#CDD4DF / #EDF1F6) with gradients &amp; specular bevels">
+              <i class="exp-dot" style="background:linear-gradient(135deg,#f5f7fb,#9eaab9);border-color:#0077b6"></i>
+              <span>9 · Silver Brushed</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="silver-solid" title="Key: S — Pure solid-color Silver-Face (#CDD4DF / #EDF1F6, Sora, zero gradients)">
+              <i class="exp-dot" style="background:#dfe5ee;border-color:#0077b6"></i>
+              <span>S · Silver Solid</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="hifi-deck" title="Key: P — Warm OP-1 silver-putty synth deck (#DFDDD5)">
+              <i class="exp-dot" style="background:#dfddd5;border-color:#ff4f00"></i>
+              <span>P · Putty</span>
+            </button>
+            <span class="exp-sep" aria-hidden="true"></span>
+            <button type="button" class="exp-pill" data-set-skin="dark" title="Key: 0 — Current live Midnight Blue Note dark theme">
+              <i class="exp-duo" style="--c1:#38bdf8;--c2:#f26430"></i>
+              <span>0 · Current Dark</span>
+            </button>
+            <button type="button" class="exp-pill" data-set-skin="auto" id="exp-auto-btn" title="Key: A — Follow OS prefers-color-scheme live">
+              <span>A · Auto</span>
+              <em id="exp-os-detected">…</em>
+            </button>
+          </div>
+          <button type="button" class="exp-collapse-btn" id="exp-hide-btn" title="Key: H — Collapse/expand lab toolbar">Hide (H)</button>
+        </div>
+
+        <div class="exp-row exp-row-sub">
+          <div class="exp-sub-cluster" role="group" aria-label="Whole-page typography override">
+            <span class="exp-lbl">Font Override:</span>
+            <button type="button" class="exp-sub-btn is-active" data-set-font="default">Theme Default</button>
+            <button type="button" class="exp-sub-btn" data-set-font="sora" title="Sora geometric sans everywhere + JetBrains Mono">All Sora</button>
+            <button type="button" class="exp-sub-btn" data-set-font="newsreader-editorial" title="Newsreader serif across masthead, song titles, artist names, modal headings &amp; quotes + Plus Jakarta Sans UI controls">Newsreader + Jakarta</button>
+            <button type="button" class="exp-sub-btn" data-set-font="fraunces-editorial" title="Fraunces soft vinyl serif across masthead, titles, artists, headings &amp; quotes + Plus Jakarta Sans UI controls">Fraunces + Jakarta</button>
+            <button type="button" class="exp-sub-btn" data-set-font="newsreader-full" title="Literary print sheet: Newsreader serif across body, artists, titles &amp; modals">All Newsreader</button>
+            <button type="button" class="exp-sub-btn" data-set-font="plex-hardware" title="Silkscreened technical sans: IBM Plex Sans + IBM Plex Mono">IBM Plex</button>
+          </div>
+
+          <div class="exp-sub-cluster" role="group" aria-label="Accent and logo palette override">
+            <span class="exp-lbl">Accent Override:</span>
+            <button type="button" class="exp-sub-btn is-active" data-set-palette="default">Theme Default</button>
+            <button type="button" class="exp-sub-btn" data-set-palette="cerulean">Blue + Orange</button>
+            <button type="button" class="exp-sub-btn" data-set-palette="spruce">Spruce + Terracotta</button>
+            <button type="button" class="exp-sub-btn" data-set-palette="oxblood">Oxblood + Brass</button>
+            <button type="button" class="exp-sub-btn" data-set-palette="graphite">Graphite + Vermilion</button>
+            <button type="button" class="exp-sub-btn" data-set-palette="riso">Riso Teal + Berry</button>
+          </div>
+        </div>
+
+        <div class="exp-row exp-row-sub">
+          <div class="exp-sub-cluster">
+            <span class="exp-lbl">&lt;kbd&gt;:</span>
+            <button type="button" class="exp-sub-btn is-active" data-set-kbd="inverted">Inverted Ink</button>
+            <button type="button" class="exp-sub-btn" data-set-kbd="soft">Recessed Keycap</button>
+          </div>
+
+          <div class="exp-sub-cluster">
+            <span class="exp-lbl">Inspect:</span>
+            <button type="button" class="exp-sub-btn" data-exp-action="live-bar">Live Bar</button>
+            <button type="button" class="exp-sub-btn" data-exp-action="conviction" id="exp-conviction-btn">C=25 ↔ C=75</button>
+            <button type="button" class="exp-sub-btn" data-exp-action="modal-tune">Tune Modal</button>
+            <button type="button" class="exp-sub-btn" data-exp-action="modal-stats">Details Modal</button>
+            <button type="button" class="exp-sub-btn" data-exp-action="modal-reviews">Reviews Modal</button>
+            <button type="button" class="exp-sub-btn" data-exp-action="modal-about">About</button>
+          </div>
+
+          <div class="exp-swatches" id="exp-swatches" aria-label="Active theme palette swatches"></div>
+        </div>
+      </div>
+    </aside>
+    <button type="button" id="exp-restore-pill" class="exp-restore-pill" hidden title="Key: H — Show Theme Lab bar">Theme Lab (H)</button>
+    
+    
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="icon-spotify" viewBox="0 0 24 24">
+        <path
+          d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+        />
+      </symbol>
+
+      <symbol id="icon-youtube" viewBox="0 0 24 24">
+        <path
+          d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+        />
+      </symbol>
+
+      <symbol id="icon-ytmusic" viewBox="0 0 24 24">
+        <path
+          d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"
+        />
+      </symbol>
+
+      <symbol id="icon-apple" viewBox="0 0 24 24">
+        <path
+          d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"
+        />
+      </symbol>
+
+      <symbol id="icon-bandcamp" viewBox="0 0 24 24">
+        <path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z" />
+      </symbol>
+
+      <symbol id="icon-soundcloud" viewBox="0 0 24 24">
+        <path
+          d="M11.56 8.87V17h8.76c1.85 0 3.35-1.48 3.35-3.3 0-1.66-1.24-3.03-2.85-3.26.1-.35.15-.72.15-1.1 0-2.34-1.93-4.24-4.3-4.24-1.85 0-3.43 1.15-4.04 2.77-.34-.12-.7-.18-1.07-.18v1.18zm-1.64-.35v8.48h.92V8.3c-.32.04-.63.11-.92.22zm-1.62.98v7.5h.92V9.32c-.32.04-.63.1-.92.18zm-1.62 1.3v6.2h.92v-6.42c-.32.05-.63.12-.92.22zm-1.62-.38v6.58h.92v-6.5c-.3-.06-.61-.09-.92-.08zm-1.62 1.15v5.43h.92v-5.65c-.33.05-.64.13-.92.22zm-1.62 1.25v4.18h.92V12.5c-.34.08-.65.19-.92.32zM.33 14.3c-.2.38-.33.81-.33 1.27 0 .64.23 1.22.6 1.43h.52v-3.1c-.31.1-.59.24-.79.4z"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-external"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+
+      <symbol
+        id="icon-disc"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M6 12c0-1.7.7-3.2 1.8-4.2" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M18 12c0 1.7-.7 3.2-1.8 4.2" />
+      </symbol>
+
+      <symbol
+        id="icon-info"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </symbol>
+
+      <symbol
+        id="icon-top"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 3h14" />
+        <path d="m18 13-6-6-6 6" />
+        <path d="M12 7v14" />
+      </symbol>
+
+      <symbol
+        id="icon-menu"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 5h16" />
+        <path d="M4 12h16" />
+        <path d="M4 19h16" />
+      </symbol>
+
+      <symbol
+        id="icon-sliders"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 7h2.5" />
+        <path d="M9.5 7H21" />
+        <rect x="5.5" y="3.5" width="4" height="7" rx="1" />
+        <path d="M3 17h11.5" />
+        <path d="M18.5 17H21" />
+        <rect x="14.5" y="13.5" width="4" height="7" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-minimize"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 14h6v6" />
+        <path d="M20 10h-6V4" />
+        <path d="m14 10 7-7" />
+        <path d="m3 21 7-7" />
+      </symbol>
+
+      <symbol
+        id="icon-expand"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M9 21H3v-6" />
+        <path d="m21 3-7 7" />
+        <path d="m3 21 7-7" />
+      </symbol>
+
+      <symbol
+        id="icon-close"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+
+      <symbol
+        id="icon-play"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M7 5.25v13.5L18.5 12 7 5.25z" />
+      </symbol>
+
+      <symbol
+        id="icon-pause"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="6.5" y="5.5" width="3.8" height="13" rx="1" />
+        <rect x="13.7" y="5.5" width="3.8" height="13" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-prev"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="5.5" y="6" width="2.3" height="12" rx="0.8" />
+        <path d="M18.2 6.2v11.6L9.2 12l9-5.8z" />
+      </symbol>
+
+      <symbol
+        id="icon-next"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M5.8 6.2v11.6l9-5.8-9-5.8z" />
+        <rect x="16.2" y="6" width="2.3" height="12" rx="0.8" />
+      </symbol>
+
+      <symbol
+        id="icon-locate"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2.2" />
+        <path d="M12 2v3" />
+        <path d="M12 19v3" />
+        <path d="M2 12h3" />
+        <path d="M19 12h3" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-authority"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon fill="var(--cat-authority-fill-top)" stroke="none" points="12 2 20 7 4 7" />
+        <rect fill="var(--cat-authority-fill-bay)" stroke="none" x="5" y="7" width="14" height="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="6" x2="6" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="10" x2="10" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="14" x2="14" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="18" x2="18" y1="18" y2="11" />
+        <polygon stroke="var(--cat-authority-primary)" fill="none" points="12 2 20 7 4 7" />
+        <line stroke="var(--cat-authority-primary)" x1="4" x2="20" y1="18" y2="18" />
+        <line stroke="var(--cat-authority-primary)" x1="3" x2="21" y1="22" y2="22" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-tastemakers"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-tastemaker-fill)" stroke="var(--cat-tastemaker-primary)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-mainstream"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="m8.5 22 3.5-11 3.5 11" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="M9.5 19h5" />
+        <circle fill="var(--cat-mainstream-tower-fill)" stroke="var(--cat-mainstream-tower)" cx="12" cy="9" r="2" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-specialists"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-specialist-fluid-fill)" stroke="none" d="M7 16h10l2.28 4.55a1 1 0 0 1-.9 1.45H5.62a1 1 0 0 1-.9-1.45Z" />
+        <path stroke="var(--cat-specialist-fluid)" fill="none" d="M7 16h10" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M8.5 2h7" />
+      </symbol>
+
+      <symbol
+        id="icon-ghost"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-ghost-fill)" stroke="var(--cat-ghost-primary)" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M9 10h.01" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M15 10h.01" />
+      </symbol>
+
+      <symbol
+        id="logo-w10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      >
+        <path d="M2 9.3v5.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 6.6v10.8" stroke="var(--mark-l)" />
+        <path d="M14 8.7v6.6" stroke="var(--mark-r)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 9.1v5.8" stroke="var(--mark-r)" />
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+      <nav class="container" aria-label="Primary">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#logo-w10"></use>
+          </svg>
+          <div class="brand-text">
+            <h1 id="site-title" class="brand-title">The Stereo Record</h1>
+            <div class="brand-subtitle">
+              <span>Best Songs</span>
+              <div class="year-picker">
+                <button
+                  id="site-year-pill"
+                  type="button"
+                  class="year-pill js-year-text"
+                  aria-expanded="false"
+                  aria-controls="header-year-menu"
+                  title="Switch year edition"
+                >2026</button>
+                <div
+                  id="header-year-menu"
+                  class="header-year-menu"
+                  role="group"
+                  aria-label="Select year edition"
+                  hidden
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="nav-actions">
+          <li>
+            <button
+              id="toggle-player"
+              type="button"
+              class="outline secondary"
+              aria-label="Play all songs from #1"
+              title="Play all songs from #1"
+            >
+              <svg aria-hidden="true">
+                <use id="toggle-player-icon" href="#icon-play"></use>
+              </svg>
+              <span id="toggle-player-label">Play</span>
+            </button>
+          </li>
+          <li>
+            <button id="open-tune" type="button" class="outline secondary">
+              <svg class="tune-icon" aria-hidden="true">
+                <use href="#icon-sliders"></use>
+              </svg>
+              <span id="open-tune-label">Tune</span>
+            </button>
+          </li>
+          <li>
+            <button
+              id="hamburger-btn"
+              type="button"
+              class="outline secondary"
+              aria-label="Menu"
+              aria-expanded="false"
+              aria-controls="hamburger-menu"
+            >
+              <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <aside id="hamburger-menu" class="hamburger-menu" hidden>
+        <nav aria-label="Tools and information">
+          <div id="menu-year-switcher" class="menu-year-switcher" hidden>
+            <span class="menu-section-label">Edition</span>
+            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year edition"></div>
+          </div>
+          <ul>
+            <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
+            <li><a href="#" id="open-download-menu">Download playlist</a></li>
+            <li><a href="#" id="open-about-menu">About</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </header>
+
+    <aside
+      id="mini-player"
+      class="mini-player"
+      aria-label="Continuous song player"
+      hidden
+    >
+      <div class="mini-player-inner">
+        <div class="mini-player-stage">
+          <div id="mini-player-frame-wrap" class="mini-player-frame-wrap"></div>
+        </div>
+        <div class="mini-player-body">
+          <div class="mini-player-meta">
+            <div class="mini-player-eyebrow">
+              <span id="mini-player-rank" class="mini-player-rank">#1</span>
+              <button
+                type="button"
+                id="mini-player-close"
+                class="icon-close-btn mini-player-close"
+                aria-label="Stop and close player"
+                title="Stop and close player"
+              >
+                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </div>
+            <p id="mini-player-title" class="mini-player-title"></p>
+            <p id="mini-player-artist" class="mini-player-artist"></p>
+            <p
+              id="mini-player-status"
+              class="mini-player-status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </div>
+          <div class="mini-player-controls">
+            <div
+              class="mini-player-transport"
+              role="group"
+              aria-label="Playback controls"
+            >
+              <button
+                type="button"
+                id="mini-player-prev"
+                class="secondary mini-ctrl-btn"
+                aria-label="Previous song"
+                title="Previous song"
+              >
+                <svg aria-hidden="true"><use href="#icon-prev"></use></svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-playpause"
+                class="mini-ctrl-btn mini-ctrl-primary"
+                aria-label="Pause"
+                title="Pause"
+              >
+                <svg aria-hidden="true">
+                  <use id="mini-player-playpause-icon" href="#icon-pause"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-next"
+                class="secondary mini-ctrl-btn"
+                aria-label="Next song"
+                title="Next song"
+              >
+                <svg aria-hidden="true"><use href="#icon-next"></use></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              id="mini-player-locate"
+              class="outline secondary mini-ctrl-btn"
+              aria-label="Scroll to current song card"
+              title="Scroll to current song card"
+            >
+              <svg aria-hidden="true"><use href="#icon-locate"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="container" id="app">
+      <div id="song-list"></div>
+
+      <section class="page-controls">
+        <button id="load-more" type="button" class="outline secondary" hidden>
+          Show More
+        </button>
+      </section>
+    </main>
+
+    <aside
+      id="live-tune-bar"
+      class="live-tune-bar"
+      aria-label="Live ranking curve"
+      hidden
+    >
+      <div class="live-tune-inner">
+        <div class="live-tune-slider-wrap">
+          <span class="live-curve-symbol" aria-hidden="true">C</span>
+          <input
+            type="range"
+            id="live-curve-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="25"
+            aria-label="Curve Position (C)"
+          />
+        </div>
+        <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
+          <kbd id="live-curve-val">25</kbd>
+          <span id="live-curve-summary" class="live-curve-summary"></span>
+        </div>
+        <div class="live-tune-actions">
+          <button
+            type="button"
+            id="live-tune-reset"
+            class="secondary is-reset-hidden"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            id="live-tune-expand"
+            class="icon-chrome-btn"
+            aria-label="Expand Tune Ranking modal"
+            title="Expand Tune Ranking modal"
+          >
+            <svg width="15" height="15" aria-hidden="true">
+              <use href="#icon-expand"></use>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="live-tune-close"
+            class="icon-close-btn"
+            aria-label="Close live tuning bar"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <dialog id="modal-tune" aria-labelledby="tune-modal-heading">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="tune-modal-heading">
+              <svg id="tune-modal-icon" class="tune-title-icon" aria-hidden="true">
+                <use href="#icon-sliders"></use>
+              </svg>
+              <span id="tune-modal-title-text">Tune Ranking</span>
+            </h3>
+            <p>Adjust the ranking curve, publication weights, and minimum list count</p>
+          </hgroup>
+          <div class="modal-header-actions">
+            <button
+              type="button"
+              class="icon-chrome-btn"
+              data-action="minimize-tune"
+              aria-label="Minimize to live tuning bar"
+              title="Dock compact curve slider at bottom of screen"
+            >
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="#icon-minimize"></use>
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="Close"
+              class="icon-close-btn close-modal"
+            >
+              <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+        </header>
+        <div id="tune-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="outline secondary" data-action="minimize-tune">
+            Minimize
+          </button>
+          <button type="button" id="reset-defaults">Reset</button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-stats" aria-labelledby="stats-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="stats-title">Ranking Details</h3>
+            <p id="stats-song-subtitle"></p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="stats-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-reviews" aria-labelledby="reviews-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="reviews-title">Reviews</h3>
+            <p id="reviews-song-subtitle"></p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="reviews-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-youtube" aria-labelledby="youtube-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="youtube-title">Listen on YouTube</h3>
+            <p id="youtube-subtitle">
+              Play the top songs as an unnamed playlist on YouTube
+            </p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="youtube-content" class="modal-body"></div>
+        <footer id="youtube-footer" class="modal-controls"></footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-download" aria-labelledby="download-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="download-title">Download playlist</h3>
+            <p id="download-subtitle">
+              Download as CSV and import to the streaming service of your choice
+            </p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="download-content" class="modal-body"></div>
+        <footer id="download-footer" class="modal-controls"></footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-about" aria-labelledby="about-title">
+      <article>
+        <header>
+          <h3 id="about-title">About</h3>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <section id="about-general" class="about-section">
+            <hgroup>
+              <h4>Behind the project</h4>
+              <p>Music discovery through customizable critic aggregation</p>
+            </hgroup>
+            <p>
+              I'm Everett. Each December I read through dozens of
+              <strong>"Best Songs of the Year"</strong> lists to find great tracks
+              I missed. With <kbd id="total-songs-count">...</kbd> unique songs
+              cited across <kbd id="total-sources-count">...</kbd> lists in
+              <span class="js-year-text">2026</span>, ranking the overlap is
+              how I prioritize what to hear first.
+            </p>
+            <p id="about-edition-note" class="about-edition-note" hidden></p>
+            <p>
+              <a
+                href="https://github.com/eandx1/consensus-best-songs"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Source code, methodology, and analysis on GitHub</a
+              >
+              ·
+              <a
+                href="https://www.linkedin.com/in/everett-anderson-swe/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Contact me on LinkedIn</a
+              >
+            </p>
+          </section>
+
+          <hr />
+
+          <section id="about-methodology" class="about-section">
+            <hgroup>
+              <h4>How it works</h4>
+              <p>Purely additive single-curve scoring</p>
+            </hgroup>
+            <p>
+              Every song's <strong>raw score</strong> is the sum across its
+              citing lists (<span class="about-inline-math"><var>s</var></span>)
+              of each publication's <strong>weight</strong>
+              (<span class="about-inline-math"><var>w</var><sub><var>s</var></sub></span>)
+              multiplied by the <strong>rank-decay curve</strong> at its rank
+              (<span class="about-inline-math"><var>r</var><sub><var>s</var></sub></span>),
+              normalized by the top song's score so #1 equals <kbd>1.0000</kbd>.
+            </p>
+            <div class="about-formula-card">
+              <div class="formula-main-wrap">
+                <div class="formula-eq formula-eq-main">
+                  <span class="math-fn">Raw Score</span>
+                  <span class="math-op">=</span>
+                  <span class="math-sum">
+                    <span class="math-sigma">&sum;</span>
+                    <span class="math-sum-sub"><var>s</var></span>
+                  </span>
+                  <span class="math-term"><var>w</var><sub><var>s</var></sub></span>
+                  <span class="math-op">&middot;</span>
+                  <span class="math-pow-group">
+                    <span class="math-paren" aria-hidden="true">(</span>
+                    <span class="math-frac">
+                      <span class="math-num">1 + <var>K</var></span>
+                      <span class="sr-only"> / </span>
+                      <span class="math-den"><var>r</var><sub><var>s</var></sub> + <var>K</var></span>
+                    </span>
+                    <span class="math-paren" aria-hidden="true">)</span>
+                    <sup class="math-exp"><var>P</var></sup>
+                  </span>
+                </div>
+              </div>
+              <div class="formula-params-grid">
+                <div class="formula-param-item">
+                  <var>K</var> = 64(1 &minus; <var class="math-c">C</var> / 100)<sup>4</sup>
+                </div>
+                <div class="formula-param-item">
+                  <var>P</var> = 1 + 2(<var class="math-c">C</var> / 100)<sup>6</sup>
+                </div>
+              </div>
+            </div>
+            <p>
+              The decay term is a normalized <strong>Zipf&ndash;Mandelbrot</strong>
+              curve, extending <strong>Reciprocal Rank Fusion</strong>
+              (<span class="about-inline-math"><var>P</var> = 1</span>) with an
+              exponent <span class="about-inline-math"><var>P</var></span> so
+              one formula spans both gentle reciprocal-rank decay and steep
+              power-law decay
+              (<span class="about-inline-math">1/<var>r</var><sup><var>P</var></sup></span>).
+              Mapping <span class="about-inline-math"><var>K</var></span> and
+              <span class="about-inline-math"><var>P</var></span> to the curve
+              slider <span class="about-inline-math"><var class="math-c">C</var></span>
+              keeps tuning gradual through the middle while giving accelerating
+              overdrive toward both extremes (0 and 100).
+            </p>
+            <div class="about-methodology-grid">
+              <div class="about-methodology-box is-consensus">
+                <h5>Consensus (C = 25, Default)</h5>
+                <p>
+                  Gentle reciprocal-rank decay (<span class="about-inline-math"><var>K</var> &approx; 20.3, <var>P</var> &approx; 1</span>;
+                  #2 is worth 96% of #1 and #10 is worth 70%, broadening
+                  further toward <span class="about-inline-math"><var>C</var> = 0</span>).
+                  Rewards tracks cited across a wide coalition of publications.
+                </p>
+              </div>
+              <div class="about-methodology-box is-conviction">
+                <h5>Conviction (C = 75–100)</h5>
+                <p>
+                  Steep power-law decay (<span class="about-inline-math"><var>K</var> &rarr; 0, <var>P</var> &approx; 1.36–3.00</span>;
+                  #2 drops from 45% to 12.5% of #1). Elevates passionate #1 and
+                  podium picks over broad middle-of-the-pack agreement.
+                </p>
+              </div>
+            </div>
+            <ul>
+              <li>
+                <strong>Source weights:</strong> Dial individual publications up
+                to 1.5x or down to 0 to exclude them completely.
+              </li>
+              <li>
+                <strong>Shadow ranks:</strong> Unranked lists receive their list
+                midpoint rank by default (for example, 5.5 for an unranked Top 10
+                and 25.5 for an unranked Top 50). Hybrid lists that bundle extra
+                unnumbered tracks by repeat artists into a numbered slot (such as
+                <em>The Guardian</em>) apply a shadow rank only to those bundled
+                tracks.
+              </li>
+              <li>
+                <strong>Minimum source count:</strong> Require at least 2–10
+                citing lists to focus purely on multi-list overlap.
+              </li>
+            </ul>
+            <p class="about-url-note">
+              Every custom slider change is saved in the URL so you can bookmark
+              or share your exact ranking.
+            </p>
+          </section>
+
+          <hr />
+
+          <section id="about-sources" class="about-section">
+            <hgroup>
+              <h4>Sources</h4>
+              <p>Publications included in the <span class="js-year-text">2026</span> aggregate</p>
+            </hgroup>
+
+            <h5 class="about-sources-heading">Ranked Lists</h5>
+            <table id="ranked-sources-table" class="striped">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th class="num-cell">Songs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="2">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h5 class="about-sources-heading">Unranked Lists</h5>
+            <table id="unranked-sources-table" class="striped">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th class="num-cell">Songs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="2">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <button
+      id="fixed-btt"
+      type="button"
+      class="secondary btt-trigger"
+      aria-label="Back to top"
+    >
+      <svg aria-hidden="true">
+        <use href="#icon-top"></use>
+      </svg>
+    </button>
+  
+  </body>
+</html>

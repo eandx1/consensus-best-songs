@@ -59,6 +59,13 @@ const CLUSTER_ORDER = [
   "Mainstream",
 ];
 
+const THEME_STORAGE_KEY = "stereo-record-theme";
+const THEME_MODES = ["auto", "light", "dark"];
+const THEME_META_COLORS = {
+  dark: "#0a0f17",
+  light: "#f3f2ed",
+};
+
 let APP_DATA = null;
 
 const STATE = {
@@ -68,6 +75,7 @@ const STATE = {
   maxRankedSlot: {},
   availableYears: [],
   displayLimit: INITIAL_DISPLAY_LIMIT,
+  themeMode: "auto",
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
   liveBarOpen: false,
@@ -598,6 +606,82 @@ function syncStateFromURL(defaultConfig, totalSongCount) {
   }
 
   return config;
+}
+
+function detectSystemSkin() {
+  return window.matchMedia?.("(prefers-color-scheme: light)")?.matches
+    ? "light"
+    : "dark";
+}
+
+function resolveSkinForMode(mode = STATE.themeMode) {
+  return mode === "light" || mode === "dark" ? mode : detectSystemSkin();
+}
+
+function syncThemeControlsUI() {
+  const mode = STATE.themeMode;
+  const detectedLabel = detectSystemSkin() === "light" ? "Light" : "Dark";
+  document
+    .querySelectorAll("#hamburger-menu [data-action='set-theme']")
+    .forEach((btn) => {
+      const btnMode = btn.dataset.theme;
+      const isSelected = btnMode === mode;
+      btn.classList.toggle("is-active", isSelected);
+      btn.setAttribute("aria-checked", isSelected ? "true" : "false");
+      btn.setAttribute("tabindex", isSelected ? "0" : "-1");
+      if (btnMode === "auto") {
+        btn.setAttribute(
+          "title",
+          `Match system setting (currently ${detectedLabel} mode)`,
+        );
+      } else if (btnMode === "light") {
+        btn.setAttribute("title", "Use Light mode");
+      } else if (btnMode === "dark") {
+        btn.setAttribute("title", "Use Dark mode");
+      }
+    });
+}
+
+function applyThemeMode(mode, { persist = false } = {}) {
+  const normalized = THEME_MODES.includes(mode) ? mode : "auto";
+  STATE.themeMode = normalized;
+  const resolvedSkin = resolveSkinForMode(normalized);
+  document.documentElement.setAttribute("data-skin", resolvedSkin);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute(
+      "content",
+      THEME_META_COLORS[resolvedSkin] || THEME_META_COLORS.dark,
+    );
+  }
+
+  if (persist) {
+    try {
+      if (normalized === "auto") {
+        window.localStorage.removeItem(THEME_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(THEME_STORAGE_KEY, normalized);
+      }
+    } catch {
+      // Ignore storage errors in strict privacy modes.
+    }
+  }
+
+  syncThemeControlsUI();
+}
+
+function initThemeMode() {
+  let initialMode = "auto";
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === "light" || stored === "dark") {
+      initialMode = stored;
+    }
+  } catch {
+    // Fall back to automatic OS detection (defaulting to Dark).
+  }
+  applyThemeMode(initialMode, { persist: false });
 }
 
 function updateURL(config = STATE.config) {
@@ -3062,6 +3146,46 @@ function wireEvents() {
     );
   });
 
+  // Hamburger menu Theme selector (Auto / Light / Dark)
+  UI.hamburgerMenu?.addEventListener("click", (e) => {
+    const themeBtn = e.target.closest("[data-action='set-theme']");
+    if (!themeBtn) return;
+    applyThemeMode(themeBtn.dataset.theme, { persist: true });
+  });
+
+  UI.hamburgerMenu?.addEventListener("keydown", (e) => {
+    const themeBtn = e.target.closest("[data-action='set-theme']");
+    if (!themeBtn) return;
+    const currentIdx = THEME_MODES.indexOf(themeBtn.dataset.theme);
+    if (currentIdx === -1) return;
+
+    let nextIdx = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIdx = (currentIdx + 1) % THEME_MODES.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIdx = (currentIdx - 1 + THEME_MODES.length) % THEME_MODES.length;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = THEME_MODES.length - 1;
+    }
+    if (nextIdx !== -1) {
+      e.preventDefault();
+      const nextMode = THEME_MODES[nextIdx];
+      applyThemeMode(nextMode, { persist: true });
+      UI.hamburgerMenu
+        ?.querySelector(`[data-action='set-theme'][data-theme='${nextMode}']`)
+        ?.focus();
+    }
+  });
+
+  const lightMediaQuery = window.matchMedia?.("(prefers-color-scheme: light)");
+  lightMediaQuery?.addEventListener?.("change", () => {
+    if (STATE.themeMode === "auto") {
+      applyThemeMode("auto", { persist: false });
+    }
+  });
+
   // Mini-Player controls & YouTube postMessage bridge
   UI.togglePlayerBtn?.addEventListener("click", () => {
     closeHeaderYearMenu();
@@ -3331,6 +3455,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function init() {
+  initThemeMode();
   const payloadPromise = fetchYearPayload();
   wireEvents();
 

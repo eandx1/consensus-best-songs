@@ -193,6 +193,16 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 ### 4. Spotify OAuth Playlist Creation (*Deferred to v1.2*)
 - Verify on your Spotify Developer Dashboard how the updated policies apply to your app before building PKCE OAuth `POST /v1/me/playlists` (checking whether Spotify's Personal-tier 5-user allowlist cap blocks non-allowlisted public visitors). For v1.0, lean on **Listen on YouTube** and **CSV download + Soundiiz / TuneMyMusic** handoff.
 
+### 5. Automated Bandcamp Link Hydration (`bandcamp.py` — *Deferred to v1.2*)
+- Bandcamp still provides no public catalog search API or official MCP server (and directly scraping Bandcamp's search bar hits Cloudflare bot-limiting), while MusicBrainz's live `ws/2` API lacks batching and hits `1 req/sec` + `503` throttling. Instead, hydrate missing Bandcamp `/track/` links in Stage 3 via a cached three-step pipeline:
+  1. **Wikidata Bulk SPARQL Artist Anchor**: Resolve all unique `artist_id`s in 3–4 batched `VALUES` queries against `query.wikidata.org/sparql` mapping **Spotify Artist ID (`wdt:P1902`)** -> **Bandcamp ID (`wdt:P3283`)** in a few seconds (CC0, cached to disk).
+  2. **Pluggable Web Search API (`site:bandcamp.com/track "{artist}" "{title}"`)**: Query all songs lacking a critic-scraped `bandcamp` URL (keeping the query unscoped so releases hosted on a record label's `*.bandcamp.com` subdomain are still found) and cache results to disk:
+     - **Primary — Serper (`https://serper.dev`, `SERPER_API_KEY`)**: Google Search JSON results; **2,500 free queries** on signup with no credit card required (enough to hydrate both 2025 and 2026 for `$0`; paid refills are `$50 / 50k` 6-month prepaid packs).
+     - **Fallback — Brave Search API (`https://api-dashboard.search.brave.com`, `BRAVE_SEARCH_API_KEY`)**: Card-on-file required; `$5/month` free credit (`1,000` free queries/month) + `$5 / 1,000` metered overages (`~$0.25` for a full year). *(Avoid Google's deprecated Custom Search JSON API, which shuts down Jan 1, 2027.)*
+  3. **Two-Tier Confidence Verification (`RapidFuzz` + `TypeSafe Jev`)**:
+     - **Tier 1 (Wikidata subdomain match or `scraped_media` agreement)**: Artist identity is already proven; auto-accept at standard title + exact-version threshold.
+     - **Tier 2 (Non-Wikidata / label subdomains)**: Require a stricter auto-accept threshold on both RapidFuzz and TypeSafe Jev (`is_same_song` + `is_exact_version`, rejecting covers/tributes/remixes), routing borderline `0.75–0.95` candidates to `media_review_queue.csv`.
+
 ---
 
 ## 6. Frontend Stack, Live-Tuning UX, & Visual Skins
@@ -224,15 +234,17 @@ Let visitors play sequentially through the active ranking while reading critic q
 
 ### Tone, Copy, & Skin Plan
 - **Direct editorial/engineering voice**: Strip LLM filler phrases and decorative heading emojis; use crisp inline SVGs and clean typographic badges (`UNRANKED · 25.5`, direct `#anchor` links on review links).
-- **v1.0 Default Skin — Studio Dark (`[data-skin="dark"]`)**:
-  - Simple, high-contrast, ultra-readable dark mode inspired by clean developer/editorial interfaces (obsidian/charcoal surfaces, calm slate hairlines, crisp off-white typography, tabular numerals for ranks and scores, accessible contrast ratios passing `axe` WCAG AA).
-- **v1.1 Multi-Skin Expansion Candidates**:
+- **Default Dark & Daylight Ivory Light Modes (`[data-skin="dark"]` & `[data-skin="light"]`)**:
+  - **Dark (`[data-skin="dark"]`)**: Midnight Blue Note surfaces (`#0a0f17` / `#121a27`), warm cream ink (`#f6f3eb`), Studio Sky Blue Consensus & Signal Orange Conviction.
+  - **Light (`[data-skin="light"]`)**: Daylight Ivory surfaces (`#f3f2ed` / `#fbfaf7`), deep slate ink (`#0f172a`), inverted `<kbd>` & main-page year pill (`#172133`), Studio Cerulean Consensus & Signal Orange Conviction.
+  - **Pre-Paint Resolution & Persistence**: `Auto` mode defaults strictly to **Dark** unless `(prefers-color-scheme: light)` matches (and tracks live OS changes), while explicit `Light` / `Dark` choices in the hamburger menu (`☰`) persist per browser via `localStorage` (`stereo-record-theme`) without cluttering shared ranking URLs.
+- **Future Optional Multi-Skin Candidates (`years/2026/experiments/theme_exploration/`)**:
   1. **Editorial Zine / Print *(Light)***: Warm newsprint (`#f6f3ec`), high-contrast serif headlines, 1px ink rules.
   2. **Tactile Brutalist / Record Sleeve**: Raw grid rules, hard offset shadows, bold grotesque + monospace metadata.
   3. **Hi-Fi Industrial *(Light/Metallic)***: Dieter Rams / Teenage Engineering matte aluminum, recessed slider trackwells, international orange accents.
   4. **Retro Keeper**: Carry over one polished favorite from 2025 (*Studio 808* or *Deep-Space CRT*).
 
-### v1.0 Feature Scope vs. v1.1 & v1.2 Roadmap
+### v1.0 Feature Scope vs. v1.1–v1.4 Roadmap
 - **In v1.0 (2026 Launch)**:
   - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
@@ -251,6 +263,7 @@ Let visitors play sequentially through the active ranking while reading critic q
      - **In-Page "Play Through the List" Continuous Mini-Player** (bottom-right desktop / top-docked mobile split shelf stepping automatically through the live ranking with live re-ranking queue tracking).
      - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
 - **Deferred to v1.2**:
+  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283` Spotify Artist ID to Bandcamp subdomain) + pluggable cached web search (`Serper` free 2,500-query tier / `Brave Search API`) for `site:bandcamp.com/track "{artist}" "{title}"` + two-tier RapidFuzz/Jev verification (standard threshold on Wikidata-matched artist subdomains, stricter threshold + `media_review_queue.csv` on label/unlinked subdomains).
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
@@ -258,6 +271,8 @@ Let visitors play sequentially through the active ranking while reading critic q
   - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
 - **Deferred to v1.3**:
   - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact banner above `#1` summarizing the active customizations (with quick *Edit* / *Reset* actions) so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
+- **Deferred to v1.4 (Nice-to-Have)**:
+  - **Apple Music ISRC Fallback for Non-Spotify Songs**: When a song has no Spotify match (`OTHER:...`, `YT:...`, or `NAME:...` fallback `canonical_id` from Stage 2, e.g. Spotify-boycotting releases like Massive Attack & Tom Waits's *"Boots on the Ground"*) and Stage 3 verifies a strong Apple Music match with a non-colliding `attributes.isrc`, promote that ISRC to `Song.id` (while preserving backward-compatible `media_overrides.csv` lookup by pre-promotion fallback ID) so CSV playlist exports include authoritative ISRCs for Soundiiz / TuneMyMusic imports.
 
 ---
 

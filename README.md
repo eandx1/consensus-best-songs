@@ -98,8 +98,8 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 ## TODOs
 
-- [ ] **v1.1 multi-skin support & Skin Selector**:
-  - Ship multi-skin support & Skin Selector (`?skin=...`) drawing from the [`years/2026/experiments/brand_exploration/`](years/2026/experiments/brand_exploration/) prototypes, and refresh Linux visual snapshots (`Actions -> Tests -> Run workflow` with `update_snapshots = true`).
+- [x] **v1.1 Light & Dark modes + automatic OS theme detection**:
+  - Added Daylight Ivory Light mode ([`site/styles/skins/light.css`](site/styles/skins/light.css)) with an inverted main-page year badge alongside Midnight Blue Dark mode ([`site/styles/skins/dark.css`](site/styles/skins/dark.css)), pre-paint `Auto` / `Light` / `Dark` resolution (`Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches, with manual overrides saved in `localStorage`), and a `Theme` switcher in the hamburger menu (`☰`). Theme prototypes live in [`years/2026/experiments/theme_exploration/`](years/2026/experiments/theme_exploration/).
 - [ ] **Expanded 2026 repo analyses & Artist Boost feature**:
   - Add 2025-style deep-dive analyses under `years/2026/analysis/` (artist-level overall acclaim & multi-song vote-splitting leaderboards, genre distributions across critic clusters, release/carryover patterns, and a reader-facing 2026 write-up).
   - Design and ship the **Artist Boost** ranking control (1:1 Python + JS parity in [`ranking.py`](python/src/consensus_songs/ranking.py) and [`site/app.js`](site/app.js)) giving an artist's lead song—or a decaying curve across their catalog of cited songs—a boost when they place multiple tracks across year-end lists.
