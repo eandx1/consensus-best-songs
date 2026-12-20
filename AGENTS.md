@@ -18,14 +18,14 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
 - **Frontend Stack**:
   - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`).
   - Vanilla JavaScript (ES6+), zero frameworks (no React/Vue), **zero build steps** (no Webpack/Vite/Tailwind CLI).
-  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, and CSS custom properties (`[data-skin="dark"]` high-readability dark mode in v1.0, architected for multi-skin expansion in v1.1)—not Pico CSS.
+  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory, with pre-paint `Auto` / `Light` / `Dark` resolution persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches)—not Pico CSS.
   - **Video Embeds**: `@justinribeiro/lite-youtube` (v1+ web component, self-hosted under `site/third_party/lite-youtube/`) for lazy YouTube previews (`video_id` preferred, `music_id` fallback), styled via `::part(playButton)`.
   - **Typography**: Self-hosted WOFF2 fonts under `site/fonts/` to avoid layout shift (CLS).
 - **Per-Year Data Isolation**:
   - Each year ships a standalone `site/data/<year>/data.json` indexed by `site/data/years.json`. Never merge multiple years into a single payload.
   - Treat `data.json` as an **immutable source of truth** on the client; all rankings and filters are computed as a derived view in `<5ms` on slider `input` events so live curve dragging stays smooth on mobile and desktop.
 - **URL State Persistence**:
-  - Synchronize non-default state (curve position, source weights, shadow ranks, filters, display count `n`, and `view` / `skin` in v1.1+) to `window.location.search` via `URLSearchParams` + `history.replaceState`.
+  - Synchronize non-default ranking and list state (curve position, source weights, shadow ranks, filters, display count `n`, and `view` in v1.1+) to `window.location.search` via `URLSearchParams` + `history.replaceState` (while keeping Light/Dark theme selection as a browser-level `localStorage` preference).
   - Keep URLs sparse: write **only** parameters that differ from `data.json` defaults. Every URL must be deep-linkable and reproducible.
 - **Copy & Tone**:
   - Keep UI labels, tooltips, modals, and documentation concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes on headings/controls; prefer inline SVG icons and clean typographic badges.

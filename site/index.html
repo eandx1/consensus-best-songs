@@ -10,6 +10,29 @@
       content="The Stereo Record aggregates annual Best Songs of the Year critic lists into a customizable, URL-shareable consensus ranking."
     />
     <meta name="theme-color" content="#0a0f17" />
+    <script>
+      (function () {
+        var mode = "auto";
+        try {
+          var stored = window.localStorage.getItem("stereo-record-theme");
+          if (stored === "light" || stored === "dark") mode = stored;
+        } catch {
+          // Ignore storage access errors in strict privacy modes.
+        }
+        var skin =
+          mode === "light" || mode === "dark"
+            ? mode
+            : window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.setAttribute("data-skin", skin);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", skin === "light" ? "#f3f2ed" : "#0a0f17");
+        }
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.thestereorecord.com/2026/" />
     <meta property="og:title" content="The Stereo Record · Best Songs 2026" />
@@ -69,6 +92,7 @@
     <link rel="preconnect" href="https://i.ytimg.com" />
     <link rel="stylesheet" href="/styles/main.css" />
     <link rel="stylesheet" href="/styles/skins/dark.css" />
+    <link rel="stylesheet" href="/styles/skins/light.css" />
 
     <script
       type="module"
@@ -488,6 +512,44 @@
           <div id="menu-year-switcher" class="menu-year-switcher" hidden>
             <span class="menu-section-label">Edition</span>
             <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year edition"></div>
+          </div>
+          <div id="menu-theme-switcher" class="menu-theme-switcher">
+            <span class="menu-section-label">Theme</span>
+            <div class="menu-theme-pills" role="radiogroup" aria-label="Theme">
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                class="menu-theme-pill is-active"
+                data-action="set-theme"
+                data-theme="auto"
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="light"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="dark"
+              >
+                Dark
+              </button>
+            </div>
           </div>
           <ul>
             <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
