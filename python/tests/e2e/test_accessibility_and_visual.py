@@ -14,7 +14,7 @@ SNAPSHOT_THRESHOLD = 0.1
 def _prepare_visual_page(
     page: Page, server_url: str, width: int = 1280, height: int = 800
 ) -> None:
-    page.emulate_media(reduced_motion="reduce")
+    page.emulate_media(reduced_motion="reduce", color_scheme="dark")
     page.set_viewport_size({"width": width, "height": height})
     page.goto(f"{server_url}/2026/")
     page.wait_for_selector("article.song-card")
@@ -48,14 +48,23 @@ def _assert_zero_serious_axe_violations(page: Page, context_name: str) -> None:
     assert serious == [], f"{context_name} WCAG AA violations: {serious}"
 
 
+@pytest.mark.parametrize(
+    ("color_scheme", "expected_skin"),
+    [("dark", "dark"), ("light", "light")],
+)
 def test_wcag_aa_accessibility_across_all_views_and_modals(
-    synthetic_page: Page, server_url: str
+    synthetic_page: Page,
+    server_url: str,
+    color_scheme: str,
+    expected_skin: str,
 ) -> None:
-    """Audit main view, Minimized Live-Tuning Bar, Empty Filter view, and all 6 modals with axe."""
+    """Audit main view, Minimized Live-Tuning Bar, Empty Filter view, and all 6 modals with axe in Dark and Light modes."""
+    synthetic_page.emulate_media(color_scheme=color_scheme)
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", expected_skin)
 
     _assert_zero_serious_axe_violations(synthetic_page, "Default song list")
 
@@ -95,7 +104,13 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     _assert_zero_serious_axe_violations(synthetic_page, "Reviews modal")
     synthetic_page.locator("#modal-reviews .close-modal").first.click()
 
-    # 3. YouTube, Download, and About modals
+    # 3. Hamburger menu (including Edition & Theme pill rows) + YouTube, Download, and About modals
+    synthetic_page.locator("#hamburger-btn").click()
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Open hamburger menu")
+    synthetic_page.locator("#hamburger-btn").click()
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_hidden()
+
     for menu_id, modal_id in [
         ("#open-youtube-menu", "#modal-youtube"),
         ("#open-download-menu", "#modal-download"),

@@ -402,6 +402,7 @@ def test_inverse_kbd_style_and_responsive_source_names(
     synthetic_page: Page, server_url: str
 ) -> None:
     """Regular kbd badges use inverse dark-on-gray styling (keeping .score-primary-kbd blue); Tune source labels show full names on desktop/tablet and short names on mobile."""
+    synthetic_page.emulate_media(color_scheme="dark")
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
@@ -501,3 +502,177 @@ def test_slider_touch_target_fill_track_and_no_row_dividers(
     assert live_box is not None
     assert live_box["height"] >= 44
     assert live_slider.evaluate("el => el.style.getPropertyValue('--range-pct').trim()") == "75.00%"
+
+
+def test_theme_auto_detection_default_dark_and_hamburger_selector(
+    synthetic_page: Page,
+    server_url: str,
+    browser,
+    synthetic_data_bytes: bytes,
+) -> None:
+    """Auto mode follows OS light/dark (defaulting to Dark when unknown/unset), while the Hamburger menu's Theme selector persists Light or Dark overrides cleanly."""
+    # 1. Unknown / unset environment preference (neither `light` nor `dark` matches) defaults strictly to Dark
+    unset_ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+    unset_page = unset_ctx.new_page()
+    unset_page.route(
+        "**/data/2026/data.json",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=synthetic_data_bytes,
+        ),
+    )
+    unset_page.add_init_script(
+        """(() => {
+            const orig = window.matchMedia ? window.matchMedia.bind(window) : null;
+            window.matchMedia = (query) => {
+                if (typeof query === 'string' && query.includes('prefers-color-scheme')) {
+                    return {
+                        matches: false,
+                        media: query,
+                        onchange: null,
+                        addEventListener() {},
+                        removeEventListener() {},
+                        addListener() {},
+                        removeListener() {},
+                        dispatchEvent() { return false; },
+                    };
+                }
+                return orig ? orig(query) : { matches: false, media: query };
+            };
+        })();"""
+    )
+    unset_page.goto(f"{server_url}/2026/")
+    unset_page.wait_for_selector("article.song-card")
+    expect(unset_page.locator("html")).to_have_attribute("data-skin", "dark")
+    expect(unset_page.locator('meta[name="theme-color"]')).to_have_attribute(
+        "content", "#0a0f17"
+    )
+    unset_ctx.close()
+
+    # 2. URL `?skin=light` does not override OS dark preference (pure localStorage + Auto)
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.emulate_media(color_scheme="dark")
+    synthetic_page.goto(f"{server_url}/2026/?skin=light")
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "dark")
+
+    # Tune modal contains zero theme controls
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    assert (
+        synthetic_page.locator("#modal-tune [data-action='set-theme']").count() == 0
+    )
+    assert synthetic_page.locator("#modal-tune .tune-theme-section").count() == 0
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+
+    # 3. Automatic OS `light` vs `dark` switching & Daylight Ivory + inverted year switch
+    synthetic_page.emulate_media(color_scheme="light")
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
+    expect(synthetic_page.locator('meta[name="theme-color"]')).to_have_attribute(
+        "content", "#f3f2ed"
+    )
+    light_styles = synthetic_page.evaluate(
+        """() => {
+            const body = getComputedStyle(document.body);
+            const yearPill = getComputedStyle(document.getElementById('site-year-pill'));
+            return {
+                canvasBg: body.backgroundColor,
+                yearBg: yearPill.backgroundColor,
+                yearFg: yearPill.color,
+            };
+        }"""
+    )
+    assert light_styles["canvasBg"] == "rgb(243, 242, 237)"  # #f3f2ed Daylight Ivory
+    assert light_styles["yearBg"] == "rgb(23, 33, 51)"  # #172133 inverted dark pill
+    assert light_styles["yearFg"] == "rgb(125, 211, 252)"  # #7dd3fc sky digits
+
+    # 4. Hamburger menu layout (`Edition` -> `Theme` -> single divider -> Actions) & localStorage persistence
+    synthetic_page.locator("#hamburger-btn").click()
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
+    menu_geometry = synthetic_page.evaluate(
+        """() => {
+            const edition = document.getElementById('menu-year-switcher');
+            const theme = document.getElementById('menu-theme-switcher');
+            const list = document.querySelector('#hamburger-menu ul');
+            return {
+                editionTop: edition.getBoundingClientRect().top,
+                themeTop: theme.getBoundingClientRect().top,
+                listTop: list.getBoundingClientRect().top,
+                editionBorderBottom: getComputedStyle(edition).borderBottomStyle,
+                themeBorderBottom: getComputedStyle(theme).borderBottomStyle,
+            };
+        }"""
+    )
+    assert menu_geometry["editionTop"] < menu_geometry["themeTop"] < menu_geometry["listTop"]
+    assert menu_geometry["editionBorderBottom"] == "none"
+    assert menu_geometry["themeBorderBottom"] == "solid"
+
+    auto_btn = synthetic_page.locator(
+        "#hamburger-menu [data-action='set-theme'][data-theme='auto']"
+    )
+    light_btn = synthetic_page.locator(
+        "#hamburger-menu [data-action='set-theme'][data-theme='light']"
+    )
+    dark_btn = synthetic_page.locator(
+        "#hamburger-menu [data-action='set-theme'][data-theme='dark']"
+    )
+    expect(auto_btn).to_have_attribute("aria-checked", "true")
+    expect(light_btn).to_have_text("Light")
+    expect(dark_btn).to_have_text("Dark")
+    assert (
+        synthetic_page.evaluate("() => window.localStorage.getItem('stereo-record-theme')")
+        is None
+    )
+
+    dark_btn.click()
+    expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "dark")
+    expect(dark_btn).to_have_attribute("aria-checked", "true")
+    assert (
+        synthetic_page.evaluate("() => window.localStorage.getItem('stereo-record-theme')")
+        == "dark"
+    )
+    expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tune")
+    assert synthetic_page.url.endswith("/2026/")
+
+    # Tuning a ranking slider writes only ranking params (`?curve=75`), never `skin=`
+    synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 75)")
+    synthetic_page.wait_for_timeout(200)
+    assert synthetic_page.url.endswith("/2026/?curve=75")
+
+    # Reload & switch to /2025/ while OS is still `light` -> persisted Dark override wins pre-paint
+    synthetic_page.reload()
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "dark")
+
+    synthetic_page.goto(f"{server_url}/2025/")
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "dark")
+
+    # Arrow-key navigation inside Hamburger menu's Theme radiogroup switches Dark -> Auto -> Light
+    synthetic_page.locator("#hamburger-btn").click()
+    dark_btn = synthetic_page.locator(
+        "#hamburger-menu [data-action='set-theme'][data-theme='dark']"
+    )
+    dark_btn.focus()
+    synthetic_page.keyboard.press("ArrowRight")  # wraps Dark -> Auto (clears localStorage, OS is light)
+    expect(auto_btn).to_have_attribute("aria-checked", "true")
+    assert (
+        synthetic_page.evaluate("() => window.localStorage.getItem('stereo-record-theme')")
+        is None
+    )
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
+    synthetic_page.emulate_media(color_scheme="dark")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "dark")
+
+    synthetic_page.keyboard.press("ArrowRight")  # Auto -> Light override
+    expect(light_btn).to_have_attribute("aria-checked", "true")
+    assert (
+        synthetic_page.evaluate("() => window.localStorage.getItem('stereo-record-theme')")
+        == "light"
+    )
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
+

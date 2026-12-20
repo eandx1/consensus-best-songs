@@ -78,11 +78,11 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   ├── [v1.1]    "Play" button -> launches continuous Mini-Player and syncs 1:1 as solid-cyan "Pause" <-> "Play"
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
+│   │   ├── [v1.1] Year selector (`EDITION`: `2026` / `2025` pills)
+│   │   ├── [v1.1] Theme selector (`THEME`: `Auto` / `Light` / `Dark` pills persisted in `localStorage`; `Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches)
 │   │   ├── [KEEP] Listen on YouTube
 │   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
 │   │   ├── [KEEP] About
-│   │   ├── [v1.1] Skin selector (v1.0 ships a single clean, high-readability Dark Mode skin on `[data-skin="dark"]`; multi-skin dropdown deferred to v1.1)
-│   │   ├── [v1.1] Year selector (lives here in the hamburger menu once 2025 is backfilled)
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   └── [v1.1]    Filter Bar above list: Instant Search (artist/title) + clickable Genre/Publication filter pills
 │
@@ -102,6 +102,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   │   └── [v1.2] Hide citations on song cards when a source's weight is set to `0.00`
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
+│   │       └── [v1.2] Automated Bandcamp `/track/` hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
 │   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search") & Load-error state ("Refresh Page")
 │   └── [KEEP]    Floating "Back to Top" button (#fixed-btt after scrolling > 800px; shifts cleanly above mini-bar)
@@ -126,6 +127,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │                  Source Contributions table (weight × curve(rank) = +X.XX)
 │   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
 │   ├── 5. Download Playlist Modal -> [UPGRADE] (with "tuned" badge, Top 25..All, ISRC check, CSV columns including first-tier `bandcamp_url` & `soundcloud_url` alongside `spotify_id`, `youtube_id`, `youtube_music_id`, `apple_music_url`, `other_url` + Soundiiz/TuneMyMusic)
+│   │   └── [v1.4] Backfill `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
 │   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
 │
 └── Under-the-Hood Polish

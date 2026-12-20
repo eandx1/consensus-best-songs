@@ -1,0 +1,134 @@
+@layer skins {
+  [data-skin="light"] {
+    color-scheme: light;
+
+    /* Typography */
+    --font-sans: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
+      Consolas, "Liberation Mono", monospace;
+    --font-rank: var(--font-mono);
+
+    /* Daylight Ivory Surfaces */
+    --bg-canvas: #f3f2ed;
+    --bg-card: #fbfaf7;
+    --bg-card-subtle: #eceae3;
+    --bg-elevated: #fdfcfa;
+    --bg-control: #e5e3db;
+    --bg-control-hover: #dad7cd;
+    --bg-backdrop: rgba(15, 23, 42, 0.44);
+    --bg-table-stripe: rgba(15, 23, 42, 0.03);
+
+    /* Borders */
+    --border-subtle: #dcdad2;
+    --border-default: #c2bfb5;
+    --border-strong: #88857b;
+
+    /* Text & Non-Interactive Card Metadata (WCAG AA >= 4.5:1) */
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #566173;
+    --text-inverse: #fbfaf7;
+    --rank-color: #5a667a;
+    --genre-fg: #175b78;
+
+    /* Numeric / Monospace Badges (inverted dark ink on ivory) */
+    --kbd-bg: #172133;
+    --kbd-color: #fbfaf7;
+    --kbd-border: #0f172a;
+    --kbd-underline: rgba(251, 250, 247, 0.62);
+
+    /* Primary Brand Accent (Consensus & Interactive UI · Studio Cerulean) */
+    --primary: #0269a4;
+    --primary-hover: #065687;
+    --primary-solid: #0269a4;
+    --primary-solid-hover: #065687;
+    --primary-on-solid: #fbfaf7;
+    --primary-focus: rgba(2, 105, 164, 0.26);
+    --primary-soft: rgba(2, 105, 164, 0.1);
+    --tuned-fg: #0269a4;
+
+    /* Semantic Status Colors */
+    --status-ok: #15803d;
+    --status-warn: #b45309;
+    --status-danger: #dc2626;
+
+    /* Conviction Accent (Engaged Conviction & High-Signal Sparks · Signal Orange) */
+    --conviction-accent: #d94b18;
+    --conviction-pill-fg: #bc3a0d;
+    --conviction-accent-hover: #b8390c;
+    --conviction-accent-soft: rgba(217, 75, 24, 0.1);
+    --conviction-accent-soft-hover: rgba(217, 75, 24, 0.17);
+    --conviction-accent-outline-hover: #b8390c;
+    --conviction-on-solid: #fbfaf7;
+
+    /* Header W10 Stereo Mark & Inverted Year Badge */
+    --mark-l: #ee5824;
+    --mark-r: #0284c7;
+    --year-pill-bg: #172133;
+    --year-pill-hover-bg: #23314a;
+    --year-pill-text: #7dd3fc;
+    --year-pill-border: #273752;
+
+    /* Song Card Citation Pills, Listen Boxes, & Equalizer Wells */
+    --source-pill-bg: #f1f0ea;
+    --source-pill-border: #d7d4ca;
+    --source-pill-fg: #1e293b;
+    --source-rank-fg: #bc3a0d;
+    --source-rank-underline: rgba(188, 58, 13, 0.55);
+
+    --listen-bg: #f3f1ec;
+    --listen-border: #c8c5ba;
+    --listen-fg: #0f172a;
+    --listen-hover-bg: #e9e6de;
+    --listen-hover-border: #0269a4;
+    --listen-shadow: 0 1px 0 rgba(15, 23, 42, 0.07);
+
+    --eq-track-bg: #e5e3db;
+
+    /* Secondary Button Tokens */
+    --btn-secondary-bg: #243247;
+    --btn-secondary-border: #172133;
+    --btn-secondary-text: #fbfaf7;
+    --btn-secondary-hover-bg: #172133;
+    --btn-secondary-hover-border: #0f172a;
+    --btn-secondary-outline-border: #707784;
+    --btn-secondary-outline-text: #1e293b;
+    --btn-secondary-outline-hover-bg: rgba(15, 23, 42, 0.055);
+    --btn-secondary-outline-hover-border: #0f172a;
+
+    /* Category & Shadow-Rank SVG Icon Palette */
+    --cat-authority-primary: #334155;
+    --cat-authority-secondary: #64748b;
+    --cat-authority-fill-top: rgba(51, 65, 85, 0.2);
+    --cat-authority-fill-bay: rgba(100, 116, 139, 0.14);
+    --cat-tastemaker-primary: #b45309;
+    --cat-tastemaker-fill: rgba(250, 204, 21, 0.45);
+    --cat-mainstream-wave-outer: #0284c7;
+    --cat-mainstream-wave-inner: #0ea5e9;
+    --cat-mainstream-tower: #334155;
+    --cat-mainstream-tower-fill: rgba(51, 65, 85, 0.22);
+    --cat-specialist-glass: #334155;
+    --cat-specialist-fluid: #15803d;
+    --cat-specialist-fluid-fill: rgba(34, 197, 94, 0.36);
+    --cat-ghost-primary: #6d28d9;
+    --cat-ghost-fill: rgba(139, 92, 246, 0.22);
+    --cat-ghost-eyes: #181715;
+
+    /* Geometry, Shadows & Fader Thumb Notch */
+    --radius-btn: 0.25rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-pill: 9999px;
+    --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.055),
+      0 1px 2px rgba(15, 23, 42, 0.035);
+    --shadow-overlay: 0 18px 44px rgba(15, 23, 42, 0.16),
+      0 2px 8px rgba(15, 23, 42, 0.07);
+    --shadow-bar: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    --shadow-hud: 0 8px 22px rgba(15, 23, 42, 0.14);
+    --shadow-fab: 0 4px 14px rgba(15, 23, 42, 0.2);
+    --shadow-thumb: 0 1px 3px rgba(15, 23, 42, 0.3);
+    --thumb-notch: rgba(251, 250, 247, 0.78);
+  }
+}
