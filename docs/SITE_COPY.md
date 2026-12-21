@@ -124,7 +124,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Music discovery through customizable critic aggregation
 
 - **Intro Paragraph:**
-  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This sites combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and the weights of the different publication sources. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
+  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
 
 - **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
   >
@@ -143,20 +143,20 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
 
 - **Formula Explanation Paragraph (below formula card):**
-  > The decay term extends the **Reciprocal Rank Fusion** with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the curve slider *C* keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes (0 and 100).
+  > The decay term extends **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the curve slider *C* keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes (0 and 100).
 
 - **Callout Box 1 — Consensus:**
   - Heading:
-    > Consensus Mode (Default)
+    > Consensus Mode (C = 0 - 25)
   - Body:
-    > Rewards tracks cited across a wide coalition of publications. Gentle reciprocal-rank decay (*K* ≈ 20.3, *P* ≈ 1; #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward *C* = 0).
+    > Rewards tracks cited across more publications with less emphasis on their ranks. At *C* = 25, rank #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward *C* = 0.
 
 - **Callout Box 2 — Conviction:**
   - Heading:
-    > Conviction Mode (C=75-100)
+    > Conviction Mode (C = 75 - 100)
   - Body:
-    > Elevates passionate #1 picks over broad middle-of-the-pack agreement. Steep power-law decay (*K* → 0, *P* ≈ 1.36–3.00; #2 drops from 45% to 12.5% of #1). 
-
+    > Elevates top ranked picks over broad middle-of-the-pack agreement. At *C* = 75, rank #2 is only worth 45% of #1 and drops to 12.% by 100.
+    
 - **Customization Bullets:**
   - **Source weights:**
     > **Source weights:** Boost individual publications or set to 0 to exclude completely.
@@ -200,7 +200,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Ranking Curve
 
 - **Subtitle:**
-  > Adjust how the ranking is computed by sliding the Curve Position (C) between Consensus Mode (Default), which favors multi-list agreement, and Conviction Mode, which favors critics' top picks. See the Ranking Curve visualization section for how much weight different ranks contribute compared to #1s.
+  > Slide between Consensus Mode (default, favors multi-list agreement) and Conviction Mode (favors critics' top picks). 
 
 - **Slider Label & Helper:**
   - Label:
