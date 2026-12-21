@@ -43,11 +43,22 @@ from consensus_songs.schema import (
 DEFAULT_CURVE_POSITION: float = 25.0
 CONVICTION_CURVE_POSITION: float = 75.0
 DEFAULT_MIN_SOURCES: int = 1
+DEFAULT_ARTIST_BOOST: bool = False
+DEFAULT_ONE_PER_ARTIST: bool = False
+ARTIST_BOOST_WEIGHT: float = 0.25
+ARTIST_BOOST_DECAY: float = 0.70
 
 
 def js_round(value: float) -> int:
     """Round non-negative numbers half-up identically to JavaScript ``Math.round``."""
     return int(math.floor(value + 0.5))
+
+
+def artist_group_key(song: Song) -> str:
+    """Return canonical artist grouping key (1:1 with ``site/app.js`` ``artistGroupKey``)."""
+    if song.artist_id and song.artist_id.strip():
+        return f"id:{song.artist_id.strip()}"
+    return f"name:{song.artist.strip().lower()}"
 
 
 def curve_weight(rank: float, curve_position: float = DEFAULT_CURVE_POSITION) -> float:
@@ -87,6 +98,18 @@ class SourceContribution:
 
 
 @dataclass(frozen=True)
+class ArtistBoostContribution:
+    """Per-sibling-song contribution to a lead song's Artist Acclaim Boost."""
+
+    song_id: str
+    name: str
+    active_list_count: int
+    base_score: float
+    decay_factor: float
+    contribution: float
+
+
+@dataclass(frozen=True)
 class RankedSong:
     """Derived ranking result for a single canonical song."""
 
@@ -98,6 +121,26 @@ class RankedSong:
     total_list_count: int
     min_rank: float
     source_details: tuple[SourceContribution, ...]
+    base_score: float = 0.0
+    artist_boost: float = 0.0
+    artist_boost_details: tuple[ArtistBoostContribution, ...] = ()
+
+
+def _song_tie_break_key(
+    song: Song,
+    score: float,
+    max_score: float,
+    active_count: int,
+    min_rank: float,
+) -> tuple[int, int, int, str, str, str]:
+    return (
+        -js_round((score / max_score) * 1e8),
+        -active_count,
+        js_round(min_rank * 100.0),
+        song.name.lower(),
+        song.artist.lower(),
+        song.id,
+    )
 
 
 def rank_songs(
@@ -105,12 +148,14 @@ def rank_songs(
     *,
     curve_position: float | None = None,
     min_sources: int | None = None,
+    artist_boost: bool | None = None,
+    one_per_artist: bool | None = None,
     source_weights: Mapping[str, float] | None = None,
     shadow_ranks: Mapping[str, float] | None = None,
 ) -> list[RankedSong]:
     """Compute derived song rankings from an immutable ``DataJson`` payload.
 
-    Mirrors ``site/app.js`` scoring, filtering, normalization, and tie-breaking 1:1.
+    Mirrors ``site/app.js`` scoring, artist boost, filtering, normalization, and tie-breaking 1:1.
     """
     t = (
         float(payload.config.ranking.curve_position)
@@ -121,6 +166,16 @@ def rank_songs(
         int(payload.config.ranking.min_sources)
         if min_sources is None
         else min(10, max(1, int(min_sources)))
+    )
+    use_artist_boost = (
+        bool(payload.config.ranking.artist_boost)
+        if artist_boost is None
+        else bool(artist_boost)
+    )
+    use_one_per_artist = (
+        bool(payload.config.ranking.one_per_artist)
+        if one_per_artist is None
+        else bool(one_per_artist)
     )
 
     effective_weights: dict[str, float] = {}
@@ -134,10 +189,10 @@ def rank_songs(
             sh = min(100.0, max(1.0, float(shadow_ranks[src_key])))
         effective_shadows[src_key] = sh
 
-    eligible: list[tuple[Song, float, int, float, list[SourceContribution]]] = []
+    active_songs: list[tuple[Song, float, int, float, list[SourceContribution]]] = []
 
     for song in payload.songs:
-        raw_score = 0.0
+        base_score = 0.0
         active_count = 0
         min_rank = math.inf
         details: list[SourceContribution] = []
@@ -188,7 +243,7 @@ def rank_songs(
 
             decay_val = curve_weight(eff_rank, t)
             contrib = weight * decay_val
-            raw_score += contrib
+            base_score += contrib
             details.append(
                 SourceContribution(
                     name=citation.name,
@@ -203,12 +258,76 @@ def rank_songs(
                 )
             )
 
-        if active_count < min_src or active_count == 0 or raw_score <= 0.0:
+        if active_count == 0 or base_score <= 0.0:
             continue
 
         # Sort per-source contributions highest-first, breaking ties by effective rank ascending then key.
         details.sort(key=lambda d: (-d.contribution, d.rank, d.name))
-        eligible.append((song, raw_score, active_count, min_rank, details))
+        active_songs.append((song, base_score, active_count, min_rank, details))
+
+    if not active_songs:
+        return []
+
+    boost_by_song_id: dict[str, tuple[float, tuple[ArtistBoostContribution, ...]]] = {}
+    if use_artist_boost:
+        max_base_score = max(item[1] for item in active_songs)
+        if max_base_score <= 0.0:
+            max_base_score = 1.0
+
+        by_artist: dict[str, list[tuple[Song, float, int, float, list[SourceContribution]]]] = {}
+        for item in active_songs:
+            by_artist.setdefault(artist_group_key(item[0]), []).append(item)
+
+        for group in by_artist.values():
+            if len(group) < 2:
+                continue
+            group.sort(
+                key=lambda item: _song_tie_break_key(
+                    item[0], item[1], max_base_score, item[2], item[3]
+                )
+            )
+            lead_song = group[0][0]
+            lead_boost = 0.0
+            boost_details: list[ArtistBoostContribution] = []
+            for sib_idx, (sib_song, sib_base, sib_cnt, _sib_min, _sib_det) in enumerate(
+                group[1:]
+            ):
+                decay_factor = math.pow(ARTIST_BOOST_DECAY, sib_idx)
+                sib_contrib = ARTIST_BOOST_WEIGHT * decay_factor * sib_base
+                lead_boost += sib_contrib
+                boost_details.append(
+                    ArtistBoostContribution(
+                        song_id=sib_song.id,
+                        name=sib_song.name,
+                        active_list_count=sib_cnt,
+                        base_score=sib_base,
+                        decay_factor=decay_factor,
+                        contribution=sib_contrib,
+                    )
+                )
+            if lead_boost > 0.0:
+                boost_by_song_id[lead_song.id] = (lead_boost, tuple(boost_details))
+
+    eligible: list[
+        tuple[
+            Song,
+            float,
+            float,
+            float,
+            tuple[ArtistBoostContribution, ...],
+            int,
+            float,
+            list[SourceContribution],
+        ]
+    ] = []
+    for song, base_score, active_count, min_rank, details in active_songs:
+        if active_count < min_src:
+            continue
+        a_boost, a_details = boost_by_song_id.get(song.id, (0.0, ()))
+        raw_score = base_score + a_boost
+        eligible.append(
+            (song, raw_score, base_score, a_boost, a_details, active_count, min_rank, details)
+        )
 
     if not eligible:
         return []
@@ -217,11 +336,6 @@ def rank_songs(
     if max_raw_score <= 0.0:
         max_raw_score = 1.0
 
-    with_norm = [
-        (song, raw_score, raw_score / max_raw_score, active_count, min_rank, details)
-        for song, raw_score, active_count, min_rank, details in eligible
-    ]
-
     # Deterministic, locale-independent tie-breaking (1:1 with site/app.js):
     # 1. Normalized score rounded to 1e-8 (descending, half-up)
     # 2. Active list count (descending)
@@ -229,29 +343,63 @@ def rank_songs(
     # 4. Lowercase song name (codepoint ascending)
     # 5. Lowercase artist name (codepoint ascending)
     # 6. Canonical song ID (codepoint ascending)
-    with_norm.sort(
-        key=lambda item: (
-            -js_round(item[2] * 1e8),
-            -item[3],
-            js_round(item[4] * 100.0),
-            item[0].name.lower(),
-            item[0].artist.lower(),
-            item[0].id,
+    eligible.sort(
+        key=lambda item: _song_tie_break_key(
+            item[0], item[1], max_raw_score, item[5], item[6]
         )
     )
+
+    if use_one_per_artist:
+        seen_artists: set[str] = set()
+        deduped: list[
+            tuple[
+                Song,
+                float,
+                float,
+                float,
+                tuple[ArtistBoostContribution, ...],
+                int,
+                float,
+                list[SourceContribution],
+            ]
+        ] = []
+        for item in eligible:
+            a_key = artist_group_key(item[0])
+            if a_key in seen_artists:
+                continue
+            seen_artists.add(a_key)
+            deduped.append(item)
+        eligible = deduped
+        if not eligible:
+            return []
+        max_raw_score = max(item[1] for item in eligible)
+        if max_raw_score <= 0.0:
+            max_raw_score = 1.0
 
     return [
         RankedSong(
             rank=idx + 1,
             song=song,
             raw_score=raw_score,
-            normalized_score=norm_score,
+            normalized_score=raw_score / max_raw_score,
             active_list_count=active_count,
             total_list_count=song.list_count,
             min_rank=min_rank,
             source_details=tuple(details),
+            base_score=base_score,
+            artist_boost=a_boost,
+            artist_boost_details=a_details,
         )
-        for idx, (song, raw_score, norm_score, active_count, min_rank, details) in enumerate(with_norm)
+        for idx, (
+            song,
+            raw_score,
+            base_score,
+            a_boost,
+            a_details,
+            active_count,
+            min_rank,
+            details,
+        ) in enumerate(eligible)
     ]
 
 
@@ -260,6 +408,8 @@ def rank_songs_dataframe(
     *,
     curve_position: float | None = None,
     min_sources: int | None = None,
+    artist_boost: bool | None = None,
+    one_per_artist: bool | None = None,
     source_weights: Mapping[str, float] | None = None,
     shadow_ranks: Mapping[str, float] | None = None,
 ) -> pd.DataFrame:
@@ -268,6 +418,8 @@ def rank_songs_dataframe(
         payload,
         curve_position=curve_position,
         min_sources=min_sources,
+        artist_boost=artist_boost,
+        one_per_artist=one_per_artist,
         source_weights=source_weights,
         shadow_ranks=shadow_ranks,
     )
@@ -282,6 +434,8 @@ def rank_songs_dataframe(
                 "artist_id": s.artist_id,
                 "name": s.name,
                 "raw_score": item.raw_score,
+                "base_score": item.base_score,
+                "artist_boost": item.artist_boost,
                 "normalized_score": item.normalized_score,
                 "active_list_count": item.active_list_count,
                 "total_list_count": item.total_list_count,

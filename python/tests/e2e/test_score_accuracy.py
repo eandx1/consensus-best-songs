@@ -119,3 +119,79 @@ def test_synthetic_payload_tie_breaking_and_consensus_to_conviction_flip(
     synthetic_page.wait_for_selector("article.song-card")
     top4_names = synthetic_page.evaluate("() => STATE.songs.slice(0, 4).map((s) => s.name)")
     assert top4_names == ["Aurora Borealis", "Obsidian Crown", "Autosmile", "Parallel Tie"]
+
+
+@pytest.mark.parametrize(
+    ("year", "curve_pos", "min_src", "use_boost", "use_one", "mute_pf"),
+    [
+        (2026, 25.0, 1, True, False, False),
+        (2026, 25.0, 1, False, True, False),
+        (2026, 25.0, 1, True, True, False),
+        (2026, 75.0, 2, True, True, True),
+        (2025, 25.0, 1, True, True, False),
+    ],
+)
+def test_js_and_python_parity_with_artist_boost_and_one_per_artist(
+    page: Page,
+    server_url: str,
+    year: int,
+    curve_pos: float,
+    min_src: int,
+    use_boost: bool,
+    use_one: bool,
+    mute_pf: bool,
+) -> None:
+    """Verify strict 1:1 Python <-> JS parity across artist_boost and one_per_artist combinations."""
+    data_path = REPO_ROOT / "site" / "data" / str(year) / "data.json"
+    payload = load_data_json(data_path)
+    weights = {"Pitchfork": 0.0} if mute_pf else None
+
+    py_ranked = rank_songs(
+        payload,
+        curve_position=curve_pos,
+        min_sources=min_src,
+        artist_boost=use_boost,
+        one_per_artist=use_one,
+        source_weights=weights,
+    )
+
+    params: list[str] = [f"curve={int(curve_pos)}"]
+    if min_src > 1:
+        params.append(f"min_sources={min_src}")
+    if use_boost:
+        params.append("artist_boost=1")
+    if use_one:
+        params.append("one_per_artist=1")
+    if mute_pf:
+        params.append("w_pitchfork=0.00")
+
+    page.goto(f"{server_url}/{year}/?{'&'.join(params)}")
+    page.wait_for_selector("article.song-card")
+
+    js_ranked = page.evaluate(
+        """() => STATE.songs.map((s) => ({
+            id: s.id,
+            rank: s.rank,
+            rawScore: s.rawScore,
+            baseScore: s.baseScore,
+            artistBoost: s.artistBoost,
+            boostDetailCount: Array.isArray(s.artistBoostDetails) ? s.artistBoostDetails.length : 0,
+            normalizedScore: s.normalizedScore,
+            activeListCount: s.activeListCount,
+        }))"""
+    )
+
+    assert len(js_ranked) == len(py_ranked)
+    for py_item, js_item in zip(py_ranked, js_ranked, strict=True):
+        assert js_item["id"] == py_item.song.id
+        assert js_item["rank"] == py_item.rank
+        assert js_item["activeListCount"] == py_item.active_list_count
+        assert js_item["boostDetailCount"] == len(py_item.artist_boost_details)
+        assert math.isclose(js_item["baseScore"], py_item.base_score, rel_tol=1e-12, abs_tol=1e-12)
+        assert math.isclose(
+            js_item["artistBoost"], py_item.artist_boost, rel_tol=1e-12, abs_tol=1e-12
+        )
+        assert math.isclose(js_item["rawScore"], py_item.raw_score, rel_tol=1e-12, abs_tol=1e-12)
+        assert math.isclose(
+            js_item["normalizedScore"], py_item.normalized_score, rel_tol=1e-12, abs_tol=1e-12
+        )

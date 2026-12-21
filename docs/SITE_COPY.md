@@ -157,7 +157,14 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Body:
     > Favors top-ranked picks over broad middle-of-the-pack agreement. At **75**, rank #2 is only worth 45% of #1 and drops to 12.5% by **100**.
 
+- **Customization Subheading:**
+  > Other tuning options
+
 - **Customization Bullets:**
+  - **Artist acclaim boost:**
+    > **Artist acclaim boost:** Boost the top-ranked song by an artist based on the scores of their other tracks, helping artists whose acclaim was split across multiple songs.
+  - **One song per artist:**
+    > **One song per artist:** Filter the list to each artist's highest-scoring song.
   - **Source weights:**
     > **Source weights:** Boost individual publications or set to 0 to exclude completely.
   - **Shadow ranks:**
@@ -166,7 +173,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     > **Minimum source count:** Require at least 2–10 citing lists to focus purely on multi-list overlap.
 
 - **URL Sharing Note (bottom of section):**
-  > Every custom slider change is saved in the URL so you can bookmark or share your exact ranking.
+  > Every custom slider or toggle change is saved in the URL so you can bookmark or share your exact ranking.
 
 ### Section: Sources
 - **Heading:**
@@ -245,6 +252,25 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     - X-axis caption:
       > Rank on a critic's list
 
+### Section: Artist Options
+- **Heading:**
+  > Artist Options
+
+- **Subtitle:**
+  > Handle artists with multiple songs on the list.
+
+- **Toggle 1 — Artist Acclaim Boost:**
+  - Label:
+    > Artist Acclaim Boost
+  - Helper:
+    > Boost each artist's top-ranked song based on the scores of their other tracks.
+
+- **Toggle 2 — One Song Per Artist:**
+  - Label:
+    > One Song Per Artist
+  - Helper:
+    > Keep only each artist's highest-scoring song.
+
 ### Section: Source Weights & Category Descriptors
 - **Heading:**
   > Source Weights
@@ -322,6 +348,8 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Table Row Labels:**
   > Normalized Score
   > Raw Score
+  > Song Score *(shown when Artist Acclaim Boost > 0)*
+  > Artist Acclaim Boost *(shown when Artist Acclaim Boost > 0)*
   > List Count
 
 ### Section: Source Contributions
@@ -334,6 +362,14 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 - **Shadow Rank Ghost-Badge Tooltip:**
   > Shadow Rank (from Settings since source is unranked)
+
+### Section: Artist Acclaim Boost *(shown when Artist Acclaim Boost > 0)*
+- **Heading:**
+  > Artist Acclaim Boost
+
+- **Table Column Headers:**
+  > Other Cited Song
+  > Boost
 
 ---
 
