@@ -42,14 +42,14 @@
     <meta property="og:image:type" content="image/png" />
     <meta
       property="og:description"
-      content="Explore the consensus top songs of 2026 across music publications and tune the ranking curve and source weights yourself."
+      content="Explore the top songs of 2026 aggregated across music publications and tune the ranking curve and source weights yourself."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.thestereorecord.com/2026/" />
     <meta name="twitter:title" content="The Stereo Record · Best Songs 2026" />
     <meta
       name="twitter:description"
-      content="Explore the consensus top songs of 2026 across music publications and tune the ranking curve and source weights yourself."
+      content="Explore the top songs of 2026 aggregated across music publications and tune the ranking curve and source weights yourself."
     />
     <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png" />
 
@@ -456,13 +456,13 @@
                   class="year-pill js-year-text"
                   aria-expanded="false"
                   aria-controls="header-year-menu"
-                  title="Switch year edition"
+                  title="Switch year"
                 >2026</button>
                 <div
                   id="header-year-menu"
                   class="header-year-menu"
                   role="group"
-                  aria-label="Select year edition"
+                  aria-label="Select year"
                   hidden
                 ></div>
               </div>
@@ -510,8 +510,8 @@
       <aside id="hamburger-menu" class="hamburger-menu" hidden>
         <nav aria-label="Tools and information">
           <div id="menu-year-switcher" class="menu-year-switcher" hidden>
-            <span class="menu-section-label">Edition</span>
-            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year edition"></div>
+            <span class="menu-section-label">Year</span>
+            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year"></div>
           </div>
           <div id="menu-theme-switcher" class="menu-theme-switcher">
             <span class="menu-section-label">Theme</span>
@@ -661,7 +661,9 @@
     >
       <div class="live-tune-inner">
         <div class="live-tune-slider-wrap">
-          <span class="live-curve-symbol" aria-hidden="true">C</span>
+          <span class="live-curve-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#icon-sliders"></use></svg>
+          </span>
           <input
             type="range"
             id="live-curve-slider"
@@ -669,7 +671,7 @@
             max="100"
             step="1"
             value="25"
-            aria-label="Curve Position (C)"
+            aria-label="Consensus vs. Conviction"
           />
         </div>
         <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
@@ -717,7 +719,7 @@
               </svg>
               <span id="tune-modal-title-text">Tune Ranking</span>
             </h3>
-            <p>Adjust the ranking curve, publication weights, and minimum list count</p>
+            <p>Adjust the ranking curve, publication weights, and more</p>
           </hgroup>
           <div class="modal-header-actions">
             <button
@@ -867,12 +869,13 @@
               <p>Music discovery through customizable critic aggregation</p>
             </hgroup>
             <p>
-              I'm Everett. Each December I read through dozens of
-              <strong>"Best Songs of the Year"</strong> lists to find great tracks
-              I missed. With <kbd id="total-songs-count">...</kbd> unique songs
-              cited across <kbd id="total-sources-count">...</kbd> lists in
-              <span class="js-year-text">2026</span>, ranking the overlap is
-              how I prioritize what to hear first.
+              Each December I read through dozens of
+              <strong>"Best Songs of the Year"</strong> lists to find great songs
+              I missed. This site combines those rankings to prioritize what I
+              listen to first. You can adjust the ranking curve and each
+              publication's weight. For <span class="js-year-text">2026</span>,
+              there are <kbd id="total-songs-count">...</kbd> unique songs cited
+              across <kbd id="total-sources-count">...</kbd> lists.
             </p>
             <p id="about-edition-note" class="about-edition-note" hidden></p>
             <p>
@@ -880,7 +883,7 @@
                 href="https://github.com/eandx1/consensus-best-songs"
                 target="_blank"
                 rel="noopener noreferrer"
-                >Source code, methodology, and analysis on GitHub</a
+                >GitHub</a
               >
               ·
               <a
@@ -897,7 +900,7 @@
           <section id="about-methodology" class="about-section">
             <hgroup>
               <h4>How it works</h4>
-              <p>Purely additive single-curve scoring</p>
+              <p>Ranking across Best Songs of the Year lists</p>
             </hgroup>
             <p>
               Every song's <strong>raw score</strong> is the sum across its
@@ -941,42 +944,42 @@
               </div>
             </div>
             <p>
-              The decay term is a normalized <strong>Zipf&ndash;Mandelbrot</strong>
-              curve, extending <strong>Reciprocal Rank Fusion</strong>
+              The decay term extends <strong>Reciprocal Rank Fusion</strong>
               (<span class="about-inline-math"><var>P</var> = 1</span>) with an
               exponent <span class="about-inline-math"><var>P</var></span> so
               one formula spans both gentle reciprocal-rank decay and steep
               power-law decay
               (<span class="about-inline-math">1/<var>r</var><sup><var>P</var></sup></span>).
               Mapping <span class="about-inline-math"><var>K</var></span> and
-              <span class="about-inline-math"><var>P</var></span> to the curve
-              slider <span class="about-inline-math"><var class="math-c">C</var></span>
+              <span class="about-inline-math"><var>P</var></span> to the
+              0&ndash;100 curve slider
+              (<span class="about-inline-math"><var class="math-c">C</var></span>)
               keeps tuning gradual through the middle while giving accelerating
-              overdrive toward both extremes (0 and 100).
+              overdrive toward both extremes.
             </p>
             <div class="about-methodology-grid">
               <div class="about-methodology-box is-consensus">
-                <h5>Consensus (C = 25, Default)</h5>
+                <h5>Consensus Mode (0–25)</h5>
                 <p>
-                  Gentle reciprocal-rank decay (<span class="about-inline-math"><var>K</var> &approx; 20.3, <var>P</var> &approx; 1</span>;
-                  #2 is worth 96% of #1 and #10 is worth 70%, broadening
-                  further toward <span class="about-inline-math"><var>C</var> = 0</span>).
-                  Rewards tracks cited across a wide coalition of publications.
+                  Rewards tracks cited across more publications with less
+                  emphasis on their ranks. At the default (<strong>25</strong>),
+                  rank #2 is worth 96% of #1 and #10 is worth 70%, broadening
+                  further toward <strong>0</strong>.
                 </p>
               </div>
               <div class="about-methodology-box is-conviction">
-                <h5>Conviction (C = 75–100)</h5>
+                <h5>Conviction Mode (75–100)</h5>
                 <p>
-                  Steep power-law decay (<span class="about-inline-math"><var>K</var> &rarr; 0, <var>P</var> &approx; 1.36–3.00</span>;
-                  #2 drops from 45% to 12.5% of #1). Elevates passionate #1 and
-                  podium picks over broad middle-of-the-pack agreement.
+                  Favors top-ranked picks over broad middle-of-the-pack
+                  agreement. At <strong>75</strong>, rank #2 is only worth 45%
+                  of #1 and drops to 12.5% by <strong>100</strong>.
                 </p>
               </div>
             </div>
             <ul>
               <li>
-                <strong>Source weights:</strong> Dial individual publications up
-                to 1.5x or down to 0 to exclude them completely.
+                <strong>Source weights:</strong> Boost individual publications
+                or set to 0 to exclude completely.
               </li>
               <li>
                 <strong>Shadow ranks:</strong> Unranked lists receive their list

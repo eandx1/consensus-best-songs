@@ -143,20 +143,20 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
 
 - **Formula Explanation Paragraph (below formula card):**
-  > The decay term extends **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the curve slider *C* keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes (0 and 100).
+  > The decay term extends **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the 0–100 curve slider (*C*) keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes.
 
-- **Callout Box 1 — Consensus:**
+- **Callout Box 1 — Consensus Mode:**
   - Heading:
-    > Consensus Mode (C = 0 - 25)
+    > Consensus Mode (0–25)
   - Body:
-    > Rewards tracks cited across more publications with less emphasis on their ranks. At *C* = 25, rank #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward *C* = 0.
+    > Rewards tracks cited across more publications with less emphasis on their ranks. At the default (**25**), rank #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward **0**.
 
-- **Callout Box 2 — Conviction:**
+- **Callout Box 2 — Conviction Mode:**
   - Heading:
-    > Conviction Mode (C = 75 - 100)
+    > Conviction Mode (75–100)
   - Body:
-    > Favors top-ranked picks over broad middle-of-the-pack agreement. At *C* = 75, rank #2 is only worth 45% of #1 and drops to 12.5% by *C* = 100.
-    
+    > Favors top-ranked picks over broad middle-of-the-pack agreement. At **75**, rank #2 is only worth 45% of #1 and drops to 12.5% by **100**.
+
 - **Customization Bullets:**
   - **Source weights:**
     > **Source weights:** Boost individual publications or set to 0 to exclude completely.
@@ -200,40 +200,50 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Ranking Curve
 
 - **Subtitle:**
-  > Slide between Consensus Mode (default, favors multi-list agreement) and Conviction Mode (favors critics' top picks). 
+  > Slide between Consensus Mode (default, favors multi-list agreement) and Conviction Mode (favors critics' top picks).
 
 - **Slider Label & Helper:**
-  - Label:
-    > Consensus vs. Conviction (C)
+  - Label (also `aria-label` on the minimized live-tuning bar slider):
+    > Consensus vs. Conviction
   - Helper below slider:
-    > Mode: **{mode_label}**
+    > Mode: **{mode_label}** · A #10 pick counts for {rank10_pct} of a #1
 
-- **Curve Mode Labels (shown in `Mode:` helper and in the minimized Live-Tuning Bar HUD as `C` moves):**
-  - `C = 0–10`:
+- **Curve Mode Labels (shown in `Mode:` helper and in the minimized Live-Tuning Bar HUD as the slider moves):**
+  - `0–10`:
     > Ultra-Broad Consensus
-  - `C = 11–21`:
+  - `11–21`:
     > Broad Consensus
-  - `C = 22–28` *(includes default `25`)*:
+  - `22–28` *(includes default `25`)*:
     > Consensus
-  - `C = 29–58`:
+  - `29–58`:
     > Balanced Blend
-  - `C = 59–71`:
+  - `59–71`:
     > Mild Conviction
-  - `C = 72–78` *(includes `75` snap mark)*:
+  - `72–78` *(includes `75` snap mark)*:
     > Conviction
-  - `C = 79–89`:
+  - `79–89`:
     > High Conviction
-  - `C = 90–100`:
+  - `90–100`:
     > Pure #1 Obsession
 
 - **Curve Visualizations:**
-  - Top chart header & legend:
-    > Ranking Curve Plot (#1–#100)
-    > Consensus (C = 25)
-    > Conviction (C = 75)
-  - Bottom chart header & note:
-    > Ranking Curve Values
-    > Dashed line = Consensus (C = 25)
+  - Top chart (Desktop & Tablet SVG line plot):
+    - Title:
+      > Ranking Curve Plot (#1–#100)
+    - Legend:
+      > Consensus (25)
+      > Conviction (75)
+    - Axis labels:
+      > % of #1 pick
+      > Rank on a critic's list
+  - Bottom chart (Desktop & Mobile 8-bar values):
+    - Title:
+      > Weight by List Rank
+    - Header note (at default `25` / when moved away from `25`):
+      > % of a #1 pick
+      > Dashed = Default (25)
+    - X-axis caption:
+      > Rank on a critic's list
 
 ### Section: Source Weights & Category Descriptors
 - **Heading:**

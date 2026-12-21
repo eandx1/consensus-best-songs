@@ -270,10 +270,10 @@ def test_about_modal_dynamic_counts_and_source_tables(
     expect(formula_card).to_contain_text("K = 64(1 − C / 100)4")
     expect(formula_card).to_contain_text("P = 1 + 2(C / 100)6")
     expect(modal.locator(".about-methodology-box.is-consensus h5")).to_have_text(
-        "Consensus (C = 25, Default)"
+        "Consensus Mode (0–25)"
     )
     expect(modal.locator(".about-methodology-box.is-conviction h5")).to_have_text(
-        "Conviction (C = 75–100)"
+        "Conviction Mode (75–100)"
     )
 
     url_note = modal.locator("#about-methodology p.about-url-note")
