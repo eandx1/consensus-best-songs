@@ -1,0 +1,444 @@
+# Site Copy Worksheet (`thestereorecord.com`)
+
+Edit any quoted block (`> ...`) below directly in this file. Every entry below is live user-facing text on the website itself.
+Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`) so you can keep or reposition them cleanly. When you're finished editing, let me know and I'll apply your changes to the site.
+
+---
+
+## 1. Page Metadata & Social Previews
+*Shown in browser tabs, Google search snippets, and link previews when sharing the site*
+
+### Browser Tab & Share Title
+- **Page / Open Graph / Twitter Title:**
+  > The Stereo Record · Best Songs {year}
+
+### Search & Social Descriptions
+- **Search Meta Description (`<meta name="description">`):**
+  > The Stereo Record aggregates annual Best Songs of the Year critic lists into a customizable, URL-shareable consensus ranking.
+
+- **Social Share Description (`og:description` & `twitter:description`):**
+  > Explore the top songs of {year} aggregated across music publications and tune the ranking curve and source weights yourself.
+
+---
+
+## 2. Main Page (Header, Cards, Mini-Player & Page States)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Header & Hamburger Menu
+- **Brand Title:**
+  > The Stereo Record
+
+- **Brand Subtitle:**
+  > Best Songs {year}
+
+- **Year Pill Tooltip:**
+  > Switch year
+
+- **Play Button (initial tooltip / `aria-label`, before opening player):**
+  > Play all songs from #1
+
+- **Tune Button Label (default / when customized):**
+  > Tune
+  > Tuned
+
+- **Hamburger Menu Section Headings & Links:**
+  - Section 1 (`Year`): `Year`
+  - Section 2 (`Theme`): `Theme` (`Auto` / `Light` / `Dark`)
+    - `Auto` tooltip:
+      > Match system setting (currently {Light|Dark} mode)
+    - `Light` tooltip:
+      > Use Light mode
+    - `Dark` tooltip:
+      > Use Dark mode
+  - Menu links:
+    > Listen on YouTube
+    > Download playlist
+    > About
+
+### Song Cards & Pagination
+- **Ranking Details (`i`) Button Tooltip:**
+  > Ranking details
+
+- **Source Citation Pill Tooltip:**
+  > Read {publication_full_name} review
+
+- **Missing YouTube Preview Placeholder:**
+  > Preview unavailable
+
+- **Pagination Buttons (at bottom of song list):**
+  > Show More ({next_batch_count})
+  > Show All ({remaining_count})
+
+### Continuous Mini-Player
+- **Transient Status Messages (shown briefly inside player when skipping/switching):**
+  - When a song has no YouTube video or audio ID:
+    > Skipped track without YouTube preview
+  - When the currently playing song is excluded after muting a source or raising `Minimum Source Count`:
+    > Advanced after filter change
+  - When a song's primary music video fails to embed and falls back to its YouTube Music audio track:
+    > Switched to audio track
+  - When all YouTube IDs for a song fail to embed:
+    > Skipped unavailable preview
+
+- **Control Tooltips:**
+  - Previous: `Previous song`
+  - Play / Pause: `Play` / `Pause`
+  - Next: `Next song`
+  - Target icon: `Scroll to current song card`
+  - Close (`×`): `Stop and close player`
+
+### Empty Filter State & Load Error State
+- **Empty Filter State (when `0` songs match current weights / minimum source count):**
+  - Heading:
+    > No songs match your current filters
+  - Filter badges (shown when active):
+    > Minimum Source Count: {min_sources}
+    > Muted Sources: {disabled_sources}
+  - Helper text:
+    > Try lowering Minimum Source Count or re-enabling muted sources.
+  - Button:
+    > Adjust Filters
+
+- **Data Load Error State (if `data.json` fails to load):**
+  - Heading:
+    > Unable to load song data
+  - Body:
+    > Please refresh the page or try again shortly.
+  - Button:
+    > Refresh Page
+
+---
+
+## 3. Modal: About (`#modal-about`)
+*Sources: `site/index.html`, `site/app.js`, `site/data/*/data.json`*
+
+### Modal Header
+- **Title:**
+  > About
+
+### Section: Behind the project
+- **Heading:**
+  > Behind the project
+
+- **Subtitle:**
+  > Music discovery through customizable critic aggregation
+
+- **Intro Paragraph:**
+  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
+
+- **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
+  >
+
+- **Links Line:**
+  > GitHub · Contact me on LinkedIn
+
+### Section: How it works
+- **Heading:**
+  > How it works
+
+- **Subtitle:**
+  > Ranking across Best Songs of the Year lists
+
+- **Lead Paragraph (above formula card):**
+  > Every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
+
+- **Formula Explanation Paragraph (below formula card):**
+  > The decay term extends **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the 0–100 curve slider (*C*) keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes.
+
+- **Callout Box 1 — Consensus Mode:**
+  - Heading:
+    > Consensus Mode (0–25)
+  - Body:
+    > Rewards tracks cited across more publications with less emphasis on their ranks. At the default (**25**), rank #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward **0**.
+
+- **Callout Box 2 — Conviction Mode:**
+  - Heading:
+    > Conviction Mode (75–100)
+  - Body:
+    > Favors top-ranked picks over broad middle-of-the-pack agreement. At **75**, rank #2 is only worth 45% of #1 and drops to 12.5% by **100**.
+
+- **Customization Bullets:**
+  - **Source weights:**
+    > **Source weights:** Boost individual publications or set to 0 to exclude completely.
+  - **Shadow ranks:**
+    > **Shadow ranks:** Unranked lists receive their list midpoint rank by default (for example, 5.5 for an unranked Top 10 and 25.5 for an unranked Top 50). Hybrid lists that bundle extra unnumbered tracks by repeat artists into a numbered slot (such as *The Guardian*) apply a shadow rank only to those bundled tracks.
+  - **Minimum source count:**
+    > **Minimum source count:** Require at least 2–10 citing lists to focus purely on multi-list overlap.
+
+- **URL Sharing Note (bottom of section):**
+  > Every custom slider change is saved in the URL so you can bookmark or share your exact ranking.
+
+### Section: Sources
+- **Heading:**
+  > Sources
+
+- **Subtitle:**
+  > Publications included in the {year} aggregate
+
+- **Table Subheadings:**
+  > Ranked Lists
+  > Unranked Lists
+
+---
+
+## 4. Modal: Tune Ranking (`#modal-tune`) & Minimized Live-Tuning Bar
+*Sources: `site/index.html`, `site/app.js`, `site/data/2026/data.json`, `site/data/2025/data.json`*
+
+### Modal Header
+- **Title (default / when customized):**
+  > Tune Ranking
+  > Tuned Ranking
+
+- **Subtitle:**
+  > Adjust the ranking curve, publication weights, and more
+
+- **Minimize Icon Tooltip:**
+  > Dock compact curve slider at bottom of screen
+
+### Section: Ranking Curve
+- **Heading:**
+  > Ranking Curve
+
+- **Subtitle:**
+  > Slide between Consensus Mode (default, favors multi-list agreement) and Conviction Mode (favors critics' top picks).
+
+- **Slider Label & Helper:**
+  - Label (also `aria-label` on the minimized live-tuning bar slider):
+    > Consensus vs. Conviction
+  - Helper below slider:
+    > Mode: **{mode_label}** · A #10 pick counts for {rank10_pct} of a #1
+
+- **Curve Mode Labels (shown in `Mode:` helper and in the minimized Live-Tuning Bar HUD as the slider moves):**
+  - `0–10`:
+    > Ultra-Broad Consensus
+  - `11–21`:
+    > Broad Consensus
+  - `22–28` *(includes default `25`)*:
+    > Consensus
+  - `29–58`:
+    > Balanced Blend
+  - `59–71`:
+    > Mild Conviction
+  - `72–78` *(includes `75` snap mark)*:
+    > Conviction
+  - `79–89`:
+    > High Conviction
+  - `90–100`:
+    > Pure #1 Obsession
+
+- **Curve Visualizations:**
+  - Top chart (Desktop & Tablet SVG line plot):
+    - Title:
+      > Ranking Curve Plot (#1–#100)
+    - Legend:
+      > Consensus (25)
+      > Conviction (75)
+    - Axis labels:
+      > % of #1 pick
+      > Rank on a critic's list
+  - Bottom chart (Desktop & Mobile 8-bar values):
+    - Title:
+      > Weight by List Rank
+    - Header note (at default `25` / when moved away from `25`):
+      > % of a #1 pick
+      > Dashed = Default (25)
+    - X-axis caption:
+      > Rank on a critic's list
+
+### Section: Source Weights & Category Descriptors
+- **Heading:**
+  > Source Weights
+
+- **Subtitle:**
+  > Adjust each publication's multiplier. 0.00 mutes a list completely.
+
+- **Publication Categories (names & descriptors shared across `2026` and `2025` `data.json`):**
+  - **Critical Authority:**
+    > Essential critical voices from major institutions known for depth, rigorous standards, and long-standing industry trust.
+  - **Tastemakers:**
+    > Digital trendsetters and established indie mainstays driving the current musical conversation.
+  - **Specialists:**
+    > Niche expert curators focused on deep cuts, avant-garde discoveries, and specific genre depth.
+  - **Mainstream:**
+    > High-frequency media outlets and lifestyle sources tracking mass cultural appeal and global broadcasting trends.
+
+### Section: Shadow Ranks & Per-Source Editorial Notes
+- **Heading:**
+  > Shadow Ranks
+
+- **Subtitle:**
+  > Effective rank assigned to unranked lists and bundled unnumbered picks on hybrid lists.
+
+- **Slider Sublabels (next to publication name):**
+  - Hybrid ranked list (e.g. *The Guardian*):
+    > (hybrid · bundled picks)
+  - Unranked list:
+    > ({song_count} unranked)
+
+- **Per-Source Editorial Notes (`sources[key].note`, rendered under the source's slider and in the About -> Sources table):**
+  - **2026 *The Guardian*** *(currently has no `note` set; add text below if you want one)*:
+    >
+  - **2025 *NPR Top 25*:**
+    > NPR's unranked 25-song shortlist (midpoint shadow rank 13).
+  - **2025 *NPR Top 125*:**
+    > Remaining 100 tracks (#26–125) from NPR's 125-song list after excluding NPR Top 25 (midpoint shadow rank 75.5).
+  - **2025 *The Guardian*:**
+    > Bundles two extra CMAT tracks into slot #11; shadow rank (15.5) applies only to those two bundled picks.
+  - **2025 *The FADER*:**
+    > Includes an editorial #6.7 placement for Skrilla's 'Doot Doot (6 7)' (51 tracks total).
+
+### Section: Song Filters
+- **Heading:**
+  > Song Filters
+
+- **Subtitle:**
+  > Require multi-list agreement before a track appears on the board.
+
+- **Live Eligible Counter:**
+  > Including **{eligible_songs}** of **{total_songs}** songs
+
+- **Slider Label:**
+  > Minimum Source Count
+
+- **Slider Helper:**
+  > Only include songs cited by at least this many active lists.
+
+---
+
+## 5. Modal: Ranking Details (`#modal-stats`)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Modal Header
+- **Title:**
+  > Ranking Details
+
+- **Subtitle Format:**
+  > #{rank} · {song_title} — {artist}
+
+### Section: Scoring
+- **Heading:**
+  > Scoring
+
+- **Table Row Labels:**
+  > Normalized Score
+  > Raw Score
+  > List Count
+
+### Section: Source Contributions
+- **Heading:**
+  > Source Contributions
+
+- **Table Column Headers:**
+  > Source
+  > Value
+
+- **Shadow Rank Ghost-Badge Tooltip:**
+  > Shadow Rank (from Settings since source is unranked)
+
+---
+
+## 6. Modal: Reviews (`#modal-reviews`)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Modal Header
+- **Title:**
+  > Reviews
+
+- **Subtitle Format:**
+  > #{rank} · {song_title} — {artist}
+
+### Section: Review Entries
+- **Shadow Rank Ghost-Badge Tooltip:**
+  > Shadow Rank (from Settings since source is unranked)
+
+- **Fallback When No Excerpt Exists:**
+  > No review excerpt available
+
+- **Article Link Button:**
+  > Read Full Review
+
+---
+
+## 7. Modal: Listen on YouTube (`#modal-youtube`)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Modal Header
+- **Title:**
+  > Listen on YouTube
+
+- **Subtitle (default ranking):**
+  > Play the top songs as an unnamed playlist on YouTube
+
+- **Subtitle (when ranking is customized):**
+  > Play the top songs on YouTube with your **tuned** ranking
+
+### Section: Playlist Options & Status
+- **Option Group 1 (`Media preference`):**
+  - Legend: `Media preference`
+  - Chips: `Music Videos` / `Audio Only`
+
+- **Option Group 2 (`Songs to include`):**
+  - Legend: `Songs to include`
+  - Chips: `Top 10` / `Top 25` / `Top 50`
+
+- **Ready Line:**
+  > Ready to play **{playable_count}** songs on YouTube.
+  - Optional suffix appended when active filters reduce the list below the requested `Top N`:
+    > (limited by active filters)
+
+- **Status Note — All Playable:**
+  > All requested songs have playable YouTube IDs.
+
+- **Status Note — Missing IDs Warning:**
+  > {missing_count} song(s) without a YouTube ID will be skipped:
+
+- **Zero Eligible Songs Warning (if all songs are filtered out):**
+  > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+
+- **Primary Action Button:**
+  > Listen on YouTube
+
+---
+
+## 8. Modal: Download playlist (`#modal-download`)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Modal Header
+- **Title:**
+  > Download playlist
+
+- **Subtitle (default ranking):**
+  > Download as CSV and import to the streaming service of your choice
+
+- **Subtitle (when ranking is customized):**
+  > Download the top songs from your **tuned** ranking as CSV
+
+### Section: Export Options & Status
+- **Option Group (`Songs to include`):**
+  - Legend: `Songs to include`
+  - Chips: `Top 25` / `Top 100` / `Top 200` / `Top 500` / `All ({total_eligible})`
+
+- **Ready Line:**
+  > Ready to download **{export_count}** songs as UTF-8 CSV.
+  - Optional suffix appended when active filters reduce the list:
+    > (limited by active filters)
+
+- **Status Note — All ISRCs Present:**
+  > All selected songs include ISRC codes.
+
+- **Status Note — Missing ISRCs Warning:**
+  > {missing_count} song(s) lack(s) an ISRC code (platform URLs are still included in the CSV):
+
+- **Zero Eligible Songs Warning (if all songs are filtered out):**
+  > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+
+- **Primary Action Button (before download):**
+  > Download CSV
+
+- **Post-Download Next-Step Prompt & Buttons (shown after clicking `Download CSV`):**
+  - Prompt:
+    > **Next step:** Import the downloaded CSV into your streaming service:
+  - Buttons:
+    > Import via Soundiiz
+    > Import via TuneMyMusic
+    > Download Again

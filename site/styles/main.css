@@ -1282,6 +1282,7 @@
     flex: 1 1 auto;
     min-height: 0;
     max-height: calc(88vh - 2px);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1736,6 +1737,13 @@
     font-weight: 700;
   }
 
+  .curve-axis-caption {
+    fill: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
   .curve-ghost-line {
     fill: none;
     stroke-width: 1.5;
@@ -1830,6 +1838,14 @@
     font-family: var(--font-mono);
     font-size: 0.73rem;
     font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .curve-eq-caption {
+    margin: 0.42rem 0 0;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--text-muted);
   }
 
@@ -2009,6 +2025,16 @@
     display: flex;
     align-items: flex-start;
     gap: 0.42rem;
+  }
+
+  @media (max-width: 639.98px) {
+    .stats-source-cell {
+      position: relative;
+    }
+
+    .stats-source-cell .stats-rank-label.icon-tooltip {
+      position: static;
+    }
   }
 
   .stats-source-cell > .cluster-indicator {
@@ -2398,12 +2424,18 @@
   }
 
   .live-curve-symbol {
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--primary);
     flex-shrink: 0;
     user-select: none;
+  }
+
+  .live-curve-symbol svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    display: block;
   }
 
   .live-tune-bar.is-conviction .live-curve-symbol {

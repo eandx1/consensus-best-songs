@@ -270,10 +270,10 @@ def test_about_modal_dynamic_counts_and_source_tables(
     expect(formula_card).to_contain_text("K = 64(1 − C / 100)4")
     expect(formula_card).to_contain_text("P = 1 + 2(C / 100)6")
     expect(modal.locator(".about-methodology-box.is-consensus h5")).to_have_text(
-        "Consensus (C = 25, Default)"
+        "Consensus Mode (0–25)"
     )
     expect(modal.locator(".about-methodology-box.is-conviction h5")).to_have_text(
-        "Conviction (C = 75–100)"
+        "Conviction Mode (75–100)"
     )
 
     url_note = modal.locator("#about-methodology p.about-url-note")
@@ -452,23 +452,48 @@ def test_mobile_header_stats_single_line_and_touch_pill_jump(
         assert header_metrics["tuneFontSize"] < 18.0
 
         # Ranking Details on mobile: 1rem side padding + source name & #rank stay on 1 line
+        # + locked horizontally (zero horizontal scrollWidth overflow & shadow-rank tooltip stays in bounds)
         card_1 = page.locator("article.song-card[data-song-id='USRC12600001']")
         card_1.locator("[data-action='show-stats']").tap()
         stats_modal = page.locator("#modal-stats")
         expect(stats_modal).to_be_visible()
+        shadow_badge = stats_modal.locator(".stats-rank-label.is-shadow").first
+        shadow_badge.tap()
+        expect(shadow_badge).to_have_attribute("data-tooltip-open", "true")
         stats_metrics = stats_modal.evaluate(
             """(dlg) => {
+                const art = dlg.querySelector('article');
                 const body = dlg.querySelector('.modal-body');
                 const firstText = dlg.querySelector('.stats-source-text');
                 const strong = firstText.querySelector('strong');
                 const rank = firstText.querySelector('.stats-rank-label');
+                const shadow = dlg.querySelector('.stats-rank-label.is-shadow');
+                const cb = shadow.offsetParent || art;
+                const ar = art.getBoundingClientRect();
+                const cbr = cb.getBoundingClientRect();
+                const afterStyle = getComputedStyle(shadow, '::after');
+                const tipLeft = (cbr.left - ar.left) + (parseFloat(afterStyle.left) || 0);
+                const tipRight = tipLeft + (parseFloat(afterStyle.width) || 0);
+                art.scrollLeft = 40;
+                const scrollLeftAfter = art.scrollLeft;
                 return {
+                    overflowX: getComputedStyle(art).overflowX,
+                    clientWidth: art.clientWidth,
+                    scrollWidth: art.scrollWidth,
+                    scrollLeftAfter,
+                    tipLeft,
+                    tipRight,
                     bodyPadLeft: parseFloat(getComputedStyle(body).paddingLeft),
                     rootPx: parseFloat(getComputedStyle(document.documentElement).fontSize),
                     sameLine: Math.abs(rank.getBoundingClientRect().top - strong.getBoundingClientRect().top) < 8,
                 };
             }"""
         )
+        assert stats_metrics["overflowX"] == "hidden"
+        assert stats_metrics["scrollWidth"] == stats_metrics["clientWidth"]
+        assert stats_metrics["scrollLeftAfter"] == 0
+        assert stats_metrics["tipLeft"] >= 0
+        assert stats_metrics["tipRight"] <= stats_metrics["clientWidth"]
         assert abs(stats_metrics["bodyPadLeft"] - stats_metrics["rootPx"]) < 1.0
         assert stats_metrics["sameLine"] is True
         stats_modal.locator("article > header .close-modal").tap()

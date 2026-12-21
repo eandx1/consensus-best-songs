@@ -171,7 +171,12 @@ def test_minimized_live_tuning_bar_lifecycle(
     live_slider = synthetic_page.locator("#live-curve-slider")
     expect(live_bar).to_be_visible()
     assert live_bar.locator("[data-action='snap-curve']").count() == 0
-    expect(live_bar.locator(".live-curve-symbol")).to_have_text("C")
+    expect(live_bar.locator(".live-curve-symbol svg")).to_be_visible()
+    assert (
+        live_bar.locator(".live-curve-symbol svg use").get_attribute("href")
+        == "#icon-sliders"
+    )
+    expect(live_slider).to_have_attribute("aria-label", "Consensus vs. Conviction")
     expect(live_hud).to_be_hidden()
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
@@ -239,14 +244,18 @@ def test_minimized_live_tuning_bar_lifecycle(
     curve_label_text = synthetic_page.locator(
         "#label-setting-ranking-curve_position .slider-label-text"
     )
-    expect(curve_label_text).to_have_text("Curve Position (C)")
+    expect(curve_label_text).to_have_text("Consensus vs. Conviction")
+    curve_helper = synthetic_page.locator("#helper-setting-ranking-curve_position")
+    expect(curve_helper).to_contain_text("A #10 pick counts for 0.3% of a #1")
     active_curve_line = synthetic_page.locator("#tune-linear-curve-svg .curve-active-line")
 
-    # At 75 (and >=75), Curve Position label and active Decay Curve turn Signal Orange
+    # At 75 (and >=75), Consensus vs. Conviction label and active curve turn Signal Orange
     curve_slider.fill("75")
     curve_slider.dispatch_event("input")
     expect(curve_label_text).to_have_css("color", "rgb(255, 122, 71)")
     expect(active_curve_line).to_have_css("stroke", "rgb(242, 100, 48)")
+    expect(curve_helper).to_contain_text("Mode: Conviction")
+    expect(curve_helper).to_contain_text("A #10 pick counts for 5.8% of a #1")
 
     # Moving slider below 75 (50) restores Sky Blue
     curve_slider.fill("50")
@@ -346,8 +355,16 @@ def test_curve_visualizations_responsive_and_live_updates(
     eq_panel = synthetic_page.locator("#curve-viz-equalizer")
     expect(linear_panel).to_be_visible()
     expect(eq_panel).to_be_visible()
-    expect(linear_panel.locator(".curve-legend-cons")).to_have_text("Consensus (C = 25)")
-    expect(eq_panel.locator(".curve-viz-note")).to_have_text("Dashed line = Consensus (C = 25)")
+    expect(linear_panel.locator(".curve-viz-title")).to_have_text(
+        "Ranking Curve Plot (#1–#100)"
+    )
+    expect(linear_panel.locator(".curve-legend-cons")).to_have_text("Consensus (25)")
+    expect(linear_panel.locator(".curve-legend-conv")).to_have_text("Conviction (75)")
+    expect(linear_panel.locator("svg")).to_contain_text("% of #1 pick")
+    expect(linear_panel.locator("svg")).to_contain_text("Rank on a critic's list")
+    expect(eq_panel.locator(".curve-viz-title")).to_have_text("Weight by List Rank")
+    expect(eq_panel.locator(".curve-viz-note")).to_have_text("% of a #1 pick")
+    expect(eq_panel.locator(".curve-eq-caption")).to_have_text("Rank on a critic's list")
     assert synthetic_page.locator("#tune-equalizer-bars .curve-eq-col").count() == 8
 
     # Check default Consensus (25) values on Equalizer (#1=100%, #2=95.5% -> 96%, #10=70%)
@@ -375,6 +392,7 @@ def test_curve_visualizations_responsive_and_live_updates(
         "#tune-linear-curve-svg .curve-active-line"
     ).get_attribute("d")
     assert steep_path_d != initial_path_d
+    expect(eq_panel.locator(".curve-viz-note")).to_have_text("Dashed = Default (25)")
     expect(
         synthetic_page.locator(".curve-eq-col[data-rank='2'] .curve-eq-pct")
     ).to_have_text("13%")
