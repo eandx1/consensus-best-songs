@@ -17,7 +17,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > The Stereo Record aggregates annual Best Songs of the Year critic lists into a customizable, URL-shareable consensus ranking.
 
 - **Social Share Description (`og:description` & `twitter:description`):**
-  > Explore the consensus top songs of {year} across music publications and tune the ranking curve and source weights yourself.
+  > Explore the top songs of {year} aggregated across music publications and tune the ranking curve and source weights yourself.
 
 ---
 
@@ -32,7 +32,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Best Songs {year}
 
 - **Year Pill Tooltip:**
-  > Switch year edition
+  > Switch year
 
 - **Play Button (initial tooltip / `aria-label`, before opening player):**
   > Play all songs from #1
@@ -42,7 +42,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Tuned
 
 - **Hamburger Menu Section Headings & Links:**
-  - Section 1 (`Edition`): `Edition`
+  - Section 1 (`Year`): `Year`
   - Section 2 (`Theme`): `Theme` (`Auto` / `Light` / `Dark`)
     - `Auto` tooltip:
       > Match system setting (currently {Light|Dark} mode)
@@ -124,42 +124,42 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Music discovery through customizable critic aggregation
 
 - **Intro Paragraph:**
-  > I'm Everett. Each December I read through dozens of **"Best Songs of the Year"** lists to find great tracks I missed. With `{total_songs}` unique songs cited across `{total_sources}` lists in {year}, ranking the overlap is how I prioritize what to hear first.
+  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This sites combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and the weights of the different publication sources. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
 
 - **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
   >
 
 - **Links Line:**
-  > Source code, methodology, and analysis on GitHub · Contact me on LinkedIn
+  > GitHub · Contact me on LinkedIn
 
 ### Section: How it works
 - **Heading:**
   > How it works
 
 - **Subtitle:**
-  > Purely additive single-curve scoring
+  > Ranking across Best Songs of the Year lists
 
 - **Lead Paragraph (above formula card):**
   > Every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
 
 - **Formula Explanation Paragraph (below formula card):**
-  > The decay term is a normalized **Zipf–Mandelbrot** curve, extending **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the curve slider *C* keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes (0 and 100).
+  > The decay term extends the **Reciprocal Rank Fusion** with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the curve slider *C* keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes (0 and 100).
 
 - **Callout Box 1 — Consensus:**
   - Heading:
-    > Consensus (C = 25, Default)
+    > Consensus Mode (Default)
   - Body:
-    > Gentle reciprocal-rank decay (*K* ≈ 20.3, *P* ≈ 1; #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward *C* = 0). Rewards tracks cited across a wide coalition of publications.
+    > Rewards tracks cited across a wide coalition of publications. Gentle reciprocal-rank decay (*K* ≈ 20.3, *P* ≈ 1; #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward *C* = 0).
 
 - **Callout Box 2 — Conviction:**
   - Heading:
-    > Conviction (C = 75–100)
+    > Conviction Mode (C=75-100)
   - Body:
-    > Steep power-law decay (*K* → 0, *P* ≈ 1.36–3.00; #2 drops from 45% to 12.5% of #1). Elevates passionate #1 and podium picks over broad middle-of-the-pack agreement.
+    > Elevates passionate #1 picks over broad middle-of-the-pack agreement. Steep power-law decay (*K* → 0, *P* ≈ 1.36–3.00; #2 drops from 45% to 12.5% of #1). 
 
 - **Customization Bullets:**
   - **Source weights:**
-    > **Source weights:** Dial individual publications up to 1.5x or down to 0 to exclude them completely.
+    > **Source weights:** Boost individual publications or set to 0 to exclude completely.
   - **Shadow ranks:**
     > **Shadow ranks:** Unranked lists receive their list midpoint rank by default (for example, 5.5 for an unranked Top 10 and 25.5 for an unranked Top 50). Hybrid lists that bundle extra unnumbered tracks by repeat artists into a numbered slot (such as *The Guardian*) apply a shadow rank only to those bundled tracks.
   - **Minimum source count:**
@@ -190,7 +190,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Tuned Ranking
 
 - **Subtitle:**
-  > Adjust the ranking curve, publication weights, and minimum list count
+  > Adjust the ranking curve, publication weights, and more
 
 - **Minimize Icon Tooltip:**
   > Dock compact curve slider at bottom of screen
@@ -200,7 +200,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Ranking Curve
 
 - **Subtitle:**
-  > Slide smoothly from broad multi-list consensus (C = 0–25) to steep #1 critic passion (C = 75–100).
+  > Adjust how the ranking is computed by sliding the Curve Position (C) between Consensus Mode (Default), which favors multi-list agreement, and Conviction Mode, which favors critics' top picks. See the Ranking Curve visualization section for how much weight different ranks contribute compared to #1s.
 
 - **Slider Label & Helper:**
   - Label:
@@ -228,11 +228,11 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 - **Curve Visualizations:**
   - Top chart header & legend:
-    > Decay Curve (#1–#100)
+    > Ranking Curve Plot (#1–#100)
     > Consensus (C = 25)
     > Conviction (C = 75)
   - Bottom chart header & note:
-    > Rank Equalizer
+    > Ranking Curve Values
     > Dashed line = Consensus (C = 25)
 
 ### Section: Source Weights & Category Descriptors
@@ -240,7 +240,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Source Weights
 
 - **Subtitle:**
-  > Adjust each publication's multiplier (0.00 mutes a list completely; 1.50 boosts it by 50%).
+  > Adjust each publication's multiplier. 0.00 mutes a list completely.
 
 - **Publication Categories (names & descriptors shared across `2026` and `2025` `data.json`):**
   - **Critical Authority:**
