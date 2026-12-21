@@ -155,6 +155,33 @@ WEBSITES: list[dict[str, str]] = [
         "filename": "20261217_the_independent_best_10.html",
         "source": "The Independent",
     },
+    # The Quietus is paginated across 5 pages (100-81 .. 20-1); page 1 is listed first so
+    # canonical article URL resolves to the root list URL.
+    {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/",
+        "filename": "20261221_quietus_100_to_81.html",
+        "source": "The Quietus",
+    },
+    {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/",
+        "filename": "20261221_quietus_80_to_61.html",
+        "source": "The Quietus",
+    },
+    {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/",
+        "filename": "20261221_quietus_60_to_41.html",
+        "source": "The Quietus",
+    },
+    {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/",
+        "filename": "20261221_quietus_40_to_21.html",
+        "source": "The Quietus",
+    },
+    {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/",
+        "filename": "20261221_quietus_20_to_1.html",
+        "source": "The Quietus",
+    },
     {
         "url": "https://www.timeout.com/music/best-songs-of-2026",
         "filename": "20261206_timeout_best.html",
@@ -176,7 +203,6 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Vulture",
     },
     # --- Pending 2026 publications (uncomment and populate as scrapes arrive) ---
-    # {"url": "", "filename": "", "source": "The Quietus"},      # Not out as of Dec 10
     # {"url": "", "filename": "", "source": "Time"},
 ]
 
@@ -283,6 +309,12 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Tastemakers",
         "expected_count": 200,
     },
+    "Dazed": {
+        "suffix": "_dazed",
+        "weight": 0.6,
+        "cluster": "Tastemakers",
+        "expected_count": 20,
+    },
     "Exclaim!": {
         "suffix": "_exclaim",
         "weight": 0.7,
@@ -347,12 +379,6 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Specialists",
         "expected_count": 25,
     },
-    "Dazed": {
-        "suffix": "_dazed",
-        "weight": 0.6,
-        "cluster": "Specialists",
-        "expected_count": 20,
-    },
     "Holler": {
         "suffix": "_holler",
         "weight": 0.8,
@@ -378,6 +404,13 @@ SOURCES: dict[str, dict[str, object]] = {
         "weight": 0.6,
         "cluster": "Specialists",
         "expected_count": 60,
+    },
+    "The Quietus": {
+        "suffix": "_quietus",
+        "weight": 0.7,
+        "short_name": "Quietus",
+        "cluster": "Specialists",
+        "expected_count": 100,
     },
     # --- Mainstream ---
     "Associated Press": {
@@ -440,7 +473,6 @@ SOURCES: dict[str, dict[str, object]] = {
         "expected_count": 72,
     },
     # --- Pending 2026 publications ---
-    # "The Quietus": {"suffix": "_quietus", "weight": 0.7, "short_name": "Quietus", "cluster": "Specialists"},
     # "Time": {"suffix": "_time", "weight": 0.6, "cluster": "Mainstream"},
 }
 
@@ -470,6 +502,7 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "Exclaim!",
     "Treble",
     "Crack Magazine",
+    "The Quietus",
     "The FADER",
     "Resident Advisor",
     "Holler",
