@@ -155,7 +155,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Heading:
     > Conviction Mode (C = 75 - 100)
   - Body:
-    > Elevates top ranked picks over broad middle-of-the-pack agreement. At *C* = 75, rank #2 is only worth 45% of #1 and drops to 12.% by 100.
+    > Favors top-ranked picks over broad middle-of-the-pack agreement. At *C* = 75, rank #2 is only worth 45% of #1 and drops to 12.5% by *C* = 100.
     
 - **Customization Bullets:**
   - **Source weights:**
@@ -204,7 +204,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 - **Slider Label & Helper:**
   - Label:
-    > Curve Position (C)
+    > Consensus vs. Conviction (C)
   - Helper below slider:
     > Mode: **{mode_label}**
 
