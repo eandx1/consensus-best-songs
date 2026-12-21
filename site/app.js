@@ -16,6 +16,8 @@ const CONFIG_BOUNDS = {
 
 const CONSENSUS_SNAP = 25;
 const CONVICTION_SNAP = 75;
+const ARTIST_BOOST_WEIGHT = 0.25;
+const ARTIST_BOOST_DECAY = 0.7;
 const CURVE_DETENTS = [CONSENSUS_SNAP, CONVICTION_SNAP];
 const DETENT_HOLD_RADIUS = 1.8;
 const DETENT_RAMP_RADIUS = 5.0;
@@ -171,6 +173,50 @@ function jsRound(val) {
 
 function codepointCmp(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function artistGroupKey(song) {
+  const aid =
+    typeof song?.artist_id === "string" ? song.artist_id.trim() : "";
+  if (aid) return `id:${aid}`;
+  return `name:${String(song?.artist || "").trim().toLowerCase()}`;
+}
+
+function parseBoolQueryParam(rawVal) {
+  if (typeof rawVal === "boolean") return rawVal;
+  if (typeof rawVal === "number") return rawVal !== 0;
+  if (typeof rawVal !== "string") return null;
+  const norm = rawVal.trim().toLowerCase();
+  if (norm === "1" || norm === "true") return true;
+  if (norm === "0" || norm === "false") return false;
+  return null;
+}
+
+function compareSongItems(a, b, maxScore) {
+  const scoreDiff =
+    jsRound((b.score / maxScore) * 1e8) -
+    jsRound((a.score / maxScore) * 1e8);
+  if (scoreDiff !== 0) return scoreDiff;
+
+  const countDiff = b.activeListCount - a.activeListCount;
+  if (countDiff !== 0) return countDiff;
+
+  const rankDiff = jsRound(a.minRank * 100.0) - jsRound(b.minRank * 100.0);
+  if (rankDiff !== 0) return rankDiff;
+
+  const nameCmp = codepointCmp(
+    a.song.name.toLowerCase(),
+    b.song.name.toLowerCase(),
+  );
+  if (nameCmp !== 0) return nameCmp;
+
+  const artistCmp = codepointCmp(
+    a.song.artist.toLowerCase(),
+    b.song.artist.toLowerCase(),
+  );
+  if (artistCmp !== 0) return artistCmp;
+
+  return codepointCmp(a.song.id, b.song.id);
 }
 
 function debounce(fn, delayMs) {
@@ -340,6 +386,8 @@ const RankingEngine = {
         CONFIG_BOUNDS.ranking.min_sources.max,
       ),
     );
+    const useArtistBoost = Boolean(config.ranking?.artist_boost);
+    const useOnePerArtist = Boolean(config.ranking?.one_per_artist);
 
     const effectiveWeights = {};
     const effectiveShadows = {};
@@ -358,10 +406,10 @@ const RankingEngine = {
         : null;
     }
 
-    const eligible = [];
+    const activeSongs = [];
 
     for (const song of songs) {
-      let rawScore = 0.0;
+      let baseScore = 0.0;
       let activeCount = 0;
       let minRank = Infinity;
       const details = [];
@@ -399,7 +447,7 @@ const RankingEngine = {
 
         const decayVal = this.curveWeight(effRank, t);
         const contrib = weight * decayVal;
-        rawScore += contrib;
+        baseScore += contrib;
 
         details.push({
           name: citation.name,
@@ -414,7 +462,7 @@ const RankingEngine = {
         });
       }
 
-      if (activeCount < minSrc || activeCount === 0 || rawScore <= 0.0) {
+      if (activeCount === 0 || baseScore <= 0.0) {
         continue;
       }
 
@@ -428,14 +476,73 @@ const RankingEngine = {
         return codepointCmp(a.name, b.name);
       });
 
-      eligible.push({
+      activeSongs.push({
         song,
-        rawScore,
+        baseScore,
+        artistBoost: 0.0,
+        artistBoostDetails: [],
+        rawScore: baseScore,
+        score: baseScore,
         activeListCount: activeCount,
         totalListCount: song.list_count,
         minRank,
         sourceDetails: details,
       });
+    }
+
+    if (activeSongs.length === 0) return [];
+
+    if (useArtistBoost) {
+      let maxBaseScore = 0.0;
+      for (const item of activeSongs) {
+        if (item.baseScore > maxBaseScore) maxBaseScore = item.baseScore;
+      }
+      if (maxBaseScore <= 0.0) maxBaseScore = 1.0;
+
+      const byArtist = new Map();
+      for (const item of activeSongs) {
+        const key = artistGroupKey(item.song);
+        let arr = byArtist.get(key);
+        if (!arr) {
+          arr = [];
+          byArtist.set(key, arr);
+        }
+        arr.push(item);
+      }
+
+      for (const group of byArtist.values()) {
+        if (group.length < 2) continue;
+        group.sort((a, b) => compareSongItems(a, b, maxBaseScore));
+        const leadItem = group[0];
+        let leadBoost = 0.0;
+        const boostDetails = [];
+        for (let sibIdx = 0; sibIdx < group.length - 1; sibIdx += 1) {
+          const sib = group[sibIdx + 1];
+          const decayFactor = Math.pow(ARTIST_BOOST_DECAY, sibIdx);
+          const contrib = ARTIST_BOOST_WEIGHT * decayFactor * sib.baseScore;
+          leadBoost += contrib;
+          boostDetails.push({
+            song_id: sib.song.id,
+            name: sib.song.name,
+            active_list_count: sib.activeListCount,
+            base_score: sib.baseScore,
+            decay_factor: decayFactor,
+            contribution: contrib,
+          });
+        }
+        if (leadBoost > 0.0) {
+          leadItem.artistBoost = leadBoost;
+          leadItem.artistBoostDetails = boostDetails;
+        }
+      }
+    }
+
+    let eligible = [];
+    for (const item of activeSongs) {
+      if (item.activeListCount < minSrc) continue;
+      item.rawScore = item.baseScore + item.artistBoost;
+      item.score = item.rawScore;
+      eligible.push(item);
     }
 
     if (eligible.length === 0) return [];
@@ -446,42 +553,35 @@ const RankingEngine = {
     }
     if (maxRawScore <= 0.0) maxRawScore = 1.0;
 
-    for (const item of eligible) {
-      item.normalizedScore = item.rawScore / maxRawScore;
+    eligible.sort((a, b) => compareSongItems(a, b, maxRawScore));
+
+    if (useOnePerArtist) {
+      const seenArtists = new Set();
+      const deduped = [];
+      for (const item of eligible) {
+        const key = artistGroupKey(item.song);
+        if (seenArtists.has(key)) continue;
+        seenArtists.add(key);
+        deduped.push(item);
+      }
+      eligible = deduped;
+      if (eligible.length === 0) return [];
+
+      maxRawScore = 0.0;
+      for (const item of eligible) {
+        if (item.rawScore > maxRawScore) maxRawScore = item.rawScore;
+      }
+      if (maxRawScore <= 0.0) maxRawScore = 1.0;
     }
-
-    eligible.sort((a, b) => {
-      const scoreDiff =
-        jsRound(b.normalizedScore * 1e8) - jsRound(a.normalizedScore * 1e8);
-      if (scoreDiff !== 0) return scoreDiff;
-
-      const countDiff = b.activeListCount - a.activeListCount;
-      if (countDiff !== 0) return countDiff;
-
-      const rankDiff =
-        jsRound(a.minRank * 100.0) - jsRound(b.minRank * 100.0);
-      if (rankDiff !== 0) return rankDiff;
-
-      const nameCmp = codepointCmp(
-        a.song.name.toLowerCase(),
-        b.song.name.toLowerCase(),
-      );
-      if (nameCmp !== 0) return nameCmp;
-
-      const artistCmp = codepointCmp(
-        a.song.artist.toLowerCase(),
-        b.song.artist.toLowerCase(),
-      );
-      if (artistCmp !== 0) return artistCmp;
-
-      return codepointCmp(a.song.id, b.song.id);
-    });
 
     return eligible.map((item, idx) => ({
       ...item.song,
       rank: idx + 1,
       rawScore: item.rawScore,
-      normalizedScore: item.normalizedScore,
+      baseScore: item.baseScore,
+      artistBoost: item.artistBoost,
+      artistBoostDetails: item.artistBoostDetails,
+      normalizedScore: item.rawScore / maxRawScore,
       activeListCount: item.activeListCount,
       totalListCount: item.totalListCount,
       minRank: item.minRank,
@@ -512,6 +612,20 @@ function isRankingCustomized(config = STATE.config) {
     return true;
   }
 
+  if (
+    Boolean(config.ranking.artist_boost) !==
+    Boolean(defaults.ranking.artist_boost)
+  ) {
+    return true;
+  }
+
+  if (
+    Boolean(config.ranking.one_per_artist) !==
+    Boolean(defaults.ranking.one_per_artist)
+  ) {
+    return true;
+  }
+
   for (const [srcKey, currentSrc] of Object.entries(config.sources)) {
     const defaultSrc = defaults.sources[srcKey];
     if (!defaultSrc) continue;
@@ -533,6 +647,8 @@ function isRankingCustomized(config = STATE.config) {
 
 function syncStateFromURL(defaultConfig, totalSongCount) {
   const config = cloneConfig(defaultConfig);
+  config.ranking.artist_boost = Boolean(config.ranking.artist_boost);
+  config.ranking.one_per_artist = Boolean(config.ranking.one_per_artist);
   const params = new URLSearchParams(window.location.search);
 
   if (params.has("n")) {
@@ -570,6 +686,20 @@ function syncStateFromURL(defaultConfig, totalSongCount) {
           CONFIG_BOUNDS.ranking.min_sources.max,
         ),
       );
+    }
+  }
+
+  if (params.has("artist_boost")) {
+    const parsed = parseBoolQueryParam(params.get("artist_boost"));
+    if (parsed !== null) {
+      config.ranking.artist_boost = parsed;
+    }
+  }
+
+  if (params.has("one_per_artist")) {
+    const parsed = parseBoolQueryParam(params.get("one_per_artist"));
+    if (parsed !== null) {
+      config.ranking.one_per_artist = parsed;
     }
   }
 
@@ -707,6 +837,20 @@ function updateURL(config = STATE.config) {
 
   if (config.ranking.min_sources !== defaults.ranking.min_sources) {
     params.set("min_sources", String(config.ranking.min_sources));
+  }
+
+  if (
+    Boolean(config.ranking.artist_boost) !==
+    Boolean(defaults.ranking.artist_boost)
+  ) {
+    params.set("artist_boost", config.ranking.artist_boost ? "1" : "0");
+  }
+
+  if (
+    Boolean(config.ranking.one_per_artist) !==
+    Boolean(defaults.ranking.one_per_artist)
+  ) {
+    params.set("one_per_artist", config.ranking.one_per_artist ? "1" : "0");
   }
 
   for (const [srcKey, srcCfg] of Object.entries(config.sources)) {
@@ -1994,6 +2138,58 @@ function showStats(idx) {
       ? `${song.activeListCount} / ${song.totalListCount}`
       : `${song.activeListCount}`;
 
+  const hasArtistBoost =
+    typeof song.artistBoost === "number" && song.artistBoost > 0;
+  const boostSummaryRowsHtml = hasArtistBoost
+    ? `
+          <tr>
+            <td>Song Score</td>
+            <td class="num-cell"><kbd>${song.baseScore.toFixed(4)}</kbd></td>
+          </tr>
+          <tr>
+            <td>Artist Acclaim Boost</td>
+            <td class="num-cell"><kbd>+${song.artistBoost.toFixed(4)}</kbd></td>
+          </tr>`
+    : "";
+
+  const boostDetails = Array.isArray(song.artistBoostDetails)
+    ? song.artistBoostDetails
+    : [];
+  const boostDetailsHtml =
+    hasArtistBoost && boostDetails.length > 0
+      ? `
+    <section class="stats-section" id="stats-artist-boost-section">
+      <h4>Artist Acclaim Boost</h4>
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Other Cited Song</th>
+            <th class="num-cell">Boost</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${boostDetails
+            .map((bd) => {
+              const listsText =
+                bd.active_list_count === 1
+                  ? "1 list"
+                  : `${bd.active_list_count} lists`;
+              return `
+          <tr>
+            <td>
+              <div class="stats-source-cell">
+                <span class="stats-source-text"><strong>${escapeHtml(bd.name)}</strong> <span class="stats-boost-meta">(${escapeHtml(listsText)})</span></span>
+              </div>
+            </td>
+            <td class="num-cell"><kbd>+${bd.contribution.toFixed(2)}</kbd></td>
+          </tr>`;
+            })
+            .join("")}
+        </tbody>
+      </table>
+    </section>`
+      : "";
+
   UI.statsContent.innerHTML = `
     <section class="stats-section">
       <h4>Scoring</h4>
@@ -2006,7 +2202,7 @@ function showStats(idx) {
           <tr>
             <td>Raw Score</td>
             <td class="num-cell"><kbd>${song.rawScore.toFixed(4)}</kbd></td>
-          </tr>
+          </tr>${boostSummaryRowsHtml}
           <tr>
             <td>List Count</td>
             <td class="num-cell"><kbd>${escapeHtml(listCountDisplay)}</kbd></td>
@@ -2026,7 +2222,7 @@ function showStats(idx) {
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
-    </section>
+    </section>${boostDetailsHtml}
   `;
 
   UI.statsModal.showModal();
@@ -2381,6 +2577,34 @@ function renderSettingsUI() {
   const curveVal = ranking.curve_position;
   const isConvictionMode = curveVal >= CONVICTION_SNAP - TOLERANCE;
 
+  const createToggle = ({ category, key, label, helperHtml = "" }) => {
+    const currentBool = Boolean(ranking[key]);
+    const defaultBool = Boolean(defaults.ranking?.[key]);
+    const isModified = currentBool !== defaultBool;
+    const idBase = `setting-${category}-${toSourceSlug(key)}`;
+    return `
+      <div class="toggle-row">
+        <div class="toggle-header">
+          <label id="label-${idBase}" for="${idBase}" class="toggle-label ${isModified ? "customized-label" : ""}">
+            <span class="slider-label-text">${escapeHtml(label)}</span>
+          </label>
+          <input
+            type="checkbox"
+            role="switch"
+            id="${idBase}"
+            class="tune-switch"
+            ${currentBool ? "checked" : ""}
+            data-action="toggle-setting"
+            data-category="${category}"
+            data-key="${escapeHtml(key)}"
+            data-id-base="${idBase}"
+          />
+        </div>
+        ${helperHtml ? `<p id="helper-${idBase}" class="slider-helper">${helperHtml}</p>` : ""}
+      </div>
+    `;
+  };
+
   let html = `
     <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
@@ -2423,6 +2647,27 @@ function renderSettingsUI() {
           <p class="curve-eq-caption">Rank on a critic's list</p>
         </div>
       </div>
+    </section>
+
+    <section class="tune-section tune-artist-section" id="tune-artist-section">
+      <hgroup>
+        <h4>Artist Options</h4>
+        <p>Handle artists with multiple songs on the list.</p>
+      </hgroup>
+      ${createToggle({
+        category: "ranking",
+        key: "artist_boost",
+        label: "Artist Acclaim Boost",
+        helperHtml:
+          "Boost each artist's top-ranked song based on the scores of their other tracks.",
+      })}
+      ${createToggle({
+        category: "ranking",
+        key: "one_per_artist",
+        label: "One Song Per Artist",
+        helperHtml:
+          "Keep only each artist's highest-scoring song.",
+      })}
     </section>
   `;
 
@@ -2544,6 +2789,30 @@ function renderSettingsUI() {
 function updateSetting(category, key, rawValue, idBase = null) {
   if (!APP_DATA || !STATE.config) return;
   const defaults = APP_DATA.config;
+
+  if (
+    category === "ranking" &&
+    (key === "artist_boost" || key === "one_per_artist")
+  ) {
+    const parsedBool = parseBoolQueryParam(rawValue);
+    if (parsedBool === null) return;
+    STATE.config.ranking[key] = parsedBool;
+    const defaultBool = Boolean(defaults.ranking?.[key]);
+    const targetIdBase =
+      idBase || `setting-${category}-${toSourceSlug(key)}`;
+    const switchEl = document.getElementById(targetIdBase);
+    if (switchEl && switchEl.checked !== parsedBool) {
+      switchEl.checked = parsedBool;
+    }
+    const labelEl = document.getElementById(`label-${targetIdBase}`);
+    if (labelEl) {
+      labelEl.classList.toggle("customized-label", parsedBool !== defaultBool);
+    }
+    render();
+    debouncedUpdateURL();
+    return;
+  }
+
   const numVal = parseFloat(rawValue);
   if (!Number.isFinite(numVal)) return;
 
@@ -2962,6 +3231,12 @@ function closeHeaderYearMenu() {
 function resetAllToDefaults() {
   if (!APP_DATA) return;
   STATE.config = cloneConfig(APP_DATA.config);
+  STATE.config.ranking.artist_boost = Boolean(
+    STATE.config.ranking.artist_boost,
+  );
+  STATE.config.ranking.one_per_artist = Boolean(
+    STATE.config.ranking.one_per_artist,
+  );
   if (UI.tuneModal?.open) renderSettingsUI();
   render();
   updateURL(STATE.config);
@@ -3159,7 +3434,7 @@ function wireEvents() {
       setLiveBarOpen(false);
     });
 
-  // Tune modal slider inputs
+  // Tune modal slider inputs & switch toggles
   UI.tuneModal?.addEventListener("input", (e) => {
     const slider = e.target.closest("[data-action='update-setting']");
     if (!slider) return;
@@ -3171,6 +3446,17 @@ function wireEvents() {
       slider.dataset.key,
       val,
       slider.dataset.idBase,
+    );
+  });
+
+  UI.tuneModal?.addEventListener("change", (e) => {
+    const toggle = e.target.closest("[data-action='toggle-setting']");
+    if (!toggle) return;
+    updateSetting(
+      toggle.dataset.category,
+      toggle.dataset.key,
+      Boolean(toggle.checked),
+      toggle.dataset.idBase,
     );
   });
 

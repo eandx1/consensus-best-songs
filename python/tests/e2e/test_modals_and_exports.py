@@ -276,9 +276,15 @@ def test_about_modal_dynamic_counts_and_source_tables(
         "Conviction Mode (75–100)"
     )
 
+    expect(modal.locator("#about-methodology .about-subheading")).to_have_text(
+        "Other tuning options"
+    )
+    expect(modal.locator("#about-methodology ul")).to_contain_text("Artist acclaim boost:")
+    expect(modal.locator("#about-methodology ul")).to_contain_text("One song per artist:")
+
     url_note = modal.locator("#about-methodology p.about-url-note")
     expect(url_note).to_have_text(
-        "Every custom slider change is saved in the URL so you can bookmark or share your exact ranking."
+        "Every custom slider or toggle change is saved in the URL so you can bookmark or share your exact ranking."
     )
 
     # Ensure formula sits on one horizontal row above Consensus/Conviction boxes, URL note sits at bottom of section, and nothing overflows

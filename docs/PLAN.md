@@ -164,8 +164,13 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 5. **Data-Driven Publication Grouping & Source Weights:**
    - Run hierarchical clustering on the 2026 Song + Artist Overlap Matrix (`consensus_songs/analysis/overlap.py`) to group sources into empirical categories (used as clean visual headers & optional category-level weight multipliers in the Source Weights drawer, without a separate Cluster Boost formula) and sanity-check default weights (e.g., multi-critic splits or 200-song lists).
 
-6. **Artist Multi-Track Handling / Artist Boost *(v1.1)***:
-   - Evaluate and implement an optional **Artist Boost** control (1:1 Python + JS parity) that rewards artists placing multiple tracks across year-end lists—comparing a lead-song boost vs. a decaying cross-catalog boost curve across an artist's songs (alongside an optional **"One Song Per Artist"** filter), calibrated against 2026 multi-track vote-splitting analyses.
+6. **Artist Multi-Track Handling — Artist Acclaim Boost & One Song Per Artist *(v1.1)***:
+   - Expose two independent `Off / On` toggles in the Tune modal's **Artist Options** section (`Off` by default, synced to sparse URL params `?artist_boost=1` and `?one_per_artist=1`, with strict 1:1 Python `ranking.py` + JS `site/app.js` parity):
+     - **Artist Grouping Key**: Group tracks by canonical primary `id:{song.artist_id}` when present, falling back deterministically to `name:{song.artist.strip().lower()}` for off-Spotify releases.
+     - **Artist Acclaim Boost (`?artist_boost=1`)**: Over all songs with at least one active (`weight > 0`) citation (evaluated before `min_sources` filtering so split-vote 1-list/2-list tracks still contribute), sort each artist's songs by base curve score $S_{(1)} \ge S_{(2)} \ge \dots \ge S_{(M)}$ using the standard deterministic tie-breaker. Apply a lead-song-only boost uniformly across all ranks (no Top-N cliff) to the artist's top-scoring song $(1)$:
+       $$\text{Boost}_{(1)} = 0.25 \sum_{m=2}^{M} 0.70^{m-2}\, S_{(m)}$$
+       Non-lead tracks $(m \ge 2)$ keep $\text{Boost}_{(m)} = 0$ so 1-list deep cuts never coat-tail past consensus tracks and intra-artist ordering never inverts. When active on a multi-song artist, **Ranking Details** displays `Song Score`, `Artist Acclaim Boost`, and a per-sibling-song boost breakdown table.
+     - **One Song Per Artist (`?one_per_artist=1`)**: After scoring (`base_score + artist_boost`), `min_sources` filtering, and sorting, keep only each artist's highest-ranked eligible song, re-normalizing `#1 = 1.0000` and numbering `#1..#N`.
 
 ---
 

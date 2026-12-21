@@ -106,6 +106,8 @@ class RankingConfig(BaseModel):
 
     curve_position: float = Field(default=25.0, ge=0.0, le=100.0)
     min_sources: int = Field(default=1, ge=1, le=10)
+    artist_boost: bool = Field(default=False)
+    one_per_artist: bool = Field(default=False)
 
 
 class ClusterConfig(BaseModel):
