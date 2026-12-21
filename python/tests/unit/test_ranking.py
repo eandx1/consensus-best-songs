@@ -10,8 +10,11 @@ import pandas as pd
 import pytest
 
 from consensus_songs.ranking import (
+    ARTIST_BOOST_DECAY,
+    ARTIST_BOOST_WEIGHT,
     CONVICTION_CURVE_POSITION,
     DEFAULT_CURVE_POSITION,
+    artist_group_key,
     build_year_data_json,
     curve_weight,
     js_round,
@@ -488,5 +491,198 @@ def test_curve_weight_matches_single_unified_product_formula() -> None:
         for r in (1.0, 2.0, 3.0, 5.5, 6.7, 10.0, 15.5, 25.0, 50.0, 100.0, 200.0):
             unified = ((1.0 + k) / (r + k)) ** p
             assert math.isclose(curve_weight(r, c), unified, rel_tol=1e-13, abs_tol=1e-15)
+
+
+def test_artist_acclaim_boost_lead_only_decay_and_min_sources_interaction() -> None:
+    payload = DataJson(
+        year=2026,
+        config=AppConfig(
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
+            clusters={"C": ClusterConfig(name="C", descriptor="Desc")},
+            sources={
+                "S1": SourceConfig(
+                    url="https://s1.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+                "S2": SourceConfig(
+                    url="https://s2.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+                "S3": SourceConfig(
+                    url="https://s3.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+            },
+        ),
+        songs=[
+            Song(
+                id="A_LEAD",
+                artist="Album Star",
+                artist_id="sp_album_star",
+                name="Lead Hit",
+                list_count=2,
+                sources=[SourceCitation(name="S1", rank=3), SourceCitation(name="S2", rank=5)],
+            ),
+            Song(
+                id="A_SECOND",
+                artist="Album Star & Featured Friend",
+                artist_id="sp_album_star",
+                name="Second Single",
+                list_count=2,
+                sources=[SourceCitation(name="S2", rank=6), SourceCitation(name="S3", rank=8)],
+            ),
+            Song(
+                id="A_DEEP",
+                artist="Album Star",
+                artist_id="sp_album_star",
+                name="Deep Cut",
+                list_count=1,
+                sources=[SourceCitation(name="S3", rank=12)],
+            ),
+            Song(
+                id="OFF_1",
+                artist="Off-Grid Duo",
+                name="Tape One",
+                list_count=2,
+                sources=[SourceCitation(name="S1", rank=4), SourceCitation(name="S3", rank=10)],
+            ),
+            Song(
+                id="OFF_2",
+                artist="  off-grid duo ",
+                name="Tape Two",
+                list_count=1,
+                sources=[SourceCitation(name="S2", rank=9)],
+            ),
+            Song(
+                id="SOLO_TOP",
+                artist="Solo Smash",
+                artist_id="sp_solo",
+                name="One Huge Song",
+                list_count=2,
+                sources=[SourceCitation(name="S1", rank=1), SourceCitation(name="S2", rank=2)],
+            ),
+        ],
+    )
+
+    assert artist_group_key(payload.songs[0]) == "id:sp_album_star"
+    assert artist_group_key(payload.songs[1]) == "id:sp_album_star"
+    assert artist_group_key(payload.songs[3]) == "name:off-grid duo"
+    assert artist_group_key(payload.songs[4]) == "name:off-grid duo"
+
+    base_by_id = {r.song.id: r for r in rank_songs(payload, artist_boost=False)}
+    boosted_by_id = {r.song.id: r for r in rank_songs(payload, artist_boost=True)}
+
+    expected_a_boost = ARTIST_BOOST_WEIGHT * (
+        1.0 * base_by_id["A_SECOND"].raw_score
+        + ARTIST_BOOST_DECAY * base_by_id["A_DEEP"].raw_score
+    )
+    a_lead = boosted_by_id["A_LEAD"]
+    assert math.isclose(a_lead.base_score, base_by_id["A_LEAD"].raw_score, rel_tol=1e-12)
+    assert math.isclose(a_lead.artist_boost, expected_a_boost, rel_tol=1e-12)
+    assert math.isclose(a_lead.raw_score, a_lead.base_score + expected_a_boost, rel_tol=1e-12)
+    assert [d.song_id for d in a_lead.artist_boost_details] == ["A_SECOND", "A_DEEP"]
+    assert math.isclose(a_lead.artist_boost_details[1].decay_factor, ARTIST_BOOST_DECAY)
+
+    # Non-lead songs receive zero boost
+    for non_lead_id in ("A_SECOND", "A_DEEP", "OFF_2", "SOLO_TOP"):
+        assert boosted_by_id[non_lead_id].artist_boost == 0.0
+        assert boosted_by_id[non_lead_id].artist_boost_details == ()
+        assert math.isclose(
+            boosted_by_id[non_lead_id].raw_score,
+            base_by_id[non_lead_id].raw_score,
+            rel_tol=1e-12,
+        )
+
+    # Fallback lowercase-name artist grouping boosts OFF_1 from OFF_2
+    assert math.isclose(
+        boosted_by_id["OFF_1"].artist_boost,
+        ARTIST_BOOST_WEIGHT * base_by_id["OFF_2"].raw_score,
+        rel_tol=1e-12,
+    )
+
+    # Raising min_sources=2 hides 1-list songs (A_DEEP, OFF_2) from output, while preserving
+    # their split-vote boost contributions to 2-list lead songs (A_LEAD, OFF_1)
+    min2_by_id = {r.song.id: r for r in rank_songs(payload, min_sources=2, artist_boost=True)}
+    assert "A_DEEP" not in min2_by_id
+    assert "OFF_2" not in min2_by_id
+    assert math.isclose(min2_by_id["A_LEAD"].artist_boost, expected_a_boost, rel_tol=1e-12)
+    assert math.isclose(
+        min2_by_id["OFF_1"].artist_boost,
+        boosted_by_id["OFF_1"].artist_boost,
+        rel_tol=1e-12,
+    )
+
+    # Muting S3 zeroes A_DEEP completely so it drops out of A_LEAD's boost details
+    muted_s3 = {
+        r.song.id: r
+        for r in rank_songs(payload, artist_boost=True, source_weights={"S3": 0.0})
+    }
+    assert [d.song_id for d in muted_s3["A_LEAD"].artist_boost_details] == ["A_SECOND"]
+
+
+def test_one_song_per_artist_deduplication_and_curve_leader_swap() -> None:
+    payload = DataJson(
+        year=2026,
+        config=AppConfig(
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
+            clusters={"C": ClusterConfig(name="C", descriptor="Desc")},
+            sources={
+                "S1": SourceConfig(
+                    url="https://s1.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+                "S2": SourceConfig(
+                    url="https://s2.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+                "S3": SourceConfig(
+                    url="https://s3.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+            },
+        ),
+        songs=[
+            Song(
+                id="SPLIT_CONS",
+                artist="Split Artist",
+                artist_id="sp_split",
+                name="Broad Mid-Rank Track",
+                list_count=3,
+                sources=[
+                    SourceCitation(name="S1", rank=12),
+                    SourceCitation(name="S2", rank=14),
+                    SourceCitation(name="S3", rank=15),
+                ],
+            ),
+            Song(
+                id="SPLIT_PASSION",
+                artist="Split Artist",
+                artist_id="sp_split",
+                name="Number One Passion",
+                list_count=1,
+                sources=[SourceCitation(name="S1", rank=1)],
+            ),
+            Song(
+                id="OTHER_SONG",
+                artist="Other Artist",
+                artist_id="sp_other",
+                name="Steady Track",
+                list_count=2,
+                sources=[SourceCitation(name="S2", rank=4), SourceCitation(name="S3", rank=4)],
+            ),
+        ],
+    )
+
+    # At Consensus (25), SPLIT_CONS leads Split Artist and absorbs boost from SPLIT_PASSION
+    cons_one = rank_songs(payload, curve_position=25.0, artist_boost=True, one_per_artist=True)
+    assert len(cons_one) == 2
+    assert [r.rank for r in cons_one] == [1, 2]
+    assert math.isclose(cons_one[0].normalized_score, 1.0, rel_tol=1e-12)
+    split_cons_entry = next(r for r in cons_one if r.song.artist_id == "sp_split")
+    assert split_cons_entry.song.id == "SPLIT_CONS"
+    assert split_cons_entry.artist_boost > 0.0
+
+    # At Pure #1 Obsession (100), SPLIT_PASSION overtakes SPLIT_CONS as Split Artist's representative
+    conv_one = rank_songs(payload, curve_position=100.0, artist_boost=True, one_per_artist=True)
+    assert len(conv_one) == 2
+    split_conv_entry = next(r for r in conv_one if r.song.artist_id == "sp_split")
+    assert split_conv_entry.song.id == "SPLIT_PASSION"
+    assert split_conv_entry.artist_boost > 0.0
+    assert split_conv_entry.artist_boost_details[0].song_id == "SPLIT_CONS"
+
 
 

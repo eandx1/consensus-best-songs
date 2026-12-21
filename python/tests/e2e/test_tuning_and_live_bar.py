@@ -694,3 +694,91 @@ def test_theme_auto_detection_default_dark_and_hamburger_selector(
     )
     expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
 
+
+def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Artist Acclaim Boost and One Song Per Artist switches update rankings, URL, Ranking Details, and Reset cleanly."""
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/?n=all")
+    synthetic_page.wait_for_selector("article.song-card")
+    assert synthetic_page.locator("article.song-card").count() == 30
+
+    # Default Ranking Details on #1 Aurora Borealis omits Artist Acclaim Boost rows
+    synthetic_page.locator("article.song-card").first.locator(
+        "[data-action='show-stats']"
+    ).click()
+    expect(synthetic_page.locator("#modal-stats")).to_be_visible()
+    assert synthetic_page.locator("#stats-artist-boost-section").count() == 0
+    synthetic_page.locator("#modal-stats .close-modal").first.click()
+
+    # Open Tune modal and toggle Artist Acclaim Boost ON via its switch
+    synthetic_page.locator("#open-tune").click()
+    boost_switch = synthetic_page.locator("#setting-ranking-artist_boost")
+    one_switch = synthetic_page.locator("#setting-ranking-one_per_artist")
+    expect(boost_switch).not_to_be_checked()
+    expect(one_switch).not_to_be_checked()
+
+    boost_switch.click()
+    expect(boost_switch).to_be_checked()
+    expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tuned")
+    expect(
+        synthetic_page.locator("#label-setting-ranking-artist_boost")
+    ).to_have_class("toggle-label customized-label")
+    synthetic_page.wait_for_timeout(200)
+    assert "artist_boost=1" in synthetic_page.url
+    assert "one_per_artist" not in synthetic_page.url
+
+    # Toggle One Song Per Artist ON -> Neon Velvet's second song ('Bundled Echoes') is filtered out (30 -> 29)
+    one_switch.click()
+    expect(one_switch).to_be_checked()
+    expect(synthetic_page.locator("#eligible-songs-counter")).to_contain_text(
+        "Including 29 of 30 songs"
+    )
+    synthetic_page.wait_for_timeout(200)
+    assert "artist_boost=1" in synthetic_page.url
+    assert "one_per_artist=1" in synthetic_page.url
+    assert synthetic_page.locator("article.song-card").count() == 29
+
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+
+    # Ranking Details on #1 Aurora Borealis now shows Song Score, Artist Acclaim Boost, and Bundled Echoes breakdown
+    synthetic_page.locator("article.song-card").first.locator(
+        "[data-action='show-stats']"
+    ).click()
+    expect(synthetic_page.locator("#modal-stats")).to_be_visible()
+    expect(synthetic_page.locator("#modal-stats")).to_contain_text("Song Score")
+    expect(synthetic_page.locator("#stats-artist-boost-section")).to_be_visible()
+    expect(synthetic_page.locator("#stats-artist-boost-section")).to_contain_text(
+        "Bundled Echoes"
+    )
+    expect(synthetic_page.locator("#stats-artist-boost-section")).to_contain_text(
+        "(2 lists)"
+    )
+    synthetic_page.locator("#modal-stats .close-modal").first.click()
+
+    # Single-song artist (#2 Obsidian Crown) has no Artist Acclaim Boost breakdown section
+    synthetic_page.locator("article.song-card").nth(1).locator(
+        "[data-action='show-stats']"
+    ).click()
+    expect(synthetic_page.locator("#modal-stats")).to_be_visible()
+    assert synthetic_page.locator("#stats-artist-boost-section").count() == 0
+    synthetic_page.locator("#modal-stats .close-modal").first.click()
+
+    # Deep-link reload preserves both switches checked and 29 filtered songs
+    synthetic_page.reload()
+    synthetic_page.wait_for_selector("article.song-card")
+    assert synthetic_page.locator("article.song-card").count() == 29
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#setting-ranking-artist_boost")).to_be_checked()
+    expect(synthetic_page.locator("#setting-ranking-one_per_artist")).to_be_checked()
+
+    # Reset restores defaults (both unchecked, 30 songs, no artist params in URL)
+    synthetic_page.locator("#reset-defaults").click()
+    expect(synthetic_page.locator("#setting-ranking-artist_boost")).not_to_be_checked()
+    expect(synthetic_page.locator("#setting-ranking-one_per_artist")).not_to_be_checked()
+    expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tune")
+    assert synthetic_page.locator("article.song-card").count() == 30
+    assert "artist_boost" not in synthetic_page.url
+    assert "one_per_artist" not in synthetic_page.url
+
