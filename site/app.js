@@ -2057,19 +2057,20 @@ function createSvgElement(tag, attrs = {}) {
 function mountCurveVisualizations(initialCurvePosition) {
   const svgEl = document.getElementById("tune-linear-curve-svg");
   const eqEl = document.getElementById("tune-equalizer-bars");
+  const eqNoteEl = document.getElementById("tune-equalizer-note");
   if (!svgEl || !eqEl) {
     updateActiveCurveViz = null;
     return;
   }
 
-  // 1. Mount Linear-Axis Decay Curve SVG (#1 to #100) once
+  // 1. Mount Linear-Axis Ranking Curve SVG (#1 to #100) once
   svgEl.innerHTML = "";
   const width = 520;
-  const height = 152;
+  const height = 172;
   const padLeft = 40;
   const padRight = 24;
-  const padTop = 20;
-  const padBottom = 24;
+  const padTop = 26;
+  const padBottom = 38;
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
@@ -2167,6 +2168,24 @@ function mountCurveVisualizations(initialCurvePosition) {
     svgEl.appendChild(lbl);
   }
 
+  const yUnitLbl = createSvgElement("text", {
+    x: 4,
+    y: 12,
+    "text-anchor": "start",
+    class: "curve-axis-caption",
+  });
+  yUnitLbl.textContent = "% of #1 pick";
+  svgEl.appendChild(yUnitLbl);
+
+  const xAxisLbl = createSvgElement("text", {
+    x: (padLeft + plotW / 2).toFixed(1),
+    y: height - 5,
+    "text-anchor": "middle",
+    class: "curve-axis-caption",
+  });
+  xAxisLbl.textContent = "Rank on a critic's list";
+  svgEl.appendChild(xAxisLbl);
+
   const areaPath = createSvgElement("path", {
     fill: "url(#tune-curve-area-grad)",
   });
@@ -2246,16 +2265,23 @@ function mountCurveVisualizations(initialCurvePosition) {
 
   updateActiveCurveViz = (curvePosition) => {
     const t = clamp(Number(curvePosition), 0, 100);
+    const isAtConsensusDefault = Math.abs(t - CONSENSUS_SNAP) < 0.5;
     areaPath.setAttribute("d", buildAreaPath(t));
     activeLine.setAttribute("d", buildLinePath(t));
-    ghostCons.style.opacity = Math.abs(t - CONSENSUS_SNAP) < 0.5 ? "0.16" : "0.55";
+    ghostCons.style.opacity = isAtConsensusDefault ? "0.16" : "0.55";
     ghostConv.style.opacity = Math.abs(t - CONVICTION_SNAP) < 0.5 ? "0.16" : "0.55";
+
+    if (eqNoteEl) {
+      eqNoteEl.textContent = isAtConsensusDefault
+        ? "% of a #1 pick"
+        : `Dashed = Default (${CONSENSUS_SNAP})`;
+    }
 
     for (const c of callouts) {
       const w = RankingEngine.curveWeight(c.rank, t);
       const y = yForWeight(w);
       c.dot.setAttribute("cy", y.toFixed(1));
-      c.text.setAttribute("y", Math.max(12, y - 7.5).toFixed(1));
+      c.text.setAttribute("y", Math.max(14, y - 7.5).toFixed(1));
       c.text.textContent = c.rank === 1 ? "" : formatCurvePct(w);
     }
 
@@ -2273,7 +2299,8 @@ function mountCurveVisualizations(initialCurvePosition) {
 
 function buildCurveHelperHtml(curvePosition) {
   const info = RankingEngine.describeCurve(curvePosition);
-  return `Mode: <strong>${escapeHtml(info.label)}</strong>`;
+  const pct10Str = formatCurvePct(RankingEngine.curveWeight(10, curvePosition));
+  return `Mode: <strong>${escapeHtml(info.label)}</strong> <span class="slider-helper-sep" aria-hidden="true">·</span> <span class="slider-helper-example">A #10 pick counts for ${escapeHtml(pct10Str)} of a #1</span>`;
 }
 
 function renderSettingsUI() {
@@ -2358,34 +2385,34 @@ function renderSettingsUI() {
     <section class="tune-section tune-curve-section ${isConvictionMode ? "is-conviction" : ""}" id="tune-curve-section">
       <hgroup>
         <h4>Ranking Curve</h4>
-        <p>Slide smoothly from broad multi-list consensus (C = 0–${CONSENSUS_SNAP}) to steep #1 critic passion (C = ${CONVICTION_SNAP}–100).</p>
+        <p>Slide between Consensus Mode (default, favors multi-list agreement) and Conviction Mode (favors critics' top picks).</p>
       </hgroup>
       ${createSlider({
         category: "ranking",
         key: "curve_position",
-        label: "Curve Position (C)",
+        label: "Consensus vs. Conviction",
         helperHtml: buildCurveHelperHtml(curveVal),
       })}
       <div class="curve-viz-stack" id="curve-viz-stack">
         <div class="curve-viz-panel curve-viz-linear" id="curve-viz-linear">
           <div class="curve-viz-header">
-            <span class="curve-viz-title">Decay Curve (#1–#100)</span>
+            <span class="curve-viz-title">Ranking Curve Plot (#1–#100)</span>
             <div class="curve-viz-legend" aria-hidden="true">
-              <span class="curve-legend-item curve-legend-cons">Consensus (C = ${CONSENSUS_SNAP})</span>
-              <span class="curve-legend-item curve-legend-conv">Conviction (C = ${CONVICTION_SNAP})</span>
+              <span class="curve-legend-item curve-legend-cons">Consensus (${CONSENSUS_SNAP})</span>
+              <span class="curve-legend-item curve-legend-conv">Conviction (${CONVICTION_SNAP})</span>
             </div>
           </div>
           <svg
             id="tune-linear-curve-svg"
             class="curve-linear-svg"
-            viewBox="0 0 520 152"
+            viewBox="0 0 520 172"
             aria-hidden="true"
           ></svg>
         </div>
         <div class="curve-viz-panel curve-viz-equalizer" id="curve-viz-equalizer">
           <div class="curve-viz-header">
-            <span class="curve-viz-title">Rank Equalizer</span>
-            <span class="curve-viz-note">Dashed line = Consensus (C = ${CONSENSUS_SNAP})</span>
+            <span class="curve-viz-title">Weight by List Rank</span>
+            <span id="tune-equalizer-note" class="curve-viz-note">% of a #1 pick</span>
           </div>
           <div
             id="tune-equalizer-bars"
@@ -2393,6 +2420,7 @@ function renderSettingsUI() {
             role="list"
             aria-label="Relative point value by rank"
           ></div>
+          <p class="curve-eq-caption">Rank on a critic's list</p>
         </div>
       </div>
     </section>
@@ -2420,7 +2448,7 @@ function renderSettingsUI() {
     <section class="tune-section">
       <hgroup>
         <h4>Source Weights</h4>
-        <p>Adjust each publication's multiplier (0.00 mutes a list completely; 1.50 boosts it by 50%).</p>
+        <p>Adjust each publication's multiplier. 0.00 mutes a list completely.</p>
       </hgroup>
   `;
 
@@ -3472,7 +3500,7 @@ async function init() {
 
   const year = APP_DATA.year || 2026;
   const pageTitle = `The Stereo Record · Best Songs ${year}`;
-  const pageDescription = `Explore the consensus top songs of ${year} across music publications and tune the ranking curve and source weights yourself.`;
+  const pageDescription = `Explore the top songs of ${year} aggregated across music publications and tune the ranking curve and source weights yourself.`;
   document.title = pageTitle;
   const canonicalHref = `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
   document
