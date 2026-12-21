@@ -91,6 +91,13 @@
         "type": "ranked",
         "song_count": 200
       },
+      "Dazed": {
+        "url": "https://www.dazeddigital.com/music/article/71422/1/the-20-best-tracks-of-2026-ranked-tinashe-melatonin-fakemink-adela-madonna",
+        "weight": 0.6,
+        "cluster": "Tastemakers",
+        "type": "ranked",
+        "song_count": 20
+      },
       "Exclaim!": {
         "url": "https://exclaim.ca/music/article/exclaim-s-20-best-songs-of-2026",
         "weight": 0.7,
@@ -164,13 +171,6 @@
         "song_count": 25,
         "full_name": "Crack Magazine"
       },
-      "Dazed": {
-        "url": "https://www.dazeddigital.com/music/article/71422/1/the-20-best-tracks-of-2026-ranked-tinashe-melatonin-fakemink-adela-madonna",
-        "weight": 0.6,
-        "cluster": "Specialists",
-        "type": "ranked",
-        "song_count": 20
-      },
       "Holler": {
         "url": "https://holler.country/lists/essentials/the-best-country-songs-of-2026/",
         "weight": 0.8,
@@ -201,6 +201,14 @@
         "type": "unranked",
         "song_count": 60,
         "shadow_rank": 30.5
+      },
+      "Quietus": {
+        "url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/",
+        "weight": 0.7,
+        "cluster": "Specialists",
+        "type": "ranked",
+        "song_count": 100,
+        "full_name": "The Quietus"
       },
       "AP": {
         "url": "https://apnews.com/article/best-songs-2026-621e07e5eec5f7a1ffa6299521e35e62",
@@ -282,7 +290,7 @@
       "artist": "Tinashe",
       "artist_id": "0NIIxcxNHmOoyBx03SfTCD",
       "name": "Melatonin",
-      "list_count": 19,
+      "list_count": 20,
       "genres": "Alternative R&B · Pop",
       "sources": [
         {
@@ -371,6 +379,12 @@
           "uses_shadow_rank": true,
           "quote": "While melatonin might put people to sleep, Tinashe’s version is an immediate energy boost.",
           "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-3"
+        },
+        {
+          "name": "Quietus",
+          "rank": 30,
+          "quote": "Built around squiggly acid synths and some justifiably cocksure attitude, the track arrives like a jolt of electricity",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
         },
         {
           "name": "Rough Trade",
@@ -504,7 +518,7 @@
           "music_id": "542_EpsMlwc"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6793636947?i=6793636948"
+          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6818244685?i=6818244687"
         }
       }
     },
@@ -513,7 +527,7 @@
       "artist": "Olivia Rodrigo",
       "artist_id": "1McMsnEElThX1knmY4oliG",
       "name": "the cure",
-      "list_count": 11,
+      "list_count": 12,
       "genres": "Pop",
       "sources": [
         {
@@ -521,6 +535,12 @@
           "rank": 1,
           "quote": "a masterclass in ’90s-inspired alternative rock that details a relationship crumbling under the weight of one’s insecurities",
           "review_url": "https://ew.com/the-10-best-songs-of-2026-12290936#mntl-sc-block_52-0"
+        },
+        {
+          "name": "Quietus",
+          "rank": 2,
+          "quote": "Rodrigo embraces what pop music truly is as she embraces her inner weirdo – and takes the rest of us with her",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
         },
         {
           "name": "Billboard Staff",
@@ -765,6 +785,96 @@
       }
     },
     {
+      "id": "GBAFL2600063",
+      "artist": "@",
+      "artist_id": "5HMQ8Ndq4fhuLwhealQFO3",
+      "name": "Autosmile",
+      "list_count": 12,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 1,
+          "quote": "“Autosmile” offers a chord chart to live your life by."
+        },
+        {
+          "name": "Guardian",
+          "rank": 6,
+          "quote": "in a surefooted yet tentative melody that captures all the magnetic, repellent forces at play",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#-autosmile"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 8,
+          "quote": "Her sweet melodies and Stone Filipczak's gnarled grunge harmonies congeal into painful beauty"
+        },
+        {
+          "name": "Paste",
+          "rank": 10,
+          "quote": "Their compositions are full and lustrous without sounding overcrowded, spacious without seeming long-winded"
+        },
+        {
+          "name": "Exclaim!",
+          "rank": 13,
+          "quote": "Stone Filipczak's haunting vocal melodies and wizardly guitar work ... lend the music an deeply hypnotic quality"
+        },
+        {
+          "name": "NME",
+          "rank": 26,
+          "quote": "it spends most of its seven minutes drifting along like a dream, awash in sublime melancholy",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#26"
+        },
+        {
+          "name": "Quietus",
+          "rank": 26,
+          "quote": "serving up an emotive and shimmering piece of upmost beauty",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "A beautiful psych-folk break up song that still remains sweet, reflective and comforting.",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#autosmile"
+        },
+        {
+          "name": "FADER",
+          "rank": 36,
+          "quote": "made up only of dueling strummed guitar and the wild intermingling of Victoria Rose and Stone Filipczak's voices",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286677"
+        },
+        {
+          "name": "Consequence",
+          "rank": 59,
+          "quote": "guitar textures that sound like nobody else: piercing and bright and warm as a lakeshore sunrise",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/at-autosmile/"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 77
+        },
+        {
+          "name": "Treble",
+          "rank": 93,
+          "quote": "while the harmonies are rickety, you wouldn’t know the distance from the tender sound of their lo-fi guitar music"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4fa9hbgHebwlnKIhH1uSDN"
+        },
+        "youtube": {
+          "video_id": "RUkIRiSQtK8",
+          "music_id": "45uEwi_dFU8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/autosmile/6776384289?i=6776384588"
+        },
+        "bandcamp": {
+          "url": "https://atsongs.bandcamp.com/track/autosmile"
+        }
+      }
+    },
+    {
       "id": "USUG12603255",
       "artist": "Yung Miami",
       "artist_id": "5lbW0rNhFyCiSlClBMYbki",
@@ -840,95 +950,11 @@
       }
     },
     {
-      "id": "GBAFL2600063",
-      "artist": "@",
-      "artist_id": "5HMQ8Ndq4fhuLwhealQFO3",
-      "name": "Autosmile",
-      "list_count": 11,
-      "genres": "Alternative",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 1,
-          "quote": "“Autosmile” offers a chord chart to live your life by."
-        },
-        {
-          "name": "Guardian",
-          "rank": 6,
-          "quote": "in a surefooted yet tentative melody that captures all the magnetic, repellent forces at play",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#-autosmile"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 8,
-          "quote": "Her sweet melodies and Stone Filipczak's gnarled grunge harmonies congeal into painful beauty"
-        },
-        {
-          "name": "Paste",
-          "rank": 10,
-          "quote": "Their compositions are full and lustrous without sounding overcrowded, spacious without seeming long-winded"
-        },
-        {
-          "name": "Exclaim!",
-          "rank": 13,
-          "quote": "Stone Filipczak's haunting vocal melodies and wizardly guitar work ... lend the music an deeply hypnotic quality"
-        },
-        {
-          "name": "NME",
-          "rank": 26,
-          "quote": "it spends most of its seven minutes drifting along like a dream, awash in sublime melancholy",
-          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#26"
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "A beautiful psych-folk break up song that still remains sweet, reflective and comforting.",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#autosmile"
-        },
-        {
-          "name": "FADER",
-          "rank": 36,
-          "quote": "made up only of dueling strummed guitar and the wild intermingling of Victoria Rose and Stone Filipczak's voices",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286677"
-        },
-        {
-          "name": "Consequence",
-          "rank": 59,
-          "quote": "guitar textures that sound like nobody else: piercing and bright and warm as a lakeshore sunrise",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/at-autosmile/"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 77
-        },
-        {
-          "name": "Treble",
-          "rank": 93,
-          "quote": "while the harmonies are rickety, you wouldn’t know the distance from the tender sound of their lo-fi guitar music"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4fa9hbgHebwlnKIhH1uSDN"
-        },
-        "youtube": {
-          "video_id": "RUkIRiSQtK8",
-          "music_id": "45uEwi_dFU8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/autosmile/6776384289?i=6776384588"
-        },
-        "bandcamp": {
-          "url": "https://atsongs.bandcamp.com/track/autosmile"
-        }
-      }
-    },
-    {
       "id": "USUG12604763",
       "artist": "Drake",
       "artist_id": "3TVXtAsR1Inumwj472S9r4",
       "name": "Janice STFU",
-      "list_count": 8,
+      "list_count": 9,
       "genres": "Rap",
       "sources": [
         {
@@ -956,6 +982,12 @@
         {
           "name": "GvsB",
           "rank": 27
+        },
+        {
+          "name": "Quietus",
+          "rank": 33,
+          "quote": "[It] is Drake at his club banger best, setting a Lykke Li-referencing hook against some snarling bars",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
         },
         {
           "name": "Stereogum",
@@ -1211,7 +1243,7 @@
       "artist": "Lana Del Rey",
       "artist_id": "00FQb4jTyendYWaN8pK0wa",
       "name": "White Feather Hawk Tail Deer Hunter",
-      "list_count": 9,
+      "list_count": 10,
       "genres": "Baroque Pop · Country",
       "sources": [
         {
@@ -1261,6 +1293,11 @@
           "name": "NPR",
           "rank": 46,
           "quote": "This tradwife utopia has been a nightmare all along."
+        },
+        {
+          "name": "Quietus",
+          "rank": 76,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
         }
       ],
       "media": {
@@ -1273,6 +1310,214 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/white-feather-hawk-tail-deer-hunter/1877234145?i=1877234387"
+        }
+      }
+    },
+    {
+      "id": "USQE92600026",
+      "artist": "underscores",
+      "artist_id": "7HfUJxeVTgrvhk0eWHFzV7",
+      "name": "The Peace",
+      "list_count": 8,
+      "genres": "Hyperpop",
+      "sources": [
+        {
+          "name": "NME",
+          "rank": 2,
+          "quote": "every chord flashes like brilliant neon beams in pitch-black darkness.",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#2"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 4,
+          "quote": "the track’s mechanical overtones mirror the manic interior world of someone who just wants to bum a smoke from their crush"
+        },
+        {
+          "name": "Consequence",
+          "rank": 9,
+          "quote": "underscores offers a painful, poignant anecdote about a doomed relationship",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/underscores-the-peace/"
+        },
+        {
+          "name": "Quietus",
+          "rank": 14,
+          "quote": "wrapping her voice in a gauze of yearning",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 22,
+          "quote": "turns April Harper Grey's voice into a hyper-processed choir that hits like an orchestra"
+        },
+        {
+          "name": "Slant",
+          "rank": 24,
+          "quote": "The contrasts at play here give the song a real fire"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "It begins with layered, staccato harmonies and grows fuller with each verse as she recounts a series of smoke breaks in the lyrics.",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-33"
+        },
+        {
+          "name": "Treble",
+          "rank": 50,
+          "quote": "Amongst the cybernetic chaos of life in the internet age, here lies a monument to the fragility of human connection"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6wm3t4VpTxSFfOUgTMlHZM"
+        },
+        "youtube": {
+          "video_id": "Gf-fCJ6TkRU",
+          "music_id": "CxHxOxMxowQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-peace/1878382378?i=1878382600"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/the-peace"
+        }
+      }
+    },
+    {
+      "id": "USQX92505473",
+      "artist": "Slayyyter",
+      "artist_id": "4QM5QCHicznALtX885CnZC",
+      "name": "DANCE...",
+      "list_count": 10,
+      "genres": "Hyperpop",
+      "sources": [
+        {
+          "name": "Slant",
+          "rank": 7,
+          "quote": "an exquisitely filthy piece of Y2K recession pop, the type of provocation Ke$ha might have made"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 14,
+          "quote": "It takes 55 seconds for the melody on “DANCE…” to fully break through, but much like the pop star’s meteoric rise in 2026, it’s worth the wait.",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/slayyyter-dance-2/"
+        },
+        {
+          "name": "Guardian",
+          "uses_shadow_rank": true,
+          "quote": "ominous synths that split the difference between indie sleaze and Eurotrash",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#slayyyter-brand-new-chanel-dance"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 23,
+          "quote": "a propulsive Italo disco beat, acidic 303 squiggles bitcrushed into oblivion"
+        },
+        {
+          "name": "Crack",
+          "rank": 25,
+          "quote": "the explosion of the dirtiest, deep-fried bassline pop has heard in years"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "with a buzzing bass line and clapping beats until it explodes into a full-blown rager",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-39"
+        },
+        {
+          "name": "GvsB",
+          "rank": 30
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "[This] song has the muscular definition to throw glances, throw punches and take whatever comes back",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#dance"
+        },
+        {
+          "name": "Quietus",
+          "rank": 38,
+          "quote": "an addictive, sultry blend of synth pop and Italo disco that oozes pure carefree energy",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 41,
+          "quote": "A Ladytron/Justice behemoth of a club track"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6Xp2Zm2sJLdODReZWBBifO"
+        },
+        "youtube": {
+          "video_id": "0W-N1DqpmiM",
+          "music_id": "yauDRYS_bnk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dance/1867530577?i=1867531306"
+        }
+      }
+    },
+    {
+      "id": "USAT22600117",
+      "artist": "Don Toliver",
+      "artist_id": "4Gso3d4CscCijv0lmajZWs",
+      "name": "E85",
+      "list_count": 8,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Complex",
+          "rank": 1,
+          "quote": "he matches its intensity with his own distorted, reverberating vocals"
+        },
+        {
+          "name": "HNHH",
+          "rank": 2,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-2-don-toliver-e85"
+        },
+        {
+          "name": "LA Times",
+          "rank": 16,
+          "review_url": "https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026#16-don-toliver-e85"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 22,
+          "quote": "he embarks on a trap&B joyride that can only end up in the back seat",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/don-toliver-e85-2-1235657973/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 36,
+          "quote": "Shimmering synths and distorted sonics pull listeners into the passenger seat",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/don-toliver-e85-2/"
+        },
+        {
+          "name": "NPR",
+          "rank": 42,
+          "quote": "packs more into its 2:33 runtime than many artists manage in their entire albums"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 73,
+          "quote": "When the bass is turned up this high and the strings are levitating you to transcendence, all you can think is: This is perfect club music."
+        },
+        {
+          "name": "Quietus",
+          "rank": 83
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3B4cjvGlPvyBLNG3AzEgkZ"
+        },
+        "youtube": {
+          "video_id": "rVD-zV6ctoM",
+          "music_id": "VrLwRDOVQ6U"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/e85/1871258329?i=1871258330"
         }
       }
     },
@@ -1407,65 +1652,6 @@
       }
     },
     {
-      "id": "USAT22600117",
-      "artist": "Don Toliver",
-      "artist_id": "4Gso3d4CscCijv0lmajZWs",
-      "name": "E85",
-      "list_count": 7,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 1,
-          "quote": "he matches its intensity with his own distorted, reverberating vocals"
-        },
-        {
-          "name": "HNHH",
-          "rank": 2,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-2-don-toliver-e85"
-        },
-        {
-          "name": "LA Times",
-          "rank": 16,
-          "review_url": "https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026#16-don-toliver-e85"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 22,
-          "quote": "he embarks on a trap&B joyride that can only end up in the back seat",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/don-toliver-e85-2-1235657973/"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 36,
-          "quote": "Shimmering synths and distorted sonics pull listeners into the passenger seat",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/don-toliver-e85-2/"
-        },
-        {
-          "name": "NPR",
-          "rank": 42,
-          "quote": "packs more into its 2:33 runtime than many artists manage in their entire albums"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 73,
-          "quote": "When the bass is turned up this high and the strings are levitating you to transcendence, all you can think is: This is perfect club music."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "3B4cjvGlPvyBLNG3AzEgkZ"
-        },
-        "youtube": {
-          "video_id": "rVD-zV6ctoM",
-          "music_id": "VrLwRDOVQ6U"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/e85/1871258329?i=1871258330"
-        }
-      }
-    },
-    {
       "id": "GBBKS2600251",
       "artist": "300SkullsAndCounting & Jenny Sparks",
       "artist_id": "7hGgwyIQYX5u1XU8asjH63",
@@ -1518,76 +1704,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-ballad-of-st-nicks-park/6810312248?i=6810312447"
-        }
-      }
-    },
-    {
-      "id": "USQX92505473",
-      "artist": "Slayyyter",
-      "artist_id": "4QM5QCHicznALtX885CnZC",
-      "name": "DANCE...",
-      "list_count": 9,
-      "genres": "Hyperpop",
-      "sources": [
-        {
-          "name": "Slant",
-          "rank": 7,
-          "quote": "an exquisitely filthy piece of Y2K recession pop, the type of provocation Ke$ha might have made"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 14,
-          "quote": "It takes 55 seconds for the melody on “DANCE…” to fully break through, but much like the pop star’s meteoric rise in 2026, it’s worth the wait.",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/slayyyter-dance-2/"
-        },
-        {
-          "name": "Guardian",
-          "uses_shadow_rank": true,
-          "quote": "ominous synths that split the difference between indie sleaze and Eurotrash",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#slayyyter-brand-new-chanel-dance"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 23,
-          "quote": "a propulsive Italo disco beat, acidic 303 squiggles bitcrushed into oblivion"
-        },
-        {
-          "name": "Crack",
-          "rank": 25,
-          "quote": "the explosion of the dirtiest, deep-fried bassline pop has heard in years"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "with a buzzing bass line and clapping beats until it explodes into a full-blown rager",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-39"
-        },
-        {
-          "name": "GvsB",
-          "rank": 30
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "[This] song has the muscular definition to throw glances, throw punches and take whatever comes back",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#dance"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 41,
-          "quote": "A Ladytron/Justice behemoth of a club track"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6Xp2Zm2sJLdODReZWBBifO"
-        },
-        "youtube": {
-          "video_id": "0W-N1DqpmiM",
-          "music_id": "yauDRYS_bnk"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/dance/1867530577?i=1867531306"
         }
       }
     },
@@ -1649,69 +1765,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/stupid-song/1889992111?i=1889992115"
-        }
-      }
-    },
-    {
-      "id": "USQE92600026",
-      "artist": "underscores",
-      "artist_id": "7HfUJxeVTgrvhk0eWHFzV7",
-      "name": "The Peace",
-      "list_count": 7,
-      "genres": "Hyperpop",
-      "sources": [
-        {
-          "name": "NME",
-          "rank": 2,
-          "quote": "every chord flashes like brilliant neon beams in pitch-black darkness.",
-          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#2"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 4,
-          "quote": "the track’s mechanical overtones mirror the manic interior world of someone who just wants to bum a smoke from their crush"
-        },
-        {
-          "name": "Consequence",
-          "rank": 9,
-          "quote": "underscores offers a painful, poignant anecdote about a doomed relationship",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/underscores-the-peace/"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 22,
-          "quote": "turns April Harper Grey's voice into a hyper-processed choir that hits like an orchestra"
-        },
-        {
-          "name": "Slant",
-          "rank": 24,
-          "quote": "The contrasts at play here give the song a real fire"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "It begins with layered, staccato harmonies and grows fuller with each verse as she recounts a series of smoke breaks in the lyrics.",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-33"
-        },
-        {
-          "name": "Treble",
-          "rank": 50,
-          "quote": "Amongst the cybernetic chaos of life in the internet age, here lies a monument to the fragility of human connection"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6wm3t4VpTxSFfOUgTMlHZM"
-        },
-        "youtube": {
-          "video_id": "Gf-fCJ6TkRU",
-          "music_id": "CxHxOxMxowQ"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/the-peace/1878382378?i=1878382600"
-        },
-        "bandcamp": {
-          "url": "https://underscores.bandcamp.com/track/the-peace"
         }
       }
     },
@@ -2035,6 +2088,177 @@
       }
     },
     {
+      "id": "GBBPW2602563",
+      "artist": "Kelela",
+      "artist_id": "1U0sIzpRtDkvu1hXXzxh60",
+      "name": "idea 1",
+      "list_count": 6,
+      "genres": "Alternative R&B",
+      "sources": [
+        {
+          "name": "Vulture",
+          "rank": 1,
+          "quote": "The storm of angst-ridden electric guitar that emerges from a pool of peaceful sound"
+        },
+        {
+          "name": "Quietus",
+          "rank": 5,
+          "quote": "the delicately plucked verses and Kelela’s even more delicate vocals, which threaten to blow away at any moment",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 17,
+          "quote": "adding shoegaze guitars to her post-genre fusion of leftfield R&B and futuristic club music"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 23,
+          "quote": "Kelela longingly gazes into the ether, and she surrenders herself to tidal waves of existential dread",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/kelela-idea-1-2/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 26,
+          "quote": "Producer Oscar Scheller’s guitar matches both the yearning of the verses and the parking-lot-argument catharsis of Kelela’s gossamer hook."
+        },
+        {
+          "name": "Consequence",
+          "rank": 41,
+          "quote": "Dreamy and satisfying but shrouded in a mysterious glow",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/kelela-idea-1/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0p7MiR9kVY9pX8z3v4vys3"
+        },
+        "youtube": {
+          "video_id": "U2IpeDPmjFo",
+          "music_id": "PM5wY1hqnN8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/idea-1/1888561538?i=1888561540"
+        }
+      }
+    },
+    {
+      "id": "USAT22603057",
+      "artist": "Charli xcx",
+      "artist_id": "25uiPmTg16RbhZWAqwLBy5",
+      "name": "Camera",
+      "list_count": 7,
+      "genres": "Hyperpop · Art Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 3,
+          "quote": "uses clean, chiming guitars and kinda 80s indie, rebuilt inside the software to a taut, minimal groove",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        },
+        {
+          "name": "NME",
+          "rank": 6,
+          "quote": "With its head in today’s diaristic songwriting and its heart in the nostalgic stutter of indie sleaze",
+          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#6"
+        },
+        {
+          "name": "Guardian",
+          "uses_shadow_rank": true,
+          "quote": "Camera is a beautiful, glitching rumination on mid-career reinvention",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#charli-xcx-ss26-camera-wink-wink"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 17,
+          "quote": "jittering guitar, which is why its tossed-off nature only gives “Camera” all the more staying power",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/charli-xcx-camera/"
+        },
+        {
+          "name": "Paste",
+          "rank": 22,
+          "quote": "a talk-singy meditation on the pop star’s recent string of film roles"
+        },
+        {
+          "name": "Treble",
+          "rank": 34,
+          "quote": "With an addictive chorus and a twangy guitar lick, Charli XCX delivers one of her coolest tracks to date"
+        },
+        {
+          "name": "Variety",
+          "uses_shadow_rank": true,
+          "quote": "[A] song that is entirely about her slightly-but-not-too-conflicted feelings about moving into the film world",
+          "review_url": "https://variety.com/lists/best-songs-of-2026/charli-xcx-camera/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5Fdj0DtH4ZhymltyN5xEv2"
+        },
+        "youtube": {
+          "video_id": "eO3zsYsDnbI",
+          "music_id": "YFt6aqFboKQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/camera/6835438557?i=6835438558"
+        }
+      }
+    },
+    {
+      "id": "CBAUX2623201",
+      "artist": "Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen",
+      "artist_id": "6fUBDklw2cffzrVU4phRKc",
+      "name": "Shattered (feat. Helena Deland & Ross Meen)",
+      "list_count": 6,
+      "genres": "Dub Techno · Lo-Fi House · Electronic",
+      "sources": [
+        {
+          "name": "RA",
+          "rank": 1,
+          "quote": "Deland sounds like someone singing to herself at 3 AM, holding it together while the world falls apart."
+        },
+        {
+          "name": "GvsB",
+          "rank": 2
+        },
+        {
+          "name": "Stereogum",
+          "rank": 3,
+          "quote": "The bright synth lead shooting across the track like a laser beam"
+        },
+        {
+          "name": "Quietus",
+          "rank": 54,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 72,
+          "quote": "burrow into a garage groove as if it will eventually give up classified information"
+        },
+        {
+          "name": "Treble",
+          "rank": 85,
+          "quote": "It feels like beat-driven hypnosis—what other option is there but to comply?"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4JuswjtVwZlhVRa2fYWAxg"
+        },
+        "youtube": {
+          "video_id": "ADSLLY_Zy-0",
+          "music_id": "37lygcEUkOo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/shattered-feat-helena-deland-ross-meen/1876022817?i=1876022819"
+        },
+        "bandcamp": {
+          "url": "https://jumpsource.bandcamp.com/track/shattered-ft-helena-deland-ross-meen"
+        }
+      }
+    },
+    {
       "id": "USAT22602376",
       "artist": "Charli xcx",
       "artist_id": "25uiPmTg16RbhZWAqwLBy5",
@@ -2087,7 +2311,7 @@
           "music_id": "XPeAXKq3Uv8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/ss26/6841024468?i=6841025213"
+          "url": "https://geo.music.apple.com/us/album/ss26/6789045387?i=6789045558"
         }
       }
     },
@@ -2198,55 +2422,6 @@
       }
     },
     {
-      "id": "CBAUX2623201",
-      "artist": "Jump Source, Patrick Holland, Priori, Helena Deland, & Ross Meen",
-      "artist_id": "6fUBDklw2cffzrVU4phRKc",
-      "name": "Shattered (feat. Helena Deland & Ross Meen)",
-      "list_count": 5,
-      "genres": "Dub Techno · Lo-Fi House · Electronic",
-      "sources": [
-        {
-          "name": "RA",
-          "rank": 1,
-          "quote": "Deland sounds like someone singing to herself at 3 AM, holding it together while the world falls apart."
-        },
-        {
-          "name": "GvsB",
-          "rank": 2
-        },
-        {
-          "name": "Stereogum",
-          "rank": 3,
-          "quote": "The bright synth lead shooting across the track like a laser beam"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 72,
-          "quote": "burrow into a garage groove as if it will eventually give up classified information"
-        },
-        {
-          "name": "Treble",
-          "rank": 85,
-          "quote": "It feels like beat-driven hypnosis—what other option is there but to comply?"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4JuswjtVwZlhVRa2fYWAxg"
-        },
-        "youtube": {
-          "video_id": "ADSLLY_Zy-0",
-          "music_id": "37lygcEUkOo"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/shattered-feat-helena-deland-ross-meen/1876022817?i=1876022819"
-        },
-        "bandcamp": {
-          "url": "https://jumpsource.bandcamp.com/track/shattered-ft-helena-deland-ross-meen"
-        }
-      }
-    },
-    {
       "id": "USAT22600302",
       "artist": "xaviersobased, Skrillex, & Dylan Brady",
       "artist_id": "2oM7LMPFu882oC6jSwEqjd",
@@ -2301,51 +2476,56 @@
       }
     },
     {
-      "id": "GBBPW2602563",
-      "artist": "Kelela",
-      "artist_id": "1U0sIzpRtDkvu1hXXzxh60",
-      "name": "idea 1",
-      "list_count": 5,
-      "genres": "Alternative R&B",
+      "id": "USSM12600443",
+      "artist": "Baby Keem, Kendrick Lamar, & Momo Boyd",
+      "artist_id": "5SXuuuRpukkTvsLuUknva1",
+      "name": "Good Flirts (feat. Kendrick Lamar & Momo Boyd)",
+      "list_count": 6,
+      "genres": "Hip-Hop · Rap",
       "sources": [
         {
-          "name": "Vulture",
-          "rank": 1,
-          "quote": "The storm of angst-ridden electric guitar that emerges from a pool of peaceful sound"
+          "name": "HNHH",
+          "rank": 3,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-3-baby-keem-ft-kendrick-lamar-amp-momo-boyd-good-flirts"
         },
         {
-          "name": "Stereogum",
-          "rank": 17,
-          "quote": "adding shoegaze guitars to her post-genre fusion of leftfield R&B and futuristic club music"
+          "name": "Complex",
+          "rank": 12,
+          "quote": "maybe the most romantic song on the record—an interesting mix of yearning and spite"
         },
         {
           "name": "Billboard Staff",
-          "rank": 23,
-          "quote": "Kelela longingly gazes into the ether, and she surrenders herself to tidal waves of existential dread",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/kelela-idea-1-2/"
+          "rank": 20,
+          "quote": "made one of the more delightful hip-hop radio records of the year",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/baby-keem-feat-kendrick-lamar-momo-boyd-good-flirts-2/"
         },
         {
-          "name": "Pitchfork",
-          "rank": 26,
-          "quote": "Producer Oscar Scheller’s guitar matches both the yearning of the verses and the parking-lot-argument catharsis of Kelela’s gossamer hook."
+          "name": "Rolling Stone",
+          "rank": 25,
+          "quote": "Keem, Momo Boyd, and Kendrick Lamar melodically paint vignettes of contentious romantic relationships.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/baby-keem-feat-kendrick-lamar-and-momo-boyd-gold-flirts-1235657988/"
         },
         {
-          "name": "Consequence",
-          "rank": 41,
-          "quote": "Dreamy and satisfying but shrouded in a mysterious glow",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/kelela-idea-1/"
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "the two artists trade lines and verses over a laid-back groove ... who elevates the pairing with her warm R&B vocals in the chorus",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-44"
+        },
+        {
+          "name": "Quietus",
+          "rank": 89
         }
       ],
       "media": {
         "spotify": {
-          "id": "0p7MiR9kVY9pX8z3v4vys3"
+          "id": "5sHeIGDbdzw8DeO57XZKIy"
         },
         "youtube": {
-          "video_id": "U2IpeDPmjFo",
-          "music_id": "PM5wY1hqnN8"
+          "video_id": "N8bI6FYLqgc",
+          "music_id": "iB_4Eh9nBVA"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/idea-1/1888561538?i=1888561540"
+          "url": "https://geo.music.apple.com/us/album/good-flirts-feat-kendrick-lamar-momo-boyd/1878399948?i=1878400231"
         }
       }
     },
@@ -2450,108 +2630,58 @@
       }
     },
     {
-      "id": "USSM12600443",
-      "artist": "Baby Keem, Kendrick Lamar, & Momo Boyd",
-      "artist_id": "5SXuuuRpukkTvsLuUknva1",
-      "name": "Good Flirts (feat. Kendrick Lamar & Momo Boyd)",
-      "list_count": 5,
-      "genres": "Hip-Hop · Rap",
+      "id": "USSM12600096",
+      "artist": "Harry Styles",
+      "artist_id": "6KImCVD70vtIoJWnq6nGn3",
+      "name": "Aperture",
+      "list_count": 6,
+      "genres": "Pop · Dance",
       "sources": [
-        {
-          "name": "HNHH",
-          "rank": 3,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-3-baby-keem-ft-kendrick-lamar-amp-momo-boyd-good-flirts"
-        },
-        {
-          "name": "Complex",
-          "rank": 12,
-          "quote": "maybe the most romantic song on the record—an interesting mix of yearning and spite"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 20,
-          "quote": "made one of the more delightful hip-hop radio records of the year",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/baby-keem-feat-kendrick-lamar-momo-boyd-good-flirts-2/"
-        },
         {
           "name": "Rolling Stone",
-          "rank": 25,
-          "quote": "Keem, Momo Boyd, and Kendrick Lamar melodically paint vignettes of contentious romantic relationships.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/baby-keem-feat-kendrick-lamar-and-momo-boyd-gold-flirts-1235657988/"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "the two artists trade lines and verses over a laid-back groove ... who elevates the pairing with her warm R&B vocals in the chorus",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-44"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5sHeIGDbdzw8DeO57XZKIy"
-        },
-        "youtube": {
-          "video_id": "N8bI6FYLqgc",
-          "music_id": "iB_4Eh9nBVA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/good-flirts-feat-kendrick-lamar-momo-boyd/1878399948?i=1878400231"
-        }
-      }
-    },
-    {
-      "id": "USAT22603057",
-      "artist": "Charli xcx",
-      "artist_id": "25uiPmTg16RbhZWAqwLBy5",
-      "name": "Camera",
-      "list_count": 6,
-      "genres": "Hyperpop · Art Pop",
-      "sources": [
-        {
-          "name": "NME",
-          "rank": 6,
-          "quote": "With its head in today’s diaristic songwriting and its heart in the nostalgic stutter of indie sleaze",
-          "review_url": "https://www.nme.com/lists/end-of-year/best-songs-2026-3978405#6"
+          "rank": 8,
+          "quote": "The moody synths simmer until it all explodes into the joyful chorus",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/harry-styles-aperture-1235658050/"
         },
         {
           "name": "Guardian",
-          "uses_shadow_rank": true,
-          "quote": "Camera is a beautiful, glitching rumination on mid-career reinvention",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#charli-xcx-ss26-camera-wink-wink"
+          "rank": 15,
+          "quote": "The pulsing production sounds as if it came from a 2006 compilation by German techno label Kompakt",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#harry-styles-aperture"
         },
         {
           "name": "Billboard Staff",
-          "rank": 17,
-          "quote": "jittering guitar, which is why its tossed-off nature only gives “Camera” all the more staying power",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/charli-xcx-camera/"
+          "rank": 15,
+          "quote": "[It] was inspired by hitting the dancefloor and embracing the feelings of being an audience member again",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/harry-styles-aperture-2/"
         },
         {
-          "name": "Paste",
-          "rank": 22,
-          "quote": "a talk-singy meditation on the pop star’s recent string of film roles"
+          "name": "Quietus",
+          "rank": 23,
+          "quote": "‘Aperture’ is the sound of a rave filtered through a memory, the synths still pulsing through the fog of the morning after.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
         },
         {
-          "name": "Treble",
-          "rank": 34,
-          "quote": "With an addictive chorus and a twangy guitar lick, Charli XCX delivers one of her coolest tracks to date"
+          "name": "Spotify Editors",
+          "rank": 24
         },
         {
-          "name": "Variety",
-          "uses_shadow_rank": true,
-          "quote": "[A] song that is entirely about her slightly-but-not-too-conflicted feelings about moving into the film world",
-          "review_url": "https://variety.com/lists/best-songs-of-2026/charli-xcx-camera/"
+          "name": "Consequence",
+          "rank": 197,
+          "quote": "A dance track that benefits from a slow build and deliberate vocals to reach full transcendence",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/harry-styles-aperture/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "5Fdj0DtH4ZhymltyN5xEv2"
+          "id": "1sA1DhT0bLyeICf8NalPS7"
         },
         "youtube": {
-          "video_id": "eO3zsYsDnbI",
-          "music_id": "YFt6aqFboKQ"
+          "video_id": "7sxVHYZ_PnA",
+          "music_id": "nWver4dsrY8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/camera/6835438557?i=6835438558"
+          "url": "https://geo.music.apple.com/us/album/aperture/1870984032?i=1870984033"
         }
       }
     },
@@ -2790,61 +2920,10 @@
           "id": "1KVkzkmFBx4A8bCma6ruKA"
         },
         "youtube": {
-          "video_id": "ZYNRaq_4OcU",
           "music_id": "qoCsA4XVNVE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/fabienk/1876355936?i=1876355939"
-        }
-      }
-    },
-    {
-      "id": "USSM12600096",
-      "artist": "Harry Styles",
-      "artist_id": "6KImCVD70vtIoJWnq6nGn3",
-      "name": "Aperture",
-      "list_count": 5,
-      "genres": "Pop · Dance",
-      "sources": [
-        {
-          "name": "Rolling Stone",
-          "rank": 8,
-          "quote": "The moody synths simmer until it all explodes into the joyful chorus",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/harry-styles-aperture-1235658050/"
-        },
-        {
-          "name": "Guardian",
-          "rank": 15,
-          "quote": "The pulsing production sounds as if it came from a 2006 compilation by German techno label Kompakt",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#harry-styles-aperture"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 15,
-          "quote": "[It] was inspired by hitting the dancefloor and embracing the feelings of being an audience member again",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/harry-styles-aperture-2/"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 24
-        },
-        {
-          "name": "Consequence",
-          "rank": 197,
-          "quote": "A dance track that benefits from a slow build and deliberate vocals to reach full transcendence",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/harry-styles-aperture/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "1sA1DhT0bLyeICf8NalPS7"
-        },
-        "youtube": {
-          "video_id": "7sxVHYZ_PnA",
-          "music_id": "nWver4dsrY8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/aperture/1870984032?i=1870984033"
+          "url": "https://geo.music.apple.com/us/album/fabienk/1869739021?i=1869739025"
         }
       }
     },
@@ -2950,6 +3029,54 @@
         },
         "bandcamp": {
           "url": "https://d4ine.bandcamp.com/track/pqc"
+        }
+      }
+    },
+    {
+      "id": "GBCVZ2500309",
+      "artist": "My New Band Believe",
+      "artist_id": "5bPSCPf8wOY03ENKd6Aw9O",
+      "name": "Love Story",
+      "list_count": 5,
+      "genres": "Art Rock",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 6,
+          "quote": "a song that entwines small, domestic moments with actions of global consequence"
+        },
+        {
+          "name": "Guardian",
+          "rank": 14,
+          "quote": "The song ends on a satisfyingly perfect cadence, but its love story goes unresolved.",
+          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#my-new-band-believe-love-story"
+        },
+        {
+          "name": "Rough Trade",
+          "uses_shadow_rank": true,
+          "quote": "chronicles a beautiful love song through the mundanity of everyday life",
+          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#love-story"
+        },
+        {
+          "name": "Slant",
+          "rank": 49,
+          "quote": "Its soaring menagerie of arrangements, fluttering vocals, and ambiguous ending make for a beguiling love song"
+        },
+        {
+          "name": "Quietus",
+          "rank": 90
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6NZzRwgpQAuKWy8N9OdZpY"
+        },
+        "youtube": {
+          "video_id": "zztKclSNRz8",
+          "music_id": "w0osLkYOhko"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/love-story/1866890640?i=1866890918"
         }
       }
     },
@@ -3136,50 +3263,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ever-since-u-left-me-i-went-deaf/1870924889?i=1870924890"
-        }
-      }
-    },
-    {
-      "id": "GBCVZ2500309",
-      "artist": "My New Band Believe",
-      "artist_id": "5bPSCPf8wOY03ENKd6Aw9O",
-      "name": "Love Story",
-      "list_count": 4,
-      "genres": "Art Rock",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 6,
-          "quote": "a song that entwines small, domestic moments with actions of global consequence"
-        },
-        {
-          "name": "Guardian",
-          "rank": 14,
-          "quote": "The song ends on a satisfyingly perfect cadence, but its love story goes unresolved.",
-          "review_url": "https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026#my-new-band-believe-love-story"
-        },
-        {
-          "name": "Rough Trade",
-          "uses_shadow_rank": true,
-          "quote": "chronicles a beautiful love song through the mundanity of everyday life",
-          "review_url": "https://blog.roughtrade.com/the-best-songs-of-2026/#love-story"
-        },
-        {
-          "name": "Slant",
-          "rank": 49,
-          "quote": "Its soaring menagerie of arrangements, fluttering vocals, and ambiguous ending make for a beguiling love song"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6NZzRwgpQAuKWy8N9OdZpY"
-        },
-        "youtube": {
-          "video_id": "zztKclSNRz8",
-          "music_id": "w0osLkYOhko"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/love-story/1866890640?i=1866890918"
         }
       }
     },
@@ -3395,6 +3478,50 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-knew-it-i-knew-you-from-toy-story-5/6778230429?i=6778230430"
+        }
+      }
+    },
+    {
+      "id": "OTHER:https://music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358",
+      "artist": "Massive Attack & Tom Waits",
+      "name": "Boots on the Ground",
+      "list_count": 5,
+      "genres": "Electronic",
+      "sources": [
+        {
+          "name": "Consequence",
+          "rank": 1,
+          "quote": "Massive Attack build him a soundscape that's enchanting and haunting at once",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/tom-waits-massive-attack-boots-on-the-ground/"
+        },
+        {
+          "name": "Slant",
+          "rank": 37,
+          "quote": "Over a lumbering beat, clattering percussion, and a few miserable piano chords, Waits spits out grotesque images of combat"
+        },
+        {
+          "name": "Paste",
+          "rank": 48,
+          "quote": "seven minutes of bleary, furious, exquisitely paced doom"
+        },
+        {
+          "name": "Quietus",
+          "rank": 53,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 74,
+          "quote": "the beats barely stomp into formation, oily and exhausted"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "L-57FrioeuE",
+          "music_id": "kVTVWRaAImM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358"
         }
       }
     },
@@ -3887,45 +4014,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/billy-came-back/6774172428?i=6774172446"
-        }
-      }
-    },
-    {
-      "id": "OTHER:https://music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358",
-      "artist": "Massive Attack & Tom Waits",
-      "name": "Boots on the Ground",
-      "list_count": 4,
-      "genres": "Electronic",
-      "sources": [
-        {
-          "name": "Consequence",
-          "rank": 1,
-          "quote": "Massive Attack build him a soundscape that's enchanting and haunting at once",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/tom-waits-massive-attack-boots-on-the-ground/"
-        },
-        {
-          "name": "Slant",
-          "rank": 37,
-          "quote": "Over a lumbering beat, clattering percussion, and a few miserable piano chords, Waits spits out grotesque images of combat"
-        },
-        {
-          "name": "Paste",
-          "rank": 48,
-          "quote": "seven minutes of bleary, furious, exquisitely paced doom"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 74,
-          "quote": "the beats barely stomp into formation, oily and exhausted"
-        }
-      ],
-      "media": {
-        "youtube": {
-          "video_id": "L-57FrioeuE",
-          "music_id": "kVTVWRaAImM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358"
         }
       }
     },
@@ -4833,6 +4921,45 @@
       }
     },
     {
+      "id": "USA2P2601927",
+      "artist": "Quiet Light",
+      "artist_id": "6Uy2IwBjxdF0MxQVIN18n9",
+      "name": "Berlin",
+      "list_count": 3,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 7,
+          "quote": "a deceptively effortless melody opens into a cathartic singalong",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 39,
+          "quote": "A saxophone pops in for a dusky moment ... the urgent hustle of the backbeat"
+        },
+        {
+          "name": "FADER",
+          "rank": 44,
+          "quote": "That feeling when you’ve started to fall in love with that person you said you wouldn’t",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286669"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7Ei6t0vqP6QsuEEok9oxZJ"
+        },
+        "youtube": {
+          "video_id": "dxlnvoH2J14",
+          "music_id": "Uj6oDW1D2Rs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/berlin/1868660166?i=1868660303"
+        }
+      }
+    },
+    {
       "id": "QM4TW2634504",
       "artist": "RAYE & Hans Zimmer",
       "artist_id": "5KKpBU5eC2tJDzf0wmlRp2",
@@ -5572,6 +5699,42 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/motion-party/1882151996?i=1882152039"
+        }
+      }
+    },
+    {
+      "id": "QZ5FN2691594",
+      "artist": "Lucy Liyou",
+      "artist_id": "0oGtixfxP0ukNPM6KVuwC1",
+      "name": "Crisis (Identity)",
+      "list_count": 3,
+      "genres": "Electroacoustic · Experimental",
+      "sources": [
+        {
+          "name": "Paste",
+          "rank": 9,
+          "quote": "Something about its pulse worms its way into your chest and makes a home there, whether you want it to or not."
+        },
+        {
+          "name": "FADER",
+          "rank": 29,
+          "quote": "Built on a tribal house beat, the track is a polyphonic opera retelling a predatory first love.",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286684"
+        },
+        {
+          "name": "Quietus",
+          "rank": 93
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4ja2C0SOldUD70fiTAhmwB"
+        },
+        "youtube": {
+          "music_id": "8Fdxl1rldsE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/crisis-identity/1878104388?i=1878104389"
         }
       }
     },
@@ -6464,38 +6627,6 @@
       }
     },
     {
-      "id": "QZ5FN2691594",
-      "artist": "Lucy Liyou",
-      "artist_id": "0oGtixfxP0ukNPM6KVuwC1",
-      "name": "Crisis (Identity)",
-      "list_count": 2,
-      "genres": "Electroacoustic · Experimental",
-      "sources": [
-        {
-          "name": "Paste",
-          "rank": 9,
-          "quote": "Something about its pulse worms its way into your chest and makes a home there, whether you want it to or not."
-        },
-        {
-          "name": "FADER",
-          "rank": 29,
-          "quote": "Built on a tribal house beat, the track is a polyphonic opera retelling a predatory first love.",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286684"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4ja2C0SOldUD70fiTAhmwB"
-        },
-        "youtube": {
-          "music_id": "8Fdxl1rldsE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/crisis-identity/1878104388?i=1878104389"
-        }
-      }
-    },
-    {
       "id": "QMB622613803",
       "artist": "Lily Seabird",
       "artist_id": "1ZIjaMq0dyU2CZaI6GFxBd",
@@ -6703,7 +6834,7 @@
           "music_id": "Mh5Y8vusknE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/star/1880484160?i=1880484512"
+          "url": "https://geo.music.apple.com/us/album/star/1876633303?i=1876633306"
         }
       }
     },
@@ -6866,6 +6997,42 @@
       }
     },
     {
+      "id": "DEG932603635",
+      "artist": "Marina Herlop & Adri GOOR",
+      "artist_id": "4ZG4S6skttdVhHz08AjMhR",
+      "name": "Vas volant",
+      "list_count": 3,
+      "genres": "Experimental · Art Pop · Electronic",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 32,
+          "quote": "With its staccato vocals, flutes, and surprisingly funky bassline, it has all the hope and whimsy of a children’s cartoon"
+        },
+        {
+          "name": "Paste",
+          "rank": 32,
+          "quote": "Every melodic detail is cartoonishly gorgeous in service to Herlop’s ascent."
+        },
+        {
+          "name": "Quietus",
+          "rank": 78,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "21Kitw7DXM58ZcinFbTqpq"
+        },
+        "youtube": {
+          "music_id": "Gapr8w7hZYg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/vas-volant-feat-adri-goor/6793133608?i=6793133613"
+        }
+      }
+    },
+    {
       "id": "USUYG1796115",
       "artist": "Aluna, Will Sass, & Timbaland",
       "artist_id": "5ITI6SEoUZMIXXkzCfr4oE",
@@ -7011,6 +7178,43 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/storm-ii/1890018474?i=1890018672"
+        }
+      }
+    },
+    {
+      "id": "QZZ4J2600145",
+      "artist": "fakemink",
+      "artist_id": "0qc4BFxcwRFZfevTck4fOi",
+      "name": "Night , Blooming Jasmine .",
+      "list_count": 3,
+      "genres": "Cloud Rap",
+      "sources": [
+        {
+          "name": "Time Out",
+          "rank": 20,
+          "quote": "brittle shards of synthesiser cut across the top of the mix, an addictive hook tumbles through a tight rhyme scheme"
+        },
+        {
+          "name": "Crack",
+          "rank": 24,
+          "quote": "elevated with strobing deep house and a blaring, earworm of a synth line"
+        },
+        {
+          "name": "Quietus",
+          "rank": 67,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4WKUmjoUeYkzyoEvTbiVdW"
+        },
+        "youtube": {
+          "video_id": "B41VJ_6uRKE",
+          "music_id": "17KKWcvAc3w"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/night-blooming-jasmine/6804863642?i=6804863659"
         }
       }
     },
@@ -8340,6 +8544,34 @@
       }
     },
     {
+      "id": "GBR8R2600177",
+      "artist": "Liars",
+      "artist_id": "2z78AlkdwE2Ghj9EB50M6z",
+      "name": "Ice Pick, Kalamazoo",
+      "list_count": 1,
+      "genres": "Noise Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 1,
+          "quote": "captures the strangeness, frustration and community of middle America in brilliantly off-kilter style",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1dzK2gIVyTaE1aWttZrrFD"
+        },
+        "youtube": {
+          "video_id": "V7r7cSssVN4",
+          "music_id": "SfZTd5mgQlc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ice-pick-kalamazoo/6798884600?i=6798884602"
+        }
+      }
+    },
+    {
       "id": "USAT22603599",
       "artist": "Ravyn Lenae",
       "artist_id": "5RTLRtXjbXI2lSXc6jxlAz",
@@ -8370,37 +8602,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/potential/6771922622?i=6771922627"
-        }
-      }
-    },
-    {
-      "id": "DEG932603635",
-      "artist": "Marina Herlop & Adri GOOR",
-      "artist_id": "4ZG4S6skttdVhHz08AjMhR",
-      "name": "Vas volant",
-      "list_count": 2,
-      "genres": "Experimental · Art Pop · Electronic",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 32,
-          "quote": "With its staccato vocals, flutes, and surprisingly funky bassline, it has all the hope and whimsy of a children’s cartoon"
-        },
-        {
-          "name": "Paste",
-          "rank": 32,
-          "quote": "Every melodic detail is cartoonishly gorgeous in service to Herlop’s ascent."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "21Kitw7DXM58ZcinFbTqpq"
-        },
-        "youtube": {
-          "music_id": "Gapr8w7hZYg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/vas-volant-feat-adri-goor/6793133608?i=6793133613"
         }
       }
     },
@@ -8589,6 +8790,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/solar-eclipse/6818209777?i=6818209989"
+        }
+      }
+    },
+    {
+      "id": "GBTZZ2600031",
+      "artist": "Factory Floor",
+      "artist_id": "6xgNzJAeEB8BTOSzcTO1EI",
+      "name": "Continuation",
+      "list_count": 2,
+      "genres": "Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 8,
+          "quote": "It’s also a real groover: bouncy, fun and primary-coloured.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        },
+        {
+          "name": "Treble",
+          "rank": 80,
+          "quote": "The squishy synths and cut-up clips of Void that follow propel the band and its listeners into the middle of a banger"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5LCLGKFHEICGn1Fd9n8Ga5"
+        },
+        "youtube": {
+          "music_id": "62Iifb8QxyQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/continuation/6827736459?i=6827736614"
         }
       }
     },
@@ -8828,39 +9061,6 @@
       }
     },
     {
-      "id": "USA2P2601927",
-      "artist": "Quiet Light",
-      "artist_id": "6Uy2IwBjxdF0MxQVIN18n9",
-      "name": "Berlin",
-      "list_count": 2,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 39,
-          "quote": "A saxophone pops in for a dusky moment ... the urgent hustle of the backbeat"
-        },
-        {
-          "name": "FADER",
-          "rank": 44,
-          "quote": "That feeling when you’ve started to fall in love with that person you said you wouldn’t",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286669"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7Ei6t0vqP6QsuEEok9oxZJ"
-        },
-        "youtube": {
-          "video_id": "dxlnvoH2J14",
-          "music_id": "Uj6oDW1D2Rs"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/berlin/1868660166?i=1868660303"
-        }
-      }
-    },
-    {
       "id": "NAME:Helena Deland -- Great Dreams",
       "artist": "Helena Deland",
       "name": "Great Dreams",
@@ -8872,38 +9072,6 @@
         }
       ],
       "media": {}
-    },
-    {
-      "id": "QZZ4J2600145",
-      "artist": "fakemink",
-      "artist_id": "0qc4BFxcwRFZfevTck4fOi",
-      "name": "Night , Blooming Jasmine .",
-      "list_count": 2,
-      "genres": "Cloud Rap",
-      "sources": [
-        {
-          "name": "Time Out",
-          "rank": 20,
-          "quote": "brittle shards of synthesiser cut across the top of the mix, an addictive hook tumbles through a tight rhyme scheme"
-        },
-        {
-          "name": "Crack",
-          "rank": 24,
-          "quote": "elevated with strobing deep house and a blaring, earworm of a synth line"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4WKUmjoUeYkzyoEvTbiVdW"
-        },
-        "youtube": {
-          "video_id": "B41VJ_6uRKE",
-          "music_id": "17KKWcvAc3w"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/night-blooming-jasmine/6804863642?i=6804863659"
-        }
-      }
     },
     {
       "id": "QT8KN2600057",
@@ -8969,6 +9137,44 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wheres-my-phone/1860622550?i=1860622553"
+        }
+      }
+    },
+    {
+      "id": "USWB12600223",
+      "artist": "Madonna",
+      "artist_id": "6tbjWDEIzxoDsBA1FuhfPW",
+      "name": "I Feel So Free",
+      "list_count": 3,
+      "genres": "Pop · Dance",
+      "sources": [
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "replicates that energy. Into the club we go.",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-31"
+        },
+        {
+          "name": "RA",
+          "rank": 50,
+          "quote": "All fluttering synths and a bassline that channels the looping ecstasy of Lil Louis' \"French Kiss,\" it's the sound of Madge finally liberated"
+        },
+        {
+          "name": "Quietus",
+          "rank": 65,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5GNDe5JmNKP3OThhyXgx5S"
+        },
+        "youtube": {
+          "video_id": "Zx83eVfP64A",
+          "music_id": "qN8IrQMTSBs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-feel-so-free/1892545087?i=1892545101"
         }
       }
     },
@@ -9460,6 +9666,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/beyond-the-pale/1894823043?i=1894823046"
+        }
+      }
+    },
+    {
+      "id": "GBBKS2600223",
+      "artist": "Blawan",
+      "artist_id": "64kN9EkSTHYhda2FupL0KI",
+      "name": "Gi Mi Keys Back",
+      "list_count": 1,
+      "genres": "Techno · IDM · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 4,
+          "quote": "pure horror show vocal manipulation that lands like ‘Why They Hide Their Bodies Under My Garage’ after a particularly enjoyable sauna and a cocktail in a hammock",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "16i94QP7ZKmdtbW5tIsm28"
+        },
+        "youtube": {
+          "video_id": "ZPIfirYvMBY",
+          "music_id": "g3W94JZcM8M"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/gi-mi-keys-back/6803503893?i=6803504225"
         }
       }
     },
@@ -10088,6 +10322,38 @@
       }
     },
     {
+      "id": "USSM12601129",
+      "artist": "Zara Larsson & PinkPantheress",
+      "artist_id": "1Xylc3o4UrD53lo9CvFvVg",
+      "name": "Midnight Sun - Girls Trip",
+      "list_count": 2,
+      "genres": "Pop",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 41,
+          "quote": "the synths sparkle like Lisa Frank sequins"
+        },
+        {
+          "name": "Quietus",
+          "rank": 46,
+          "quote": "Combining Larsson’s exuberant vocals with bolshy breakbeats, ‘Midnight Sun (Girls Trip)’ is simple, yet oh so effective.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2FHGYrQEmuWGX24QoQtQ13"
+        },
+        "youtube": {
+          "music_id": "BkGaKI7zwmg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/midnight-sun-girls-trip/1894058251?i=1894058258"
+        }
+      }
+    },
+    {
       "id": "UKW3Z2600590",
       "artist": "Tara Clerkin Trio",
       "artist_id": "0fSThWbCstAGqxZFUftX1F",
@@ -10138,6 +10404,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/none-of-them-were-you/6790471037?i=6790471514"
+        }
+      }
+    },
+    {
+      "id": "DETP62600115",
+      "artist": "Shovel Dance Collective",
+      "artist_id": "1xyaWjnqi42AlEzaXcr7IY",
+      "name": "Jowl, Jowl and Listen Lads",
+      "list_count": 1,
+      "genres": "Folk · Traditional Folk",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 6,
+          "quote": "Shovel Dance Collective set it to big, nasty lurches to imitate the miners’ rhythmic pummel.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0fH3g1VsJynpPco8z4HUlb"
+        },
+        "youtube": {
+          "music_id": "vkJWfwkxvTk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/jowl-jowl-and-listen-lads/6793973178?i=6793973191"
         }
       }
     },
@@ -10491,6 +10784,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/body/6801164943?i=6801165219"
+        }
+      }
+    },
+    {
+      "id": "USMRG2689703",
+      "artist": "Lambchop",
+      "artist_id": "2Lhs0asnFQiLuntn3s8p78",
+      "name": "Weakened",
+      "list_count": 2,
+      "genres": "Alt Country · Baroque Pop · Americana",
+      "sources": [
+        {
+          "name": "Slant",
+          "rank": 22,
+          "quote": "uses delicate banjo and swells of celestial harmonies to draw a portrait of the weaker souls among us"
+        },
+        {
+          "name": "Quietus",
+          "rank": 55,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7jhhYGUTyvJLkJU7I9AG4W"
+        },
+        "youtube": {
+          "video_id": "_bW_EXLRPBk",
+          "music_id": "X7ADB3m3gFM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/weakened/1892045992?i=1892046213"
         }
       }
     },
@@ -10884,6 +11209,41 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/secret-language/6774223660?i=6774223667"
+        }
+      }
+    },
+    {
+      "id": "GBCEL2600097",
+      "artist": "Ela Minus & Nick León",
+      "artist_id": "4rdJkXHNrMgowlwUdQAg8T",
+      "name": "qué les pasó a mis amigos?",
+      "list_count": 2,
+      "genres": "Indie Electronic · Electropop",
+      "sources": [
+        {
+          "name": "Stereogum",
+          "rank": 32,
+          "quote": "The slow, sweltering epic ... intoxicating tracks like this one"
+        },
+        {
+          "name": "Quietus",
+          "rank": 52,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5m1V6BHPqQr9yNNoMfkdot"
+        },
+        "youtube": {
+          "video_id": "0pZuyhWZUkg",
+          "music_id": "cIsrwQEaNI0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/qu%C3%A9-les-pas%C3%B3-a-mis-amigos/6777140036?i=6777140037"
+        },
+        "bandcamp": {
+          "url": "https://elaminus.bandcamp.com/track/qu-les-pas-a-mis-amigos"
         }
       }
     },
@@ -11397,6 +11757,33 @@
       }
     },
     {
+      "id": "FXR162600009",
+      "artist": "Tresque",
+      "artist_id": "493HtNe9UKcmpTXauAlVRJ",
+      "name": "Faï anar",
+      "list_count": 1,
+      "genres": "Bass · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 9,
+          "quote": "It’s khe kind of music that worms itself all the way into your consciousness.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4ClIxhlfAg4Bd8UxII6Iji"
+        },
+        "youtube": {
+          "music_id": "QaglLDmRs94"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/fai-anar/6819376193?i=6819376198"
+        }
+      }
+    },
+    {
       "id": "GBBKS2500570",
       "artist": "KAVARI",
       "artist_id": "2pvfGvbL4mouaDY9ZSwUmv",
@@ -11842,6 +12229,33 @@
       }
     },
     {
+      "id": "QT6FZ2632162",
+      "artist": "Tiiva",
+      "artist_id": "7xPH48skEkdWGdzNzZwVKF",
+      "name": "i keep falling in love",
+      "list_count": 1,
+      "genres": "Hyperpop · Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 10,
+          "quote": "a stuttering, shimmering gem; a kaleidoscope of processed and synthesised voices recalling all the best bits of SOPHIE and Holly Herndon.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6I69y7cX88J8SoiIzcxJQw"
+        },
+        "youtube": {
+          "music_id": "yJ-HRGvQR7I"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-keep-falling-in-love/6814274041?i=6814274044"
+        }
+      }
+    },
+    {
       "id": "USWB12601090",
       "artist": "AZ Chike",
       "artist_id": "6fqjJNsLs7g6F3PXy01Xnw",
@@ -12255,6 +12669,33 @@
       }
     },
     {
+      "id": "UK7MC2600064",
+      "artist": "Murex",
+      "artist_id": "3v73yV0xtIge5cSlUF0Dby",
+      "name": "Massacre",
+      "list_count": 1,
+      "genres": "Indie Electronic · Bedroom Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 11,
+          "quote": "this skittering and hypnotic track is strong enough and then some",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5WwO0YxeCle0i9hbavx2yY"
+        },
+        "youtube": {
+          "music_id": "ckrLhaFCc78"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/massacre/1892127742?i=1892127745"
+        }
+      }
+    },
+    {
       "id": "USUM72605058",
       "artist": "Carly Rae Jepsen",
       "artist_id": "6sFIWsNpZYqfjUpaCgueju",
@@ -12411,39 +12852,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/whos-gonna-love-you-now/6773860569?i=6773860575"
-        }
-      }
-    },
-    {
-      "id": "USWB12600223",
-      "artist": "Madonna",
-      "artist_id": "6tbjWDEIzxoDsBA1FuhfPW",
-      "name": "I Feel So Free",
-      "list_count": 2,
-      "genres": "Pop · Dance",
-      "sources": [
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "replicates that energy. Into the club we go.",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-31"
-        },
-        {
-          "name": "RA",
-          "rank": 50,
-          "quote": "All fluttering synths and a bassline that channels the looping ecstasy of Lil Louis' \"French Kiss,\" it's the sound of Madge finally liberated"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5GNDe5JmNKP3OThhyXgx5S"
-        },
-        "youtube": {
-          "video_id": "Zx83eVfP64A",
-          "music_id": "qN8IrQMTSBs"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/i-feel-so-free/1892545087?i=1892545101"
         }
       }
     },
@@ -12706,6 +13114,34 @@
       }
     },
     {
+      "id": "QT6HU2619753",
+      "artist": "Shit And Shine",
+      "artist_id": "3dDUEkWS8vRntkXwGSI2dr",
+      "name": "Steve's Pool",
+      "list_count": 1,
+      "genres": "Noise Rock · Experimental",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 12,
+          "quote": "The bassline and light beats on standout cut ‘Steve’s Pool’ recall the breakdown from a jazz record when the needle is skipping.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3S4rttm17tmHCNeUwrEVUV"
+        },
+        "youtube": {
+          "video_id": "DFYRqvnlrJA",
+          "music_id": "Ti5wul6Qk-4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/steves-pool/6818173716?i=6818173717"
+        }
+      }
+    },
+    {
       "id": "QT6EB2616355",
       "artist": "Twisted Teens",
       "artist_id": "40Hgbyjt4LQmrZYecbXebv",
@@ -12821,6 +13257,37 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lights-burn-dimmer/1884102759?i=1884102766"
+        }
+      }
+    },
+    {
+      "id": "NOSTS2664040",
+      "artist": "DJ Plead",
+      "artist_id": "3srk7xv520Ls9D09QMpEJg",
+      "name": "pa700",
+      "list_count": 2,
+      "genres": "UK Funky · Breakbeat · Electronic",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 56,
+          "quote": "resulting in a bassline so slick you could imagine Terror Squad or 50 Cent rocking over it"
+        },
+        {
+          "name": "Quietus",
+          "rank": 62,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0SqqAF6V4ClXmpZ2LKAZLf"
+        },
+        "youtube": {
+          "music_id": "g98ySpLq6pE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/pa700/1895379422?i=6763569485"
         }
       }
     },
@@ -13133,6 +13600,33 @@
       }
     },
     {
+      "id": "DGA082544122",
+      "artist": "Another Country $$$$",
+      "artist_id": "3At9kBvFhiXo8y64fyHdwo",
+      "name": "MOTH",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 13,
+          "quote": "its plangent theme feeling almost cinematic beneath the fractured electronics",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1H4gXQt5jHktMwJo59akVV"
+        },
+        "youtube": {
+          "music_id": "giuqfsaj1KI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/moth/1868970137?i=1868970351"
+        }
+      }
+    },
+    {
       "id": "USWB12600233",
       "artist": "Madonna",
       "artist_id": "6tbjWDEIzxoDsBA1FuhfPW",
@@ -13302,6 +13796,40 @@
       }
     },
     {
+      "id": "GBBPW2602542",
+      "artist": "Boards of Canada",
+      "artist_id": "2VAvhf61GgLYmC6C8anyX1",
+      "name": "Prophecy At 1420 MHz",
+      "list_count": 2,
+      "genres": "IDM · Ambient · Trip Hop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 28,
+          "quote": "a serpentine meditation that coils outward from Phrygian flutes and hazy guitars before hardening into clockwork grooves",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 90,
+          "quote": "its enveloping and intense sound made for a devilishly arresting listen",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/boards-of-canada-prophecy-at-1420-mhz/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4CpyZQzwxCzQPiUTvlOBrn"
+        },
+        "youtube": {
+          "video_id": "74NluS3jzTo",
+          "music_id": "oASl50Rg650"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/prophecy-at-1420-mhz/1890015523?i=1890015525"
+        }
+      }
+    },
+    {
       "id": "QZHZ52610932",
       "artist": "Solana & Killertunes",
       "artist_id": "3l476od4bTSjScrR20hpjR",
@@ -13401,6 +13929,36 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-wanted-to-be-a-singer/6796358325?i=6796358329"
+        }
+      }
+    },
+    {
+      "id": "USZ4V2600233",
+      "artist": "B0YG1RL & NOVAGANG",
+      "artist_id": "0qhwdD2NFfJ8eCK1hKlAiq",
+      "name": "Little Haiti",
+      "list_count": 2,
+      "genres": "Singeli · Electronic",
+      "sources": [
+        {
+          "name": "Pitchfork",
+          "rank": 48,
+          "quote": "Kompa warbles and sputters like static"
+        },
+        {
+          "name": "Quietus",
+          "rank": 98
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "298VmtiWYWKrcHpr4FTi8h"
+        },
+        "youtube": {
+          "music_id": "FywOaqk3Jas"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/little-haiti/6769526101?i=6769526351"
         }
       }
     },
@@ -14155,6 +14713,34 @@
       }
     },
     {
+      "id": "GBAJC2600358",
+      "artist": "Hamish Hawk",
+      "artist_id": "3t3q007skKvwNaodwZx8W8",
+      "name": "Intriguer/Tenderness",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 15,
+          "quote": "[A] humming exploration of divided selfhood and self-sabotage fluttering through the gloomy streets of Edinburgh",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7d5s9hmnmRtQWPEd2XP8Wr"
+        },
+        "youtube": {
+          "video_id": "xfT2TwtZuIA",
+          "music_id": "-jiZn6_O18E"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/intriguer-tenderness/6810268081?i=6810268304"
+        }
+      }
+    },
+    {
       "id": "QM84B2611506",
       "artist": "Jeremiah Chiu & Booker Stardrum",
       "artist_id": "1RpHbIW5eeEBs693nyrhSa",
@@ -14533,6 +15119,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-own-this-bar/1876938847?i=1876938851"
+        }
+      }
+    },
+    {
+      "id": "QMV8L2639206",
+      "artist": "L'Rain",
+      "artist_id": "68BVYIej5jGdIh8au5qELn",
+      "name": "borderline",
+      "list_count": 1,
+      "genres": "Neo-Psychedelic · Art Pop · Indie Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 16,
+          "quote": "soft guitar arpeggios metamorphosing into a skittering groove, into a properly mindblowing psychedelic rush, all with the deftest of touch",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4z3ta7NIjD4GHBipQZhbsN"
+        },
+        "youtube": {
+          "video_id": "mjq3UA3HxxA",
+          "music_id": "BhGAfor9zcM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/borderline/6768756916?i=6768757190"
         }
       }
     },
@@ -14949,6 +15563,33 @@
       }
     },
     {
+      "id": "UKQT52500005",
+      "artist": "Abigail Snail",
+      "artist_id": "0o3kIX3uWatNa56G8KNutQ",
+      "name": "Attach Bayonets",
+      "list_count": 1,
+      "genres": "Art Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 17,
+          "quote": "gently persuaded to become chamber pop by the bass clarinet of James Allsopp",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7lbUK9IAjYjQhOGTw8Y8AB"
+        },
+        "youtube": {
+          "music_id": "q3zMTIZCyaQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/attach-bayonets/1880155699?i=1880155704"
+        }
+      }
+    },
+    {
       "id": "GBUM72602009",
       "artist": "Yard Act",
       "artist_id": "2h3ooJn8m8X8cL2g1BZ1Rd",
@@ -15277,6 +15918,38 @@
       }
     },
     {
+      "id": "QT3F72674037",
+      "artist": "Prairie Princess",
+      "artist_id": "3shnXxsT3IhU6ijZiXEshd",
+      "name": "Jack Harlow Meal",
+      "list_count": 2,
+      "genres": "Alt Country · Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 63,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 80,
+          "quote": "The music swings between extremes of manic pep and distorted despair.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/praire-princess-jack-harlow-meal-1235657824/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4wlonNMUpHYe4y1RnjVbcK"
+        },
+        "youtube": {
+          "music_id": "WWlzK17WUj0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/jack-harlow-meal/6776871573?i=6776871589"
+        }
+      }
+    },
+    {
       "id": "QZZ4J2501209",
       "artist": "Baby Nova",
       "artist_id": "2dvThKiNFqpd5CVFCtJuFf",
@@ -15353,6 +16026,36 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/father-and-son/1890015523?i=1890015528"
+        }
+      }
+    },
+    {
+      "id": "QT66G2603964",
+      "artist": "Saint Just",
+      "artist_id": "7fa9Qx6evDduSIntXG2SqZ",
+      "name": "You Betta",
+      "list_count": 1,
+      "genres": "Electronic · R&B · Soul",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 18,
+          "quote": "a sweaty, leathery collision between Yazoo and Nitzer Ebb ... with a very 2026 sense of contemporary urgency",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6q8lYgwckmqLqjOQ57RZOP"
+        },
+        "youtube": {
+          "music_id": "b9W02zc02ro"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/you-betta/6845384930?i=6845384933"
+        },
+        "bandcamp": {
+          "url": "https://therealsaintjust.bandcamp.com/track/you-betta"
         }
       }
     },
@@ -15676,6 +16379,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ill-show-you-mine/6808668716?i=6808668978"
+        }
+      }
+    },
+    {
+      "id": "USMTD2600170",
+      "artist": "Perfume Genius",
+      "artist_id": "2ueoLVCXQ948OfhVvAy3Nn",
+      "name": "Natural High",
+      "list_count": 1,
+      "genres": "Art Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 19,
+          "quote": "Ambitious and yet perfectly restrained, big washes of glassy synths mingle with steel drums",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2ltTipWlzX9L8ofFKJioJi"
+        },
+        "youtube": {
+          "video_id": "T0PYXGy43Hg",
+          "music_id": "r5_UYjE95XQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/natural-high/6806748207?i=6806748208"
         }
       }
     },
@@ -16120,6 +16851,65 @@
       }
     },
     {
+      "id": "DEG932505071",
+      "artist": "Caterina Barbieri & Bendik Giske",
+      "artist_id": "61WgG5fz5ilJrMne7tE1zu",
+      "name": "Impatience, Magma",
+      "list_count": 2,
+      "genres": "Ambient · Drone · Experimental",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 60,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        },
+        {
+          "name": "Treble",
+          "rank": 60,
+          "quote": "It feels spiritual in nature, like grazing the edge of the heavens or witnessing an entire life cycle in just a matter of minutes."
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6wdrRE2iafc53qkcuFzbia"
+        },
+        "youtube": {
+          "music_id": "dGfYTu8ltXE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/impatience-magma/1841623068?i=1841623071"
+        }
+      }
+    },
+    {
+      "id": "GBHLW2600842",
+      "artist": "Spike",
+      "artist_id": "39uMUO8aGb1e8smPZBb6fd",
+      "name": "Disappear",
+      "list_count": 1,
+      "genres": "Indie Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 20,
+          "quote": "Hannah McLoughlin’s astonishing voice sailing off to Elysium over chrome gurgles of synth",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2tcJv80Ltqc6ch98XX874n"
+        },
+        "youtube": {
+          "video_id": "jXRTBxYVaaA",
+          "music_id": "6s7FZtOJRgI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/disappear/6769355718?i=6769355723"
+        }
+      }
+    },
+    {
       "id": "USYBL2601254",
       "artist": "C Powers",
       "artist_id": "2VqRsA0qBsFW94kCJPOKTV",
@@ -16407,6 +17197,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/balam-says-ipv09082024-strawberry-head/1876627207?i=1876627210"
+        }
+      }
+    },
+    {
+      "id": "GBCQV2500852",
+      "artist": "Gong",
+      "artist_id": "47yvARr7dCOKqvjDVwfbf3",
+      "name": "Dream Of Mine",
+      "list_count": 1,
+      "genres": "Space Rock · Progressive Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 21,
+          "quote": "monumental North African-inspired acid rock riffage which, clocking in at 10 minutes, could have gone on for three times as long",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7MFq5Z1R6N3tiKM8DZh8wp"
+        },
+        "youtube": {
+          "music_id": "EDrVFObuMNA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dream-of-mine/1859947619?i=1859947699"
         }
       }
     },
@@ -16785,6 +17602,37 @@
       }
     },
     {
+      "id": "UKW3Z2602739",
+      "artist": "Ana Palindrome",
+      "artist_id": "0FB8zIL2zX9CV5NIjv3Yuf",
+      "name": "A MAN A CURE",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 22,
+          "quote": "this warm and carefree debut single, which sits somewhere near Laurie Anderson and Stereolab",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "70sP9RNUugFz1DCQQsfAeq"
+        },
+        "youtube": {
+          "video_id": "W1f3MyGwZC8",
+          "music_id": "XQ7CzHeOGVs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/a-man-a-cure/6810314397?i=6810314400"
+        },
+        "bandcamp": {
+          "url": "https://anapalindrome.bandcamp.com/track/a-man-a-cure"
+        }
+      }
+    },
+    {
       "id": "QZFZ62631471",
       "artist": "Rockie Rode",
       "artist_id": "51qSyIFxFxgwZVU7zI90rE",
@@ -16859,33 +17707,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/love-is-not-enough/1848413292?i=1848413294"
-        }
-      }
-    },
-    {
-      "id": "USMRG2689703",
-      "artist": "Lambchop",
-      "artist_id": "2Lhs0asnFQiLuntn3s8p78",
-      "name": "Weakened",
-      "list_count": 1,
-      "genres": "Alt Country · Baroque Pop · Americana",
-      "sources": [
-        {
-          "name": "Slant",
-          "rank": 22,
-          "quote": "uses delicate banjo and swells of celestial harmonies to draw a portrait of the weaker souls among us"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "7jhhYGUTyvJLkJU7I9AG4W"
-        },
-        "youtube": {
-          "video_id": "_bW_EXLRPBk",
-          "music_id": "X7ADB3m3gFM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/weakened/1892045992?i=1892046213"
         }
       }
     },
@@ -16974,32 +17795,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/broken-chair/6792960696?i=6792960885"
-        }
-      }
-    },
-    {
-      "id": "USSM12601129",
-      "artist": "Zara Larsson & PinkPantheress",
-      "artist_id": "1Xylc3o4UrD53lo9CvFvVg",
-      "name": "Midnight Sun - Girls Trip",
-      "list_count": 1,
-      "genres": "Pop",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 41,
-          "quote": "the synths sparkle like Lisa Frank sequins"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "2FHGYrQEmuWGX24QoQtQ13"
-        },
-        "youtube": {
-          "music_id": "BkGaKI7zwmg"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/midnight-sun-girls-trip/1894058251?i=1894058258"
         }
       }
     },
@@ -17502,6 +18297,33 @@
       }
     },
     {
+      "id": "GBKRF2600006",
+      "artist": "Storefront Church",
+      "artist_id": "2hRQpaQds9ectgTszE5z7L",
+      "name": "Fatal Attraction",
+      "list_count": 1,
+      "genres": "Baroque Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 24,
+          "quote": "a massive chorus deliberately submerged among the debris ... it sounds ill and rapidly decaying",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "08X27f21Au442cBKSNw2FD"
+        },
+        "youtube": {
+          "music_id": "SI2F6knj8yw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/fatal-attraction/6797908474?i=6797908944"
+        }
+      }
+    },
+    {
       "id": "GBBPW2602599",
       "artist": "Kelela",
       "artist_id": "1U0sIzpRtDkvu1hXXzxh60",
@@ -17825,6 +18647,34 @@
       }
     },
     {
+      "id": "USA2Z2600119",
+      "artist": "Bonner Kramer & Thurston Moore",
+      "artist_id": "4mcZCcwv1aujV1BJliZe76",
+      "name": "Insight",
+      "list_count": 1,
+      "genres": "Avant-Garde",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 25,
+          "quote": "Pretty much no one gets away with covering Joy Division, until, that is, they really do.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3pdiJPMbetrjzTLo36izuu"
+        },
+        "youtube": {
+          "video_id": "YqCy-SUMsSI",
+          "music_id": "UST7vRpJi68"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/insight/1874865017?i=1874865264"
+        }
+      }
+    },
+    {
       "id": "US2J72607806",
       "artist": "Bullion",
       "artist_id": "6vcPgFOkMWBoY6Ks6eMEWj",
@@ -18067,36 +18917,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/opening-night/1870337567?i=1870337570"
-        }
-      }
-    },
-    {
-      "id": "GBCEL2600097",
-      "artist": "Ela Minus & Nick León",
-      "artist_id": "4rdJkXHNrMgowlwUdQAg8T",
-      "name": "qué les pasó a mis amigos?",
-      "list_count": 1,
-      "genres": "Indie Electronic · Electropop",
-      "sources": [
-        {
-          "name": "Stereogum",
-          "rank": 32,
-          "quote": "The slow, sweltering epic ... intoxicating tracks like this one"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5m1V6BHPqQr9yNNoMfkdot"
-        },
-        "youtube": {
-          "video_id": "0pZuyhWZUkg",
-          "music_id": "cIsrwQEaNI0"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/qu%C3%A9-les-pas%C3%B3-a-mis-amigos/6777140036?i=6777140037"
-        },
-        "bandcamp": {
-          "url": "https://elaminus.bandcamp.com/track/qu-les-pas-a-mis-amigos"
         }
       }
     },
@@ -18537,6 +19357,34 @@
       }
     },
     {
+      "id": "USQ6E2700964",
+      "artist": "Ethel Cain & Robin Carolan",
+      "artist_id": "0avMDS4HyoCEP6RqZJWpY2",
+      "name": "Wynter Waxeth",
+      "list_count": 1,
+      "genres": "Southern Gothic · Original Score",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 27,
+          "quote": "the East Anglian uncanny goes to Hollywood",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "66PNE9Sp0rVIio7tTeIQ02"
+        },
+        "youtube": {
+          "video_id": "aVUS9O9HOpM",
+          "music_id": "Ild5xGiMInk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wynter-waxeth/6823416699?i=6823417718"
+        }
+      }
+    },
+    {
       "id": "USAT22602637",
       "artist": "Kenny Mason",
       "artist_id": "4mwdnO2jZrMmMVrjcHsZBv",
@@ -18643,32 +19491,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/jezebel/6812952688?i=6812952690"
-        }
-      }
-    },
-    {
-      "id": "USZ4V2600233",
-      "artist": "B0YG1RL & NOVAGANG",
-      "artist_id": "0qhwdD2NFfJ8eCK1hKlAiq",
-      "name": "Little Haiti",
-      "list_count": 1,
-      "genres": "Singeli · Electronic",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 48,
-          "quote": "Kompa warbles and sputters like static"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "298VmtiWYWKrcHpr4FTi8h"
-        },
-        "youtube": {
-          "music_id": "FywOaqk3Jas"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/little-haiti/6769526101?i=6769526351"
         }
       }
     },
@@ -19164,6 +19986,34 @@
       }
     },
     {
+      "id": "GBR8R2600203",
+      "artist": "Erasure",
+      "artist_id": "0z5DFXmhT4ZNzWElsM7V89",
+      "name": "Wings Of Love",
+      "list_count": 1,
+      "genres": "Synthpop · New Wave",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 29,
+          "quote": "soaring, singalong and lovelorn ... with a far more complex, brittle palette than we’ve heard from them before",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6OlMmoQkrMOPY0mku0qokj"
+        },
+        "youtube": {
+          "video_id": "0oua9oB2QJo",
+          "music_id": "ZFNK_GSt4sc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wings-of-love/6810648787?i=6810649071"
+        }
+      }
+    },
+    {
       "id": "USSM12602579",
       "artist": "Halsey",
       "artist_id": "26VFTg2z8YR0cCuwLzESi2",
@@ -19478,6 +20328,34 @@
       }
     },
     {
+      "id": "QM6YT2607801",
+      "artist": "kelz",
+      "artist_id": "5hb3nmzCwPz0GRlLQuAJJw",
+      "name": "Just Us 2",
+      "list_count": 1,
+      "genres": "Indie Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 31,
+          "quote": "It’s a song that shimmers like the omnipresent heat haze and even finds time for a brief but transcendent Peter Hook-style bass run",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "57dQuPyBhLRdRk4PtM4mEr"
+        },
+        "youtube": {
+          "video_id": "kokiEfgRe7o",
+          "music_id": "nbTjckHEIXI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/just-us-2/1893684192?i=1893684198"
+        }
+      }
+    },
+    {
       "id": "QT6G52684299",
       "artist": "Holy Palmers' Kiss",
       "artist_id": "2G6zyicFZZL1i7UW8BXX7x",
@@ -19782,6 +20660,34 @@
       }
     },
     {
+      "id": "GBBKS2600306",
+      "artist": "Blackhaine",
+      "artist_id": "5YUsQAApp3PLKOyhdyKPw5",
+      "name": "Northside Needs Me",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 32,
+          "quote": "bristles with antagonistic energy ... It’s hard as nails.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1DWThG1c7PP3sNGFbbTL3f"
+        },
+        "youtube": {
+          "video_id": "ZfJOq_B_XBM",
+          "music_id": "BaT7f3q-vz0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/northside-needs-me/6810135248?i=6810135250"
+        }
+      }
+    },
+    {
       "id": "QM7282646383",
       "artist": "Perennial",
       "artist_id": "7oLhWWqX188fvNQ6aqxLz3",
@@ -20077,32 +20983,6 @@
       }
     },
     {
-      "id": "NOSTS2664040",
-      "artist": "DJ Plead",
-      "artist_id": "3srk7xv520Ls9D09QMpEJg",
-      "name": "pa700",
-      "list_count": 1,
-      "genres": "UK Funky · Breakbeat · Electronic",
-      "sources": [
-        {
-          "name": "Pitchfork",
-          "rank": 56,
-          "quote": "resulting in a bassline so slick you could imagine Terror Squad or 50 Cent rocking over it"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0SqqAF6V4ClXmpZ2LKAZLf"
-        },
-        "youtube": {
-          "music_id": "g98ySpLq6pE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/pa700/1895379422?i=6763569485"
-        }
-      }
-    },
-    {
       "id": "CACN02500017",
       "artist": "Lights",
       "artist_id": "5pdyjBIaY5o1yOyexGIUc6",
@@ -20253,6 +21133,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hoe-phase/6769556940?i=6769556949"
+        }
+      }
+    },
+    {
+      "id": "USZ4V2600195",
+      "artist": "Eartheater",
+      "artist_id": "18ca9d5EU5R1AhVKPR1cm0",
+      "name": "Paradise Rains",
+      "list_count": 1,
+      "genres": "Art Pop · Experimental",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 34,
+          "quote": "Lead single ‘Paradise Rains’ is a richly elegant and deeply moving cut",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3yrjSTVifek1ChOk4YCNsZ"
+        },
+        "youtube": {
+          "video_id": "_vkf22qnqTk",
+          "music_id": "G8zm6iDVCaU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/paradise-rains/1895849541?i=6764611564"
         }
       }
     },
@@ -20451,6 +21359,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hunter/6815460687?i=6815460688"
+        }
+      }
+    },
+    {
+      "id": "KRB462600254",
+      "artist": "FIFTY FIFTY",
+      "artist_id": "4GJ6xDCF5jaUqD6avOuQT6",
+      "name": "Like a Bubble",
+      "list_count": 1,
+      "genres": "K-Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 35,
+          "quote": "it does have a whole world of bloopy, gurgly electronic effects running through it",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "68TWWOecaIglvAtHOOFMwn"
+        },
+        "youtube": {
+          "video_id": "iZzpq5iqevg",
+          "music_id": "vH5nX8TPqUA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/like-a-bubble/6770401101?i=6770401105"
         }
       }
     },
@@ -20784,6 +21720,25 @@
       }
     },
     {
+      "id": "OTHER:https://thestandingstones.bandcamp.com/track/twa-sisters-featuring-iona-zajac-and-daragh-lynch-2",
+      "artist": "The Standing Stones",
+      "name": "Twa Sisters (feat. Iona Zajac & Daragh Lynch)",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 36,
+          "quote": "This sinisterness is pushed to the surface by the use of audio from news reports describing similar contemporary events.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "bandcamp": {
+          "url": "https://thestandingstones.bandcamp.com/track/twa-sisters-featuring-iona-zajac-and-daragh-lynch-2"
+        }
+      }
+    },
+    {
       "id": "QT6F22681395",
       "artist": "Yana",
       "artist_id": "6bR96LMvgvYgDlumR7JwPX",
@@ -20921,6 +21876,33 @@
         },
         "bandcamp": {
           "url": "https://angeldustmoney.bandcamp.com/track/im-the-outside"
+        }
+      }
+    },
+    {
+      "id": "GBR8R2600218",
+      "artist": "MG x CD + JL =, Martin Gore, & Cliff Damavandi",
+      "artist_id": "378D4hgiBXAdXwdIiKxXLk",
+      "name": "Cross Whisper",
+      "list_count": 1,
+      "genres": "Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 37,
+          "quote": "almost spectral voice asks questions before a slow electronic crunch of a beat kicks in",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6GkaeWAdZ1VBjpmxfjN2Qh"
+        },
+        "youtube": {
+          "music_id": "B8Ib-33cvXE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/cross-whisper/6807438772?i=6807438777"
         }
       }
     },
@@ -22384,6 +23366,33 @@
       }
     },
     {
+      "id": "USA2B2516203",
+      "artist": "Xylitol",
+      "artist_id": "4m6lKZU5qS7ZIPFhYx5bEx",
+      "name": "Falling",
+      "list_count": 1,
+      "genres": "IDM · Jungle · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 39,
+          "quote": "Drawing a cool draught from deeper in the D&B well, she finds room for pitched up hardcore vocals",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "00otDnwgR6w6RuWaMmQC01"
+        },
+        "youtube": {
+          "music_id": "kIporMd5J6M"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/falling/1856089412?i=1856089865"
+        }
+      }
+    },
+    {
       "id": "USQE92500129",
       "artist": "Courtney Barnett & Waxahatchee",
       "artist_id": "4OOlG5eBXSkSAAEeKjJb5Y",
@@ -22551,6 +23560,34 @@
       }
     },
     {
+      "id": "US4JA2513702",
+      "artist": "Deafkids",
+      "artist_id": "6SNjNqLGVBime9bLOFXWqZ",
+      "name": "CICATRIZES",
+      "list_count": 1,
+      "genres": "Noise Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 40,
+          "quote": "‘Cicatrizes’ is an absolute rager, dense and darkly magnificent as a neutron star.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/4/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7okAU0E2rRx2i441VxZqEv"
+        },
+        "youtube": {
+          "video_id": "m4dIdB0eU2M",
+          "music_id": "3tS06eZ49Yc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/cicatrizes/1882671571?i=1882671578"
+        }
+      }
+    },
+    {
       "id": "QZPLR2699326",
       "artist": "Jenny Sparks & Cash Kende",
       "artist_id": "0S8h1aYM60QtOHIKqWfNvf",
@@ -22659,6 +23696,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/tom-and-jerry/6824422926?i=6824423233"
+        }
+      }
+    },
+    {
+      "id": "CAHQJ2682204",
+      "artist": "Joshua Chuquimia Crampton",
+      "artist_id": "4vV7A3OS088S8Ps2NtTcRO",
+      "name": "Ch'uwanchaña ~El Golpe Final~",
+      "list_count": 1,
+      "genres": "Neo-Psychedelic · Psychedelic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 41,
+          "quote": "It comes off like an electric guitar dropped in a combine harvester, shedding splinters of harmony here and there.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3cBF5eBOCfwPiPLYq1q5eE"
+        },
+        "youtube": {
+          "music_id": "oAxjtkFxiGU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/chuwanchan-a-el-golpe-final/1880468177?i=1880468180"
         }
       }
     },
@@ -22924,6 +23988,34 @@
       }
     },
     {
+      "id": "GBCFB2600337",
+      "artist": "Hakushi Hasegawa & HaHa And The Hairpins",
+      "artist_id": "5DZqDIAqRSN8mBM0DoQwoi",
+      "name": "The Owner Of Sweetness",
+      "list_count": 1,
+      "genres": "Breakcore · Japanese Indie",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 42,
+          "quote": "a blistering J-rock track replete with bright saxophone stabs",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2wyYo7C36ZGFpBIDbRLJtY"
+        },
+        "youtube": {
+          "video_id": "vrHRmY1Bv6Y",
+          "music_id": "fB2fgOGryC8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-owner-of-sweetness/6776706477?i=6776706485"
+        }
+      }
+    },
+    {
       "id": "FR6P12603260",
       "artist": "Christine and the Queens",
       "artist_id": "04vj3iPUiVh5melWr0w3xT",
@@ -23057,6 +24149,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/how-you-get-em-is-how-you-lose-em/6775973488?i=6775973689"
+        }
+      }
+    },
+    {
+      "id": "KRC712600030",
+      "artist": "200 (Eback)",
+      "artist_id": "0fXWfP9K7O3T7z2uC1CzSc",
+      "name": "#fyp",
+      "list_count": 1,
+      "genres": "K-Rap",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 43,
+          "quote": "It’s like a shot of caffeine in song form.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5UUiUWJclnVOIMOkirvtsj"
+        },
+        "youtube": {
+          "video_id": "Y6W-InbppYI",
+          "music_id": "OgLEgqtYESA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/fyp/6824776858?i=6824776872"
         }
       }
     },
@@ -23778,6 +24898,34 @@
       }
     },
     {
+      "id": "AUUM72600248",
+      "artist": "The Avalanches & Karen O",
+      "artist_id": "3C8RpaI3Go0yFF9whvKoED",
+      "name": "Blue Shadows (feat. Karen O)",
+      "list_count": 1,
+      "genres": "Plunderphonics · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 44,
+          "quote": "some of their most beautiful work, case in point being the rich melancholy of this team-up with Karen O",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6esrAi0Gy6fqgHyuaWIzne"
+        },
+        "youtube": {
+          "video_id": "JcHQ3rHxaro",
+          "music_id": "nybyN7_98zw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/blue-shadows-feat-karen-o/6791042457?i=6791042459"
+        }
+      }
+    },
+    {
       "id": "GBAFL2500558",
       "artist": "Aldous Harding",
       "artist_id": "3lmR0qMiGuoIF9UC54egcG",
@@ -23855,6 +25003,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/faulty/6791675210?i=6791675218"
+        }
+      }
+    },
+    {
+      "id": "GBHLW2601486",
+      "artist": "Secrecy",
+      "artist_id": "0h3r37zrc6ySyVepztxGEC",
+      "name": "Knife In My Dreams",
+      "list_count": 1,
+      "genres": "Deathrock · Post-Punk · Hardcore Punk",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 45,
+          "quote": "near-perpetual horny tension between the soaring melodies and muscled-up basslines",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "119bAmujwNtDPPBKpbFEWR"
+        },
+        "youtube": {
+          "music_id": "OtXfWYP74OI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/knife-in-my-dreams/6817429793?i=6817429796"
         }
       }
     },
@@ -24048,6 +25223,34 @@
       }
     },
     {
+      "id": "QT3TB2563045",
+      "artist": "Bad Mothers Union",
+      "artist_id": "0UuSPZoM9UNQPTOCJBlhtb",
+      "name": "Jerusalem Jones",
+      "list_count": 1,
+      "genres": "Stoner Metal · Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 47,
+          "quote": "Around this hook soars a load of arresting guitar scrawl, somewhere between Sonic Youth and shoegaze",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4ge693DsMDR9Faeg9EFJRh"
+        },
+        "youtube": {
+          "video_id": "OhCJ9OsNhyM",
+          "music_id": "k0-O20X-VG8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/jerusalem-jones/1865101933?i=1865101934"
+        }
+      }
+    },
+    {
       "id": "USUG12603235",
       "artist": "Nine Inch Nails & Boys Noize",
       "artist_id": "0X380XXQSNBYuleKzav5UO",
@@ -24209,6 +25412,34 @@
       }
     },
     {
+      "id": "QZZ7Q2658763",
+      "artist": "bby3ksn7",
+      "artist_id": "2H0ZZG5ls2hTAitxo36sGJ",
+      "name": "sun7",
+      "list_count": 1,
+      "genres": "House · Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 48,
+          "quote": "the hook worms its way into your brain",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5xWgssipP9SjfSmL2gsY1h"
+        },
+        "youtube": {
+          "video_id": "4Q_jK_tygq0",
+          "music_id": "4M_v6NX-l2s"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sun7/6772012430?i=6772012431"
+        }
+      }
+    },
+    {
       "id": "USSM12509417",
       "artist": "The Kid LAROI",
       "artist_id": "2tIP7SsRs7vjIcLrU85W8J",
@@ -24261,6 +25492,25 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/birthday/6766653557?i=6766653558"
+        }
+      }
+    },
+    {
+      "id": "OTHER:https://koqueen.bandcamp.com/track/butch-baby-2",
+      "artist": "K.O. QUEEN",
+      "name": "BUTCH BABY",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 49,
+          "quote": "In both hardcore punk and transsexual-to-transsexual bitching, there’s no holding back.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "bandcamp": {
+          "url": "https://koqueen.bandcamp.com/track/butch-baby-2"
         }
       }
     },
@@ -24373,29 +25623,29 @@
       }
     },
     {
-      "id": "QT3F72674037",
-      "artist": "Prairie Princess",
-      "artist_id": "3shnXxsT3IhU6ijZiXEshd",
-      "name": "Jack Harlow Meal",
+      "id": "USA2Z2600151",
+      "artist": "Orcutt Shelley Miller & David Yow",
+      "artist_id": "0m2UovS6OpaxRZ3e30plk1",
+      "name": "Hot Head",
       "list_count": 1,
-      "genres": "Alt Country · Rock",
+      "genres": "Rock · Alternative",
       "sources": [
         {
-          "name": "Rolling Stone",
-          "rank": 80,
-          "quote": "The music swings between extremes of manic pep and distorted despair.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/praire-princess-jack-harlow-meal-1235657824/"
+          "name": "Quietus",
+          "rank": 50,
+          "quote": "One chord and the truth; it’s all you need.",
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "4wlonNMUpHYe4y1RnjVbcK"
+          "id": "4buI6sYKIYcLffR9qT1LDN"
         },
         "youtube": {
-          "music_id": "WWlzK17WUj0"
+          "music_id": "AzT8HbZQbW8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/jack-harlow-meal/6776871573?i=6776871589"
+          "url": "https://geo.music.apple.com/us/album/hot-head/1876047967?i=1876047968"
         }
       }
     },
@@ -24531,6 +25781,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/good-and-bad/6774359718?i=6774359729"
+        }
+      }
+    },
+    {
+      "id": "NLD7H2400145",
+      "artist": "Johnny Sais Quoi",
+      "artist_id": "6YpejmpNAfxBhj1D1O1vJI",
+      "name": "One Way To Say - Extended Edit",
+      "list_count": 1,
+      "genres": "Indie Pop · Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 51,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0gyh9EwEYiD1xzQ21EQz5q"
+        },
+        "youtube": {
+          "music_id": "v07kkE5I234"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/one-way-to-say-extended-edit/1876031437?i=1876031439"
         }
       }
     },
@@ -25194,6 +26470,33 @@
       }
     },
     {
+      "id": "QM6P42678608",
+      "artist": "deBasement",
+      "artist_id": "76Hqz0xVLDA9UwwqKR1JVl",
+      "name": "STAY IN UR LANE",
+      "list_count": 1,
+      "genres": "Electroclash · Indie Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 56,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0hp1xWXjJrMtXiDWuQN6K8"
+        },
+        "youtube": {
+          "video_id": "hBVHa7Knqcw",
+          "music_id": "OJsEXjIGPPg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/stay-in-ur-lane/6767641957?i=6767641965"
+        }
+      }
+    },
+    {
       "id": "USSUB2569606",
       "artist": "Lala Lala",
       "artist_id": "492I2sQFcHDcsZECYX25dE",
@@ -25244,6 +26547,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/no-friends/6776004209?i=6776004214"
+        }
+      }
+    },
+    {
+      "id": "FXR162600002",
+      "artist": "La Bande à Bader & Elizabeth Vogler",
+      "artist_id": "4TKIRUJ3ZUfy9YwsqOS7HZ",
+      "name": "Barbarie",
+      "list_count": 1,
+      "genres": "Dub Techno · IDM",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 57,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "654nUnbm8vVBV6WO80fLkj"
+        },
+        "youtube": {
+          "music_id": "nT3EHIxKOvo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/barbarie-feat-elizabeth-vogler/1862577927?i=1862577936"
         }
       }
     },
@@ -25380,6 +26709,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/two-fried/6775592761?i=6775593141"
+        }
+      }
+    },
+    {
+      "id": "USA2B2603951",
+      "artist": "Saint Abdullah, Eomac, & Abbas Zahedi",
+      "artist_id": "4etazEwJ5tHdjhCyFihuIP",
+      "name": "Cyphers Become Sifr",
+      "list_count": 1,
+      "genres": "Electroacoustic · Experimental · IDM",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 58,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1EQX1gNQeo7YO4pkaxhR0Y"
+        },
+        "youtube": {
+          "video_id": "bM_klkfVNMQ",
+          "music_id": "2NaPEOg1nok"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/cyphers-become-sifr-feat-abbas-zahedi/6797337971?i=6797338241"
         }
       }
     },
@@ -25569,6 +26925,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/shinjuku/1879853261?i=1879853262"
+        }
+      }
+    },
+    {
+      "id": "USBQU2600031",
+      "artist": "Interpol",
+      "artist_id": "3WaJSfKnzc65VDgmj2zU8B",
+      "name": "This Mirror Weighs a Ton",
+      "list_count": 1,
+      "genres": "Indie Rock · Post-Punk",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 59,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/3/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6MsEmkwmyhQZSVeDNhQ2aH"
+        },
+        "youtube": {
+          "video_id": "KgJ8JBeJnXQ",
+          "music_id": "6KgWMJctiDk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/this-mirror-weighs-a-ton/6768694728?i=6768694731"
         }
       }
     },
@@ -26798,32 +28181,6 @@
       }
     },
     {
-      "id": "DEG932505071",
-      "artist": "Caterina Barbieri & Bendik Giske",
-      "artist_id": "61WgG5fz5ilJrMne7tE1zu",
-      "name": "Impatience, Magma",
-      "list_count": 1,
-      "genres": "Ambient · Drone · Experimental",
-      "sources": [
-        {
-          "name": "Treble",
-          "rank": 60,
-          "quote": "It feels spiritual in nature, like grazing the edge of the heavens or witnessing an entire life cycle in just a matter of minutes."
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6wdrRE2iafc53qkcuFzbia"
-        },
-        "youtube": {
-          "music_id": "dGfYTu8ltXE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/impatience-magma/1841623068?i=1841623071"
-        }
-      }
-    },
-    {
       "id": "QMBZ92534248",
       "artist": "Jay Buchanan & Rival Sons",
       "artist_id": "4yxxlbLkkrnChV7826Cxv7",
@@ -26875,6 +28232,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/we-might-as-well-be-strangers-feat-wednesday/6814382832?i=6814383393"
+        }
+      }
+    },
+    {
+      "id": "UKLPY2600601",
+      "artist": "Ellie Wilson",
+      "artist_id": "69KLx5eeBKPtv6zDd1xjYA",
+      "name": "Listen to the River Ching",
+      "list_count": 1,
+      "genres": "Contemporary Classical · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 61,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "34L4MgNYz2Gqh086aaikov"
+        },
+        "youtube": {
+          "video_id": "yEhr2XfG5Ek",
+          "music_id": "YY7fD_Gzqho"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/listen-to-the-river-ching/1893177506?i=1893177509"
         }
       }
     },
@@ -27260,6 +28644,33 @@
       }
     },
     {
+      "id": "GBLZC2600035",
+      "artist": "Fatima Al Qadiri, Bobo Secret, & Lama3an",
+      "artist_id": "1pfunEyqsC4oKSBY9gr8lN",
+      "name": "7ilween",
+      "list_count": 1,
+      "genres": "Witch House · Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 64,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2p3n3eGFMoXvCUpcC8KbLx"
+        },
+        "youtube": {
+          "video_id": "JZ4AWRwkYfQ",
+          "music_id": "LPt9-5b1E9w"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/7ilween-feat-bobo-secret-lama3an/6806379249?i=6806379346"
+        }
+      }
+    },
+    {
       "id": "GBMYF2500109",
       "artist": "GENA",
       "artist_id": "1ptSYluUqpp93ZRQEYJ4bE",
@@ -27452,6 +28863,36 @@
       }
     },
     {
+      "id": "SEWCE2600028",
+      "artist": "Olof Dreijer, MaMan, & Pearson Sound",
+      "artist_id": "1Wxx3yxd6gZsNiAF1OwLk0",
+      "name": "Echoed Dafnino - Pearson Sound Remix",
+      "list_count": 1,
+      "genres": "Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 66,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "67Si0YFqgMomIJNbnr88Ga"
+        },
+        "youtube": {
+          "video_id": "EU2TaIN3Ovw",
+          "music_id": "YpQdMA4tojk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/echoed-dafnino-pearson-sound-remix/6797546336?i=6797546340"
+        },
+        "bandcamp": {
+          "url": "https://olofdreijer.bandcamp.com/track/olof-dreijer-echoed-dafnino-ft-maman-pearson-sound-remix"
+        }
+      }
+    },
+    {
       "id": "USQX92606231",
       "artist": "KatzPascale",
       "artist_id": "23vJAg53gio3DsY5jJof5H",
@@ -27638,6 +29079,27 @@
       }
     },
     {
+      "id": "OTHER:https://wrongtapes.bandcamp.com/track/my-jsme-bo-bojovn-ci",
+      "artist": "Kalich",
+      "name": "My jsme boží bojovníci",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 68,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "xrvpvm6X7Qs"
+        },
+        "bandcamp": {
+          "url": "https://wrongtapes.bandcamp.com/track/my-jsme-bo-bojovn-ci"
+        }
+      }
+    },
+    {
       "id": "USQE92500131",
       "artist": "Courtney Barnett",
       "artist_id": "4OOlG5eBXSkSAAEeKjJb5Y",
@@ -27714,6 +29176,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/griddl%C3%AB/1894273385?i=1894273388"
+        }
+      }
+    },
+    {
+      "id": "UK6822601251",
+      "artist": "MPTL Microplastics",
+      "artist_id": "2BH6uV89RUqArZA5l8hfQd",
+      "name": "Sod In Heaven",
+      "list_count": 1,
+      "genres": "Noise Rock · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 69,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "01oxJmnhrOTfxxSIPXl8QW"
+        },
+        "youtube": {
+          "music_id": "fm8ltidCeCY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/sod-in-heaven/1875266512?i=1875266516"
         }
       }
     },
@@ -27880,6 +29368,33 @@
       }
     },
     {
+      "id": "GXE252600015",
+      "artist": "Erotic Secrets of Pompeii",
+      "artist_id": "4YreULe3QeBKIv7oWit0MO",
+      "name": "Witch Tongue Suplex",
+      "list_count": 1,
+      "genres": "Art Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 70,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "48VgzoIWktoq4eL1qgLwjF"
+        },
+        "youtube": {
+          "video_id": "apUbGImcQ6Y",
+          "music_id": "yc9Nnr8Y7HE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/witch-tongue-suplex/6825714500?i=6825714519"
+        }
+      }
+    },
+    {
       "id": "QZAZS2711810",
       "artist": "Knifeplay",
       "artist_id": "7oT0M95uIX2aJGN4we092i",
@@ -27904,6 +29419,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/love-song/6806378685?i=6806378686"
+        }
+      }
+    },
+    {
+      "id": "USAT22508095",
+      "artist": "Cobrah",
+      "artist_id": "1AHswQqsDNmu1xaE8KpBne",
+      "name": "Hush",
+      "list_count": 1,
+      "genres": "Ballroom Vogue · Hyperpop · Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 71,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0zzqsOwFcjlgAdd6vtVMdp"
+        },
+        "youtube": {
+          "video_id": "y5lkWEJ1fU8",
+          "music_id": "0fiTTapqkOQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hush/1871594546?i=1871594831"
         }
       }
     },
@@ -27987,6 +29529,32 @@
       }
     },
     {
+      "id": "UKW3Z2601899",
+      "artist": "Luft",
+      "artist_id": "1H2AsMfZmXfZxqvJTCTN7N",
+      "name": "Something On My Mind",
+      "list_count": 1,
+      "genres": "Indie Rock · Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 72,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3srF3B4GUdcQ4z5sEHSV4p"
+        },
+        "youtube": {
+          "music_id": "UaPdnYHEn5w"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/something-on-my-mind/6774362081?i=6774362086"
+        }
+      }
+    },
+    {
       "id": "GBAFL2600212",
       "artist": "Julia Jacklin",
       "artist_id": "12fRkVfO2fUsz1QHgDAG3g",
@@ -28010,6 +29578,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/real-life/6771009439?i=6771009705"
+        }
+      }
+    },
+    {
+      "id": "GBCEL2500005",
+      "artist": "Alexis Taylor & Mike Simonetti",
+      "artist_id": "6zclVXoEfp3nFq4dOgqgOX",
+      "name": "I See A Darkness",
+      "list_count": 1,
+      "genres": "Indie Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 73,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5w8LG6HbJCtFz1YL5rYdlL"
+        },
+        "youtube": {
+          "video_id": "StLDeMZh5xQ",
+          "music_id": "hDRWFNdBNXY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-see-a-darkness/1893038320?i=1893038571"
         }
       }
     },
@@ -28148,6 +29743,32 @@
       }
     },
     {
+      "id": "DEG932603183",
+      "artist": "viragezero",
+      "artist_id": "0oePhzTHZCeb5mUPxs2KOW",
+      "name": "Labyrinthe",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 74,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0IcQZl2RVlurLJA5CJhv1c"
+        },
+        "youtube": {
+          "music_id": "aOZKN5SkTUc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/labyrinthe/6779272313?i=6779272318"
+        }
+      }
+    },
+    {
       "id": "CBEFB2600137",
       "artist": "ANOTR & 54 Ultra",
       "artist_id": "4p5WgeiPSPpqPDs7T6OkWf",
@@ -28228,6 +29849,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/chanel/1894330586?i=1894331088"
+        }
+      }
+    },
+    {
+      "id": "JPU902600983",
+      "artist": "楽音",
+      "artist_id": "4W11pDowC8EO7a6cR5WO9L",
+      "name": "mosi mosi?",
+      "list_count": 1,
+      "genres": "J-Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 75,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "71a38SWiDj57piMYxiUwqA"
+        },
+        "youtube": {
+          "video_id": "OmLdvsZAqq4",
+          "music_id": "jcKUEQMCqYc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/mosi-mosi/6789960530?i=6789960531"
         }
       }
     },
@@ -28475,6 +30123,33 @@
       }
     },
     {
+      "id": "USBQU2500028",
+      "artist": "Julia Cumming",
+      "artist_id": "7hIHeaaT8TkaHpFDT9QZfR",
+      "name": "Revel in the Knowledge",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 77,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "53WuPT1s65LlHpklrf9w0e"
+        },
+        "youtube": {
+          "video_id": "HzXnj5cAxYY",
+          "music_id": "Wnjf-KOr4sk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/revel-in-the-knowledge/1852617334?i=1852617338"
+        }
+      }
+    },
+    {
       "id": "GBUM72600227",
       "artist": "Tori Amos",
       "artist_id": "1KsASRNugxU85T0u6zSg32",
@@ -28554,6 +30229,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ten-thousand-feet/6824951772?i=6824951773"
+        }
+      }
+    },
+    {
+      "id": "UK9AV2600886",
+      "artist": "Infinity Knives & Brian Ennals",
+      "artist_id": "4IRSrcFPOEhZgeNX5Ho0th",
+      "name": "AMDIA",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 79,
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1zsoLVUr19jMLo6Sls05mT"
+        },
+        "youtube": {
+          "video_id": "2ynbIik42j4",
+          "music_id": "hTSEp0DOyCk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/amdia/6791237554?i=6791237563"
         }
       }
     },
@@ -28638,28 +30340,28 @@
       }
     },
     {
-      "id": "GBTZZ2600031",
-      "artist": "Factory Floor",
-      "artist_id": "6xgNzJAeEB8BTOSzcTO1EI",
-      "name": "Continuation",
+      "id": "UKQNV2600083",
+      "artist": "Iceboy Violet",
+      "artist_id": "2MWAoLoDTgex9peOU2Uc4C",
+      "name": "Dogtooth",
       "list_count": 1,
-      "genres": "Dance",
+      "genres": "Neoperreo · Experimental Hip-Hop",
       "sources": [
         {
-          "name": "Treble",
+          "name": "Quietus",
           "rank": 80,
-          "quote": "The squishy synths and cut-up clips of Void that follow propel the band and its listeners into the middle of a banger"
+          "review_url": "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/2/"
         }
       ],
       "media": {
         "spotify": {
-          "id": "5LCLGKFHEICGn1Fd9n8Ga5"
+          "id": "3qcHRGt7sQq75HRKCcDERy"
         },
         "youtube": {
-          "music_id": "62Iifb8QxyQ"
+          "music_id": "eqmmVJnQrX4"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/continuation/6827736459?i=6827736614"
+          "url": "https://geo.music.apple.com/us/album/dogtooth/6825174605?i=6825174612"
         }
       }
     },
@@ -28744,6 +30446,32 @@
       }
     },
     {
+      "id": "GBCFB2500599",
+      "artist": "Actress",
+      "artist_id": "3bg5rmICvmA8dmYVAdKGYH",
+      "name": "Withending",
+      "list_count": 1,
+      "genres": "IDM · Ambient · Experimental",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 81
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4n1q5PMcmcACMJRUldZKxv"
+        },
+        "youtube": {
+          "video_id": "P7EhayXuR7o",
+          "music_id": "PNVN6lQTZ2w"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/withending/6781726335?i=6781726341"
+        }
+      }
+    },
+    {
       "id": "QT8KN2600056",
       "artist": "Armand Hammer, billy woods, E L U C I D, Kenny Segal, & Messiah Musik",
       "artist_id": "3SCI7sXHUZIeDKMWC5NT9C",
@@ -28795,6 +30523,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/brunette/1810304645?i=1810304659"
+        }
+      }
+    },
+    {
+      "id": "DEZC62653115",
+      "artist": "Sam Girling",
+      "artist_id": "3zQO5XxE5WRRWqk58vt0dS",
+      "name": "Look What U Done",
+      "list_count": 1,
+      "genres": "Hard House · UK Garage · House",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 82
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0jNDAJNvIYZ8huDF25cEk4"
+        },
+        "youtube": {
+          "video_id": "YZ2VOR5Jy2g",
+          "music_id": "pvPluwV2S2c"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/look-what-u-done/1870793688?i=1870793725"
         }
       }
     },
@@ -28990,6 +30744,32 @@
       }
     },
     {
+      "id": "GXGYE2500113",
+      "artist": "Yu Su & dip in the pool",
+      "artist_id": "69zPIMRgsZieOHFtHtvnj0",
+      "name": "A Jewel",
+      "list_count": 1,
+      "genres": "Electronic · Downtempo",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 84
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4coUUUPcfMJnQXjP7TVMt2"
+        },
+        "youtube": {
+          "video_id": "XDF99X-fLJE",
+          "music_id": "6fM6bGhFvuo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/a-jewel-feat-dip-in-the-pool/1880993769?i=1880993770"
+        }
+      }
+    },
+    {
       "id": "QZNW72630025",
       "artist": "Corridos del Rey & Farruko",
       "artist_id": "608Psavm7YdzNX9Izrx40A",
@@ -29097,6 +30877,32 @@
       }
     },
     {
+      "id": "GBHLW2600025",
+      "artist": "Hey Colossus",
+      "artist_id": "57K9jRE3x9FqcPAnZmdukA",
+      "name": "Cannibal Forecast",
+      "list_count": 1,
+      "genres": "Noise Rock · Space Rock · Krautrock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 85
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5HDuJ1fkhFypsVk8XPqjSP"
+        },
+        "youtube": {
+          "video_id": "4oC88r2JHco",
+          "music_id": "lSpHFls36Cc"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/cannibal-forecast/1863397419?i=1863397663"
+        }
+      }
+    },
+    {
       "id": "USJ5G2502804",
       "artist": "MUNA",
       "artist_id": "6xdRb2GypJ7DqnWAI2mHGn",
@@ -29121,6 +30927,27 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wannabeher/1870702692?i=1870703320"
+        }
+      }
+    },
+    {
+      "id": "YT:Q7wxzq1UG8c",
+      "artist": "Ferries",
+      "name": "I Swear I Left It Right There",
+      "list_count": 1,
+      "genres": "Alternative",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 86
+        }
+      ],
+      "media": {
+        "youtube": {
+          "music_id": "wyahVQVuX7A"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-swear-i-left-it-right-there/1893179487?i=1893179489"
         }
       }
     },
@@ -29259,6 +31086,31 @@
       }
     },
     {
+      "id": "GXLBB2600001",
+      "artist": "Jabu",
+      "artist_id": "0k39wRHFnByQK98pvTw5XJ",
+      "name": "Severn Flood Plain",
+      "list_count": 1,
+      "genres": "Alternative · Punk",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 87
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7581l4ChlzSAdybje2MPiH"
+        },
+        "youtube": {
+          "music_id": "jWKcvI0MBdY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/severn-flood-plain/6814572389?i=6814572781"
+        }
+      }
+    },
+    {
       "id": "USEP42536004",
       "artist": "Joyce Manor",
       "artist_id": "7qbvNcfTfckhCNM8NiR8nN",
@@ -29281,6 +31133,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/well-whatever-it-was/1839918836?i=1839918871"
+        }
+      }
+    },
+    {
+      "id": "GBBPW2602498",
+      "artist": "Fire-Toolz & Jennifer Holm",
+      "artist_id": "7nJawFIm90c4jAQFLabc1o",
+      "name": "And Where Is The Heart? I've Searched My Entire Home",
+      "list_count": 1,
+      "genres": "Experimental · Vaporwave · Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 88
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0NwmPyqMxX24skZeGdJSFO"
+        },
+        "youtube": {
+          "video_id": "4UDIRG_yXN8",
+          "music_id": "FH0WZZfw5Q4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/and-where-is-the-heart-ive-searched-my-entire-home/1876627207?i=1876627215"
         }
       }
     },
@@ -29421,34 +31299,6 @@
       }
     },
     {
-      "id": "GBBPW2602542",
-      "artist": "Boards of Canada",
-      "artist_id": "2VAvhf61GgLYmC6C8anyX1",
-      "name": "Prophecy At 1420 MHz",
-      "list_count": 1,
-      "genres": "IDM · Ambient · Trip Hop",
-      "sources": [
-        {
-          "name": "Billboard Staff",
-          "rank": 90,
-          "quote": "its enveloping and intense sound made for a devilishly arresting listen",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/boards-of-canada-prophecy-at-1420-mhz/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4CpyZQzwxCzQPiUTvlOBrn"
-        },
-        "youtube": {
-          "video_id": "74NluS3jzTo",
-          "music_id": "oASl50Rg650"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/prophecy-at-1420-mhz/1890015523?i=1890015525"
-        }
-      }
-    },
-    {
       "id": "USME32600017",
       "artist": "Anthrax",
       "artist_id": "3JysSUOyfVs1UQ0UaESheP",
@@ -29499,6 +31349,32 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/pillar-quality/6820193790?i=6820193793"
+        }
+      }
+    },
+    {
+      "id": "JPB602601120",
+      "artist": "@onefive",
+      "artist_id": "3XbaqDhk0yeJBmpR1qpjqM",
+      "name": "♡革命少女S♡",
+      "list_count": 1,
+      "genres": "J-Pop",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 91
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7GC6MIVqhdnPCxMWDoVzmc"
+        },
+        "youtube": {
+          "video_id": "2b5CErgTl6I",
+          "music_id": "paxqJz_LjzU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/kakumei-girls/1888087139?i=1888087140"
         }
       }
     },
@@ -29637,6 +31513,31 @@
       }
     },
     {
+      "id": "GXJBT2662181",
+      "artist": "sha ray & DJ Haram",
+      "artist_id": "6kHupYxKkDFa7hIlQTu4ON",
+      "name": "The Material",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 92
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7JBjXd9wbk8osatGWwcPdh"
+        },
+        "youtube": {
+          "music_id": "tm6p12CeFtw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-material/1885857747?i=1885857755"
+        }
+      }
+    },
+    {
       "id": "QZNMX2610468",
       "artist": "Tabi Harlowe",
       "artist_id": "3JHADYBS4sXk2BobGPZd6I",
@@ -29689,6 +31590,31 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/morrissey/1826785063?i=1826785074"
+        }
+      }
+    },
+    {
+      "id": "QZTV32641196",
+      "artist": "Shmu, Andy Loebs, & galen tipton",
+      "artist_id": "7ebNZDYNuBiHyBXGvD0UhH",
+      "name": "(DEADLY) LOVE TRIANGLE",
+      "list_count": 1,
+      "genres": "Neo-Psychedelic · IDM",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 94
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4YR5dFeIwjwpoFUt7t6w95"
+        },
+        "youtube": {
+          "music_id": "-DLpnG_1K1Q"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/deadly-love-triangle/6804289028?i=6804289029"
         }
       }
     },
@@ -29775,6 +31701,32 @@
       }
     },
     {
+      "id": "GBAFL2500553",
+      "artist": "Aldous Harding & H. Hawkline",
+      "artist_id": "3lmR0qMiGuoIF9UC54egcG",
+      "name": "Venus in the Zinnia",
+      "list_count": 1,
+      "genres": "Ambient Folk",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 95
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0l6WmPHX45TGQTKyQ3nATI"
+        },
+        "youtube": {
+          "video_id": "g1DiJEEpulE",
+          "music_id": "aQJbcuVBNUk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/venus-in-the-zinnia/1876846303?i=1876846403"
+        }
+      }
+    },
+    {
       "id": "US58L2696404",
       "artist": "Bill Callahan",
       "artist_id": "7gqsi6aBSkRMJoL9psKqMr",
@@ -29797,6 +31749,31 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/stepping-out-for-air/1846471021?i=1846471025"
+        }
+      }
+    },
+    {
+      "id": "US35U2620301",
+      "artist": "Bed Maker",
+      "artist_id": "2yF3zwfaIDMO6Oow0HYY7J",
+      "name": "The Mark",
+      "list_count": 1,
+      "genres": "Post-Punk · Indie Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 96
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4aEhfgfzLay0WbrIYkI5gF"
+        },
+        "youtube": {
+          "music_id": "zYx2w00Wb_g"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/the-mark/6803218984?i=6803218985"
         }
       }
     },
@@ -29875,6 +31852,31 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/freestyle/1884623413?i=1884623617"
+        }
+      }
+    },
+    {
+      "id": "NLTH62600023",
+      "artist": "Simo Cell & Abdullah Miniawy",
+      "artist_id": "4KxpqghQTX2FlkzsbG3ENk",
+      "name": "Living Emojis",
+      "list_count": 1,
+      "genres": "Breakbeat · IDM · Dance",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 97
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "416K6NhkXGMej6R9ew46Ol"
+        },
+        "youtube": {
+          "music_id": "Bm-T9lz3rLw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/living-emojis/1867998739?i=1867998740"
         }
       }
     },
@@ -30017,6 +32019,32 @@
       }
     },
     {
+      "id": "FR0NT2500460",
+      "artist": "Tatyana Jane & Kay The Prodigy",
+      "artist_id": "5K976UJ5j3DvhhBkOd7gKx",
+      "name": "Brutal",
+      "list_count": 1,
+      "genres": "Electronic",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 99
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2WkO87FKtbvdgoCwagQwTZ"
+        },
+        "youtube": {
+          "video_id": "8BWWmcFPRKg",
+          "music_id": "5R1ZtJQmuyg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/brutal/6770897370?i=6770897570"
+        }
+      }
+    },
+    {
       "id": "QZJ842604952",
       "artist": "Lelo",
       "artist_id": "6RcgNRwyY9YNTXd9luk8JW",
@@ -30095,6 +32123,31 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/barbiturates/6811957744?i=6811957750"
+        }
+      }
+    },
+    {
+      "id": "QM5WW1501361",
+      "artist": "Gatta Morta",
+      "artist_id": "2sgOs9kQ7DRwFWxqQ65rKz",
+      "name": "Black Hall",
+      "list_count": 1,
+      "genres": "Sludge Metal · Rock",
+      "sources": [
+        {
+          "name": "Quietus",
+          "rank": 100
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1gL9fQ6bae2heBh4RB0Ukl"
+        },
+        "youtube": {
+          "music_id": "hehyLMFsBzE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/black-hall/6819397902?i=6819397904"
         }
       }
     },

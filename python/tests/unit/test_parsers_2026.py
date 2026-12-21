@@ -467,6 +467,96 @@ def test_nytimes_splits_caramanica_and_zoladz_and_isolates_listen_links() -> Non
     }
 
 
+def test_quietus_handles_multi_artist_embeds_bylines_and_bottom_summary() -> None:
+    page1_url = "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/"
+    page5_url = "https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/5/"
+
+    page1_html = """
+    <div class="entry-content">
+      <div class="chart-item align wp-block-tqblock-chart-entry">
+        <div class="acf__innerblocks">
+          <div class="chart-entry-header">
+            <span class="number">99.</span>
+            <h2><span><a href="https://thequietus.com/artist/a/">Tatyana Jane</a>, <a href="https://thequietus.com/artist/b/">Kay The Prodigy </a><em>Brutal</em><span class="label">Ed Banger</span></span></h2>
+          </div>
+          <span class="flying-press-youtube" data-src="https://www.youtube.com/embed/UDo0f1Ki2ls?autoplay=1"></span>
+        </div>
+        <div class="chart-entry-footer">
+          <p></p>
+          <p class="chart-entry-footer--links">More on <a href="https://thequietus.com/artist/a/">Tatyana Jane</a></p>
+        </div>
+      </div>
+      <div class="chart-item align wp-block-tqblock-chart-entry" id="entry-58">
+        <div class="acf__innerblocks">
+          <div class="chart-entry-header">
+            <span class="number">58.</span>
+            <h2><span><a href="https://thequietus.com/artist/s/">Saint Abdullah</a>, <a href="https://thequietus.com/artist/e/">Eomac</a><em>Cyphers Become Sifr (ft. Abbas Zahedi)</em><span class="label">Planet Mu</span></span></h2>
+          </div>
+          <iframe data-lazy-src="https://bandcamp.com/EmbeddedPlayer/album=111/track=222/">&lt;a href="https://planetmu.bandcamp.com/album/cyphers"&gt;Cyphers&lt;/a&gt;</iframe>
+        </div>
+        <div class="chart-entry-footer">
+          <div id="steady_newsletter_signup_embed"></div>
+        </div>
+      </div>
+    </div>
+    """
+
+    page5_html = """
+    <div class="entry-content">
+      <div class="chart-item align wp-block-tqblock-chart-entry">
+        <div class="acf__innerblocks">
+          <div class="chart-entry-header">
+            <span class="number">13.</span>
+            <h2><span><a href="https://thequietus.com/artist/ac/">Another Country $$$$</a><em>Moth</em><span class="label">Spinny Nights</span></span></h2>
+          </div>
+          <iframe data-lazy-src="https://bandcamp.com/EmbeddedPlayer/album=484/track=363/">&lt;a href="https://anothercountry.bandcamp.com/track/moth"&gt;Moth&lt;/a&gt;</iframe>
+          <p>Melodic highlight from <em>Cursed Frame</em>, recalling <a href="https://youtu.be/Yw91ZqYWegM">Philip Reed’s theme</a>.</p>
+        </div>
+        <div class="chart-entry-footer">
+          <p><em>Francis Buseko</em></p>
+          <p class="chart-entry-footer--links">More on <a href="https://thequietus.com/artist/ac/">Another Country $$$$</a></p>
+        </div>
+      </div>
+      <div class="chart-item align wp-block-tqblock-chart-entry">
+        <div class="acf__innerblocks">
+          <div class="chart-entry-header">
+            <span class="number">1.</span>
+            <h2><span><a href="https://thequietus.com/artist/liars/">Liars</a><em>Ice Pick, Kalamazoo</em><span class="label">Mute</span></span></h2>
+          </div>
+          <iframe data-lazy-src="https://bandcamp.com/EmbeddedPlayer/album=239/track=417/">&lt;a href="https://liars.bandcamp.com/album/a-ban"&gt;Album&lt;/a&gt;</iframe>
+          <p>Thumping lead single from <em>A Ban On Plastic Bang</em>, capturing middle America.</p>
+        </div>
+        <div class="chart-entry-footer">
+          <p><em>Patrick Clarke</em></p>
+        </div>
+      </div>
+      <ol class="wp-block-list">
+        <li>Liars – Ice Pick, Kalamazoo</li>
+        <li>Another Country $$$$ – Moth</li>
+      </ol>
+    </div>
+    """
+
+    entries = parsers.PARSERS["The Quietus"]([(page1_url, page1_html), (page5_url, page5_html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (1, "Liars", "Ice Pick, Kalamazoo", None),
+        (13, "Another Country $$$$", "Moth", None),
+        (58, "Saint Abdullah, Eomac", "Cyphers Become Sifr", "Abbas Zahedi"),
+        (99, "Tatyana Jane, Kay The Prodigy", "Brutal", None),
+    ]
+    assert entries[0].review_url == page5_url
+    assert entries[0].review_text == "Thumping lead single from A Ban On Plastic Bang, capturing middle America."
+    assert entries[0].scraped_media == {}
+    assert entries[1].review_url == page5_url
+    assert entries[1].review_text == "Melodic highlight from Cursed Frame, recalling Philip Reed’s theme."
+    assert entries[1].scraped_media == {"bandcamp": "https://anothercountry.bandcamp.com/track/moth"}
+    assert entries[2].review_url == f"{page1_url}#entry-58"
+    assert entries[2].scraped_media == {}
+    assert entries[3].review_url == page1_url
+    assert entries[3].review_text is None
+    assert entries[3].scraped_media == {"youtube": "UDo0f1Ki2ls"}
+
+
 
 
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))

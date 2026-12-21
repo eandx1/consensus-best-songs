@@ -107,6 +107,13 @@
         "type": "ranked",
         "song_count": 200
       },
+      "Dazed": {
+        "url": "https://www.dazeddigital.com/music/article/69273/1/20-best-tracks-of-2025-ranked-ethel-cain-smerz-esdeekid-fakemink",
+        "weight": 0.6,
+        "cluster": "Tastemakers",
+        "type": "ranked",
+        "song_count": 20
+      },
       "GvsB": {
         "url": "https://www.gorillavsbear.net/gorilla-vs-bears-songs-of-2025/",
         "weight": 0.9,
@@ -166,13 +173,6 @@
         "type": "ranked",
         "song_count": 25,
         "full_name": "Crack Magazine"
-      },
-      "Dazed": {
-        "url": "https://www.dazeddigital.com/music/article/69273/1/20-best-tracks-of-2025-ranked-ethel-cain-smerz-esdeekid-fakemink",
-        "weight": 0.6,
-        "cluster": "Specialists",
-        "type": "ranked",
-        "song_count": 20
       },
       "Rough Trade": {
         "url": "https://blog.roughtrade.com/gb/the-best-songs-of-2025/",

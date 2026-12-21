@@ -294,6 +294,12 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Tastemakers",
         "expected_count": 200,
     },
+    "Dazed": {
+        "suffix": "_dazed",
+        "weight": 0.6,
+        "cluster": "Tastemakers",
+        "expected_count": 20,
+    },
     "Gorilla vs. Bear": {
         "suffix": "_gvsb",
         "weight": 0.9,
@@ -346,12 +352,6 @@ SOURCES: dict[str, dict[str, object]] = {
         "short_name": "Crack",
         "cluster": "Specialists",
         "expected_count": 25,
-    },
-    "Dazed": {
-        "suffix": "_dazed",
-        "weight": 0.6,
-        "cluster": "Specialists",
-        "expected_count": 20,
     },
     "Rough Trade": {
         "suffix": "_rough_trade",
