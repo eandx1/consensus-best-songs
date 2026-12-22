@@ -188,6 +188,14 @@
         "song_count": 40,
         "full_name": "HotNewHipHop"
       },
+      "POW": {
+        "url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026",
+        "weight": 0.8,
+        "cluster": "Specialists",
+        "type": "ranked",
+        "song_count": 50,
+        "full_name": "POW Magazine"
+      },
       "RA": {
         "url": "https://ra.co/features/4533",
         "weight": 0.8,
@@ -520,7 +528,7 @@
           "music_id": "542_EpsMlwc"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6818244685?i=6818244687"
+          "url": "https://geo.music.apple.com/us/album/brand-new-chanel%24/6793636947?i=6793636948"
         }
       }
     },
@@ -608,6 +616,87 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-cure/6835561492?i=6835561517"
+        }
+      }
+    },
+    {
+      "id": "USUG12603255",
+      "artist": "Yung Miami",
+      "artist_id": "5lbW0rNhFyCiSlClBMYbki",
+      "name": "Spend Dat",
+      "list_count": 11,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 1,
+          "quote": "Money can buy happiness, and for a few minutes “Spend Dat” feels like unlimited access to a Centurion Amex.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§1-yung-miami-spend-dat"
+        },
+        {
+          "name": "Complex",
+          "rank": 3,
+          "quote": "The minimalist production transports listeners straight to the strip club"
+        },
+        {
+          "name": "HNHH",
+          "rank": 4,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-4-yung-miami-spend-dat"
+        },
+        {
+          "name": "AP",
+          "uses_shadow_rank": true,
+          "quote": "a profanity-laden, X-rated, good-time grifter anthem"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 9,
+          "quote": "turn an ode to the gangsters, shooters, and all-around thugs into an anthem fit for a campfire sing-along"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 10,
+          "quote": "gave an immediate shot of energy to rooftops, cookouts, and club nights all summer long",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/yung-miami-spend-dat-1235658016/"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 25,
+          "quote": "its infectious hook, which was hard to escape this year",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/yung-miami-spend-dat/"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 27,
+          "quote": "Its groovy, sultry bounce and her voice nearly hypnotize you into playing the big baller role against your better judgement"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 31
+        },
+        {
+          "name": "Variety",
+          "uses_shadow_rank": true,
+          "quote": "she’s just as melodically sensible and fierce as ever",
+          "review_url": "https://variety.com/lists/best-songs-of-2026/yung-miami-spend-dat/"
+        },
+        {
+          "name": "Consequence",
+          "rank": 38,
+          "quote": "a scammers' anthem that makes the get-rich-quick lifestyle sound sweet as hell",
+          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/yung-miami-spend-dat/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0LWIiBYFmOnkqysugp0VKo"
+        },
+        "youtube": {
+          "video_id": "NSZ26l3DIKE",
+          "music_id": "lMp2a_G-mr4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/spend-dat/1892189610?i=1892189612"
         }
       }
     },
@@ -873,81 +962,6 @@
         },
         "bandcamp": {
           "url": "https://atsongs.bandcamp.com/track/autosmile"
-        }
-      }
-    },
-    {
-      "id": "USUG12603255",
-      "artist": "Yung Miami",
-      "artist_id": "5lbW0rNhFyCiSlClBMYbki",
-      "name": "Spend Dat",
-      "list_count": 10,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 3,
-          "quote": "The minimalist production transports listeners straight to the strip club"
-        },
-        {
-          "name": "HNHH",
-          "rank": 4,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-4-yung-miami-spend-dat"
-        },
-        {
-          "name": "AP",
-          "uses_shadow_rank": true,
-          "quote": "a profanity-laden, X-rated, good-time grifter anthem"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 9,
-          "quote": "turn an ode to the gangsters, shooters, and all-around thugs into an anthem fit for a campfire sing-along"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 10,
-          "quote": "gave an immediate shot of energy to rooftops, cookouts, and club nights all summer long",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/yung-miami-spend-dat-1235658016/"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 25,
-          "quote": "its infectious hook, which was hard to escape this year",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/yung-miami-spend-dat/"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 27,
-          "quote": "Its groovy, sultry bounce and her voice nearly hypnotize you into playing the big baller role against your better judgement"
-        },
-        {
-          "name": "Spotify Editors",
-          "rank": 31
-        },
-        {
-          "name": "Variety",
-          "uses_shadow_rank": true,
-          "quote": "she’s just as melodically sensible and fierce as ever",
-          "review_url": "https://variety.com/lists/best-songs-of-2026/yung-miami-spend-dat/"
-        },
-        {
-          "name": "Consequence",
-          "rank": 38,
-          "quote": "a scammers' anthem that makes the get-rich-quick lifestyle sound sweet as hell",
-          "review_url": "https://consequence.net/list/200-best-songs-of-2026-annual-report/yung-miami-spend-dat/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0LWIiBYFmOnkqysugp0VKo"
-        },
-        "youtube": {
-          "video_id": "NSZ26l3DIKE",
-          "music_id": "lMp2a_G-mr4"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/spend-dat/1892189610?i=1892189612"
         }
       }
     },
@@ -1716,6 +1730,61 @@
       }
     },
     {
+      "id": "QMBZ92614708",
+      "artist": "Belly Gang Kushington & 21 Savage",
+      "artist_id": "7oHPIc7BYAIUhYFF6hSggI",
+      "name": "WTF GOIN (feat. 21 Savage)",
+      "list_count": 6,
+      "genres": "Rap · Hip-Hop",
+      "sources": [
+        {
+          "name": "NYT (Caramanica)",
+          "rank": 1,
+          "quote": "a burly record, and a sneakily elegantly constructed one — pugnacious, but fleet",
+          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-2ab0eada"
+        },
+        {
+          "name": "POW",
+          "rank": 4,
+          "quote": "his breakout single is classic trap, down to the Shawty Lo interpolation",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§4-belly-gang-kushington-wtf-goin-f-21-savage"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 13,
+          "quote": "Kushington waxes poetic in a bouncy cadence as he celebrates his hometown’s best exports",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/belly-gang-kushington-feat-21-savage-wtfgoing-1235658005/"
+        },
+        {
+          "name": "Complex",
+          "rank": 13,
+          "quote": "With its slower tempo and spacious production, Kushington has room to swagger around the track"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 27,
+          "quote": "a 21 Savage-featuring bop that's simultaneously modern, retro, and a shit ton of fun"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 83,
+          "quote": "blowing out the wispy snap source material to room-filling status"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0a5qYlqZgVqynD4lsGwvPT"
+        },
+        "youtube": {
+          "video_id": "xxFjwI1qYmc",
+          "music_id": "YxyHh1llzH8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wtf-goin-feat-21-savage/6801568058?i=6801568064"
+        }
+      }
+    },
+    {
       "id": "USUG12601723",
       "artist": "Olivia Rodrigo",
       "artist_id": "1McMsnEElThX1knmY4oliG",
@@ -2044,6 +2113,66 @@
       }
     },
     {
+      "id": "USSM12600443",
+      "artist": "Baby Keem, Kendrick Lamar, & Momo Boyd",
+      "artist_id": "5SXuuuRpukkTvsLuUknva1",
+      "name": "Good Flirts (feat. Kendrick Lamar & Momo Boyd)",
+      "list_count": 7,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "HNHH",
+          "rank": 3,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-3-baby-keem-ft-kendrick-lamar-amp-momo-boyd-good-flirts"
+        },
+        {
+          "name": "POW",
+          "rank": 5,
+          "quote": "Momo’s velvet vocals steer the cut from a joyride into a simmering slow burn",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§5-baby-keem-and-kendrick-lamar-good-flirts"
+        },
+        {
+          "name": "Complex",
+          "rank": 12,
+          "quote": "maybe the most romantic song on the record—an interesting mix of yearning and spite"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 20,
+          "quote": "made one of the more delightful hip-hop radio records of the year",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/baby-keem-feat-kendrick-lamar-momo-boyd-good-flirts-2/"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 25,
+          "quote": "Keem, Momo Boyd, and Kendrick Lamar melodically paint vignettes of contentious romantic relationships.",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/baby-keem-feat-kendrick-lamar-and-momo-boyd-gold-flirts-1235657988/"
+        },
+        {
+          "name": "ELLE",
+          "uses_shadow_rank": true,
+          "quote": "the two artists trade lines and verses over a laid-back groove ... who elevates the pairing with her warm R&B vocals in the chorus",
+          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-44"
+        },
+        {
+          "name": "Quietus",
+          "rank": 89
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5sHeIGDbdzw8DeO57XZKIy"
+        },
+        "youtube": {
+          "video_id": "N8bI6FYLqgc",
+          "music_id": "iB_4Eh9nBVA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/good-flirts-feat-kendrick-lamar-momo-boyd/1878399948?i=1878400231"
+        }
+      }
+    },
+    {
       "id": "USJ5G2645002",
       "artist": "Phoebe Bridgers",
       "artist_id": "1r1uxoy19fzMxunt3ONAkG",
@@ -2334,7 +2463,7 @@
           "music_id": "XPeAXKq3Uv8"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/ss26/6789045387?i=6789045558"
+          "url": "https://geo.music.apple.com/us/album/ss26/6841024468?i=6841025213"
         }
       }
     },
@@ -2396,55 +2525,6 @@
       }
     },
     {
-      "id": "QMBZ92614708",
-      "artist": "Belly Gang Kushington & 21 Savage",
-      "artist_id": "7oHPIc7BYAIUhYFF6hSggI",
-      "name": "WTF GOIN (feat. 21 Savage)",
-      "list_count": 5,
-      "genres": "Rap · Hip-Hop",
-      "sources": [
-        {
-          "name": "NYT (Caramanica)",
-          "rank": 1,
-          "quote": "a burly record, and a sneakily elegantly constructed one — pugnacious, but fleet",
-          "review_url": "https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html#link-2ab0eada"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 13,
-          "quote": "Kushington waxes poetic in a bouncy cadence as he celebrates his hometown’s best exports",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/belly-gang-kushington-feat-21-savage-wtfgoing-1235658005/"
-        },
-        {
-          "name": "Complex",
-          "rank": 13,
-          "quote": "With its slower tempo and spacious production, Kushington has room to swagger around the track"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 27,
-          "quote": "a 21 Savage-featuring bop that's simultaneously modern, retro, and a shit ton of fun"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 83,
-          "quote": "blowing out the wispy snap source material to room-filling status"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "0a5qYlqZgVqynD4lsGwvPT"
-        },
-        "youtube": {
-          "video_id": "xxFjwI1qYmc",
-          "music_id": "YxyHh1llzH8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/wtf-goin-feat-21-savage/6801568058?i=6801568064"
-        }
-      }
-    },
-    {
       "id": "USAT22600302",
       "artist": "xaviersobased, Skrillex, & Dylan Brady",
       "artist_id": "2oM7LMPFu882oC6jSwEqjd",
@@ -2495,60 +2575,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/party-at-my-place/1879582785?i=1879583274"
-        }
-      }
-    },
-    {
-      "id": "USSM12600443",
-      "artist": "Baby Keem, Kendrick Lamar, & Momo Boyd",
-      "artist_id": "5SXuuuRpukkTvsLuUknva1",
-      "name": "Good Flirts (feat. Kendrick Lamar & Momo Boyd)",
-      "list_count": 6,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "HNHH",
-          "rank": 3,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-3-baby-keem-ft-kendrick-lamar-amp-momo-boyd-good-flirts"
-        },
-        {
-          "name": "Complex",
-          "rank": 12,
-          "quote": "maybe the most romantic song on the record—an interesting mix of yearning and spite"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 20,
-          "quote": "made one of the more delightful hip-hop radio records of the year",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/baby-keem-feat-kendrick-lamar-momo-boyd-good-flirts-2/"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 25,
-          "quote": "Keem, Momo Boyd, and Kendrick Lamar melodically paint vignettes of contentious romantic relationships.",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/baby-keem-feat-kendrick-lamar-and-momo-boyd-gold-flirts-1235657988/"
-        },
-        {
-          "name": "ELLE",
-          "uses_shadow_rank": true,
-          "quote": "the two artists trade lines and verses over a laid-back groove ... who elevates the pairing with her warm R&B vocals in the chorus",
-          "review_url": "https://www.elle.com/culture/music/a74479976/best-new-songs-2026/#slide-44"
-        },
-        {
-          "name": "Quietus",
-          "rank": 89
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5sHeIGDbdzw8DeO57XZKIy"
-        },
-        "youtube": {
-          "video_id": "N8bI6FYLqgc",
-          "music_id": "iB_4Eh9nBVA"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/good-flirts-feat-kendrick-lamar-momo-boyd/1878399948?i=1878400231"
         }
       }
     },
@@ -2952,10 +2978,54 @@
           "music_id": "qoCsA4XVNVE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/fabienk/1869739021?i=1869739025"
+          "url": "https://geo.music.apple.com/us/album/fabienk/1876355936?i=1876355939"
         },
         "bandcamp": {
           "url": "https://anginedepoitrine.bandcamp.com/track/fabienk-2"
+        }
+      }
+    },
+    {
+      "id": "USAT22509502",
+      "artist": "Pooh Shiesty",
+      "artist_id": "5F1aAS1duwlzExnPs3l2Xe",
+      "name": "FDO",
+      "list_count": 4,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "HNHH",
+          "rank": 5,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-5-pooh-shiesty-fdo"
+        },
+        {
+          "name": "Complex",
+          "rank": 7,
+          "quote": "maybe the best display of rapping in a modern day single in years"
+        },
+        {
+          "name": "POW",
+          "rank": 9,
+          "quote": "How he turns on a dime from juxtaposing the bunk bed of his cell with the foreigns his crew picked him up from jail in",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§9-pooh-shiesty-fdo"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 97,
+          "quote": "On “FDO,” he’s rapping like a man on a mission, with no time to waste as he rips through TP808’s production for five minutes straight.",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/pooh-shiesty-fdo-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5YbDA37CN0YcgZXF6L2cBX"
+        },
+        "youtube": {
+          "video_id": "MPuK06zUIhc",
+          "music_id": "858Y0nujzdE"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/fdo/1860420898?i=1860420901"
         }
       }
     },
@@ -3339,6 +3409,94 @@
         },
         "bandcamp": {
           "url": "https://erikadecasier.bandcamp.com/album/whispers"
+        }
+      }
+    },
+    {
+      "id": "USUG12605100",
+      "artist": "Rylo Rodriguez",
+      "artist_id": "0gg11prPP6OqtUvBcKnPpq",
+      "name": "Low Top Vanz",
+      "list_count": 4,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 6,
+          "quote": "Those deadpan wisecracks belie the depth of feeling threaded through his music",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286720"
+        },
+        {
+          "name": "Pitchfork",
+          "rank": 29,
+          "quote": "It starts with gospel runs that get chopped into indelible, face-scrunching stabs"
+        },
+        {
+          "name": "Complex",
+          "rank": 30,
+          "quote": "built around a chopped choir that sits atop Rylo’s shoulder like a good angel whispering affirmations in his ear"
+        },
+        {
+          "name": "POW",
+          "rank": 47,
+          "quote": "This bit of ghetto-gospel revivalism flips the church howls of Greg O’Quin N Joyful Noyze’s “I Told the Storm” to stunning effect.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§47-rylo-rodriguez-low-top-vanz"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "384mFYERldsNdnpf4ehd7m"
+        },
+        "youtube": {
+          "video_id": "em1pC8BWxXc",
+          "music_id": "FpOhgasS0Bs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/low-top-vanz/6786552367?i=6786552379"
+        }
+      }
+    },
+    {
+      "id": "USQX92601166",
+      "artist": "BossMan Dlow",
+      "artist_id": "23xFbA9rYgRX8mreqysWPc",
+      "name": "Motion Party",
+      "list_count": 4,
+      "genres": "Rap · Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 3,
+          "quote": "The rework of the beat takes it out of the bedroom and into exclusive, invite-only party spaces",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§3-bossman-dlow-motion-party"
+        },
+        {
+          "name": "Complex",
+          "rank": 18,
+          "quote": "The beat and hook are infectious, but it's really BossMan Dlow's charisma that carries the song to greatness"
+        },
+        {
+          "name": "HNHH",
+          "rank": 25,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-25-bossman-dlow-motion-party"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 77,
+          "quote": "a head-nodding, chirping groove that could’ve killed on a turn-of-the-century Cash Money record",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/bossman-dlow-motion-party-2/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6i33LrYcqEjfhDudr0PRy9"
+        },
+        "youtube": {
+          "video_id": "fEl_ug9VfvQ",
+          "music_id": "dRnnL_Fxya4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/motion-party/1882151996?i=1882152039"
         }
       }
     },
@@ -3828,6 +3986,50 @@
       }
     },
     {
+      "id": "QZZ4J2600248",
+      "artist": "BabyChiefDoit",
+      "artist_id": "1J1pGfTqp5ReVIX8Z1Wzsg",
+      "name": "Ghetto Love Story",
+      "list_count": 4,
+      "genres": "Chicago Drill · Hip-Hop",
+      "sources": [
+        {
+          "name": "Complex",
+          "rank": 10,
+          "quote": "a catchy, convincing, and propulsive record that effectively subverts his scowling personality"
+        },
+        {
+          "name": "POW",
+          "rank": 22,
+          "quote": "let the romantic Miami bass vibes wash over you",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§22-babychiefdoit-ghetto-love-story"
+        },
+        {
+          "name": "Stereogum",
+          "rank": 49,
+          "quote": "a frenetic single that should ring off everywhere from the club to your nephew's junior prom"
+        },
+        {
+          "name": "Rolling Stone",
+          "rank": 57,
+          "quote": "an infectious chorus about innocently wanting to spend time on the dance floor",
+          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/babychiefdoitchicago-love-story-1235657892/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6g8cuDwreIt5rLEBlkukQa"
+        },
+        "youtube": {
+          "video_id": "C-47Vg6Eq5o",
+          "music_id": "cCQUHG-njCk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ghetto-love-story/6804867323?i=6804867335"
+        }
+      }
+    },
+    {
       "id": "QZZ4J2600026",
       "artist": "fakemink",
       "artist_id": "0qc4BFxcwRFZfevTck4fOi",
@@ -3867,44 +4069,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/blow-the-speaker/6804861821?i=6804861822"
-        }
-      }
-    },
-    {
-      "id": "USUG12605100",
-      "artist": "Rylo Rodriguez",
-      "artist_id": "0gg11prPP6OqtUvBcKnPpq",
-      "name": "Low Top Vanz",
-      "list_count": 3,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 6,
-          "quote": "Those deadpan wisecracks belie the depth of feeling threaded through his music",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286720"
-        },
-        {
-          "name": "Pitchfork",
-          "rank": 29,
-          "quote": "It starts with gospel runs that get chopped into indelible, face-scrunching stabs"
-        },
-        {
-          "name": "Complex",
-          "rank": 30,
-          "quote": "built around a chopped choir that sits atop Rylo’s shoulder like a good angel whispering affirmations in his ear"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "384mFYERldsNdnpf4ehd7m"
-        },
-        "youtube": {
-          "video_id": "em1pC8BWxXc",
-          "music_id": "FpOhgasS0Bs"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/low-top-vanz/6786552367?i=6786552379"
         }
       }
     },
@@ -4070,44 +4234,6 @@
         },
         "bandcamp": {
           "url": "https://thisislorelei.bandcamp.com/track/billy-came-back"
-        }
-      }
-    },
-    {
-      "id": "USAT22509502",
-      "artist": "Pooh Shiesty",
-      "artist_id": "5F1aAS1duwlzExnPs3l2Xe",
-      "name": "FDO",
-      "list_count": 3,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "HNHH",
-          "rank": 5,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-5-pooh-shiesty-fdo"
-        },
-        {
-          "name": "Complex",
-          "rank": 7,
-          "quote": "maybe the best display of rapping in a modern day single in years"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 97,
-          "quote": "On “FDO,” he’s rapping like a man on a mission, with no time to waste as he rips through TP808’s production for five minutes straight.",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/pooh-shiesty-fdo-2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5YbDA37CN0YcgZXF6L2cBX"
-        },
-        "youtube": {
-          "video_id": "MPuK06zUIhc",
-          "music_id": "858Y0nujzdE"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/fdo/1860420898?i=1860420901"
         }
       }
     },
@@ -4812,6 +4938,82 @@
       }
     },
     {
+      "id": "CH7812672343",
+      "artist": "Fatt Smaxk & Playboi Carti",
+      "artist_id": "0RRUXaSteOOZzo5gMCAeuX",
+      "name": "Smaxk Or Die (feat. Playboi Carti)",
+      "list_count": 3,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "HNHH",
+          "rank": 14,
+          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-14-fatt-smaxk-ft-playboi-carti-smaxk-or-die"
+        },
+        {
+          "name": "Complex",
+          "rank": 22,
+          "quote": "Smaxk's melodic, sing-songy flow meshes well with Carti's venomous deep voice"
+        },
+        {
+          "name": "POW",
+          "rank": 39,
+          "quote": "finding an unlikely beauty amid its murky production, frenzied ad-libs, and cacophonous textures",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§39-fatt-smaxk-smaxk-or-die-remix-f-playboi-carti"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "37PWu4Av27EVfKwx2UVJA1"
+        },
+        "youtube": {
+          "video_id": "W3fAdzPjv-g",
+          "music_id": "t7bFkz2nCE4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/smaxk-or-die-feat-playboi-carti/6773498481?i=6773498482"
+        }
+      }
+    },
+    {
+      "id": "USUM72604108",
+      "artist": "Tierra Whack",
+      "artist_id": "4lPl9gqgox3JDiaJ1yklKh",
+      "name": "WAX PAPER",
+      "list_count": 3,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 10,
+          "quote": "Tierra Whack dishes out wisecracks, disses, and warped wordplay with deadpan precision, even on the hook",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§10-tierra-whack-wax-paper"
+        },
+        {
+          "name": "NPR",
+          "rank": 20,
+          "quote": "she sounds so limber and locked that you wonder why she'd ever do anything else"
+        },
+        {
+          "name": "Treble",
+          "rank": 88,
+          "quote": "an unbothered-sounding Whack chorus snapping into a flow covering Dr. Seuss, bodies in basements and sea bass over an eerie Conductor Williams beat"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5Ttu6IOHsnbEesU5BzxRwW"
+        },
+        "youtube": {
+          "video_id": "Nup3_s5gojw",
+          "music_id": "0qYawxskv08"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/wax-paper/6773954494?i=6773954513"
+        }
+      }
+    },
+    {
       "id": "USUG12510513",
       "artist": "Kacey Musgraves & Miranda Lambert",
       "artist_id": "70kkdajctXSbqSMJbQO424",
@@ -5204,44 +5406,6 @@
       }
     },
     {
-      "id": "QZZ4J2600248",
-      "artist": "BabyChiefDoit",
-      "artist_id": "1J1pGfTqp5ReVIX8Z1Wzsg",
-      "name": "Ghetto Love Story",
-      "list_count": 3,
-      "genres": "Chicago Drill · Hip-Hop",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 10,
-          "quote": "a catchy, convincing, and propulsive record that effectively subverts his scowling personality"
-        },
-        {
-          "name": "Stereogum",
-          "rank": 49,
-          "quote": "a frenetic single that should ring off everywhere from the club to your nephew's junior prom"
-        },
-        {
-          "name": "Rolling Stone",
-          "rank": 57,
-          "quote": "an infectious chorus about innocently wanting to spend time on the dance floor",
-          "review_url": "https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/babychiefdoitchicago-love-story-1235657892/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6g8cuDwreIt5rLEBlkukQa"
-        },
-        "youtube": {
-          "video_id": "C-47Vg6Eq5o",
-          "music_id": "cCQUHG-njCk"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ghetto-love-story/6804867323?i=6804867335"
-        }
-      }
-    },
-    {
       "id": "USUG12607556",
       "artist": "Remi Wolf",
       "artist_id": "0NB5HROxc8dDBXpkIi1v3d",
@@ -5382,6 +5546,38 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/now-ive-got-a-lot-you-know/6793379799?i=6793379801"
+        }
+      }
+    },
+    {
+      "id": "USWB12600717",
+      "artist": "Isaiah Rashad",
+      "artist_id": "6aaMZ3fcfLv4tEbmY7bjRM",
+      "name": "SAME SH!T",
+      "list_count": 2,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 2,
+          "quote": "The production is dark and eerie, veering into classic Memphis rap territory.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§2-isaiah-rashad-same-sht"
+        },
+        {
+          "name": "Spotify Editors",
+          "rank": 23
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6gbcv097aD6bzPeUo2BLhl"
+        },
+        "youtube": {
+          "video_id": "z_8vbppalKo",
+          "music_id": "iG-ZWavEAc8"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/same-sh-t/6841517354?i=6841517750"
         }
       }
     },
@@ -5744,44 +5940,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/shabang/6769568449?i=6769568598"
-        }
-      }
-    },
-    {
-      "id": "USQX92601166",
-      "artist": "BossMan Dlow",
-      "artist_id": "23xFbA9rYgRX8mreqysWPc",
-      "name": "Motion Party",
-      "list_count": 3,
-      "genres": "Rap · Hip-Hop",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 18,
-          "quote": "The beat and hook are infectious, but it's really BossMan Dlow's charisma that carries the song to greatness"
-        },
-        {
-          "name": "HNHH",
-          "rank": 25,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-25-bossman-dlow-motion-party"
-        },
-        {
-          "name": "Billboard Staff",
-          "rank": 77,
-          "quote": "a head-nodding, chirping groove that could’ve killed on a turn-of-the-century Cash Money record",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/bossman-dlow-motion-party-2/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6i33LrYcqEjfhDudr0PRy9"
-        },
-        "youtube": {
-          "video_id": "fEl_ug9VfvQ",
-          "music_id": "dRnnL_Fxya4"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/motion-party/1882151996?i=1882152039"
         }
       }
     },
@@ -6354,38 +6512,6 @@
       }
     },
     {
-      "id": "CH7812672343",
-      "artist": "Fatt Smaxk & Playboi Carti",
-      "artist_id": "0RRUXaSteOOZzo5gMCAeuX",
-      "name": "Smaxk Or Die (feat. Playboi Carti)",
-      "list_count": 2,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "HNHH",
-          "rank": 14,
-          "review_url": "https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026#h-14-fatt-smaxk-ft-playboi-carti-smaxk-or-die"
-        },
-        {
-          "name": "Complex",
-          "rank": 22,
-          "quote": "Smaxk's melodic, sing-songy flow meshes well with Carti's venomous deep voice"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "37PWu4Av27EVfKwx2UVJA1"
-        },
-        "youtube": {
-          "video_id": "W3fAdzPjv-g",
-          "music_id": "t7bFkz2nCE4"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/smaxk-or-die-feat-playboi-carti/6773498481?i=6773498482"
-        }
-      }
-    },
-    {
       "id": "CH7812662855",
       "artist": "JUVENILE & Megan Thee Stallion",
       "artist_id": "0rG0AZBscc8S8q1ahIsasI",
@@ -6947,7 +7073,7 @@
           "music_id": "Mh5Y8vusknE"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/star/1876633303?i=1876633306"
+          "url": "https://geo.music.apple.com/us/album/star/1880484160?i=1880484512"
         },
         "bandcamp": {
           "url": "https://iceage.bandcamp.com/track/star"
@@ -7414,6 +7540,39 @@
       }
     },
     {
+      "id": "CA5KR2653611",
+      "artist": "Judah Weston & IsoKeys",
+      "artist_id": "3E7pt4BEY5iDLYFRd6kMXX",
+      "name": "RA TA DIA",
+      "list_count": 2,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 16,
+          "quote": "this entire song is blissfully incomprehensible, and you’ll be rewarded for not asking too many questions.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§16-judah-weston-and-isokeys-ra-ta-dia"
+        },
+        {
+          "name": "Complex",
+          "rank": 35,
+          "quote": "the woozy, hypnotic, and wildly catchy rap cut marked a new high point for them"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "44xxa923JrXY1C4Y9401DA"
+        },
+        "youtube": {
+          "video_id": "mk28QAQkzis",
+          "music_id": "4BrA5CJLMkU"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ra-ta-dia/6770731723?i=6770731724"
+        }
+      }
+    },
+    {
       "id": "GBCFB2500644",
       "artist": "Thundercat & Mac Miller",
       "artist_id": "4frXpPxQQZwbCu3eTGnZEw",
@@ -7670,9 +7829,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/screwdark/6802783768?i=6802783868"
-        },
-        "bandcamp": {
-          "url": "https://rip-magic.bandcamp.com/album/screwdark"
         }
       }
     },
@@ -8403,6 +8559,39 @@
       }
     },
     {
+      "id": "GBBPW2602411",
+      "artist": "Earl Sweatshirt & SURF GANG",
+      "artist_id": "3A5tHz1SfngyOZM2gItYKu",
+      "name": "Chali 2na",
+      "list_count": 2,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "FADER",
+          "rank": 26,
+          "quote": "Earl is flowing over a wavy evilgiane beat about success and his rock-solid relationship with his wife in ways any rap fan can understand.",
+          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286688"
+        },
+        {
+          "name": "POW",
+          "rank": 36,
+          "quote": "Earl maintains his trademark sure-footedness just as DJH and evilgiane push up his tempo into an uncharted register of breathlessness",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§36-earl-sweatshirt-and-surf-gang-chali-2na"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "47seTvH1YSWoivVlICiGix"
+        },
+        "youtube": {
+          "music_id": "X0y9gJtB3nw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/chali-2na/1870867411?i=1870867499"
+        }
+      }
+    },
+    {
       "id": "QM24S2601853",
       "artist": "Nick Hakim",
       "artist_id": "1Goe2NezNnym45kco2xTk6",
@@ -9089,38 +9278,6 @@
       }
     },
     {
-      "id": "USUM72604108",
-      "artist": "Tierra Whack",
-      "artist_id": "4lPl9gqgox3JDiaJ1yklKh",
-      "name": "WAX PAPER",
-      "list_count": 2,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "NPR",
-          "rank": 20,
-          "quote": "she sounds so limber and locked that you wonder why she'd ever do anything else"
-        },
-        {
-          "name": "Treble",
-          "rank": 88,
-          "quote": "an unbothered-sounding Whack chorus snapping into a flow covering Dr. Seuss, bodies in basements and sea bass over an eerie Conductor Williams beat"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "5Ttu6IOHsnbEesU5BzxRwW"
-        },
-        "youtube": {
-          "video_id": "Nup3_s5gojw",
-          "music_id": "0qYawxskv08"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/wax-paper/6773954494?i=6773954513"
-        }
-      }
-    },
-    {
       "id": "QT6EB2616359",
       "artist": "Twisted Teens",
       "artist_id": "40Hgbyjt4LQmrZYecbXebv",
@@ -9364,6 +9521,25 @@
       }
     },
     {
+      "id": "YT:DnaA-kF-yfE",
+      "artist": "RXKNephew & RXKZeroTheGod",
+      "name": "Dear Gucci",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 6,
+          "quote": "distills the feeling of what it’s like to be let down by an artist that you believed in",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§6-rxknephew-dear-gucci"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "DnaA-kF-yfE"
+        }
+      }
+    },
+    {
       "id": "USUM72602287",
       "artist": "Laci Kaye Booth",
       "artist_id": "6Gd7wERviclMCCWOG8qVR4",
@@ -9593,6 +9769,40 @@
       }
     },
     {
+      "id": "QZJ842604952",
+      "artist": "Lelo",
+      "artist_id": "6RcgNRwyY9YNTXd9luk8JW",
+      "name": "Get Geeked",
+      "list_count": 2,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 13,
+          "quote": "then a taut vocal sample comes over the skitter of that perennial cowbell",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§13-lelo-get-geeked"
+        },
+        {
+          "name": "Billboard Staff",
+          "rank": 99,
+          "quote": "lifted the squelching synths and chirping vocals of Dutch group The Mo’s “Cheese” for a truly indefatigable club anthem",
+          "review_url": "https://www.billboard.com/lists/best-songs-2026/lelo-get-geeked/"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4KOZ15fafxk8bLFgH5zJD4"
+        },
+        "youtube": {
+          "video_id": "nDtXnuvT9QA",
+          "music_id": "pEYsFZ-jWYM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/get-geeked/6767340274?i=6767340389"
+        }
+      }
+    },
+    {
       "id": "CA5KR2614648",
       "artist": "Tiffany Day",
       "artist_id": "5D5Qbe1lf3aMnLsPSzXItu",
@@ -9716,6 +9926,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dance-the-pain-away/1862829699?i=1862829981"
+        }
+      }
+    },
+    {
+      "id": "QT3FA2688769",
+      "artist": "Serengeti",
+      "artist_id": "5F3fDx84RYnmx0FGZeRtSF",
+      "name": "HEY CHAT",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 7,
+          "quote": "The song doesn't rhyme—it's a monologue",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§7-serengeti-hey-chat"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2HwMFq2ZMMHyUtPC4aMzc9"
+        },
+        "youtube": {
+          "music_id": "e8_lpvDWR-k"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/hey-chat/6777941380?i=6777941386"
         }
       }
     },
@@ -10073,6 +10310,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cahokia/6784790284?i=6784790285"
+        }
+      }
+    },
+    {
+      "id": "QT6E72691987",
+      "artist": "Pz'",
+      "artist_id": "1lLUEzsrrtS8LRMtg5xTGT",
+      "name": "Cannes",
+      "list_count": 1,
+      "genres": "Underground Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 8,
+          "quote": "He chews his syllables, stretches them out, and snaps them back like a kid playing with bubble gum.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§8-pz-cannes"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2LDtIlX8RS5qfI7Pw7EAxN"
+        },
+        "youtube": {
+          "video_id": "9imp03aRQZM",
+          "music_id": "7Qz6NKw4L_0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/cannes/6840732800?i=6840733315"
         }
       }
     },
@@ -11262,6 +11527,34 @@
       }
     },
     {
+      "id": "NL8RL2607050",
+      "artist": "Roc Marciano & Errol Holden",
+      "artist_id": "5X0V59ipZnbvnubW0rQVri",
+      "name": "Rain Dance",
+      "list_count": 1,
+      "genres": "Boom Bap · Underground Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 11,
+          "quote": "The taps of rain on the glass trick you into believing it’s coming down softly outside your window",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§11-roc-marciano-rain-dance-f-errol-holden"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4iR0fEBALJVv9n37A8ZtCG"
+        },
+        "youtube": {
+          "video_id": "SD42_MfNvw8",
+          "music_id": "aqhkh9jC9Qk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/rain-dance-feat-errol-holden/1870984094?i=1870984101"
+        }
+      }
+    },
+    {
       "id": "QZES72645448",
       "artist": "The Femcels",
       "artist_id": "6IEfd4F10D3zvJ9N6DNmvK",
@@ -11648,6 +11941,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/be-by-you/1862634688?i=1862634805"
+        }
+      }
+    },
+    {
+      "id": "QTAF92698976",
+      "artist": "Drakeo the Ruler",
+      "artist_id": "0p4ViyfJUTW0IT4SCBLexf",
+      "name": "Danny Glover",
+      "list_count": 1,
+      "genres": "West Coast Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 12,
+          "quote": "bass booming through negative space, chased by a simple synth riff",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§12-drakeo-the-ruler-danny-glover-f-quavo"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2VWscjbOpbhLtucbPcZO4I"
+        },
+        "youtube": {
+          "music_id": "CRywGfHwfcM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/danny-glover/6837725600?i=6837725601"
         }
       }
     },
@@ -12219,6 +12539,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dobro/6767652034?i=6767652039"
+        }
+      }
+    },
+    {
+      "id": "USLD91796237",
+      "artist": "Hopoutso700",
+      "artist_id": "1augHBlzRAi6dzDpZ4MDYl",
+      "name": "OFF ALONDRA",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 14,
+          "quote": "Even the way he raps sounds like he’s getting irritated with the beat, his words jabbing at it from different angles.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§14-hopoutso700-off-alondra"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3pKvkY6SehM041Gye295DR"
+        },
+        "youtube": {
+          "video_id": "3kRSz7O6tLE",
+          "music_id": "c5gsoPW_I48"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/off-alondra/6768777180?i=6768777481"
         }
       }
     },
@@ -12799,6 +13147,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sorry-i-meant-tonight-bonus/6767665713?i=6767665957"
+        }
+      }
+    },
+    {
+      "id": "QZJ842604602",
+      "artist": "Fox BD",
+      "artist_id": "2yGWnsBhRJCKKjuaiUsoYD",
+      "name": "Stratxh My Bakk, Ima Stratxh Yours",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 15,
+          "quote": "Lost in the funky mud-mouthed shit talking on Fox BD’s best stand-up routine this year is how many questions his bars leave unanswered.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§15-fox-bd-stratxh-my-bakk-ima-stratxh-yours"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "0w73TUyhfRvqY9iWZELlX9"
+        },
+        "youtube": {
+          "video_id": "DC5M7oTwbSs",
+          "music_id": "tyqPgl8tLkA"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/stratxh-my-bakk-ima-stratxh-yours/1894032168?i=1894032169"
         }
       }
     },
@@ -13638,6 +14014,34 @@
       }
     },
     {
+      "id": "QZA742632143",
+      "artist": "1mirs & Happydranker",
+      "artist_id": "1jQfAstIhnIaUoEMYaxHSq",
+      "name": "DickInHerBack",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap · Electronic",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 17,
+          "quote": "By the end, vocal fry feels like alien technology we could never hope to comprehend.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§17-happydranker-dickinherback"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4riY12LYEVDNUG1sVziv5m"
+        },
+        "youtube": {
+          "video_id": "dnNEfNnRgU8",
+          "music_id": "51FlrhqMN4o"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dickinherback/1877744157?i=1877744158"
+        }
+      }
+    },
+    {
       "id": "QMDA72653196",
       "artist": "YL Hooi",
       "artist_id": "0IJ92bpsOtB6gFTWnUXrNY",
@@ -14040,6 +14444,33 @@
       }
     },
     {
+      "id": "QT6F62664309",
+      "artist": "Phiik, Lungs, & Steel Tipped Dove",
+      "artist_id": "0ofORzV182h1BTl6CHGd0d",
+      "name": "People Are Not Your Friends",
+      "list_count": 1,
+      "genres": "Underground Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 18,
+          "quote": "Steel Tipped Dove’s production is as tense as a held breath, a charged canvas of negative space",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§18-phiik-and-lungs-people-are-not-your-friends"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5XTAhBwfip8HvMIx0yXkiS"
+        },
+        "youtube": {
+          "music_id": "VsWXPISIiKQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/people-are-not-your-friends/6791017898?i=6791017899"
+        }
+      }
+    },
+    {
       "id": "QZZVQ2600038",
       "artist": "Benny G",
       "artist_id": "3QuQwLqdQBjhieJ1c6uLc8",
@@ -14416,6 +14847,34 @@
         },
         "bandcamp": {
           "url": "https://iceage.bandcamp.com/track/ember"
+        }
+      }
+    },
+    {
+      "id": "QM24S2602166",
+      "artist": "seiji oda & Trunk Boiz",
+      "artist_id": "02hku5R1SCUiTPydXMdKBp",
+      "name": "GO DUMB!",
+      "list_count": 1,
+      "genres": "Hyphy · Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 19,
+          "quote": "The soft-humming hook zags for an ode to hyphy, but works perfectly.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§19-seiji-oda-and-trunk-boyz-go-dumb"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5eS0osV4ztBNZ6kd2wUP74"
+        },
+        "youtube": {
+          "video_id": "nn4MX0o522I",
+          "music_id": "4KdOdXAU6po"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/go-dumb/1893070082?i=1893070083"
         }
       }
     },
@@ -14914,6 +15373,36 @@
       }
     },
     {
+      "id": "QT8KN2600016",
+      "artist": "Curly Castro, Fatboi Sharif, Blueprint, Brian Ennals, Skech185, AJ Suede, & billy woods",
+      "artist_id": "0GvYGN5U1LNaLvW2OkzxNS",
+      "name": "Black Don't Crack",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 20,
+          "quote": "medium and message sprinkled like dust into a blunt, raising consciousness and the dead at the same damn time",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§20-curly-castro-black-dont-crack-f-aj-suede-billy-woods-blueprint-brian-ennals-fatboi-sharif-and-skech185"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6lhqS5NU1cHG6EI7h7P3JE"
+        },
+        "youtube": {
+          "music_id": "uAOW_URZKYo"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/black-dont-crack-feat-fatboi-sharif-blueprint-brian/6794054749?i=6794054753"
+        },
+        "bandcamp": {
+          "url": "https://curlycastro.bandcamp.com/track/black-don-t-crack-ft-fatboi-sharif-blueprint-brian-ennals-skech185-aj-suede-billy-woods"
+        }
+      }
+    },
+    {
       "id": "USJ5G2645005",
       "artist": "Phoebe Bridgers",
       "artist_id": "1r1uxoy19fzMxunt3ONAkG",
@@ -15357,33 +15846,6 @@
       }
     },
     {
-      "id": "GBBPW2602411",
-      "artist": "Earl Sweatshirt & SURF GANG",
-      "artist_id": "3A5tHz1SfngyOZM2gItYKu",
-      "name": "Chali 2na",
-      "list_count": 1,
-      "genres": "Experimental Hip-Hop",
-      "sources": [
-        {
-          "name": "FADER",
-          "rank": 26,
-          "quote": "Earl is flowing over a wavy evilgiane beat about success and his rock-solid relationship with his wife in ways any rap fan can understand.",
-          "review_url": "https://www.thefader.com/2026/12/07/the-50-best-songs-2026#content_block-286688"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "47seTvH1YSWoivVlICiGix"
-        },
-        "youtube": {
-          "music_id": "X0y9gJtB3nw"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/chali-2na/1870867411?i=1870867499"
-        }
-      }
-    },
-    {
       "id": "QZSYP2603309",
       "artist": "Loe Shimmy",
       "artist_id": "6UIpxj5ggLdOebFVCOxVax",
@@ -15463,6 +15925,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-own-this-bar/1876938847?i=1876938851"
+        }
+      }
+    },
+    {
+      "id": "QZK6H2603539",
+      "artist": "Jap5",
+      "artist_id": "7jWkhRpEiTuctAx2tRS24A",
+      "name": "Unlocked",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 21,
+          "quote": "The Hoover rapper has never sounded more nimble than he does on “Unlocked,” skating all over a beautifully West Coast-ified rendition of Akon’s “Locked Up.”",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§21-jap5-unlocked"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4QsJtCgY3PmEVBQ5T1B4Pk"
+        },
+        "youtube": {
+          "video_id": "RcAnMBf0pRI",
+          "music_id": "P9J_ChJ-Sn0"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/unlocked/1878814389?i=1878814390"
         }
       }
     },
@@ -16164,6 +16654,33 @@
       }
     },
     {
+      "id": "QT6F92646248",
+      "artist": "BG Figgstar & Lil AB",
+      "artist_id": "1F9Sqto6ckKdhBOPHuNJQM",
+      "name": "Lights",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 23,
+          "quote": "But against the drunken sway of the beat, they amount to one of my favorite melodies of the year",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§23-figgstar-and-lil-ab-lights"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4RxtfovD8mVx81j5ocazpj"
+        },
+        "youtube": {
+          "music_id": "9LB_3V72K3s"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/lights/6841076469?i=6841076744"
+        }
+      }
+    },
+    {
       "id": "OTHER:https://lifeisbeautifulrecords.bandcamp.com/track/live-in-london-291125-ft-aloisius-kenichi-iwasa-ben-vince-bj-holy-sean-being-otto-hashmi-guava",
       "artist": "okk70 ensemble",
       "name": "live in London 291125",
@@ -16560,6 +17077,34 @@
       }
     },
     {
+      "id": "USUYG1826610",
+      "artist": "Jay Worthy, George Clinton, LNDN DRGS, & Snoop Dogg",
+      "artist_id": "7jDblfQQLFAZCKXFfoGZ9Q",
+      "name": "Knee Deep",
+      "list_count": 1,
+      "genres": "G-Funk · West Coast Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 24,
+          "quote": "supplements a P-Funk masterpiece with shit-talk from Jay and Uncle Snoop and just a dash of 03 Greedo in crooner mode",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§24-jay-worthy-george-clinton-lndn-drgs-and-snoop-dogg-knee-deep"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "2AoTIIbQ4LjAFKIn8gziRm"
+        },
+        "youtube": {
+          "video_id": "3w4SHmYbTfY",
+          "music_id": "fucVOfdJweY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/knee-deep/6794454657?i=6794454659"
+        }
+      }
+    },
+    {
       "id": "USSM12601180",
       "artist": "Tyla & Zara Larsson",
       "artist_id": "3SozjO3Lat463tQICI9LcE",
@@ -16949,6 +17494,34 @@
       }
     },
     {
+      "id": "GBBPW2602766",
+      "artist": "Cletus Strap & Earl Sweatshirt",
+      "artist_id": "00vh4ZUVEvrbagTVh7gf15",
+      "name": "nonchalant - feat. Earl Sweatshirt",
+      "list_count": 1,
+      "genres": "Alternative Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 25,
+          "quote": "Over a loop that sounds like Kirby doing manuals on a warp star",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§25-cletus-strap-nonchalant-f-earl-sweatshirt"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3ol1gWbJlV1lqLEGpJvMKL"
+        },
+        "youtube": {
+          "video_id": "5iGemeSr9h0",
+          "music_id": "pUS_MrD1G78"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/nonchalant-feat-earl-sweatshirt/6780447805?i=6780447811"
+        }
+      }
+    },
+    {
       "id": "USUG12606175",
       "artist": "Abigail Osborn",
       "artist_id": "5gv5fvzy1TWJmDj7jyMiLO",
@@ -17292,6 +17865,37 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/disappear/6769355718?i=6769355723"
+        }
+      }
+    },
+    {
+      "id": "GXLEV2610237",
+      "artist": "Gabe 'Nandez & Preservation",
+      "artist_id": "7dD9zcdQrFX9LypKkK5LVW",
+      "name": "Galleon",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 26,
+          "quote": "His raspy voice sounds perfect nestled in Preservation’s soundscapes",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§26-gabe-nandez-and-preservation-galleon"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7jtWMh6OmMAlK55xFWEIKa"
+        },
+        "youtube": {
+          "video_id": "KmgJq45Ma5k",
+          "music_id": "ubbUwpVyMIw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/galleon/6807905585?i=6807905589"
+        },
+        "bandcamp": {
+          "url": "https://gabenandez.bandcamp.com/track/galleon"
         }
       }
     },
@@ -17681,6 +18285,33 @@
       }
     },
     {
+      "id": "QZNWR2617889",
+      "artist": "RAINEY",
+      "artist_id": "5ixSv7vZu1OwyzbbnoW9mc",
+      "name": "Jalen Invasion",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 27,
+          "quote": "Mathematically intricate novelty raps inspired by talk-show bits have no business being this good.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§27-rainey-ovalle-jalen-invasion"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1905vqLFU447PdjPsvaD4R"
+        },
+        "youtube": {
+          "music_id": "HG2yycZ_BO4"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/jalen-invasion/1881331682?i=1881331683"
+        }
+      }
+    },
+    {
       "id": "OTHER:https://doo-solution.bandcamp.com/track/simmer",
       "artist": "Excalibur and DJ Spence",
       "name": "Simmer",
@@ -17866,6 +18497,34 @@
         },
         "bandcamp": {
           "url": "https://catherinemoan.bandcamp.com/track/no-magic"
+        }
+      }
+    },
+    {
+      "id": "USUM72601299",
+      "artist": "Skrilla",
+      "artist_id": "3qdQnBjEBHrk5nZYxXdV1U",
+      "name": "Bazin",
+      "list_count": 1,
+      "genres": "Chicago Drill · Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 28,
+          "quote": "with his scratchy voice announcing the arrival of tolling bells and thumping basslines that interrupt the peaceful atmosphere",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§28-skrilla-bazin"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3o88AOwhaNCdS6QtAv7oMK"
+        },
+        "youtube": {
+          "video_id": "ojIhLK47Hl4",
+          "music_id": "ovY2ZuzTZzs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/bazin/1880238813?i=1880238815"
         }
       }
     },
@@ -18329,32 +18988,6 @@
       }
     },
     {
-      "id": "CA5KR2653611",
-      "artist": "Judah Weston & IsoKeys",
-      "artist_id": "3E7pt4BEY5iDLYFRd6kMXX",
-      "name": "RA TA DIA",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Complex",
-          "rank": 35,
-          "quote": "the woozy, hypnotic, and wildly catchy rap cut marked a new high point for them"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "44xxa923JrXY1C4Y9401DA"
-        },
-        "youtube": {
-          "music_id": "4BrA5CJLMkU"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/ra-ta-dia/6770731723?i=6770731724"
-        }
-      }
-    },
-    {
       "id": "DEF272638605",
       "artist": "Fireground",
       "artist_id": "0ddxBl1iyyAs79zjt7YRsJ",
@@ -18381,6 +19014,34 @@
         },
         "bandcamp": {
           "url": "https://tresorberlin.bandcamp.com/track/fixed-in-flux-digital-bonus"
+        }
+      }
+    },
+    {
+      "id": "QM24S2602001",
+      "artist": "Cash Cobain",
+      "artist_id": "2R0CFyeMDiRbfkhkIMbyl1",
+      "name": "I Wanna Rock",
+      "list_count": 1,
+      "genres": "Sexy Drill · Jersey Club · Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 29,
+          "quote": "The results are head-spinning shifts in mood and tempo that only Cobain could navigate.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§29-cash-cobain-i-wanna-rock"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6PetGqmYmxytj5TfEvHO5k"
+        },
+        "youtube": {
+          "video_id": "1v8AUjz1_xE",
+          "music_id": "qv_BtHhn2ec"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-wanna-rock/1889577009?i=1889577010"
         }
       }
     },
@@ -18462,32 +19123,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hand-me-a-cigarette/6784204497?i=6784204805"
-        }
-      }
-    },
-    {
-      "id": "USWB12600717",
-      "artist": "Isaiah Rashad",
-      "artist_id": "6aaMZ3fcfLv4tEbmY7bjRM",
-      "name": "SAME SH!T",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Spotify Editors",
-          "rank": 23
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "6gbcv097aD6bzPeUo2BLhl"
-        },
-        "youtube": {
-          "video_id": "z_8vbppalKo",
-          "music_id": "iG-ZWavEAc8"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/same-sh-t/6838290338?i=6838290622"
         }
       }
     },
@@ -18659,6 +19294,25 @@
         },
         "bandcamp": {
           "url": "https://outerorbitrecords.bandcamp.com/track/floating-in-acheron"
+        }
+      }
+    },
+    {
+      "id": "YT:060AT8YTFfQ",
+      "artist": "Sietegang Yabbie",
+      "name": "Phuka Batch Anthem",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 30,
+          "quote": "[It] is scored with the sort of Biblical production that suggests the island is under some imminent threat from God",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§30-sietegang-yabbie-phuka-batch-anthem"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "060AT8YTFfQ"
         }
       }
     },
@@ -18990,6 +19644,34 @@
         },
         "bandcamp": {
           "url": "https://denguedenguedengue.bandcamp.com/track/purp-rea"
+        }
+      }
+    },
+    {
+      "id": "QZMWW2658704",
+      "artist": "Action Bronson, Paul Wall, & Lil Yachty",
+      "artist_id": "7BMccF0hQFBpP6417k1OtQ",
+      "name": "TRICERATOPS",
+      "list_count": 1,
+      "genres": "East Coast Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 31,
+          "quote": "His verse is so effortless and funny that you almost miss how intricate it is",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§31-action-bronson-lil-yachty-and-paul-wall-triceratops"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "775gPuWNYBuKzy6fUVMrQc"
+        },
+        "youtube": {
+          "video_id": "q68v2C-uw-4",
+          "music_id": "qN0ZentkLaM"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/triceratops-feat-paul-wall-lil-yachty/1895025789?i=6762816778"
         }
       }
     },
@@ -19358,6 +20040,37 @@
       }
     },
     {
+      "id": "QT6632695840",
+      "artist": "Nicholas Craven & Boldy James",
+      "artist_id": "2RBojylM3CJMcaQzNoXOzB",
+      "name": "Summer's Eve",
+      "list_count": 1,
+      "genres": "Boom Bap · Jazz Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 32,
+          "quote": "Call it cold music for the hottest months.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§32-boldy-james-summers-eve"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "1eLoKPr2Wiv3a4REttbKgh"
+        },
+        "youtube": {
+          "video_id": "z6RrLR6BX_w",
+          "music_id": "J-7XkIQcPUQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/summers-eve/1895582502?i=6763975344"
+        },
+        "bandcamp": {
+          "url": "https://nicholascraven.bandcamp.com/track/summers-eve-2"
+        }
+      }
+    },
+    {
       "id": "USUG12606854",
       "artist": "Troye Sivan",
       "artist_id": "3WGpXCj9YhhfX11TToZcXP",
@@ -19612,6 +20325,34 @@
       }
     },
     {
+      "id": "USUYG1803574",
+      "artist": "Big Sad 1900",
+      "artist_id": "6CPTMFjo7Sq3ACuzHsXVkt",
+      "name": "midnight in vegas",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 33,
+          "quote": "that sleek G-funk-steeped groove keeps its cool as his delivery stays relaxed but quietly urgent",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§33-big-sad-1900-midnight-in-vegas"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6iOujWVGHAslaDwEMIByCy"
+        },
+        "youtube": {
+          "video_id": "9emCEAbXDq0",
+          "music_id": "Lz3v0Q5QP0U"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/midnight-in-vegas/1890326414?i=1890326656"
+        }
+      }
+    },
+    {
       "id": "USEP42604003",
       "artist": "Death Cab for Cutie",
       "artist_id": "0YrtvWJMgSdVrk3SfNjTbx",
@@ -19854,6 +20595,33 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/citgo/6826385679?i=6826386212"
+        }
+      }
+    },
+    {
+      "id": "QT8KN2600050",
+      "artist": "Armand Hammer, billy woods, E L U C I D, & Sebb Bash",
+      "artist_id": "3SCI7sXHUZIeDKMWC5NT9C",
+      "name": "don't say it if it isn't true",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 34,
+          "quote": "immortalizes the domestic life that so often is left to seem mundane",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§34-armand-hammer-dont-say-it-if-it-isnt-true"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4xbK13gbilmjm3kTTUhwBi"
+        },
+        "youtube": {
+          "music_id": "yq-M0DDfRTI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/dont-say-it-if-it-isnt-true/6826312001?i=6826312008"
         }
       }
     },
@@ -20168,6 +20936,37 @@
         },
         "bandcamp": {
           "url": "https://denzelcurrymusic.bandcamp.com/track/mutt-that-bih"
+        }
+      }
+    },
+    {
+      "id": "QT8KN2600001",
+      "artist": "Open Mike Eagle & Kenny Segal",
+      "artist_id": "5CuU6SRJjbbZL926nSGGxX",
+      "name": "Out to Lunch",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 35,
+          "quote": "OME lists out matter-of-fact relationship grievances that feel cataclysmic in the rearview",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§35-open-mike-eagle-and-kenny-segal-out-to-lunch"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "4tYaxkzmjGgNaL9fkjWsvZ"
+        },
+        "youtube": {
+          "video_id": "Mkz3oQvJyIg",
+          "music_id": "ZsGI6dTJl50"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/out-to-lunch/6777189951?i=6777189960"
+        },
+        "bandcamp": {
+          "url": "https://openmikeeagle.bandcamp.com/track/out-to-lunch"
         }
       }
     },
@@ -20503,6 +21302,33 @@
       }
     },
     {
+      "id": "QZZ7W2600367",
+      "artist": "YL & Papo2oo4",
+      "artist_id": "6wnMFZFfsoJCOH4lVl5hGr",
+      "name": "Ambitionz",
+      "list_count": 1,
+      "genres": "Minimalism · Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 37,
+          "quote": "YL floats over the woozy Subjxct5 beat, acting carefree and switching flows.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§37-yl-and-papo2oo4-ambitionz"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3MxVIf3kpC0t4gIoEpsOJH"
+        },
+        "youtube": {
+          "music_id": "DfvAu_psjRI"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/ambitionz/6772479106?i=6772479413"
+        }
+      }
+    },
+    {
       "id": "USUM72601294",
       "artist": "Yeat & EsDeeKid",
       "artist_id": "3qiHUAX7zY4Qnjx8TNUzVx",
@@ -20743,6 +21569,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/off-tha-meter/6818323881?i=6818323883"
+        }
+      }
+    },
+    {
+      "id": "GBBPW2602651",
+      "artist": "Wiki",
+      "artist_id": "78X7quh8fqAGZ42OpLmUW0",
+      "name": "Park",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 38,
+          "quote": "a new addition to the sterling canon of songs about doing nothing and going nowhere",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§38-wiki-park"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7BAQB41Y5zeioM3T2KFxWg"
+        },
+        "youtube": {
+          "video_id": "ochbgnqRr4o",
+          "music_id": "Vx2nBsEFYIg"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/park/1896019015?i=6765636774"
         }
       }
     },
@@ -21329,6 +22183,34 @@
       }
     },
     {
+      "id": "GBBPW2602429",
+      "artist": "Sideshow",
+      "artist_id": "53xeKWbSRuGgTxViJTAZKC",
+      "name": "LIFES AS VIOLENT AS YOU MAKE IT",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop · Jazz Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 40,
+          "quote": "This song reminds me of taking acid for the first time, with everything ... sounding both in and out of time.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§40-sideshow-lifes-as-violent-as-you-make-it"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5iTfd45UuJzCAfabvkLM2I"
+        },
+        "youtube": {
+          "video_id": "1kmNFc1pmuI",
+          "music_id": "sixXyQ9G13Q"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/lifes-as-violent-as-you-make-it/1870245131?i=1870245352"
+        }
+      }
+    },
+    {
       "id": "QMDA72600323",
       "artist": "God's Hate",
       "artist_id": "5vrN9cJHOufg1grCNms9WU",
@@ -21507,6 +22389,34 @@
       "media": {
         "other": {
           "url": "https://submerge.com/product/ur7isf3-06-indigo-interstellar-fugitives-7ep/"
+        }
+      }
+    },
+    {
+      "id": "QM24S2603346",
+      "artist": "Michael Christmas, Chris Crack, & Girl Talk",
+      "artist_id": "1POk07q5vJ4NcdOgkLyPzp",
+      "name": "Vending Machine Charcuterie Board",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 41,
+          "quote": "Crack steps up and raps till he gets hungry for some Thai food",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§41-chris-crack-girl-talk-and-michael-christmas-vending-machine-charcuterie-board"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "491ip2YwlE7v85miXDMHv8"
+        },
+        "youtube": {
+          "video_id": "32MaK8yxaBQ",
+          "music_id": "dINNHqQ0300"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/vending-machine-charcuterie-board/6778043126?i=6778043128"
         }
       }
     },
@@ -21705,6 +22615,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/appetite/1867328456?i=1867328561"
+        }
+      }
+    },
+    {
+      "id": "QT6HN2605723",
+      "artist": "Ralfy the Plug & Remble",
+      "artist_id": "1yI0tX9OnfOx9siPj8KNOO",
+      "name": "Baccarat",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap · Pop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 42,
+          "quote": "Ralfy’s woozy saunter playing beautifully off Remble’s crisp, homework-was-done enunciation",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§42-ralfy-the-plug-baccarat-f-remble"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "63TQTyMF3dlh0Uqr5kJov6"
+        },
+        "youtube": {
+          "video_id": "Gqz38_IMjgA",
+          "music_id": "8CHTm3LoUxk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/baccarat-feat-remble/6802821797?i=6802821806"
         }
       }
     },
@@ -21935,6 +22873,34 @@
       }
     },
     {
+      "id": "QZMHK2665613",
+      "artist": "Ovrkast., Samara Cyn, & MAVI",
+      "artist_id": "4YISTUJnoZtAy6LjgOpRL7",
+      "name": "KNOCK",
+      "list_count": 1,
+      "genres": "Jazz Rap · Alternative Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 43,
+          "quote": "A wounded piano beat inspires each emcee to reflect on what part of their soul they must make “buyable”",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§43-ovrkast-knock-f-mavi-and-samara-cyn"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7rOqdUCGLamH7M26hi79BI"
+        },
+        "youtube": {
+          "video_id": "nUkbmApYzh4",
+          "music_id": "B-Cj9HObXEk"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/knock-feat-samara-cyn-mavi/6804730019?i=6804730029"
+        }
+      }
+    },
+    {
       "id": "USAT22603179",
       "artist": "OsamaSon",
       "artist_id": "0uj6QiPsPfK8ywLC7uwBE1",
@@ -22098,6 +23064,34 @@
         },
         "bandcamp": {
           "url": "https://mutual-rytm.bandcamp.com/track/d-rin"
+        }
+      }
+    },
+    {
+      "id": "QZDA62605249",
+      "artist": "Sha Crow",
+      "artist_id": "2yPi4dmVQ3fn9hzsnOzQq9",
+      "name": "i love cookies.",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 44,
+          "quote": "SHA CROW’S GOT THE CAPS LOCK ON WHEN HE WRITES SO I DO TOO.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§44-sha-crow-i-love-cookies"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "6NYRGYBTYG2OLz7IHH9aVO"
+        },
+        "youtube": {
+          "video_id": "qd4O-LrjSd4",
+          "music_id": "p3j26doZh6g"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/i-love-cookies/1869021729?i=1869021730"
         }
       }
     },
@@ -22380,6 +23374,34 @@
       }
     },
     {
+      "id": "QZQAY2674880",
+      "artist": "JRedie",
+      "artist_id": "5QiILiVBRaERz33IMZ2ySj",
+      "name": "Rich V8 Music PT1",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 45,
+          "quote": "He practically skips across the obnoxiously deep bassline of “Rich V8 Music PT1,” punctuating his funniest bars with a signature “ooh,”",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§45-j-redie-rich-v8-music-pt1"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "7cZ8IwnZ8yHs8GhO4tKwO4"
+        },
+        "youtube": {
+          "video_id": "VM5iKVIsNi8",
+          "music_id": "k3g9ZQ9wUDs"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/rich-v8-music-pt1/6810374367?i=6810374561"
+        }
+      }
+    },
+    {
       "id": "GBR8R2600218",
       "artist": "MG x CD + JL =, Martin Gore, & Cliff Damavandi",
       "artist_id": "378D4hgiBXAdXwdIiKxXLk",
@@ -22547,6 +23569,37 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/only-the-best/1893373426?i=1893373648"
+        }
+      }
+    },
+    {
+      "id": "FRIDO2613170",
+      "artist": "Cavalier & lojii",
+      "artist_id": "2IwGAkUIwStgnFVH8u1v3o",
+      "name": "Bring It Back (feat. lojii)",
+      "list_count": 1,
+      "genres": "Experimental Hip-Hop",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 46,
+          "quote": "Over a classic bed of splashy drums and honeyed jazz, Cav and lojii pine for a near-forgotten past.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§46-cavalier-bring-it-back-f-lojii"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "5yMkw7Sp9FX3y67p3ZwVRf"
+        },
+        "youtube": {
+          "video_id": "x3ew2CfzP-g",
+          "music_id": "NNUBQ_EVyuY"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/bring-it-back-feat-lojii/6772247231?i=6772247237"
+        },
+        "bandcamp": {
+          "url": "https://cavaliervmc.bandcamp.com/track/bring-it-back-feat-lojii"
         }
       }
     },
@@ -24012,6 +25065,25 @@
       }
     },
     {
+      "id": "YT:axZpjifNQ1k",
+      "artist": "Rio Da Yung OG, Dc2trill, & RMC Mike",
+      "name": "CANT GO UNDER",
+      "list_count": 1,
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 48,
+          "quote": "via slowly swelling keys and plinking synths ... a kind of Transylvanian space opera",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§48-rio-da-yung-og-dc2trill-and-rmc-mike-cant-go-under"
+        }
+      ],
+      "media": {
+        "youtube": {
+          "video_id": "axZpjifNQ1k"
+        }
+      }
+    },
+    {
       "id": "US3R42652602",
       "artist": "Squirrel Flower",
       "artist_id": "7bI1v9NGBBhq8iGfytctni",
@@ -24210,6 +25282,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/maybe-not-tonight/1856558449?i=1856558793"
+        }
+      }
+    },
+    {
+      "id": "USLD91799936",
+      "artist": "730turk",
+      "artist_id": "4u40MGIpw2AP3VUHPvjGMb",
+      "name": "them vs me",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 49,
+          "quote": "Turk whoops, wails, and gurgles threats in their many vocal tones with a fidgety bloodlust.",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§49-730turk-them-vs-me"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "3GpZyXoMFQVCM2uc2ir2GY"
+        },
+        "youtube": {
+          "video_id": "y7L1r5onoAQ",
+          "music_id": "NvV0hSECfhQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/them-vs-me/6802440046?i=6802440349"
         }
       }
     },
@@ -24431,6 +25531,34 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/look-at-all-the-happy-people/6820069423?i=6820069428"
+        }
+      }
+    },
+    {
+      "id": "GBLLT2612333",
+      "artist": "Afroman",
+      "artist_id": "4Icvbp9RDt5aY2TWDOVDsr",
+      "name": "RANDY WALTERS IS A SON OF A BITCH",
+      "list_count": 1,
+      "genres": "Hip-Hop · Rap · R&B",
+      "sources": [
+        {
+          "name": "POW",
+          "rank": 50,
+          "quote": "Not only is “Randy Walters” the funniest and catchiest of the bunch",
+          "review_url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026#§50-afroman-randy-walters-is-a-son-of-a-bitch"
+        }
+      ],
+      "media": {
+        "spotify": {
+          "id": "78eL2piCerr8CKTJnSnBQZ"
+        },
+        "youtube": {
+          "video_id": "u4AiuqQpB1U",
+          "music_id": "_eAYl8ETFJw"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/randy-walters-is-a-son-of-a-bitch/6833291852?i=6833291855"
         }
       }
     },
@@ -32871,34 +33999,6 @@
         },
         "bandcamp": {
           "url": "https://tatyanajane.bandcamp.com/track/brutal"
-        }
-      }
-    },
-    {
-      "id": "QZJ842604952",
-      "artist": "Lelo",
-      "artist_id": "6RcgNRwyY9YNTXd9luk8JW",
-      "name": "Get Geeked",
-      "list_count": 1,
-      "genres": "Hip-Hop · Rap",
-      "sources": [
-        {
-          "name": "Billboard Staff",
-          "rank": 99,
-          "quote": "lifted the squelching synths and chirping vocals of Dutch group The Mo’s “Cheese” for a truly indefatigable club anthem",
-          "review_url": "https://www.billboard.com/lists/best-songs-2026/lelo-get-geeked/"
-        }
-      ],
-      "media": {
-        "spotify": {
-          "id": "4KOZ15fafxk8bLFgH5zJD4"
-        },
-        "youtube": {
-          "video_id": "nDtXnuvT9QA",
-          "music_id": "pEYsFZ-jWYM"
-        },
-        "apple": {
-          "url": "https://geo.music.apple.com/us/album/get-geeked/6767340274?i=6767340389"
         }
       }
     },

@@ -35,7 +35,7 @@ consensus-best-songs/
 │   └── data/
 │       ├── years.json            # Manifest of published years
 │       ├── 2025/                 # Standalone 2025 data.json payload (882 songs, 29 lists)
-│       └── 2026/                 # Standalone 2026 data.json payload (1,123 songs, 34 lists)
+│       └── 2026/                 # Standalone 2026 data.json payload (1,160 songs, 35 lists)
 ├── python/
 │   ├── pyproject.toml            # Python 3.13+, uv-managed
 │   ├── src/consensus_songs/      # Shared library modules
