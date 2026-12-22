@@ -57,7 +57,7 @@ consensus-best-songs/
 │   │   ├── schema.py             # Pydantic models (ParsedEntry, Song, DataJson)
 │   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/app.js)
 │   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL ID extractors
-│   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music, & pluggable verifier
+│   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music, Bandcamp, & pluggable verifier
 │   │   ├── quotes.py             # Pluggable LLM quote extractor + deterministic '...' substring check
 │   │   ├── link_checker.py       # [v1.2] CLI auditor for link rot, drift, and YouTube embeddability
 │   │   └── analysis/             # Overlap clustering, split-half sensitivity, SVG plots
@@ -108,7 +108,9 @@ root (object)
 ├── config (object)
 │   ├── ranking (object)
 │   │   ├── curve_position (number: 0..100, default 25)
-│   │   └── min_sources (integer: 1..10, default 1)
+│   │   ├── min_sources (integer: 1..10, default 1)
+│   │   ├── artist_boost (boolean, optional: default false)
+│   │   └── one_per_artist (boolean, optional: default false)
 │   ├── clusters (object: map of cluster_id -> metadata)
 │   │   └── [cluster_id] (object)
 │   │       ├── name (string)
@@ -185,7 +187,7 @@ uv run pytest tests/e2e  # Playwright E2E + axe accessibility tests (visual test
 
 - **Direct Sandbox Bypass (`BypassSandbox: true`)**: Skip the initial sandboxed attempt and run directly with `BypassSandbox: true` for single commands that:
   - Run Playwright E2E tests (`pytest tests/e2e`) or Playwright scripts connecting to a local `127.0.0.1` HTTP server.
-  - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `typesafe.ai`, or `anthropic.com`.
+  - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `wikidata.org` (`query.wikidata.org`), `serper.dev` (`google.serper.dev`), `typesafe.ai`, or `anthropic.com`.
   - Run `git` write or remote operations (`add`, `commit`, `checkout`, `branch`, `pull`, `push`) or `gh-gemini` CLI calls.
   - Copy user-reviewed CSV files from `~/Downloads/`.
 - **Keep Offline Work Sandboxed**: Run offline Python scripts, cache inspections, file processing, and `pytest` unit tests inside the standard sandbox (`BypassSandbox: false`), splitting mixed chains so only the network/git step runs unsandboxed.
