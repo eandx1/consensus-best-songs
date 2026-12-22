@@ -261,13 +261,15 @@ Let visitors play sequentially through the active ranking while reading critic q
   - 2025 backfill (`site/data/2025/data.json`), multi-year switcher, and `vercel.json` host redirects (`bestsongs2025.com` -> `/2025/`, `bestsongs2026.com` -> `/2026/`).
   - In-Page Continuous Mini-Player ("Play Through the List" persistent YouTube split-shelf player with live re-ranking queue tracking).
   - **Artist Options** in Tune Ranking: **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`) with 1:1 Python + JS parity and Ranking Details breakdown.
-  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`88 -> 390` songs, `34.7%`) and 2025 (`44 -> 282` songs, `32.0%`).
+  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`394 / 1,160` songs, `34.0%`) and 2025 (`282 / 882` songs, `32.0%`).
+  - **35-List 2026 Roster & `1.00/0.90` Flagship Weight Calibration**: Added *The Quietus* (`100` tracks) and *POW Magazine* (`50` rap singles) to `Specialists` (`1,160` songs / `1,780` citations), rebalanced default source weights under a `1.00` flagship ceiling (`Tastemakers 44.7%`, `Critical Authority 25.8%`, `Mainstream 19.0%`, `Specialists 10.5%` of Consensus Top-50 points), and disabled the `lite-youtube` top thumbnail vignette across embeds and `og-image.png`.
 - **Remaining in v1.1**:
   1. **Expanded 2026 Repo Analyses (`years/2026/analysis/`)**: Deep-dive 2025-style analyses (multi-track artist acclaim & vote-splitting, genre/category breakdowns, year write-up).
   2. **Instant Search & Genre / Publication Filter Pills** (plus optional per-list **`Rank Cutoff` Filter**).
   3. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
-  4. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
-  5. *(As published)* **Final Late-December 2026 Lists** (*Okayplayer*, *Time*, etc. if released).
+  4. **Revisit Songs Missing Genres**: Review the few non-Spotify / non-Apple Music tracks with empty `genres` in `03_media` for optional `genres_override` entries.
+  5. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
+  6. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
 - **Deferred to v1.2**:
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
@@ -287,6 +289,5 @@ Let visitors play sequentially through the active ranking while reading critic q
 
 ## 7. Remaining Open Questions
 
-1. **Evergreen Domain & Branding (`thestereorecord.com`)**: Domain selected (`thestereorecord.com` — *The Stereo Record*); next explore branding and UI look prototypes before cutting over metadata and skins.
-2. **2026 Source Roster**: Finalize remaining incoming late-December lists (dropped *USA Today*'s 12-hit-songs roundup; keeping 2025-release carryovers placed on legitimate 2026 critic lists as-published).
-3. **Visual Skins**: Choose which 3–4 skins from Section 6 to ship in v1.0.
+1. **Late-Straggler 2026 Lists**: Monitor whether *Time* or *Okayplayer* publish year-end 2026 song lists before closing out the 2026 roster at `35` publications.
+2. **Additional Optional Visual Skins**: Decide whether Dark (*Midnight Blue Note*) and Light (*Daylight Ivory*) cover all needs for 2026 or if a third optional theme from `years/2026/experiments/theme_exploration/` is worth adding.

@@ -126,11 +126,12 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [x] **v1.1 Port 2025 (`/2025/`) & host-matched domain redirects** (`882` songs across `29` sources in `site/data/2025/data.json`, plus `bestsongs2025.com` / `bestsongs2026.com` redirects in [`vercel.json`](vercel.json)).
 - [x] **v1.1 In-Page Continuous Mini-Player** ("Play Through the List" persistent `youtube-nocookie.com` split-shelf player with live re-ranking queue tracking).
 - [x] **v1.1 Artist Acclaim Boost & One Song Per Artist** (1:1 Python [`ranking.py`](python/src/consensus_songs/ranking.py) + JS [`site/app.js`](site/app.js) parity and Ranking Details boost breakdown).
-- [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `390 / 1,123` songs in 2026, `282 / 882` songs in 2025).
+- [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `394 / 1,160` songs in 2026, `282 / 882` songs in 2025).
+- [x] **v1.1 Late-December 2026 roster expansion & `1.00/0.90` flagship weight calibration** (`35` lists / `1,160` songs / `1,780` citations adding *The Quietus* and *POW Magazine*, plus `1.00`-ceiling weight tiering in [`years/2026/sources.py`](years/2026/sources.py)).
 - [ ] **[v1.1] Expanded 2026 repo analyses (`years/2026/analysis/`)**: Deep-dive analyses on multi-track artist acclaim & vote-splitting, genre/category distributions, and a reader-facing 2026 write-up.
 - [ ] **[v1.1] Instant search & genre / publication filter pills** (plus optional per-list `Rank Cutoff` filter) and **in-app "Year in Data" analysis tab**.
-- [ ] **[v1.1] Remaining late-December 2026 lists & weight check**: Add any late-arriving lists (*Okayplayer*, *Time*, etc.) and re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`).
 - [ ] **[v1.1] Revisit songs missing genres**: Review the few non-Spotify / non-Apple Music tracks with empty `genres` in `03_media` for optional `genres_override` entries.
+- [ ] **[v1.1] Optional late-straggler 2026 lists**: Add *Time* or *Okayplayer* if published late.
 - [ ] **[v1.2] Hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
 - [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when opening a customized URL (`?curve=...`, `?artist_boost=1`, `?one_per_artist=1`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) with quick *Edit* / *Reset* actions.
 - [ ] **[v1.4] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
