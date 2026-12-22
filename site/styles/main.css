@@ -942,6 +942,7 @@
   }
 
   .video-figure lite-youtube {
+    --lite-youtube-frame-shadow-visible: no;
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;

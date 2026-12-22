@@ -307,8 +307,22 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert yt_embeds.nth(2).get_attribute("posterloading") is None
 
     # Verify self-hosted `lite-youtube` v1.9.0 custom element upgraded with accessible playButton label
+    # and with the top `#frame::before` vignette disabled (`--lite-youtube-frame-shadow-visible: no`)
     synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
-    play_aria = yt_embeds.nth(0).evaluate(
-        "el => el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label')"
+    yt_shadow_info = yt_embeds.nth(0).evaluate(
+        """el => {
+            const playBtn = el.shadowRoot?.querySelector('#playButton');
+            const frame = el.shadowRoot?.querySelector('#frame');
+            const beforeStyle = frame ? getComputedStyle(frame, '::before') : null;
+            return {
+                playAria: playBtn?.getAttribute('aria-label') ?? null,
+                frameShadowVar: getComputedStyle(el).getPropertyValue('--lite-youtube-frame-shadow-visible').trim(),
+                beforeContent: beforeStyle?.content ?? null,
+                beforeBgImage: beforeStyle?.backgroundImage ?? null,
+            };
+        }"""
     )
-    assert play_aria and "Play:" in play_aria and "by" in play_aria
+    assert yt_shadow_info["playAria"] and "Play:" in yt_shadow_info["playAria"] and "by" in yt_shadow_info["playAria"]
+    assert yt_shadow_info["frameShadowVar"] == "no"
+    assert yt_shadow_info["beforeContent"] == "none"
+    assert yt_shadow_info["beforeBgImage"] == "none"
