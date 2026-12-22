@@ -198,10 +198,10 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 ### 4. Spotify OAuth Playlist Creation (*Deferred to v1.2*)
 - Verify on your Spotify Developer Dashboard how the updated policies apply to your app before building PKCE OAuth `POST /v1/me/playlists` (checking whether Spotify's Personal-tier 5-user allowlist cap blocks non-allowlisted public visitors). For v1.0, lean on **Listen on YouTube** and **CSV download + Soundiiz / TuneMyMusic** handoff.
 
-### 5. Automated Bandcamp Link Hydration (`bandcamp.py` — *Deferred to v1.2*)
-- Bandcamp still provides no public catalog search API or official MCP server (and directly scraping Bandcamp's search bar hits Cloudflare bot-limiting), while MusicBrainz's live `ws/2` API lacks batching and hits `1 req/sec` + `503` throttling. Instead, hydrate missing Bandcamp `/track/` links in Stage 3 via a cached three-step pipeline:
+### 5. Automated Bandcamp Link Hydration (`bandcamp.py` — *Shipped in v1.1*)
+- Bandcamp still provides no public catalog search API or official MCP server (and directly scraping Bandcamp's search bar hits Cloudflare bot-limiting), while MusicBrainz's live `ws/2` API lacks batching and hits `1 req/sec` + `503` throttling. Instead, hydrate missing Bandcamp `/track/` (and exact-title single `/album/`) links in Stage 3 via a cached three-step pipeline:
   1. **Wikidata Bulk SPARQL Artist Anchor**: Resolve all unique `artist_id`s in 3–4 batched `VALUES` queries against `query.wikidata.org/sparql` mapping **Spotify Artist ID (`wdt:P1902`)** -> **Bandcamp ID (`wdt:P3283`)** in a few seconds (CC0, cached to disk).
-  2. **Pluggable Web Search API (`site:bandcamp.com/track "{artist}" "{title}"`)**: Query all songs lacking a critic-scraped `bandcamp` URL (keeping the query unscoped so releases hosted on a record label's `*.bandcamp.com` subdomain are still found) and cache results to disk:
+  2. **Pluggable Web Search API (`site:bandcamp.com "{primary_artist}" "{base_title}" -inurl:EmbeddedPlayer -site:daily.bandcamp.com`)**: Query all songs lacking a critic-scraped or manual-override `bandcamp` URL (keeping the query unscoped so releases hosted on a record label's `*.bandcamp.com` subdomain are still found, preferring `/track/` over exact-title 1-track `/album/` singles, and strictly accepting only `*.bandcamp.com` URLs) and cache results to disk:
      - **Primary — Serper (`https://serper.dev`, `SERPER_API_KEY`)**: Google Search JSON results; **2,500 free queries** on signup with no credit card required (enough to hydrate both 2025 and 2026 for `$0`; paid refills are `$50 / 50k` 6-month prepaid packs).
      - **Fallback — Brave Search API (`https://api-dashboard.search.brave.com`, `BRAVE_SEARCH_API_KEY`)**: Card-on-file required; `$5/month` free credit (`1,000` free queries/month) + `$5 / 1,000` metered overages (`~$0.25` for a full year). *(Avoid Google's deprecated Custom Search JSON API, which shuts down Jan 1, 2027.)*
   3. **Two-Tier Confidence Verification (`RapidFuzz` + `TypeSafe Jev`)**:
@@ -221,7 +221,7 @@ Because the core ranking algorithm now boils down to **one Ranking Curve slider*
 - **Sticky / Floating Mini-Tune Bar (~52px tall)**:
   - Minimizing the Tune panel docks a compact bar at the bottom of the viewport containing:
     `[Consensus ━━●━━ Conviction]` + live rank-ratio readout + `[Reset]` + `[Expand Tune ⤢]`.
-  - *(Deferred to v1.1: `Cards / Compact` dense row view toggle and live `▲ +N / ▼ -N` rank-delta pills comparing against default Consensus.)*
+  - *(Moved to Parking Lot: `Cards / Compact` dense row view toggle and live `▲ +N / ▼ -N` rank-delta pills.)*
 
 ### In-Page Continuous Mini-Player ("Play Through the List" — *v1.1*)
 Let visitors play sequentially through the active ranking while reading critic quotes and live-tuning the curve, without loading third-party scripts upfront or breaking mobile autoplay:
@@ -255,29 +255,33 @@ Let visitors play sequentially through the active ranking while reading critic q
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
   - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
   - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility tests on every PR (with Docker Linux visual regression tests on manual `workflow_dispatch` while the UI is actively iterating).
-- **Next Up / v1.1 Roadmap (Ordered Priority)**:
-  1. **Category & Shadow-Rank Visual Symbols + UI/Copy Polish**: Scannable symbols for the 4 publication categories and shadow-ranked picks, copy tweaks, secondary button contrast review, and minor `axe` best-practice cleanups.
-  2. **v1.1 Multi-Skin UI Support & Skin Selector**: Ship **Multi-Skin Support & Skin Selector** (`?skin=...`) drawing from `years/2026/experiments/brand_exploration/` (now that *The Stereo Record* Midnight Blue identity and `www.thestereorecord.com` domain cutover are live).
-  3. **Expanded 2026 Repo Analyses & Artist Boost**: Deep-dive 2025-style analyses in `years/2026/analysis/` (artist acclaim & vote-splitting, genre/cluster breakdowns, year write-up) paired with the configurable **Artist Boost** (top-song or decaying cross-catalog boost curve; plus optional **"One Song Per Artist"** filter).
-  4. **2025 Backfill, Multi-Year Switcher, & `vercel.json` Host Redirects**: Port 2025 to `site/data/2025/data.json` on the new ranking engine (`/2025/`), activate the hamburger menu **Year Selector**, and add `has: [{ "type": "host", ... }]` rules in `vercel.json` (with year domains attached to Production in Vercel) so `bestsongs2025.com` and `bestsongs2026.com` permanently redirect to `https://www.thestereorecord.com/2025/` and `https://www.thestereorecord.com/2026/` even when `/` advances to future years.
-  5. **Additional v1.1 Browsing & Tuning Enhancements**:
-     - **Weight Preset Chips ("Lenses") & `Rank Cutoff` Filter** (*Balanced*, *Major Critics*, *Pop & Mainstream*, *Indie / Esoteric*).
-     - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
-     - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default `t = 30` Consensus while tuning).
-     - **Instant Search & Genre / Publication Filter Pills** (live artist/title search input + clickable genre and publication tag filters).
-     - **In-Page "Play Through the List" Continuous Mini-Player** (bottom-right desktop / top-docked mobile split shelf stepping automatically through the live ranking with live re-ranking queue tracking).
-     - **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+- **Shipped in v1.1 So Far**:
+  - Category & Shadow-Rank SVG symbols + accessible tooltips, copy polish (`SITE_COPY.md`), and *The Stereo Record* (`www.thestereorecord.com`) identity.
+  - Default Dark (*Midnight Blue Note*) & Light (*Daylight Ivory*) modes (`Auto` / `Light` / `Dark` in the hamburger menu, persisted in `localStorage`).
+  - 2025 backfill (`site/data/2025/data.json`), multi-year switcher, and `vercel.json` host redirects (`bestsongs2025.com` -> `/2025/`, `bestsongs2026.com` -> `/2026/`).
+  - In-Page Continuous Mini-Player ("Play Through the List" persistent YouTube split-shelf player with live re-ranking queue tracking).
+  - **Artist Options** in Tune Ranking: **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`) with 1:1 Python + JS parity and Ranking Details breakdown.
+  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`88 -> 390` songs, `34.7%`) and 2025 (`44 -> 282` songs, `32.0%`).
+- **Remaining in v1.1**:
+  1. **Expanded 2026 Repo Analyses (`years/2026/analysis/`)**: Deep-dive 2025-style analyses (multi-track artist acclaim & vote-splitting, genre/category breakdowns, year write-up).
+  2. **Instant Search & Genre / Publication Filter Pills** (plus optional per-list **`Rank Cutoff` Filter**).
+  3. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+  4. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
+  5. *(As published)* **Final Late-December 2026 Lists** (*Okayplayer*, *Time*, etc. if released).
 - **Deferred to v1.2**:
-  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283` Spotify Artist ID to Bandcamp subdomain) + pluggable cached web search (`Serper` free 2,500-query tier / `Brave Search API`) for `site:bandcamp.com/track "{artist}" "{title}"` + two-tier RapidFuzz/Jev verification (standard threshold on Wikidata-matched artist subdomains, stricter threshold + `media_review_queue.csv` on label/unlinked subdomains).
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
   - **Standalone `link_checker.py` CLI (`uv run check-links`)** (for auditing 2025 backfill data and ongoing link rot/drift).
-  - *(Optional stretch)* "Find My Critic Twin" taste-alignment tool.
 - **Deferred to v1.3**:
-  - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact banner above `#1` summarizing the active customizations (with quick *Edit* / *Reset* actions) so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
+  - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `artist_boost`, `one_per_artist`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact banner above `#1` summarizing the active customizations (with quick *Edit* / *Reset* actions) so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
 - **Deferred to v1.4 (Nice-to-Have)**:
   - **Apple Music ISRC Fallback for Non-Spotify Songs**: When a song has no Spotify match (`OTHER:...`, `YT:...`, or `NAME:...` fallback `canonical_id` from Stage 2, e.g. Spotify-boycotting releases like Massive Attack & Tom Waits's *"Boots on the Ground"*) and Stage 3 verifies a strong Apple Music match with a non-colliding `attributes.isrc`, promote that ISRC to `Song.id` (while preserving backward-compatible `media_overrides.csv` lookup by pre-promotion fallback ID) so CSV playlist exports include authoritative ISRCs for Soundiiz / TuneMyMusic imports.
+- **Parking Lot**:
+  - **Weight Preset Chips ("Lenses")** (*Balanced*, *Major Critics*, *Pop & Mainstream*, *Indie / Esoteric*).
+  - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
+  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default Consensus while tuning).
+  - **"Find My Critic Twin"** taste-alignment tool.
 
 ---
 

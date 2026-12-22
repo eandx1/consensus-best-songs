@@ -35,7 +35,7 @@ consensus-best-songs/
 │   └── data/
 │       ├── years.json            # Manifest of published years
 │       ├── 2025/                 # Standalone 2025 data.json payload (882 songs, 29 lists)
-│       └── 2026/                 # Standalone 2026 data.json payload (1,052 songs, 33 lists)
+│       └── 2026/                 # Standalone 2026 data.json payload (1,123 songs, 34 lists)
 ├── python/
 │   ├── pyproject.toml            # Python 3.13+, uv-managed
 │   ├── src/consensus_songs/      # Shared library modules
@@ -45,6 +45,29 @@ consensus-best-songs/
     ├── 2025/                     # 2025 config, BS4 parsers, overrides, notebooks, & analysis
     └── 2026/                     # 2026 config, BS4 parsers, overrides, notebooks, & analysis
 ```
+
+## Data & Media Hydration Pipeline
+
+Each year's dataset runs through a resumable 5-stage offline/cached pipeline (`years/<year>/notebooks/01..05` importing `consensus_songs`):
+
+1. **Stage 1 — Per-Publication BS4 Parsing (`01_parsed`)**:
+   - Year-isolated BeautifulSoup parsers (`years/<year>/parsers/`) extract `(source, rank, artist, title, review_text, review_url, scraped_media)` from saved HTML scrapes, preserving per-song `#anchor` deep links and any embedded Spotify, Apple Music, YouTube, Bandcamp, or SoundCloud players.
+2. **Stage 2 — Canonical Entity Resolution (`02_canonical`, [`spotify.py`](python/src/consensus_songs/matching/spotify.py) + [`verifier.py`](python/src/consensus_songs/matching/verifier.py) + [`systemone.py`](python/src/consensus_songs/matching/systemone.py))**:
+   - Normalizes punctuation, acronyms, and featured-artist credits, runs Spotify track search, and cross-checks results against critic-scraped embeds (`scraped_media`).
+   - Pairs deterministic **RapidFuzz** similarity + version-modifier guards (`remix`, `live`, `demo`, `acoustic`, cover acts) with **TypeSafe Jev** (`/v1/systemone` multi-candidate `choice` + `is_same_song` / `is_exact_version` `noul` heads), assigning authoritative ISRCs (or deterministic `OTHER:` / `YT:` / `NAME:` IDs for non-Spotify releases) and routing disagreements to `review_queue.csv`.
+3. **Stage 3 — Multi-Platform Media & Genre Hydration (`03_media`, [`media.py`](python/src/consensus_songs/matching/media.py))**:
+   - **Spotify Genres & Reference Duration ([`genres.py`](python/src/consensus_songs/matching/genres.py))**: Batch-50 lookups of primary artist (`artist0`) genres and millisecond track durations.
+   - **Apple Music ([`apple_music.py`](python/src/consensus_songs/matching/apple_music.py))**: Batch-25 `filter[isrc]` catalog lookups with keyword-search fallback, RapidFuzz + TypeSafe Jev verification, explicit-version preference, and `geo.music.apple.com` link normalization (`98.5%+` coverage).
+   - **YouTube Music Audio & Official Video ([`youtube.py`](python/src/consensus_songs/matching/youtube.py))**: Separate `ytmusicapi` searches for studio audio (`music_id`, preferring `ATV` Art Tracks matching reference duration) and official music videos (`video_id`, strictly `null` when no official artist/label video exists), verified with TypeSafe Jev plus `playableInEmbed` / oEmbed checks (`98.3%+` embeddable coverage).
+   - **Automated Bandcamp Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))**: Since Bandcamp offers no public search API, songs without a critic-scraped or manual Bandcamp link run through a cached 3-step pipeline (`34.7%` coverage in 2026, `32.0%` in 2025, `~69%` of non-Spotify songs):
+     1. *Wikidata Bulk SPARQL Anchor*: Batched `VALUES` queries (`wdt:P1902` Spotify Artist ID $\rightarrow$ `wdt:P3283` Bandcamp subdomain).
+     2. *Cached Web Search (`Serper` / `Brave`)*: Unscoped `site:bandcamp.com "{primary_artist}" "{base_title}" -inurl:EmbeddedPlayer -site:daily.bandcamp.com` queries (`num=5, gl="us", hl="en"`) so label-hosted `<label>.bandcamp.com` releases are found alongside artist subdomains, strictly accepting only `*.bandcamp.com/(track|album)/<slug>` URLs and preferring `/track/` over 1-track `/album/` singles.
+     3. *Two-Tier Verification*: Parses structured `<title>` + snippet metadata (`by {Artist}, released ...` / `from {Album} by {Artist}`), rejects bootleg DJ flips/refixes/stems/mashups/karaoke and multi-track parent LPs, and applies calibrated **Tier 1** (Wikidata subdomain match) vs. stricter **Tier 2** (label/non-Wikidata subdomain) RapidFuzz + TypeSafe Jev thresholds, routing borderline cases to `media_review_queue.csv`.
+   - **Official Publication Playlist Audit ([`playlists.py`](python/src/consensus_songs/matching/playlists.py))**: Discovers embedded Spotify, Apple Music, and YouTube playlists in saved HTML scrapes and cross-audits their tracklists against Stage 2/3 matches.
+4. **Stage 4 — Verified Review Quote Extraction (`04_quotes`, [`quotes.py`](python/src/consensus_songs/quotes.py))**:
+   - Extracts concise critic quotes with **Claude Haiku 5.5 (`effort="high"`)** and enforces deterministic forward-order normalized-substring verification (allowing `...` joins) against the scraped `review_text`.
+5. **Stage 5 — Overlap Clustering & `data.json` Export ([`ranking.py`](python/src/consensus_songs/ranking.py) + [`analysis/`](python/src/consensus_songs/analysis/))**:
+   - Validates and writes `site/data/<year>/data.json` against `consensus_songs.schema.DataJson`, audits editorial clusters and source voting power, and runs 300-trial split-half curve sensitivity checks.
 
 ## Running Locally & Testing
 
@@ -95,21 +118,22 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 - **Single Continuous Ranking Curve (`curve_position` $C \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, C)$ with zero global boost multipliers, following the Zipf–Mandelbrot decay $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$—interpolating smoothly from deep-breadth left overdrive (`C = 0`, `K = 64, P = 1`) through **Consensus** (`C = 25`, `K = 20.25, P ≈ 1`, default) and **Conviction** (`C = 75`, `K = 0.25, P ≈ 1.36`) up to steep `1/r^3` `#1` obsession at `C = 100` (`K = 0, P = 3`).
 - **Midpoint Shadow Ranks & Hybrid Multi-Song Slots**: Unranked lists use a configurable midpoint shadow rank $(1 + N) / 2$. When *The Guardian* (2026) bundled multiple Top-20 tracks by repeat artists into a single numbered slot, the lead track uses its published integer rank (`1..20`) and the 7 bundled runner-up tracks use `uses_shadow_rank: true` with a configurable back-half Top-20 `shadow_rank` (`15.5`).
+- **Artist Acclaim Boost & One Song Per Artist**: Optional `Off / On` switches (`?artist_boost=1`, `?one_per_artist=1`) in Tune Ranking handle artists who split critic votes across multiple tracks—either folding a decayed share of an artist's lower-ranked tracks ($0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$) into their currently highest-scoring lead track, or filtering the leaderboard to each artist's top track.
 
-## TODOs
+## Roadmap & TODOs
 
-- [x] **v1.1 Light & Dark modes + automatic OS theme detection**:
-  - Added Daylight Ivory Light mode ([`site/styles/skins/light.css`](site/styles/skins/light.css)) with an inverted main-page year badge alongside Midnight Blue Dark mode ([`site/styles/skins/dark.css`](site/styles/skins/dark.css)), pre-paint `Auto` / `Light` / `Dark` resolution (`Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches, with manual overrides saved in `localStorage`), and a `Theme` switcher in the hamburger menu (`☰`). Theme prototypes live in [`years/2026/experiments/theme_exploration/`](years/2026/experiments/theme_exploration/).
-- [ ] **Expanded 2026 repo analyses & Artist Boost feature**:
-  - Add 2025-style deep-dive analyses under `years/2026/analysis/` (artist-level overall acclaim & multi-song vote-splitting leaderboards, genre distributions across critic clusters, release/carryover patterns, and a reader-facing 2026 write-up).
-  - Design and ship the **Artist Boost** ranking control (1:1 Python + JS parity in [`ranking.py`](python/src/consensus_songs/ranking.py) and [`site/app.js`](site/app.js)) giving an artist's lead song—or a decaying curve across their catalog of cited songs—a boost when they place multiple tracks across year-end lists.
-- [x] **Port 2025 into the multi-year site (`/2025/`) & add `vercel.json` host-matched year redirects**:
-  - Migrated and re-hydrated the 2025 dataset to `site/data/2025/data.json` (`882` songs across `29` sources), registered `2025` in `site/data/years.json`, generated thin per-year HTML shells (`site/2025/index.html`, `site/2026/index.html`), enabled the header year badge and hamburger menu **Edition** switchers, and added `has: [{ "type": "host", ... }]` redirect rules in [`vercel.json`](vercel.json) for `bestsongs2025.com` -> `/2025/` and `bestsongs2026.com` -> `/2026/` (attach `bestsongs2025.com` and `bestsongs2026.com` directly to Production in Vercel rather than UI hostname-only redirects so `vercel.json` host rules handle the year paths).
-- [ ] **Rebalance category & source weights once remaining December lists arrive**: Re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`) after adding any remaining late-December lists (*Time*, *The Quietus*, *Anthony Fantano / The Needle Drop*, and any additional hip-hop specialist such as *Okayplayer*) to check `Tastemakers`' overall voting share against `Critical Authority`, `Mainstream`, and `Specialists`.
-- [ ] **Revisit songs missing genres**: Review the 13 non-Spotify / non-Apple Music tracks with empty `genres` (`audits["missing_genres"]` in `years/2026/notebooks/03_media_hydration.ipynb` / blank `genres` in `years/2026/checkpoints/03_media.csv`) and decide whether to assign `genres_override` values in `years/2026/overrides/media_overrides.csv`.
-- [ ] **Backfill additional Bandcamp links**: Find and add more `bandcamp_url` entries in `years/2026/overrides/media_overrides.csv` for independent/electronic releases where publications didn't embed a Bandcamp player.
-- [ ] **[v1.2] Re-enable Playwright Docker visual regression checks on PRs**: Once UI and v1.1 skin iteration stabilizes, remove the `workflow_dispatch`-only guard on the `visual` job in [`.github/workflows/test.yml`](.github/workflows/test.yml) so Linux pixel-snapshot checks run automatically on pull requests again.
-- [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when arriving via a customized URL (`?curve=...`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) explaining the active custom tuning with quick *Edit* / *Reset* actions.
+- [x] **v1.1 Light & Dark modes + automatic OS theme detection** (`Auto` / `Light` / `Dark` in `☰`, persisted in `localStorage`, defaulting to Dark unless `(prefers-color-scheme: light)` matches).
+- [x] **v1.1 Port 2025 (`/2025/`) & host-matched domain redirects** (`882` songs across `29` sources in `site/data/2025/data.json`, plus `bestsongs2025.com` / `bestsongs2026.com` redirects in [`vercel.json`](vercel.json)).
+- [x] **v1.1 In-Page Continuous Mini-Player** ("Play Through the List" persistent `youtube-nocookie.com` split-shelf player with live re-ranking queue tracking).
+- [x] **v1.1 Artist Acclaim Boost & One Song Per Artist** (1:1 Python [`ranking.py`](python/src/consensus_songs/ranking.py) + JS [`site/app.js`](site/app.js) parity and Ranking Details boost breakdown).
+- [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `390 / 1,123` songs in 2026, `282 / 882` songs in 2025).
+- [ ] **[v1.1] Expanded 2026 repo analyses (`years/2026/analysis/`)**: Deep-dive analyses on multi-track artist acclaim & vote-splitting, genre/category distributions, and a reader-facing 2026 write-up.
+- [ ] **[v1.1] Instant search & genre / publication filter pills** (plus optional per-list `Rank Cutoff` filter) and **in-app "Year in Data" analysis tab**.
+- [ ] **[v1.1] Remaining late-December 2026 lists & weight check**: Add any late-arriving lists (*Okayplayer*, *Time*, etc.) and re-run the Stage 5 voting-power scorecard (`years/2026/notebooks/05_clusters_and_export.ipynb`).
+- [ ] **[v1.1] Revisit songs missing genres**: Review the few non-Spotify / non-Apple Music tracks with empty `genres` in `03_media` for optional `genres_override` entries.
+- [ ] **[v1.2] Hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
+- [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when opening a customized URL (`?curve=...`, `?artist_boost=1`, `?one_per_artist=1`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) with quick *Edit* / *Reset* actions.
+- [ ] **[v1.4] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
 
 ## License
 

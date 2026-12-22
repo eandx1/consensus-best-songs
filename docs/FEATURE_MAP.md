@@ -74,7 +74,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 2026 Site (/2026/ — Vanilla Modern CSS, Zero Build, Skin-Ready Dark Mode Default)
 ├── Header & Nav
 │   ├── [UPGRADE] Clean editorial title ("The Stereo Record · Best Songs <year>") with clickable year switcher
-│   ├── [v1.1]    View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, deferred to v1.1)
+│   ├── [PARKING] View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, moved to Parking Lot)
 │   ├── [v1.1]    "Play" button -> launches continuous Mini-Player and syncs 1:1 as solid-cyan "Pause" <-> "Play"
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
@@ -94,15 +94,15 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │                 `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` rank tracking & debounced exclusion auto-advance)
 │
 ├── Main Song List & Page Controls
-│   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode deferred to v1.1)
+│   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode moved to Parking Lot)
 │   │   ├── [KEEP] Rank number (#N), Title, Artist, Genres subtitle
-│   │   ├── [v1.1] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (deferred to v1.1)
+│   │   ├── [PARKING] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (moved to Parking Lot)
 │   │   ├── [KEEP] Lazy <lite-youtube> preview (`video_id` preferred, `music_id` fallback, disc fallback when neither exists)
 │   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   │   └── [v1.2] Hide citations on song cards when a source's weight is set to `0.00`
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
-│   │       └── [v1.2] Automated Bandcamp `/track/` hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification
+│   │       └── [SHIPPED v1.1] Automated Bandcamp `/track/` (and 1-track `/album/` single) hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
 │   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search") & Load-error state ("Refresh Page")
 │   └── [KEEP]    Floating "Back to Top" button (#fixed-btt after scrolling > 800px; shifts cleanly above mini-bar)
@@ -112,12 +112,13 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [SIMPLIFY] Single continuous Ranking Curve slider (t ∈ [0..100]) with clickable "Consensus" & "Conviction"
 │   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
 │   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
+│   │   ├── [v1.1]     Artist Options: Artist Acclaim Boost (`?artist_boost=1`) & One Song Per Artist (`?one_per_artist=1`) switches
 │   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
-│   │   ├── [v1.1]     Weight Preset Chips ("Lenses": Balanced, Major Critics, Pop & Mainstream, Indie / Esoteric)
+│   │   ├── [PARKING]  Weight Preset Chips ("Lenses": Balanced, Major Critics, Pop & Mainstream, Indie / Esoteric — moved to Parking Lot)
 │   │   ├── [UPGRADE]  Shadow Ranks (1.0–100.0 for EVERY source with `shadow_rank` defined in `config.sources`—including hybrid `type: "ranked"` sources like The Guardian that carry a `shadow_rank` for bundled unnumbered picks, not just `type: "unranked"`)
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
-│   │   │   └── [DROP] Rank Cutoff removed for v1.0 (revisit in v1.1 alongside Preset Chips & One-Song-Per-Artist vs Artist Acclaim)
+│   │   │   └── [DROP] Rank Cutoff removed for v1.0 (optional revisit in v1.1)
 │   │   └── [KEEP]     Footer: "Back to top" | "Reset" | "Minimize" | "Close"
 │   ├── 2. Reviews Modal
 │   │   └── [UPGRADE]  Same clean quote cards, clean typographic shadow-rank pill ("UNRANKED · 13.0"), AND
