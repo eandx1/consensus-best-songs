@@ -304,13 +304,13 @@ SOURCES: dict[str, dict[str, object]] = {
     # --- Tastemakers ---
     "Complex": {
         "suffix": "_complex",
-        "weight": 0.7,
+        "weight": 0.65,
         "cluster": "Tastemakers",
         "expected_count": 50,
     },
     "Consequence": {
         "suffix": "_consequence",
-        "weight": 0.65,
+        "weight": 0.7,
         "cluster": "Tastemakers",
         "expected_count": 200,
     },
@@ -328,7 +328,7 @@ SOURCES: dict[str, dict[str, object]] = {
     },
     "Gorilla vs. Bear": {
         "suffix": "_gvsb",
-        "weight": 0.65,
+        "weight": 0.7,
         "short_name": "GvsB",
         "cluster": "Tastemakers",
         "expected_count": 40,
