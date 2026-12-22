@@ -104,6 +104,11 @@ WEBSITES: list[dict[str, str]] = [
         "source": "Pitchfork",
     },
     {
+        "url": "https://www.powmag.net/p/the-50-best-rap-singles-of-2026",
+        "filename": "20261222_pow_best_50_rap_singles.html",
+        "source": "POW Magazine",
+    },
+    {
         "url": "https://ra.co/features/4533",
         "filename": "resident_advisor.html",
         "source": "Resident Advisor",
@@ -392,6 +397,13 @@ SOURCES: dict[str, dict[str, object]] = {
         "cluster": "Specialists",
         "expected_count": 40,
     },
+    "POW Magazine": {
+        "suffix": "_pow",
+        "weight": 0.8,
+        "short_name": "POW",
+        "cluster": "Specialists",
+        "expected_count": 50,
+    },
     "Resident Advisor": {
         "suffix": "_ra",
         "weight": 0.8,
@@ -506,6 +518,7 @@ SOURCE_TO_YOUTUBE_ID_PREFERENCE_LIST: list[str] = [
     "The FADER",
     "Resident Advisor",
     "Holler",
+    "POW Magazine",
     "HotNewHipHop",
     "Gorilla vs. Bear",
     "Slant",

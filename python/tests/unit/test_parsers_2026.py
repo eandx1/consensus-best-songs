@@ -557,6 +557,39 @@ def test_quietus_handles_multi_artist_embeds_bylines_and_bottom_summary() -> Non
     assert entries[3].scraped_media == {"youtube": "UDo0f1Ki2ls"}
 
 
+def test_pow_handles_multi_artist_f_slash_featuring_bylines_and_digest_embeds() -> None:
+    url = "https://www.powmag.net/p/the-50-best-rap-singles-of-2026"
+    html = """
+    <div class="body markup">
+      <h4 class="header-anchor-post">48. Rio Da Yung OG, Dc2trill &amp; RMC Mike, “CANT GO UNDER”<div class="header-anchor-parent"><div class="header-anchor" id="§48-rio-da-yung-og"></div></div></h4>
+      <div class="youtube-wrap" data-attrs='{"videoId":"axZpjifNQ1k"}'><div class="youtube-inner"><iframe src="https://www.youtube-nocookie.com/embed/axZpjifNQ1k?rel=0"></iframe></div></div>
+      <p><span>Flint-to-Texas summit for interplanetary travel (see <a href="https://www.youtube.com/watch?v=WRONG111111">other clip</a>). —</span><em>DRAGO ISILYOV</em></p>
+      <div class="digestPostEmbed-flwiST" data-component-name="DigestPostEmbed">
+        <h4 class="digest-post-embed-title">Afroman’s Free Speech, Reviewed</h4>
+        <p>Unrelated Substack cross-post teaser text.</p>
+      </div>
+      <iframe class="spotify-wrap playlist" src="https://open.spotify.com/embed/playlist/0TaFywi2MwfpjtjQaEruH3"></iframe>
+      <h4 class="header-anchor-post">39. Fatt Smaxk, “Smaxk Or Die (Remix)” f/ Playboi Carti<div class="header-anchor-parent"><div class="header-anchor" id="§39-fatt-smaxk"></div></div></h4>
+      <div class="youtube-wrap" data-attrs='{"videoId":"Gqz38_IMjgA"}'></div>
+      <p><span>Electric remix momentum from start to finish. —</span><em>LIAM INSCOE-JONES</em></p>
+    </div>
+    """
+    entries = parsers.PARSERS["POW Magazine"]([(url, html)])
+    assert [(e.rank, e.artist, e.title, e.featuring) for e in entries] == [
+        (39, "Fatt Smaxk", "Smaxk Or Die (Remix)", "Playboi Carti"),
+        (48, "Rio Da Yung OG, Dc2trill & RMC Mike", "CANT GO UNDER", None),
+    ]
+    assert entries[0].review_url == f"{url}#§39-fatt-smaxk"
+    assert entries[0].review_text == "Electric remix momentum from start to finish."
+    assert entries[0].scraped_media == {"youtube": "Gqz38_IMjgA"}
+    assert entries[1].review_url == f"{url}#§48-rio-da-yung-og"
+    assert (
+        entries[1].review_text
+        == "Flint-to-Texas summit for interplanetary travel (see other clip)."
+    )
+    assert entries[1].scraped_media == {"youtube": "axZpjifNQ1k"}
+
+
 
 
 @pytest.mark.parametrize("source_name", list(sources.SOURCES.keys()))
