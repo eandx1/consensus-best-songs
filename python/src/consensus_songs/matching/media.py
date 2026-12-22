@@ -22,6 +22,11 @@ from .apple_music import (
     AppleMusicClient,
     hydrate_apple_music_for_songs,
 )
+from .bandcamp import (
+    BandcampResolution,
+    BandcampSearchClient,
+    hydrate_bandcamp_for_songs,
+)
 from .cache import JsonDiskCache
 from .genres import (
     fetch_spotify_artist_genres_batch,
@@ -306,10 +311,12 @@ def hydrate_stage3_media(
     sp_client: spotipy.Spotify | None = None,
     apple_client: AppleMusicClient | None = None,
     yt_fetcher: ThreadSafeYTMusicFetcher | None = None,
+    bandcamp_search_client: BandcampSearchClient | None = None,
     typesafe_api_key: str | None = None,
     target_year: int = 2026,
     enable_jev: bool = True,
     max_yt_workers: int = 4,
+    max_bandcamp_search_workers: int = 6,
     max_jev_workers: int = 10,
     offline_only: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame, Counter[str]]:
@@ -332,10 +339,13 @@ def hydrate_stage3_media(
     ytm_songs_cache = JsonDiskCache(caches_dir / "ytm_songs_cache.json", autosave_every=25)
     ytm_videos_cache = JsonDiskCache(caches_dir / "ytm_videos_cache.json", autosave_every=25)
     yt_details_cache = JsonDiskCache(caches_dir / "yt_details_cache.json", autosave_every=25)
+    wikidata_bc_cache = JsonDiskCache(caches_dir / "wikidata_bandcamp_cache.json", autosave_every=50)
+    bc_search_cache = JsonDiskCache(caches_dir / "bandcamp_search_cache.json", autosave_every=25)
 
     jev_apple_client: SystemOneClient | None = None
     jev_ytm_client: SystemOneClient | None = None
     jev_ytv_client: SystemOneClient | None = None
+    jev_bc_client: SystemOneClient | None = None
     if enable_jev:
         jev_apple_client = SystemOneClient(
             cache=SystemOneCache(caches_dir / "jev_apple_music_cache.json", autosave_every=25),
@@ -347,6 +357,10 @@ def hydrate_stage3_media(
         )
         jev_ytv_client = SystemOneClient(
             cache=SystemOneCache(caches_dir / "jev_yt_videos_cache.json", autosave_every=25),
+            api_key=typesafe_api_key,
+        )
+        jev_bc_client = SystemOneClient(
+            cache=SystemOneCache(caches_dir / "jev_bandcamp_cache.json", autosave_every=25),
             api_key=typesafe_api_key,
         )
 
@@ -407,7 +421,21 @@ def hydrate_stage3_media(
         offline_only=offline_only,
     )
 
-    # 4. Assemble song-level `03_media` DataFrame + unified `media_review_queue` DataFrame
+    # 4. Automated Bandcamp hydration (Wikidata P1902->P3283 + cached web search + two-tier RapidFuzz/Jev)
+    bc_res_map: dict[str, BandcampResolution] = hydrate_bandcamp_for_songs(
+        songs,
+        search_client=bandcamp_search_client,
+        wikidata_cache=wikidata_bc_cache,
+        search_cache=bc_search_cache,
+        jev_client=jev_bc_client,
+        stats=stats,
+        target_year=target_year,
+        max_search_workers=max_bandcamp_search_workers,
+        max_jev_workers=max_jev_workers,
+        offline_only=offline_only,
+    )
+
+    # 5. Assemble song-level `03_media` DataFrame + unified `media_review_queue` DataFrame
     media_rows: list[dict[str, Any]] = []
     review_rows: list[dict[str, Any]] = []
 
@@ -416,6 +444,7 @@ def hydrate_stage3_media(
         am = apple_res_map[cid]
         ytm = ytm_res_map[cid]
         ytv = ytv_res_map[cid]
+        bc_res = bc_res_map[cid]
 
         bc_url, sc_url, oth_url, bc_check, sc_check = _resolve_bandcamp_soundcloud_and_other_urls(
             artist=s["canonical_artist"],
@@ -427,6 +456,9 @@ def hydrate_stage3_media(
             override_soundcloud_url=s.get("override_soundcloud_url"),
             override_other_url=s.get("override_other_url"),
         )
+        if bc_url is None and bc_check is None and bc_res.status in ("accepted", "review"):
+            bc_url = bc_res.bandcamp_url
+            bc_check = bc_res.bandcamp_check
 
         sp_genres_str = " · ".join(s["spotify_genres_list"]) if s["spotify_genres_list"] else None
         am_genres_str = " · ".join(am.apple_music_genres) if am.apple_music_genres else None
@@ -496,6 +528,11 @@ def hydrate_stage3_media(
                 "ytv_notes": ytv.notes,
                 "bandcamp_url": bc_url,
                 "bandcamp_check": bc_check,
+                "bandcamp_status": bc_res.status,
+                "bandcamp_heuristic_score": bc_res.heuristic_score,
+                "bandcamp_jev_same_prob": bc_res.jev_same_prob,
+                "bandcamp_jev_exact_prob": bc_res.jev_exact_prob,
+                "bandcamp_notes": bc_res.notes,
                 "soundcloud_url": sc_url,
                 "soundcloud_check": sc_check,
                 "other_url": oth_url,
@@ -585,6 +622,27 @@ def hydrate_stage3_media(
                     "jev_same_prob": ytv.jev_same_prob,
                     "jev_quality_prob": ytv.jev_official_prob,
                     "reason": ytv.notes,
+                }
+            )
+        if bc_res.status == "review":
+            review_rows.append(
+                {
+                    "canonical_id": cid,
+                    "service": "bandcamp",
+                    "list_count": s["list_count"],
+                    "best_effective_rank": s["best_effective_rank"],
+                    "canonical_artist": s["canonical_artist"],
+                    "canonical_title": s["canonical_title"],
+                    "spotify_url": spotify_url,
+                    "other_url": combined_other_url,
+                    "candidate_id_or_url": bc_res.candidate_url or "",
+                    "candidate_artist_or_channel": bc_res.candidate_artist or "",
+                    "candidate_title": bc_res.candidate_title or "",
+                    "scraped_value": " | ".join(s["scraped_bandcamp_urls"]),
+                    "heuristic_score": bc_res.heuristic_score,
+                    "jev_same_prob": bc_res.jev_same_prob,
+                    "jev_quality_prob": bc_res.jev_exact_prob,
+                    "reason": bc_res.notes,
                 }
             )
 

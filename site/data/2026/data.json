@@ -3,7 +3,9 @@
   "config": {
     "ranking": {
       "curve_position": 25.0,
-      "min_sources": 1
+      "min_sources": 1,
+      "artist_boost": false,
+      "one_per_artist": false
     },
     "clusters": {
       "Critical Authority": {
@@ -1093,6 +1095,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/talk-to-me/1852752613?i=1852752952"
+        },
+        "bandcamp": {
+          "url": "https://robynkonichiwa.bandcamp.com/track/talk-to-me"
         }
       }
     },
@@ -1704,6 +1709,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-ballad-of-st-nicks-park/6810312248?i=6810312447"
+        },
+        "bandcamp": {
+          "url": "https://300skullsandcounting.bandcamp.com/track/the-ballad-of-st-nicks-park"
         }
       }
     },
@@ -1842,6 +1850,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/stupid-bitches/1876369944?i=1876370066"
+        },
+        "bandcamp": {
+          "url": "https://graceives.bandcamp.com/track/stupid-bitches"
         }
       }
     },
@@ -1896,6 +1907,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/where-is-gone/6792085051?i=6792085388"
+        },
+        "bandcamp": {
+          "url": "https://fontainesdc.bandcamp.com/track/where-is-gone-with-rosal-a"
         }
       }
     },
@@ -1950,6 +1964,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/blocking-a-scene-you-cant-remember/6796358325?i=6796358579"
+        },
+        "bandcamp": {
+          "url": "https://pisstheband.bandcamp.com/track/blocking-a-scene-you-cant-remember"
         }
       }
     },
@@ -2084,6 +2101,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lost-boys/6781051268?i=6781051275"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/lost-boys"
         }
       }
     },
@@ -2139,6 +2159,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/idea-1/1888561538?i=1888561540"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/idea-1-5"
         }
       }
     },
@@ -2626,6 +2649,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/marianne/6792085051?i=6792085056"
+        },
+        "bandcamp": {
+          "url": "https://fontainesdc.bandcamp.com/track/marianne"
         }
       }
     },
@@ -2734,6 +2760,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/everything-in-the-shade/6804420071?i=6804420179"
+        },
+        "bandcamp": {
+          "url": "https://finefinefinefine.bandcamp.com/track/everything-in-the-shade"
         }
       }
     },
@@ -2924,6 +2953,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/fabienk/1869739021?i=1869739025"
+        },
+        "bandcamp": {
+          "url": "https://anginedepoitrine.bandcamp.com/track/fabienk-2"
         }
       }
     },
@@ -3304,6 +3336,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/whispers/6831307282?i=6831307418"
+        },
+        "bandcamp": {
+          "url": "https://erikadecasier.bandcamp.com/album/whispers"
         }
       }
     },
@@ -3391,6 +3426,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/emperor-xiii-in-shades-live-at-carnegie-hall/6801645193?i=6801645415"
+        },
+        "bandcamp": {
+          "url": "https://cameronwinter.bandcamp.com/track/emperor-xiii-in-shades"
         }
       }
     },
@@ -3434,6 +3472,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/stampede/1868995797?i=1868995802"
+        },
+        "bandcamp": {
+          "url": "https://genesisowusu.bandcamp.com/track/stampede"
         }
       }
     },
@@ -3522,6 +3563,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358"
+        },
+        "bandcamp": {
+          "url": "https://massiveattack.bandcamp.com/track/boots-on-the-ground"
         }
       }
     },
@@ -3614,6 +3658,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/l-u-c-k-y/1861895134?i=1861895147"
+        },
+        "bandcamp": {
+          "url": "https://fcukers.bandcamp.com/track/l-u-c-k-y"
         }
       }
     },
@@ -3651,6 +3698,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/leadbelly-feat-mike/1870867411?i=1870867495"
+        },
+        "bandcamp": {
+          "url": "https://mikelikesrap.bandcamp.com/track/leadbelly-feat-mike"
         }
       }
     },
@@ -3930,6 +3980,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hive-mind-feat-denzel-curry/1874420203?i=1874420207"
+        },
+        "bandcamp": {
+          "url": "https://knockedloose.bandcamp.com/track/hive-mind-ft-denzel-curry"
         }
       }
     },
@@ -4014,6 +4067,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/billy-came-back/6774172428?i=6774172446"
+        },
+        "bandcamp": {
+          "url": "https://thisislorelei.bandcamp.com/track/billy-came-back"
         }
       }
     },
@@ -4287,6 +4343,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/old-myth-dying/1865963435?i=1865963601"
+        },
+        "bandcamp": {
+          "url": "https://wendyeisenberg.bandcamp.com/track/old-myth-dying"
         }
       }
     },
@@ -4458,6 +4517,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/one-stop/1876846303?i=1876846307"
+        },
+        "bandcamp": {
+          "url": "https://aldousharding.bandcamp.com/track/one-stop"
         }
       }
     },
@@ -4492,6 +4554,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-cant-wait/6781051268?i=6781051574"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/i-cant-wait"
         }
       }
     },
@@ -4531,6 +4596,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/music/1878382378?i=1878382596"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/music"
         }
       }
     },
@@ -4917,6 +4985,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/warning/1870313498?i=1870313830"
+        },
+        "bandcamp": {
+          "url": "https://warchildrecords.bandcamp.com/track/warning"
         }
       }
     },
@@ -4956,6 +5027,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/berlin/1868660166?i=1868660303"
+        },
+        "bandcamp": {
+          "url": "https://quietlight.bandcamp.com/track/berlin"
         }
       }
     },
@@ -5080,6 +5154,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/caught-in-a-jam/6778462595?i=6778462597"
+        },
+        "bandcamp": {
+          "url": "https://portraitsoftracy.bandcamp.com/track/caught-in-a-jam"
         }
       }
     },
@@ -5518,6 +5595,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/nosedive/1891859089?i=6761867427"
+        },
+        "bandcamp": {
+          "url": "https://manwomanchainsaw.bandcamp.com/track/nosedive"
         }
       }
     },
@@ -5628,6 +5708,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/kill-me/6781051268?i=6781051280"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/kill-me"
         }
       }
     },
@@ -5735,6 +5818,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/crisis-identity/1878104388?i=1878104389"
+        },
+        "bandcamp": {
+          "url": "https://lucyliyou.bandcamp.com/track/crisis-identity"
         }
       }
     },
@@ -5966,6 +6052,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/do-it/1878382378?i=1878382609"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/do-it-2"
         }
       }
     },
@@ -5997,6 +6086,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/my-world-feat-aidan-bawo-ox-eye/6791311189?i=6791311204"
+        },
+        "bandcamp": {
+          "url": "https://jam-city.bandcamp.com/track/my-world-feat-aidan-bawo-ox-eye"
         }
       }
     },
@@ -6124,6 +6216,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/everyone-around-me-dancing/1869047383?i=1869047384"
+        },
+        "bandcamp": {
+          "url": "https://giamargaret.bandcamp.com/track/everyone-around-me-dancing"
         }
       }
     },
@@ -6180,6 +6275,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wrist/6786873262?i=6786873268"
+        },
+        "bandcamp": {
+          "url": "https://likerosesca.bandcamp.com/album/wrist"
         }
       }
     },
@@ -6415,6 +6513,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/linknb/1888561538?i=1888561848"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/linknb-2"
         }
       }
     },
@@ -6447,6 +6548,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/haunted/6781051268?i=6781051294"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/haunted"
         }
       }
     },
@@ -6474,6 +6578,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dirt-dance/6781059810?i=6781059814"
+        },
+        "bandcamp": {
+          "url": "https://colinstetson.bandcamp.com/track/dirt-dance"
         }
       }
     },
@@ -6529,6 +6636,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hey-sarah-is-it-gonna-rain-forever/6774172428?i=6774172733"
+        },
+        "bandcamp": {
+          "url": "https://thisislorelei.bandcamp.com/track/hey-sarah-is-it-gonna-rain-forever"
         }
       }
     },
@@ -6655,6 +6765,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/election-day/6771438710?i=6771438715"
+        },
+        "bandcamp": {
+          "url": "https://lilyseabird.bandcamp.com/track/election-day"
         }
       }
     },
@@ -6835,6 +6948,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/star/1876633303?i=1876633306"
+        },
+        "bandcamp": {
+          "url": "https://iceage.bandcamp.com/track/star"
         }
       }
     },
@@ -6961,6 +7077,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/it-all-fell-in-the-river-live-at-carnegie-hall/6801645193?i=6801645408"
+        },
+        "bandcamp": {
+          "url": "https://cameronwinter.bandcamp.com/track/it-all-fell-in-the-river"
         }
       }
     },
@@ -7029,6 +7148,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/vas-volant-feat-adri-goor/6793133608?i=6793133613"
+        },
+        "bandcamp": {
+          "url": "https://marinaherlop.bandcamp.com/track/vas-volant-ft-adri-goor"
         }
       }
     },
@@ -7083,6 +7205,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/your-whisper/1872169497?i=1872169512"
+        },
+        "bandcamp": {
+          "url": "https://andrewsa.bandcamp.com/track/your-whisper"
         }
       }
     },
@@ -7115,6 +7240,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/tell-me-u-want-it/1879508534?i=1879508535"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/tell-me-u-want-it"
         }
       }
     },
@@ -7147,6 +7275,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cotton/1887627836?i=1887627941"
+        },
+        "bandcamp": {
+          "url": "https://vincestaples.bandcamp.com/track/cotton"
         }
       }
     },
@@ -7312,6 +7443,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/she-knows-too-much/1861531667?i=1861531670"
+        },
+        "bandcamp": {
+          "url": "https://thundercat.bandcamp.com/track/she-knows-too-much-feat-mac-miller"
         }
       }
     },
@@ -7440,6 +7574,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/not-today/1859967390?i=1859967740"
+        },
+        "bandcamp": {
+          "url": "https://kimgordon.bandcamp.com/track/not-today"
         }
       }
     },
@@ -7533,6 +7670,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/screwdark/6802783768?i=6802783868"
+        },
+        "bandcamp": {
+          "url": "https://rip-magic.bandcamp.com/album/screwdark"
         }
       }
     },
@@ -7702,6 +7842,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/indu/6784790284?i=6784790289"
+        },
+        "bandcamp": {
+          "url": "https://gregfreeman.bandcamp.com/track/indu"
         }
       }
     },
@@ -8012,6 +8155,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/god-damn-finito/1861954566?i=1861954624"
+        },
+        "bandcamp": {
+          "url": "https://avalonemerson.bandcamp.com/track/god-damn-finito"
         }
       }
     },
@@ -8135,6 +8281,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/easy-way-out/6800411386?i=6800411655"
+        },
+        "bandcamp": {
+          "url": "https://harmonyindexmp3.bandcamp.com/track/easy-way-out"
         }
       }
     },
@@ -8166,6 +8315,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/brain-of-the-firm-feat-nina-guo-evelyn-saylor/1880763995?i=1880763999"
+        },
+        "bandcamp": {
+          "url": "https://horselords.bandcamp.com/track/brain-of-the-firm"
         }
       }
     },
@@ -8244,6 +8396,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sarniezz/1876355936?i=1876355944"
+        },
+        "bandcamp": {
+          "url": "https://anginedepoitrine.bandcamp.com/track/sarniezz"
         }
       }
     },
@@ -8308,6 +8463,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/friends-again/1871211170?i=1871211171"
+        },
+        "bandcamp": {
+          "url": "https://babyrose.bandcamp.com/track/friends-again-feat-leon-thomas"
         }
       }
     },
@@ -8341,6 +8499,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lit-effect-feat-bktherula-lazer-dim-700/1888625054?i=1888625056"
+        },
+        "bandcamp": {
+          "url": "https://denzelcurrymusic.bandcamp.com/track/lit-effect"
         }
       }
     },
@@ -8568,6 +8729,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ice-pick-kalamazoo/6798884600?i=6798884602"
+        },
+        "bandcamp": {
+          "url": "https://liars.bandcamp.com/track/ice-pick-kalamazoo"
         }
       }
     },
@@ -8681,6 +8845,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dancing-on-the-wall/1870702692?i=1870702698"
+        },
+        "bandcamp": {
+          "url": "https://muna.bandcamp.com/track/dancing-on-the-wall"
         }
       }
     },
@@ -8708,6 +8875,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/so-what/1870702692?i=1870703328"
+        },
+        "bandcamp": {
+          "url": "https://muna.bandcamp.com/track/so-what"
         }
       }
     },
@@ -8736,6 +8906,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-bridge/1888561538?i=1888561852"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/the-bridge-2"
         }
       }
     },
@@ -8822,6 +8995,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/continuation/6827736459?i=6827736614"
+        },
+        "bandcamp": {
+          "url": "https://factoryfloor.bandcamp.com/track/continuation"
         }
       }
     },
@@ -8998,6 +9174,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/beadie/1860120307?i=1860120308"
+        },
+        "bandcamp": {
+          "url": "https://sluice.bandcamp.com/track/beadie"
         }
       }
     },
@@ -9098,6 +9277,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/assembly-lines-feat-preservation/6826321007?i=6826321817"
+        },
+        "bandcamp": {
+          "url": "https://armandhammer.bandcamp.com/track/assembly-lines"
         }
       }
     },
@@ -9137,6 +9319,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wheres-my-phone/1860622550?i=1860622553"
+        },
+        "bandcamp": {
+          "url": "https://mitski.bandcamp.com/track/where-s-my-phone"
         }
       }
     },
@@ -9369,6 +9554,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lily-of-the-valley/1867560247?i=1867560376"
+        },
+        "bandcamp": {
+          "url": "https://poisonruin.bandcamp.com/track/lily-of-the-valley"
         }
       }
     },
@@ -9491,6 +9679,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/jackpot/1852812554?i=1852812560"
+        },
+        "bandcamp": {
+          "url": "https://lipcritic.bandcamp.com/track/jackpot"
         }
       }
     },
@@ -9666,6 +9857,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/beyond-the-pale/1894823043?i=1894823046"
+        },
+        "bandcamp": {
+          "url": "https://cinderwell.bandcamp.com/track/beyond-the-pale"
         }
       }
     },
@@ -9694,6 +9888,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/gi-mi-keys-back/6803503893?i=6803504225"
+        },
+        "bandcamp": {
+          "url": "https://blawan.bandcamp.com/track/gi-mi-keys-back"
         }
       }
     },
@@ -9791,6 +9988,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/crisp-pop/6778540217?i=6778540591"
+        },
+        "bandcamp": {
+          "url": "https://gillaband.bandcamp.com/track/crisp-pop"
         }
       }
     },
@@ -9977,6 +10177,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/jupiter-and-mars/1861954566?i=1861954586"
+        },
+        "bandcamp": {
+          "url": "https://avalonemerson.bandcamp.com/track/jupiter-and-mars"
         }
       }
     },
@@ -10005,6 +10208,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/meaning-business/1865963435?i=1865963445"
+        },
+        "bandcamp": {
+          "url": "https://wendyeisenberg.bandcamp.com/track/meaning-business"
         }
       }
     },
@@ -10058,6 +10264,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/heat/6818240307?i=6818240309"
+        },
+        "bandcamp": {
+          "url": "https://pearsonsound.bandcamp.com/track/heat"
         }
       }
     },
@@ -10112,6 +10321,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-know/1880091919?i=1880091921"
+        },
+        "bandcamp": {
+          "url": "https://swapmeetband.bandcamp.com/track/i-know"
         }
       }
     },
@@ -10376,6 +10588,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lazy-daisy/6767703177?i=6767703179"
+        },
+        "bandcamp": {
+          "url": "https://taraclerkintrio.bandcamp.com/track/lazy-daisy"
         }
       }
     },
@@ -10431,6 +10646,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/jowl-jowl-and-listen-lads/6793973178?i=6793973191"
+        },
+        "bandcamp": {
+          "url": "https://shoveldancecollective.bandcamp.com/track/jowl-jowl-and-listen-lads"
         }
       }
     },
@@ -10506,6 +10724,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/this-is-how-it-should-be-done/6813844215?i=6813844216"
+        },
+        "bandcamp": {
+          "url": "https://alchemicalsisters.bandcamp.com/track/this-is-how-it-should-be-done"
         }
       }
     },
@@ -10751,6 +10972,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lovefield/1878382378?i=1878382603"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/lovefield"
         }
       }
     },
@@ -10816,6 +11040,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/weakened/1892045992?i=1892046213"
+        },
+        "bandcamp": {
+          "url": "https://lambchop.bandcamp.com/track/weakened"
         }
       }
     },
@@ -10876,6 +11103,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wants-for-everyone/1883100068?i=1883100072"
+        },
+        "bandcamp": {
+          "url": "https://slipperssss.bandcamp.com/track/wants-for-everyone"
         }
       }
     },
@@ -11025,6 +11255,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/outta-time/1888561538?i=1888561544"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/outta-time-2"
         }
       }
     },
@@ -11085,6 +11318,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/february-theory/6836229338?i=6836229339"
+        },
+        "bandcamp": {
+          "url": "https://soulglophl.bandcamp.com/track/february-theory"
         }
       }
     },
@@ -11358,6 +11594,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/tracking-the-tropics/6778575167?i=6778575358"
+        },
+        "bandcamp": {
+          "url": "https://jesswilliamson.bandcamp.com/track/tracking-the-tropics"
         }
       }
     },
@@ -11494,6 +11733,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-governors-waltz/6781051268?i=6781051282"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/the-governors-waltz"
         }
       }
     },
@@ -11548,6 +11790,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/innuendo-i-get-u/1878382378?i=1878382601"
+        },
+        "bandcamp": {
+          "url": "https://underscores.bandcamp.com/track/innuendo-i-get-u"
         }
       }
     },
@@ -11581,6 +11826,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/on-wires/6781767022?i=6781767028"
+        },
+        "bandcamp": {
+          "url": "https://carlyraemusic.bandcamp.com/track/on-wires"
         }
       }
     },
@@ -12053,6 +12301,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/blow-my-mind/1852752613?i=1852752616"
+        },
+        "bandcamp": {
+          "url": "https://robynkonichiwa.bandcamp.com/track/blow-my-mind"
         }
       }
     },
@@ -12105,6 +12356,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/round-of-applause-at-the-end-of-the-world/6765477944?i=6765477947"
+        },
+        "bandcamp": {
+          "url": "https://wildpink.bandcamp.com/track/round-of-applause-at-the-end-of-the-world"
         }
       }
     },
@@ -12132,6 +12386,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sugar-plum/1868686713?i=1868686721"
+        },
+        "bandcamp": {
+          "url": "https://courtneybarnett.bandcamp.com/track/sugar-plum"
         }
       }
     },
@@ -12225,6 +12482,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/joy/1839040855?i=1839041535"
+        },
+        "bandcamp": {
+          "url": "https://drycleaning.bandcamp.com/track/joy"
         }
       }
     },
@@ -12252,6 +12512,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-keep-falling-in-love/6814274041?i=6814274044"
+        },
+        "bandcamp": {
+          "url": "https://bluetapes.bandcamp.com/track/i-keep-falling-in-love"
         }
       }
     },
@@ -12332,6 +12595,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/seven-degrees/1866639054?i=1866639061"
+        },
+        "bandcamp": {
+          "url": "https://friko.bandcamp.com/track/seven-degrees"
         }
       }
     },
@@ -12364,6 +12630,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dior/1892136714?i=1892136721"
+        },
+        "bandcamp": {
+          "url": "https://feeblelittlehorse.bandcamp.com/track/dior"
         }
       }
     },
@@ -12389,6 +12658,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dream-dub/6795561601?i=6795561835"
+        },
+        "bandcamp": {
+          "url": "https://junemcdoom.bandcamp.com/track/dream-dub"
         }
       }
     },
@@ -12692,6 +12964,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/massacre/1892127742?i=1892127745"
+        },
+        "bandcamp": {
+          "url": "https://murex.bandcamp.com/track/massacre"
         }
       }
     },
@@ -12797,6 +13072,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/whats-right/1844710034?i=1844710066"
+        },
+        "bandcamp": {
+          "url": "https://ratboys.bandcamp.com/track/what-s-right"
         }
       }
     },
@@ -12852,6 +13130,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/whos-gonna-love-you-now/6773860569?i=6773860575"
+        },
+        "bandcamp": {
+          "url": "https://thetubs.bandcamp.com/track/whos-gonna-love-you-now"
         }
       }
     },
@@ -13138,6 +13419,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/steves-pool/6818173716?i=6818173717"
+        },
+        "bandcamp": {
+          "url": "https://riotseasonrecords.bandcamp.com/track/steve-s-pool"
         }
       }
     },
@@ -13198,6 +13482,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/2sided/1862570378?i=1862571197"
+        },
+        "bandcamp": {
+          "url": "https://arloparks.bandcamp.com/track/2sided"
         }
       }
     },
@@ -13288,6 +13575,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/pa700/1895379422?i=6763569485"
+        },
+        "bandcamp": {
+          "url": "https://djplead.bandcamp.com/track/pa700"
         }
       }
     },
@@ -13316,6 +13606,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/anywhere/1844710034?i=1844710052"
+        },
+        "bandcamp": {
+          "url": "https://ratboys.bandcamp.com/track/anywhere"
         }
       }
     },
@@ -13484,6 +13777,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bobinov/6786319968?i=6786319972"
+        },
+        "bandcamp": {
+          "url": "https://bricknastyband.bandcamp.com/track/bobinov"
         }
       }
     },
@@ -13516,6 +13812,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/javelin/1870715298?i=1870715301"
+        },
+        "bandcamp": {
+          "url": "https://kevinmorby.bandcamp.com/track/javelin"
         }
       }
     },
@@ -13543,6 +13842,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bond-girl/6783815547?i=6783815548"
+        },
+        "bandcamp": {
+          "url": "https://johnglacier.bandcamp.com/album/bond-girl"
         }
       }
     },
@@ -13826,6 +14128,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/prophecy-at-1420-mhz/1890015523?i=1890015525"
+        },
+        "bandcamp": {
+          "url": "https://boardsofcanada.bandcamp.com/track/prophecy-at-1420-mhz"
         }
       }
     },
@@ -13929,6 +14234,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-wanted-to-be-a-singer/6796358325?i=6796358329"
+        },
+        "bandcamp": {
+          "url": "https://pisstheband.bandcamp.com/track/i-wanted-to-be-a-singer"
         }
       }
     },
@@ -13959,6 +14267,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/little-haiti/6769526101?i=6769526351"
+        },
+        "bandcamp": {
+          "url": "https://surfgangrecords.bandcamp.com/track/little-haiti"
         }
       }
     },
@@ -13986,6 +14297,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cursive/1846434012?i=1846434514"
+        },
+        "bandcamp": {
+          "url": "https://mandyindiana.bandcamp.com/track/cursive"
         }
       }
     },
@@ -14013,6 +14327,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hurts-like-hell/1860115035?i=1860115041"
+        },
+        "bandcamp": {
+          "url": "https://charlottecornfield.bandcamp.com/track/hurts-like-hell"
         }
       }
     },
@@ -14065,6 +14382,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/antelope/6823817919?i=6823818317"
+        },
+        "bandcamp": {
+          "url": "https://sondela-recordings.bandcamp.com/track/antelope"
         }
       }
     },
@@ -14093,6 +14413,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ember/1880484160?i=1880484164"
+        },
+        "bandcamp": {
+          "url": "https://iceage.bandcamp.com/track/ember"
         }
       }
     },
@@ -14257,6 +14580,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wannacry/6789021486?i=6789021487"
+        },
+        "bandcamp": {
+          "url": "https://ninajirachi.bandcamp.com/track/wannacry"
         }
       }
     },
@@ -14283,6 +14609,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/grannies-cherry-pie/6788418933?i=6788418937"
+        },
+        "bandcamp": {
+          "url": "https://thirdcoastpercussion.bandcamp.com/track/grannies-cherry-pie-feat-jlin-by-jlin"
         }
       }
     },
@@ -14408,6 +14737,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/mirror-deep/1882105289?i=1882105293"
+        },
+        "bandcamp": {
+          "url": "https://neurosis.bandcamp.com/track/mirror-deep"
         }
       }
     },
@@ -14575,6 +14907,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/belladonna/1895825845?i=6764542210"
+        },
+        "bandcamp": {
+          "url": "https://navybluethetruest.bandcamp.com/track/belladonna-feat-earl-sweatshirt"
         }
       }
     },
@@ -14684,6 +15019,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sun-has-set/6784035734?i=6784035735"
+        },
+        "bandcamp": {
+          "url": "https://beabadoobee.bandcamp.com/track/sun-has-set"
         }
       }
     },
@@ -14764,6 +15102,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/plastic-mind-elastic-machines-feat-booker-stardrum/6782476516?i=6782476534"
+        },
+        "bandcamp": {
+          "url": "https://intlanthem.bandcamp.com/track/plastic-mind-elastic-machines"
         }
       }
     },
@@ -14929,6 +15270,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/an-uttering-of-antipathy/1878833851?i=1878833865"
+        },
+        "bandcamp": {
+          "url": "https://bigbrave.bandcamp.com/track/an-uttering-of-antipathy"
         }
       }
     },
@@ -15147,6 +15491,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/borderline/6768756916?i=6768757190"
+        },
+        "bandcamp": {
+          "url": "https://lrain.bandcamp.com/track/borderline"
         }
       }
     },
@@ -15174,6 +15521,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/giallo/6774706243?i=6774706458"
+        },
+        "bandcamp": {
+          "url": "https://kahn-deepmedi.bandcamp.com/track/giallo"
         }
       }
     },
@@ -15252,6 +15602,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-know-where-mark-chen-lives/1839918836?i=1839918837"
+        },
+        "bandcamp": {
+          "url": "https://joycemanor.bandcamp.com/track/i-know-where-mark-chen-lives"
         }
       }
     },
@@ -15331,6 +15684,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dmt/1892136714?i=1892136733"
+        },
+        "bandcamp": {
+          "url": "https://feeblelittlehorse.bandcamp.com/track/dmt"
         }
       }
     },
@@ -15640,6 +15996,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/kotshena/1868656276?i=1868656495"
+        },
+        "bandcamp": {
+          "url": "https://kissfacility.bandcamp.com/track/kotshena"
         }
       }
     },
@@ -16108,6 +16467,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/youre-here/1862988848?i=1862989157"
+        },
+        "bandcamp": {
+          "url": "https://ms-ray.bandcamp.com/track/youre-here"
         }
       }
     },
@@ -16191,6 +16553,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/glow/1868826829?i=1868827012"
+        },
+        "bandcamp": {
+          "url": "https://duasaleh.bandcamp.com/track/glow-feat-bon-iver"
         }
       }
     },
@@ -16308,6 +16673,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/free-byrd/6802363860?i=6802363862"
+        },
+        "bandcamp": {
+          "url": "https://lilykngsbrg.bandcamp.com/track/free-byrd"
         }
       }
     },
@@ -16407,6 +16775,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/natural-high/6806748207?i=6806748208"
+        },
+        "bandcamp": {
+          "url": "https://perfumegenius.bandcamp.com/track/natural-high"
         }
       }
     },
@@ -16553,6 +16924,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/better-man/6769823972?i=6769823975"
+        },
+        "bandcamp": {
+          "url": "https://slowpulp.bandcamp.com/track/better-man-2"
         }
       }
     },
@@ -16657,6 +17031,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dead-birds/6798765485?i=6798765804"
+        },
+        "bandcamp": {
+          "url": "https://cavaliervmc.bandcamp.com/track/dead-birds"
         }
       }
     },
@@ -16793,6 +17170,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/from-space-between/6793863975?i=6793863977"
+        },
+        "bandcamp": {
+          "url": "https://fkaboursin.bandcamp.com/track/from-space-between"
         }
       }
     },
@@ -16821,6 +17201,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/my-life/1852617334?i=1852617337"
+        },
+        "bandcamp": {
+          "url": "https://juliacumming.bandcamp.com/track/my-life"
         }
       }
     },
@@ -16847,6 +17230,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/skn/6790523443?i=6790523450"
+        },
+        "bandcamp": {
+          "url": "https://danielleponder.bandcamp.com/track/skn"
         }
       }
     },
@@ -16994,6 +17380,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/see-out-loud/6768694728?i=6768694734"
+        },
+        "bandcamp": {
+          "url": "https://interpol.bandcamp.com/track/see-out-loud"
         }
       }
     },
@@ -17080,6 +17469,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/golden-brown-sugar/1870571671?i=1870571694"
+        },
+        "bandcamp": {
+          "url": "https://corpusmolina.bandcamp.com/track/golden-brown-sugar"
         }
       }
     },
@@ -17197,6 +17589,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/balam-says-ipv09082024-strawberry-head/1876627207?i=1876627210"
+        },
+        "bandcamp": {
+          "url": "https://fire-toolz.bandcamp.com/track/balam-says-ipv09082024-strawberry-head-2"
         }
       }
     },
@@ -17224,6 +17619,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dream-of-mine/1859947619?i=1859947699"
+        },
+        "bandcamp": {
+          "url": "https://gongband.bandcamp.com/track/dream-of-mine"
         }
       }
     },
@@ -17276,6 +17674,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/when-palestine-is-free/1840730497?i=1840730666"
+        },
+        "bandcamp": {
+          "url": "https://momokogill.bandcamp.com/track/when-palestine-is-free"
         }
       }
     },
@@ -17376,6 +17777,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/goodbye-to-all-that/6778575167?i=6778575171"
+        },
+        "bandcamp": {
+          "url": "https://jesswilliamson.bandcamp.com/track/goodbye-to-all-that"
         }
       }
     },
@@ -17402,6 +17806,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/assimilate/6831691543?i=6831691763"
+        },
+        "bandcamp": {
+          "url": "https://yourdebit.bandcamp.com/track/assimilate"
         }
       }
     },
@@ -17456,6 +17863,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/no-magic/1885415071?i=1885415169"
+        },
+        "bandcamp": {
+          "url": "https://catherinemoan.bandcamp.com/track/no-magic"
         }
       }
     },
@@ -17707,6 +18117,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/love-is-not-enough/1848413292?i=1848413294"
+        },
+        "bandcamp": {
+          "url": "https://convergecult.bandcamp.com/track/love-is-not-enough"
         }
       }
     },
@@ -17822,6 +18235,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/real-magic/6828041299?i=6828041664"
+        },
+        "bandcamp": {
+          "url": "https://starmoles.bandcamp.com/track/real-magic"
         }
       }
     },
@@ -18153,6 +18569,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/estranged/6781644608?i=6781644618"
+        },
+        "bandcamp": {
+          "url": "https://beabadoobee.bandcamp.com/track/estranged"
         }
       }
     },
@@ -18266,6 +18685,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-payoff/1891518505?i=1891518506"
+        },
+        "bandcamp": {
+          "url": "https://fatherjohnmisty.bandcamp.com/album/the-payoff"
         }
       }
     },
@@ -18346,6 +18768,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/point-blank/1888561538?i=1888561542"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/point-blank-2"
         }
       }
     },
@@ -18506,6 +18931,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bad-faith/1848413292?i=1848413295"
+        },
+        "bandcamp": {
+          "url": "https://convergecult.bandcamp.com/track/bad-faith"
         }
       }
     },
@@ -18671,6 +19099,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/insight/1874865017?i=1874865264"
+        },
+        "bandcamp": {
+          "url": "https://bonnerkramerthurstonmoore.bandcamp.com/track/insight"
         }
       }
     },
@@ -18697,6 +19128,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/forget-performer/6780627854?i=6780627978"
+        },
+        "bandcamp": {
+          "url": "https://bullion.bandcamp.com/track/forget-performer"
         }
       }
     },
@@ -18725,6 +19159,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/love-you-right/1858195306?i=1858195425"
+        },
+        "bandcamp": {
+          "url": "https://bethorton.bandcamp.com/track/love-you-right"
         }
       }
     },
@@ -18995,6 +19432,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/open-up/1844710034?i=1844710036"
+        },
+        "bandcamp": {
+          "url": "https://ratboys.bandcamp.com/track/open-up"
         }
       }
     },
@@ -19022,6 +19462,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/placeholder/6778540217?i=6778540485"
+        },
+        "bandcamp": {
+          "url": "https://gillaband.bandcamp.com/track/placeholder"
         }
       }
     },
@@ -19077,6 +19520,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/crumbs-feat-rome-streetz-icecoldbishop/1883967654?i=1883967657"
+        },
+        "bandcamp": {
+          "url": "https://bluandexile.bandcamp.com/track/crumbs-feat-rome-streetz-icecoldbishop"
         }
       }
     },
@@ -19572,6 +20018,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/crown-jewel/1895849541?i=6764611568"
+        },
+        "bandcamp": {
+          "url": "https://eartheater.bandcamp.com/track/crown-jewel"
         }
       }
     },
@@ -19598,6 +20047,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/elsewhere/1869767992?i=1869767994"
+        },
+        "bandcamp": {
+          "url": "https://ajamonet.bandcamp.com/track/elsewhere-feat-meshell-ndegeocello-georgia-anne-muldrow"
         }
       }
     },
@@ -19625,6 +20077,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/numerology/1866888721?i=1866888731"
+        },
+        "bandcamp": {
+          "url": "https://mynewbandbelieve.bandcamp.com/track/numerology-1"
         }
       }
     },
@@ -19710,6 +20165,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/mutt-that-bih-feat-1900rugrat-key-nyata/1888625054?i=1888625059"
+        },
+        "bandcamp": {
+          "url": "https://denzelcurrymusic.bandcamp.com/track/mutt-that-bih"
         }
       }
     },
@@ -19765,6 +20223,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-kid-with-the-crown/6774172428?i=6774172736"
+        },
+        "bandcamp": {
+          "url": "https://thisislorelei.bandcamp.com/track/the-kid-with-the-crown"
         }
       }
     },
@@ -20171,6 +20632,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/roundabouts/1892919451?i=1892919459"
+        },
+        "bandcamp": {
+          "url": "https://intlanthem.bandcamp.com/track/roundabouts"
         }
       }
     },
@@ -20405,6 +20869,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/real-tree-lee/1860068946?i=1860068949"
+        },
+        "bandcamp": {
+          "url": "https://adultdvd.bandcamp.com/track/real-tree-lee"
         }
       }
     },
@@ -20547,6 +21014,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/shapes-feat-yoshio-ojima-satsuki-shibano/1874379250?i=1874379683"
+        },
+        "bandcamp": {
+          "url": "https://visiblecloaks.bandcamp.com/track/shapes-ft-yoshio-ojima-and-satsuki-shibano"
         }
       }
     },
@@ -20628,6 +21098,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/for-the-first-time-again/1834736717?i=1834736723"
+        },
+        "bandcamp": {
+          "url": "https://tylerballgame.bandcamp.com/track/for-the-first-time-again"
         }
       }
     },
@@ -20765,6 +21238,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/demand-to-be-taken-to-heaven-alive/1880763995?i=1880764339"
+        },
+        "bandcamp": {
+          "url": "https://horselords.bandcamp.com/track/demand-to-be-taken-to-heaven-alive"
         }
       }
     },
@@ -20876,6 +21352,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wont-be-disgraced/6800439235?i=6800439241"
+        },
+        "bandcamp": {
+          "url": "https://godshate.bandcamp.com/track/wont-be-disgraced"
         }
       }
     },
@@ -20930,6 +21409,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sounds-we-cannot-hear/6783429344?i=6783429348"
+        },
+        "bandcamp": {
+          "url": "https://protomartyr.bandcamp.com/track/sounds-we-cannot-hear"
         }
       }
     },
@@ -21106,6 +21588,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cut-the-line-feat-dj-adhd-nikki-nair/6774218005?i=6774218007"
+        },
+        "bandcamp": {
+          "url": "https://debasementnow.bandcamp.com/track/cut-the-line-feat-dj-adhd-nikki-nair"
         }
       }
     },
@@ -21161,6 +21646,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/paradise-rains/1895849541?i=6764611564"
+        },
+        "bandcamp": {
+          "url": "https://eartheater.bandcamp.com/track/paradise-rains"
         }
       }
     },
@@ -21244,6 +21732,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/figurine/1884313732?i=1884313733"
+        },
+        "bandcamp": {
+          "url": "https://gougeawayfl.bandcamp.com/track/figurine"
         }
       }
     },
@@ -21663,6 +22154,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/still-around/1866639054?i=1866639056"
+        },
+        "bandcamp": {
+          "url": "https://friko.bandcamp.com/track/still-around"
         }
       }
     },
@@ -21689,6 +22183,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dead-flowers/1858940948?i=1858941162"
+        },
+        "bandcamp": {
+          "url": "https://thetwilightsad.bandcamp.com/track/dead-flowers"
         }
       }
     },
@@ -21716,6 +22213,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sliced-by-a-fingernail/1879769223?i=1879769225"
+        },
+        "bandcamp": {
+          "url": "https://drycleaning.bandcamp.com/album/sliced-by-a-fingernail"
         }
       }
     },
@@ -21903,6 +22403,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cross-whisper/6807438772?i=6807438777"
+        },
+        "bandcamp": {
+          "url": "https://martingore.bandcamp.com/track/cross-whisper"
         }
       }
     },
@@ -21955,6 +22458,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/if-we-meet-again/1888561538?i=1888561853"
+        },
+        "bandcamp": {
+          "url": "https://kelela.bandcamp.com/track/if-we-meet-again-2"
         }
       }
     },
@@ -22010,6 +22516,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/light-of-the-heavens/6766658027?i=6766658032"
+        },
+        "bandcamp": {
+          "url": "https://beverlyglenn-copeland.bandcamp.com/track/light-of-the-heavens"
         }
       }
     },
@@ -22178,6 +22687,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/kinda-guy/6812904136?i=6812904137"
+        },
+        "bandcamp": {
+          "url": "https://zselaofficial.bandcamp.com/track/kinda-guy"
         }
       }
     },
@@ -22263,6 +22775,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-radiator/1883665820?i=1883665821"
+        },
+        "bandcamp": {
+          "url": "https://getdownservices.bandcamp.com/track/the-radiator"
         }
       }
     },
@@ -22320,6 +22835,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-gem-and-mineral-show/6778575167?i=6778575375"
+        },
+        "bandcamp": {
+          "url": "https://jesswilliamson.bandcamp.com/track/the-gem-and-mineral-show"
         }
       }
     },
@@ -22375,6 +22893,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/all-bad-parts/1856558449?i=1856558791"
+        },
+        "bandcamp": {
+          "url": "https://limegarden.bandcamp.com/track/all-bad-parts"
         }
       }
     },
@@ -22430,6 +22951,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/death-is-not-the-end/6781765812?i=6781766143"
+        },
+        "bandcamp": {
+          "url": "https://chelseawolfe.bandcamp.com/track/death-is-not-the-end"
         }
       }
     },
@@ -22622,6 +23146,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/eastside-girls/1870702692?i=1870703307"
+        },
+        "bandcamp": {
+          "url": "https://muna.bandcamp.com/track/eastside-girls-2"
         }
       }
     },
@@ -22760,6 +23287,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/have-spacesuit-will-travel/6792864184?i=6792864186"
+        },
+        "bandcamp": {
+          "url": "https://sleep.bandcamp.com/track/have-spacesuit-will-travel-2"
         }
       }
     },
@@ -22889,6 +23419,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/japan/6792085051?i=6792085543"
+        },
+        "bandcamp": {
+          "url": "https://fontainesdc.bandcamp.com/track/japan"
         }
       }
     },
@@ -22917,6 +23450,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/make-a-bet/1891965839?i=1891965844"
+        },
+        "bandcamp": {
+          "url": "https://myeruclark1.bandcamp.com/track/make-a-bet"
         }
       }
     },
@@ -22945,6 +23481,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/man-in-the-mirror/6789374398?i=6789374399"
+        },
+        "bandcamp": {
+          "url": "https://klein1997.bandcamp.com/track/man-in-the-mirror"
         }
       }
     },
@@ -23031,6 +23570,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/mother-of-pearl/1880484160?i=1880484495"
+        },
+        "bandcamp": {
+          "url": "https://iceage.bandcamp.com/track/mother-of-pearl"
         }
       }
     },
@@ -23115,6 +23657,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sheets/6781726335?i=6781726343"
+        },
+        "bandcamp": {
+          "url": "https://actress.bandcamp.com/track/sheets-feat-rainy-miller"
         }
       }
     },
@@ -23171,6 +23716,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/still-standing/6781051268?i=6781051513"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/still-standing"
         }
       }
     },
@@ -23199,6 +23747,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/swimming/1870910408?i=1870910840"
+        },
+        "bandcamp": {
+          "url": "https://villagerrr.bandcamp.com/track/swimming"
         }
       }
     },
@@ -23226,6 +23777,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/these-days/1874054656?i=1874054664"
+        },
+        "bandcamp": {
+          "url": "https://officerjohn.bandcamp.com/track/these-days"
         }
       }
     },
@@ -23253,6 +23807,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/true-love/6805134299?i=6805134734"
+        },
+        "bandcamp": {
+          "url": "https://trumanflyer.bandcamp.com/track/true-love"
         }
       }
     },
@@ -23280,6 +23837,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/untitled-from-constellation/6820211192?i=6820211209"
+        },
+        "bandcamp": {
+          "url": "https://grouper.bandcamp.com/track/untitled-from-constellation"
         }
       }
     },
@@ -23389,6 +23949,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/falling/1856089412?i=1856089865"
+        },
+        "bandcamp": {
+          "url": "https://xylitol.bandcamp.com/track/falling"
         }
       }
     },
@@ -23442,6 +24005,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/adrenaline/1892061498?i=1892061499"
+        },
+        "bandcamp": {
+          "url": "https://gussemusic.bandcamp.com/track/adrenaline"
         }
       }
     },
@@ -23469,6 +24035,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cleveland/6771534555?i=6771534557"
+        },
+        "bandcamp": {
+          "url": "https://squirrelflower.bandcamp.com/track/cleveland"
         }
       }
     },
@@ -23668,6 +24237,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-think-im-ready-now/6766891289?i=6766891293"
+        },
+        "bandcamp": {
+          "url": "https://ruthgarbus.bandcamp.com/track/i-think-im-ready-now"
         }
       }
     },
@@ -23723,6 +24295,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/chuwanchan-a-el-golpe-final/1880468177?i=1880468180"
+        },
+        "bandcamp": {
+          "url": "https://joshuachuquimiacrampton.bandcamp.com/track/chuwancha-a-el-golpe-final"
         }
       }
     },
@@ -23750,6 +24325,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/enough/6776134341?i=6776134511"
+        },
+        "bandcamp": {
+          "url": "https://emmaruthrundle.bandcamp.com/track/enough"
         }
       }
     },
@@ -23777,6 +24355,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/my-soul-half-pint/1839040855?i=1839040864"
+        },
+        "bandcamp": {
+          "url": "https://drycleaning.bandcamp.com/track/my-soul-half-pint-1"
         }
       }
     },
@@ -24040,6 +24621,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/rendez-vous-avec-toi/6821014209?i=6821014212"
+        },
+        "bandcamp": {
+          "url": "https://christineandthequeens.bandcamp.com/album/rendez-vous-avec-toi"
         }
       }
     },
@@ -24094,6 +24678,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/keep-on-calling/6800411386?i=6800411636"
+        },
+        "bandcamp": {
+          "url": "https://harmonyindexmp3.bandcamp.com/track/keep-on-calling"
         }
       }
     },
@@ -24204,6 +24791,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bodies/1846370732?i=1846370742"
+        },
+        "bandcamp": {
+          "url": "https://blackwaterholylight.bandcamp.com/track/bodies"
         }
       }
     },
@@ -24949,6 +25539,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/coats/1876846303?i=1876846415"
+        },
+        "bandcamp": {
+          "url": "https://aldousharding.bandcamp.com/track/coats"
         }
       }
     },
@@ -25003,6 +25596,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/faulty/6791675210?i=6791675218"
+        },
+        "bandcamp": {
+          "url": "https://boyharsher.bandcamp.com/track/faulty"
         }
       }
     },
@@ -25030,6 +25626,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/knife-in-my-dreams/6817429793?i=6817429796"
+        },
+        "bandcamp": {
+          "url": "https://lavidaesunmus.bandcamp.com/track/knife-in-my-dreams"
         }
       }
     },
@@ -25112,6 +25711,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/silently/1878495025?i=1878495427"
+        },
+        "bandcamp": {
+          "url": "https://taraclerkintrio.bandcamp.com/track/silently"
         }
       }
     },
@@ -25193,6 +25795,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/getaway/1861895134?i=1861895301"
+        },
+        "bandcamp": {
+          "url": "https://fcukers.bandcamp.com/track/getaway"
         }
       }
     },
@@ -25302,6 +25907,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/black-paint/1895415425?i=6763645723"
+        },
+        "bandcamp": {
+          "url": "https://tysegall.bandcamp.com/track/black-paint"
         }
       }
     },
@@ -25436,6 +26044,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sun7/6772012430?i=6772012431"
+        },
+        "bandcamp": {
+          "url": "https://bby3ksn7.bandcamp.com/track/sun7"
         }
       }
     },
@@ -25538,6 +26149,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/difference-feat-yebba/6788465743?i=6788466287"
+        },
+        "bandcamp": {
+          "url": "https://denzelcurrymusic.bandcamp.com/track/difference"
         }
       }
     },
@@ -25619,6 +26233,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bad-moons/1861926167?i=1861926168"
+        },
+        "bandcamp": {
+          "url": "https://americanfootball.bandcamp.com/track/bad-moons"
         }
       }
     },
@@ -25781,6 +26398,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/good-and-bad/6774359718?i=6774359729"
+        },
+        "bandcamp": {
+          "url": "https://gashrash.bandcamp.com/track/good-and-bad"
         }
       }
     },
@@ -25924,6 +26544,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/all-the-rage/1896264132?i=6766278749"
+        },
+        "bandcamp": {
+          "url": "https://wishy.bandcamp.com/track/all-the-rage"
         }
       }
     },
@@ -25951,6 +26574,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/blue/1873112342?i=1873112521"
+        },
+        "bandcamp": {
+          "url": "https://yayabey.bandcamp.com/track/blue"
         }
       }
     },
@@ -26034,6 +26660,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ecstasy/1874721863?i=1874721878"
+        },
+        "bandcamp": {
+          "url": "https://portrayalofguilt.bandcamp.com/track/ecstasy"
         }
       }
     },
@@ -26088,6 +26717,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/growing-underground/6785027277?i=6785027279"
+        },
+        "bandcamp": {
+          "url": "https://teamdresch.bandcamp.com/track/growing-underground"
         }
       }
     },
@@ -26145,6 +26777,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/crickets/6790491192?i=6790491193"
+        },
+        "bandcamp": {
+          "url": "https://ministry.bandcamp.com/track/crickets"
         }
       }
     },
@@ -26466,6 +27101,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/one-hand/1866044081?i=1866044507"
+        },
+        "bandcamp": {
+          "url": "https://hidingplacesnc.bandcamp.com/track/one-hand-3"
         }
       }
     },
@@ -26521,6 +27159,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/heaven2/1855684694?i=1855684761"
+        },
+        "bandcamp": {
+          "url": "https://lalabandlala.bandcamp.com/track/heaven2"
         }
       }
     },
@@ -26547,6 +27188,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/no-friends/6776004209?i=6776004214"
+        },
+        "bandcamp": {
+          "url": "https://dinosaurjr.bandcamp.com/track/no-friends"
         }
       }
     },
@@ -26573,6 +27217,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/barbarie-feat-elizabeth-vogler/1862577927?i=1862577936"
+        },
+        "bandcamp": {
+          "url": "https://zamzamrec.bandcamp.com/track/barbarie-feat-elizabeth-vogler"
         }
       }
     },
@@ -26600,6 +27247,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/glory-black/1839324568?i=1839324574"
+        },
+        "bandcamp": {
+          "url": "https://sunn.bandcamp.com/track/glory-black"
         }
       }
     },
@@ -26681,6 +27331,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/liars/1894442782?i=1894442849"
+        },
+        "bandcamp": {
+          "url": "https://thedurutticolumn.bandcamp.com/track/liars"
         }
       }
     },
@@ -26709,6 +27362,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/two-fried/6775592761?i=6775593141"
+        },
+        "bandcamp": {
+          "url": "https://blondshell.bandcamp.com/track/two-fried"
         }
       }
     },
@@ -26791,6 +27447,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/send/1833021093?i=1833021293"
+        },
+        "bandcamp": {
+          "url": "https://pvaareok.bandcamp.com/track/send"
         }
       }
     },
@@ -26846,6 +27505,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-way-we-touch/1875315210?i=1875315428"
+        },
+        "bandcamp": {
+          "url": "https://charlottecardin.bandcamp.com/track/the-way-we-touch"
         }
       }
     },
@@ -26873,6 +27535,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/blood-in-the-labyrinth/1890015523?i=1890015655"
+        },
+        "bandcamp": {
+          "url": "https://boardsofcanada.bandcamp.com/track/blood-in-the-labyrinth"
         }
       }
     },
@@ -26900,6 +27565,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/rapture-or/1895211356?i=6763199208"
+        },
+        "bandcamp": {
+          "url": "https://sweepingpromises.bandcamp.com/track/rapture-or"
         }
       }
     },
@@ -26952,6 +27620,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/this-mirror-weighs-a-ton/6768694728?i=6768694731"
+        },
+        "bandcamp": {
+          "url": "https://interpol.bandcamp.com/track/this-mirror-weighs-a-ton"
         }
       }
     },
@@ -27005,6 +27676,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/me-vs-mothra/6774217992?i=6774218000"
+        },
+        "bandcamp": {
+          "url": "https://paulieswan.bandcamp.com/track/me-vs-mothra"
         }
       }
     },
@@ -27089,6 +27763,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/as-above/6781051268?i=6781051581"
+        },
+        "bandcamp": {
+          "url": "https://phoebebridgers.bandcamp.com/track/as-above"
         }
       }
     },
@@ -27201,6 +27878,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cold-april/1891159897?i=1891159900"
+        },
+        "bandcamp": {
+          "url": "https://allisonrussell.bandcamp.com/track/cold-april"
         }
       }
     },
@@ -27285,6 +27965,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/fur-elise/6775592761?i=6775593232"
+        },
+        "bandcamp": {
+          "url": "https://blondshell.bandcamp.com/track/fur-elise"
         }
       }
     },
@@ -27313,6 +27996,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/get-away-from-me-i-think-ill-love-you-soon/6771009439?i=6771009711"
+        },
+        "bandcamp": {
+          "url": "https://juliajacklin.bandcamp.com/track/get-away-from-me-i-think-ill-love-you-soon"
         }
       }
     },
@@ -27368,6 +28054,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-cant-believe-what-im-hearing/6766302423?i=6766302436"
+        },
+        "bandcamp": {
+          "url": "https://officialjackwhite.bandcamp.com/track/i-cant-believe-what-im-hearing"
         }
       }
     },
@@ -27396,6 +28085,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/insignificant-other/6797444451?i=6797444461"
+        },
+        "bandcamp": {
+          "url": "https://qotsa.bandcamp.com/track/insignificant-other"
         }
       }
     },
@@ -27479,6 +28171,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/like-water/6765477944?i=6765477951"
+        },
+        "bandcamp": {
+          "url": "https://wildpink.bandcamp.com/track/like-water"
         }
       }
     },
@@ -27535,6 +28230,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/madonna-of-the-san-joaquin/1895751778?i=6764370070"
+        },
+        "bandcamp": {
+          "url": "https://chrispierce.bandcamp.com/track/madonna-of-the-san-joaquin"
         }
       }
     },
@@ -27898,6 +28596,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-crash/6790597250?i=6790597259"
+        },
+        "bandcamp": {
+          "url": "https://diiv.bandcamp.com/track/the-crash"
         }
       }
     },
@@ -28340,6 +29041,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/rewind/1892136714?i=1892136718"
+        },
+        "bandcamp": {
+          "url": "https://feeblelittlehorse.bandcamp.com/track/rewind"
         }
       }
     },
@@ -28448,6 +29152,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/towlift/6795584890?i=6795584893"
+        },
+        "bandcamp": {
+          "url": "https://huercosplonk.bandcamp.com/track/towlift"
         }
       }
     },
@@ -28474,6 +29181,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/sancho-plagio/6775739502?i=6775739514"
+        },
+        "bandcamp": {
+          "url": "https://hessekassel.bandcamp.com/track/sancho-plagio"
         }
       }
     },
@@ -28585,6 +29295,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/come-again/6772870603?i=6772870606"
+        },
+        "bandcamp": {
+          "url": "https://jimjames.bandcamp.com/track/come-again"
         }
       }
     },
@@ -28613,6 +29326,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/out-my-body/1895015027?i=6762794914"
+        },
+        "bandcamp": {
+          "url": "https://memphislk.bandcamp.com/track/out-my-body"
         }
       }
     },
@@ -28667,6 +29383,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/7ilween-feat-bobo-secret-lama3an/6806379249?i=6806379346"
+        },
+        "bandcamp": {
+          "url": "https://fatimaalqadiri.bandcamp.com/track/7ilween-feat-bobo-secret-lama3an"
         }
       }
     },
@@ -28694,6 +29413,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/howweflow/1855827690?i=1855827694"
+        },
+        "bandcamp": {
+          "url": "https://genagenagena.bandcamp.com/track/howweflow"
         }
       }
     },
@@ -28859,6 +29581,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/demolition/6792085051?i=6792085376"
+        },
+        "bandcamp": {
+          "url": "https://fontainesdc.bandcamp.com/track/demolition"
         }
       }
     },
@@ -29049,6 +29774,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-used-to-go-to-this-bar/1839918836?i=1839918872"
+        },
+        "bandcamp": {
+          "url": "https://joycemanor.bandcamp.com/track/i-used-to-go-to-this-bar"
         }
       }
     },
@@ -29124,6 +29852,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/one-thing-at-a-time/1868686713?i=1868686718"
+        },
+        "bandcamp": {
+          "url": "https://courtneybarnett.bandcamp.com/track/one-thing-at-a-time"
         }
       }
     },
@@ -29311,6 +30042,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/another-lifetime-floats-away/1865963435?i=1865963605"
+        },
+        "bandcamp": {
+          "url": "https://wendyeisenberg.bandcamp.com/track/another-lifetime-floats-away"
         }
       }
     },
@@ -29419,6 +30153,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/love-song/6806378685?i=6806378686"
+        },
+        "bandcamp": {
+          "url": "https://knifeplayforever.bandcamp.com/track/love-song-2"
         }
       }
     },
@@ -29578,6 +30315,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/real-life/6771009439?i=6771009705"
+        },
+        "bandcamp": {
+          "url": "https://juliajacklin.bandcamp.com/track/real-life"
         }
       }
     },
@@ -30008,6 +30748,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/miffed-it/6800086579?i=6800086598"
+        },
+        "bandcamp": {
+          "url": "https://waydynamic.bandcamp.com/track/miffed-it"
         }
       }
     },
@@ -30119,6 +30862,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/kingdom-undersea/1846226728?i=1846226731"
+        },
+        "bandcamp": {
+          "url": "https://ladytron.bandcamp.com/track/kingdom-undersea"
         }
       }
     },
@@ -30146,6 +30892,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/revel-in-the-knowledge/1852617334?i=1852617338"
+        },
+        "bandcamp": {
+          "url": "https://juliacumming.bandcamp.com/track/revel-in-the-knowledge"
         }
       }
     },
@@ -30229,6 +30978,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/ten-thousand-feet/6824951772?i=6824951773"
+        },
+        "bandcamp": {
+          "url": "https://bloodsportsbk.bandcamp.com/track/ten-thousand-feet"
         }
       }
     },
@@ -30308,6 +31060,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/pair-of-dice/6800154766?i=6800155226"
+        },
+        "bandcamp": {
+          "url": "https://sierraferrell.bandcamp.com/track/pair-of-dice"
         }
       }
     },
@@ -30362,6 +31117,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dogtooth/6825174605?i=6825174612"
+        },
+        "bandcamp": {
+          "url": "https://iceboyviolet.bandcamp.com/track/dogtooth"
         }
       }
     },
@@ -30442,6 +31200,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/train-on-the-island/1876846303?i=1876846400"
+        },
+        "bandcamp": {
+          "url": "https://aldousharding.bandcamp.com/track/train-on-the-island"
         }
       }
     },
@@ -30468,6 +31229,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/withending/6781726335?i=6781726341"
+        },
+        "bandcamp": {
+          "url": "https://actress.bandcamp.com/track/withending"
         }
       }
     },
@@ -30576,6 +31340,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/talento/1895141218?i=6763056242"
+        },
+        "bandcamp": {
+          "url": "https://lidopimienta.bandcamp.com/track/talento"
         }
       }
     },
@@ -30633,6 +31400,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/eden/1861954566?i=1861954584"
+        },
+        "bandcamp": {
+          "url": "https://avalonemerson.bandcamp.com/track/eden"
         }
       }
     },
@@ -30713,6 +31483,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/pluto-baby/1861887115?i=1861887134"
+        },
+        "bandcamp": {
+          "url": "https://wesleyjoseph.bandcamp.com/track/pluto-baby"
         }
       }
     },
@@ -30766,6 +31539,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/a-jewel-feat-dip-in-the-pool/1880993769?i=1880993770"
+        },
+        "bandcamp": {
+          "url": "https://yusu.bandcamp.com/track/a-jewel-ft-dip-in-the-pool"
         }
       }
     },
@@ -30899,6 +31675,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/cannibal-forecast/1863397419?i=1863397663"
+        },
+        "bandcamp": {
+          "url": "https://heycolossus.bandcamp.com/track/cannibal-forecast"
         }
       }
     },
@@ -30927,6 +31706,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/wannabeher/1870702692?i=1870703320"
+        },
+        "bandcamp": {
+          "url": "https://muna.bandcamp.com/track/wannabeher"
         }
       }
     },
@@ -31029,6 +31811,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/creaci%C3%B3n-del-universo/6769464965?i=6769464970"
+        },
+        "bandcamp": {
+          "url": "https://karenylosremedios.bandcamp.com/track/creacion-del-universo"
         }
       }
     },
@@ -31107,6 +31892,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/severn-flood-plain/6814572389?i=6814572781"
+        },
+        "bandcamp": {
+          "url": "https://sixofswordslabel.bandcamp.com/track/severn-flood-plain"
         }
       }
     },
@@ -31133,6 +31921,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/well-whatever-it-was/1839918836?i=1839918871"
+        },
+        "bandcamp": {
+          "url": "https://joycemanor.bandcamp.com/track/well-whatever-it-was"
         }
       }
     },
@@ -31159,6 +31950,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/and-where-is-the-heart-ive-searched-my-entire-home/1876627207?i=1876627215"
+        },
+        "bandcamp": {
+          "url": "https://fire-toolz.bandcamp.com/track/and-where-is-the-heart-ive-searched-my-entire-home-2"
         }
       }
     },
@@ -31213,6 +32007,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hound/6824921122?i=6824921123"
+        },
+        "bandcamp": {
+          "url": "https://julienbaker.bandcamp.com/track/hound"
         }
       }
     },
@@ -31268,6 +32065,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/trouble-trouble/6790569121?i=6790569134"
+        },
+        "bandcamp": {
+          "url": "https://aesoprock.bandcamp.com/track/trouble-trouble"
         }
       }
     },
@@ -31430,6 +32230,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-lorax-feat-billy-woods/1858148294?i=1858148692"
+        },
+        "bandcamp": {
+          "url": "https://elucid.bandcamp.com/track/the-lorax-feat-billy-woods"
         }
       }
     },
@@ -31484,6 +32287,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/now-and-then/6773860569?i=6773861102"
+        },
+        "bandcamp": {
+          "url": "https://thetubs.bandcamp.com/track/now-and-then"
         }
       }
     },
@@ -31723,6 +32529,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/venus-in-the-zinnia/1876846303?i=1876846403"
+        },
+        "bandcamp": {
+          "url": "https://aldousharding.bandcamp.com/track/venus-in-the-zinnia"
         }
       }
     },
@@ -31749,6 +32558,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/stepping-out-for-air/1846471021?i=1846471025"
+        },
+        "bandcamp": {
+          "url": "https://billcallahan.bandcamp.com/track/stepping-out-for-air"
         }
       }
     },
@@ -31774,6 +32586,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-mark/6803218984?i=6803218985"
+        },
+        "bandcamp": {
+          "url": "https://bedmakerdc.bandcamp.com/track/the-mark"
         }
       }
     },
@@ -31827,6 +32642,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/trillions/6790597250?i=6790597260"
+        },
+        "bandcamp": {
+          "url": "https://diiv.bandcamp.com/track/trillions"
         }
       }
     },
@@ -31877,6 +32695,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/living-emojis/1867998739?i=1867998740"
+        },
+        "bandcamp": {
+          "url": "https://simocell.bandcamp.com/track/living-emojis"
         }
       }
     },
@@ -31959,6 +32780,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/fxck/6771049554?i=6771049783"
+        },
+        "bandcamp": {
+          "url": "https://arca1000000.bandcamp.com/track/fxck"
         }
       }
     },
@@ -32015,6 +32839,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/mimesis/6792085051?i=6792085060"
+        },
+        "bandcamp": {
+          "url": "https://fontainesdc.bandcamp.com/track/mimesis"
         }
       }
     },
@@ -32041,6 +32868,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/brutal/6770897370?i=6770897570"
+        },
+        "bandcamp": {
+          "url": "https://tatyanajane.bandcamp.com/track/brutal"
         }
       }
     },
@@ -32096,6 +32926,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hellishly-hot/6793160416?i=6793160421"
+        },
+        "bandcamp": {
+          "url": "https://holymotorsband.bandcamp.com/track/hellishly-hot"
         }
       }
     },
@@ -32229,6 +33062,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/my-maker/1862845733?i=1862845748"
+        },
+        "bandcamp": {
+          "url": "https://snailmail.bandcamp.com/track/my-maker"
         }
       }
     },
@@ -32256,6 +33092,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/half-time/6798821752?i=6798821754"
+        },
+        "bandcamp": {
+          "url": "https://armlock.bandcamp.com/track/half-time"
         }
       }
     },
@@ -32395,6 +33234,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/dent/6792758349?i=6792758354"
+        },
+        "bandcamp": {
+          "url": "https://wiltband.bandcamp.com/track/dent"
         }
       }
     },
@@ -32423,6 +33265,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/alone-together/1891187411?i=1891187578"
+        },
+        "bandcamp": {
+          "url": "https://showmethebody.bandcamp.com/track/alone-together"
         }
       }
     },
@@ -32534,6 +33379,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/i-just-cant-get-over-losing-you/6789935518?i=6789935540"
+        },
+        "bandcamp": {
+          "url": "https://thelemontwigs.bandcamp.com/track/i-just-cant-get-over-losing-you"
         }
       }
     },
@@ -32560,6 +33408,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/seeds/1880091919?i=1880092062"
+        },
+        "bandcamp": {
+          "url": "https://swapmeetband.bandcamp.com/track/seeds"
         }
       }
     },
@@ -32615,6 +33466,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/the-wave/1886730527?i=1886730541"
+        },
+        "bandcamp": {
+          "url": "https://jungle.bandcamp.com/track/the-wave"
         }
       }
     },
@@ -32836,6 +33690,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/precinct-3/6810864047?i=6810864051"
+        },
+        "bandcamp": {
+          "url": "https://powertrip.bandcamp.com/track/precinct-3"
         }
       }
     },
@@ -32892,6 +33749,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/die-young/1870715298?i=1870715300"
+        },
+        "bandcamp": {
+          "url": "https://kevinmorby.bandcamp.com/track/die-young"
         }
       }
     },
@@ -32975,6 +33835,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/pin-up-boys/6767652034?i=6767652046"
+        },
+        "bandcamp": {
+          "url": "https://westsidecowboy.bandcamp.com/track/pin-up-boys"
         }
       }
     },
@@ -33029,6 +33892,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/lullaby/6784302796?i=6784303014"
+        },
+        "bandcamp": {
+          "url": "https://sourwidows.bandcamp.com/track/lullaby"
         }
       }
     },
@@ -33085,6 +33951,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/hang-it-on-the-shelf/1871925666?i=1871925836"
+        },
+        "bandcamp": {
+          "url": "https://jalenngonda.bandcamp.com/track/hang-it-on-the-shelf"
         }
       }
     },
@@ -33140,6 +34009,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/try-try-try/1894955330?i=6762672919"
+        },
+        "bandcamp": {
+          "url": "https://hovvdy.bandcamp.com/track/try-try-try"
         }
       }
     },
@@ -33168,6 +34040,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/eidolon/1867560247?i=1867560382"
+        },
+        "bandcamp": {
+          "url": "https://poisonruin.bandcamp.com/track/eidolon"
         }
       }
     },
@@ -33224,6 +34099,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/bug/1836334709?i=1836334718"
+        },
+        "bandcamp": {
+          "url": "https://remembersports.bandcamp.com/track/bug"
         }
       }
     },
@@ -33251,6 +34129,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/read-the-room/6776004209?i=6776004517"
+        },
+        "bandcamp": {
+          "url": "https://dinosaurjr.bandcamp.com/track/read-the-room"
         }
       }
     },
@@ -33363,6 +34244,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/watch-for-infection/1852345519?i=1852345535"
+        },
+        "bandcamp": {
+          "url": "https://robberrobber.bandcamp.com/track/watch-for-infection"
         }
       }
     },
@@ -33390,6 +34274,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/life-keeps-going/1887196431?i=1887196758"
+        },
+        "bandcamp": {
+          "url": "https://genesisowusu.bandcamp.com/track/life-keeps-going"
         }
       }
     },
@@ -33418,6 +34305,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/but-nvm/1895176616?i=6763133127"
+        },
+        "bandcamp": {
+          "url": "https://babyrose.bandcamp.com/track/but-nvm"
         }
       }
     },
@@ -33555,6 +34445,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/advice-from-the-oceans/6803643137?i=6803643138"
+        },
+        "bandcamp": {
+          "url": "https://oliviatremorcontrol.bandcamp.com/track/advice-from-the-oceans"
         }
       }
     },
@@ -33583,6 +34476,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/grassoline/1867918375?i=1867918385"
+        },
+        "bandcamp": {
+          "url": "https://morgannagler.bandcamp.com/track/grassoline"
         }
       }
     },
@@ -33638,6 +34534,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/closer/6835438557?i=6835438834"
+        },
+        "bandcamp": {
+          "url": "https://thelindalindas.bandcamp.com/track/closer"
         }
       }
     },
@@ -33666,6 +34565,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/my-mans/1876369944?i=1876369957"
+        },
+        "bandcamp": {
+          "url": "https://graceives.bandcamp.com/track/my-mans"
         }
       }
     },
@@ -33694,6 +34596,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/you-bastard/1871211801?i=1871211807"
+        },
+        "bandcamp": {
+          "url": "https://monolord.bandcamp.com/track/you-bastard"
         }
       }
     },
@@ -33803,6 +34708,9 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/quicksand/1861887115?i=1861887135"
+        },
+        "bandcamp": {
+          "url": "https://wesleyjoseph.bandcamp.com/track/quicksand"
         }
       }
     },
