@@ -18,11 +18,14 @@ Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
 
 from __future__ import annotations
 
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
-from typing import Any, Mapping
+import re
+from typing import Any
+import unicodedata
 
 import pandas as pd
 
@@ -47,6 +50,71 @@ DEFAULT_ARTIST_BOOST: bool = False
 DEFAULT_ONE_PER_ARTIST: bool = False
 ARTIST_BOOST_WEIGHT: float = 0.25
 ARTIST_BOOST_DECAY: float = 0.70
+
+
+_COMBINING_MARKS_RE = re.compile(r"[\u0300-\u036f]")
+
+
+def normalize_search_text(text: str) -> str:
+    """Fold case and Latin diacritics identically to ``normalizeSearchText`` in ``site/app.js``."""
+    if not text:
+        return ""
+    decomposed = unicodedata.normalize("NFKD", str(text).lower())
+    stripped = _COMBINING_MARKS_RE.sub("", decomposed)
+    return (
+        stripped.replace("ø", "o")
+        .replace("æ", "ae")
+        .replace("œ", "oe")
+        .replace("ß", "ss")
+        .replace("ł", "l")
+        .replace("đ", "d")
+    )
+
+
+def split_song_genres(genres: str | None) -> tuple[str, ...]:
+    """Split a song's ``' · '``-delimited genre string into canonical non-empty tags."""
+    if not genres:
+        return ()
+    return tuple(part.strip() for part in genres.split(" · ") if part.strip())
+
+
+def filter_ranked_songs(
+    ranked_songs: list[RankedSong],
+    *,
+    query: str = "",
+    genres: Collection[str] | None = None,
+    lists: Collection[str] | None = None,
+) -> list[RankedSong]:
+    """Filter globally ranked songs by search query, genres (OR), and lists (OR) in Global Order.
+
+    Maintains strict 1:1 parity with ``RankingEngine.filterRanked`` in ``site/app.js``,
+    preserving every matching song's global ``rank`` and ``normalized_score``.
+    """
+    tokens = normalize_search_text(query).split()
+    genre_set = {g.strip() for g in (genres or ()) if g and g.strip()}
+    list_set = {src.strip() for src in (lists or ()) if src and src.strip()}
+
+    if not tokens and not genre_set and not list_set:
+        return list(ranked_songs)
+
+    out: list[RankedSong] = []
+    for item in ranked_songs:
+        song = item.song
+        if tokens:
+            haystack = normalize_search_text(
+                f"{song.name} {song.artist} {song.genres or ''}"
+            )
+            if not all(tok in haystack for tok in tokens):
+                continue
+        if genre_set:
+            song_genres = split_song_genres(song.genres)
+            if not any(g in genre_set for g in song_genres):
+                continue
+        if list_set:
+            if not any(cit.name in list_set for cit in song.sources):
+                continue
+        out.append(item)
+    return out
 
 
 def js_round(value: float) -> int:
@@ -152,6 +220,9 @@ def rank_songs(
     one_per_artist: bool | None = None,
     source_weights: Mapping[str, float] | None = None,
     shadow_ranks: Mapping[str, float] | None = None,
+    query: str = "",
+    genres: Collection[str] | None = None,
+    lists: Collection[str] | None = None,
 ) -> list[RankedSong]:
     """Compute derived song rankings from an immutable ``DataJson`` payload.
 
@@ -376,7 +447,7 @@ def rank_songs(
         if max_raw_score <= 0.0:
             max_raw_score = 1.0
 
-    return [
+    ranked_out = [
         RankedSong(
             rank=idx + 1,
             song=song,
@@ -401,6 +472,7 @@ def rank_songs(
             details,
         ) in enumerate(eligible)
     ]
+    return filter_ranked_songs(ranked_out, query=query, genres=genres, lists=lists)
 
 
 def rank_songs_dataframe(
@@ -412,6 +484,9 @@ def rank_songs_dataframe(
     one_per_artist: bool | None = None,
     source_weights: Mapping[str, float] | None = None,
     shadow_ranks: Mapping[str, float] | None = None,
+    query: str = "",
+    genres: Collection[str] | None = None,
+    lists: Collection[str] | None = None,
 ) -> pd.DataFrame:
     """Convenience wrapper returning ``rank_songs`` output as a flat ``pandas.DataFrame``."""
     ranked = rank_songs(
@@ -422,6 +497,9 @@ def rank_songs_dataframe(
         one_per_artist=one_per_artist,
         source_weights=source_weights,
         shadow_ranks=shadow_ranks,
+        query=query,
+        genres=genres,
+        lists=lists,
     )
     rows: list[dict[str, Any]] = []
     for item in ranked:

@@ -72,12 +72,21 @@ let APP_DATA = null;
 
 const STATE = {
   config: null,
+  rankedSongs: [],
   songs: [],
   totalSongs: 0,
   maxRankedSlot: {},
+  canonicalGenreLookup: new Map(),
   availableYears: [],
   displayLimit: INITIAL_DISPLAY_LIMIT,
   themeMode: "auto",
+  filterPanelOpen: false,
+  openFilterPopover: null,
+  filters: {
+    query: "",
+    genres: new Set(),
+    lists: new Set(),
+  },
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
   liveBarOpen: false,
@@ -104,6 +113,29 @@ const UI = {
   togglePlayerBtn: document.getElementById("toggle-player"),
   togglePlayerIcon: document.getElementById("toggle-player-icon"),
   togglePlayerLabel: document.getElementById("toggle-player-label"),
+  toggleSearchBtn: document.getElementById("toggle-search"),
+  filterDeck: document.getElementById("filter-deck"),
+  searchBox: document.getElementById("search-box"),
+  searchInput: document.getElementById("search-input"),
+  searchClearBtn: document.getElementById("search-clear-btn"),
+  genreWrap: document.getElementById("genre-picker-wrap"),
+  genreTrigger: document.getElementById("genre-trigger"),
+  genreBadge: document.getElementById("genre-badge"),
+  genrePopover: document.getElementById("genre-popover"),
+  genreFilterInput: document.getElementById("genre-filter-input"),
+  genreClearBtn: document.getElementById("genre-clear-btn"),
+  genreOptionsList: document.getElementById("genre-options-list"),
+  listWrap: document.getElementById("list-picker-wrap"),
+  listTrigger: document.getElementById("list-trigger"),
+  listBadge: document.getElementById("list-badge"),
+  listPopover: document.getElementById("list-popover"),
+  listFilterInput: document.getElementById("list-filter-input"),
+  listClearBtn: document.getElementById("list-clear-btn"),
+  listOptionsList: document.getElementById("list-options-list"),
+  activeFiltersRow: document.getElementById("active-filters-row"),
+  filterResultCount: document.getElementById("filter-result-count"),
+  activeChipsWrap: document.getElementById("active-chips-wrap"),
+  clearAllFiltersBtn: document.getElementById("clear-all-filters-btn"),
   openTuneBtn: document.getElementById("open-tune"),
   openTuneLabel: document.getElementById("open-tune-label"),
   hamburgerBtn: document.getElementById("hamburger-btn"),
@@ -173,6 +205,37 @@ function jsRound(val) {
 
 function codepointCmp(a, b) {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function normalizeSearchText(text) {
+  if (!text) return "";
+  return String(text)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
+    .replace(/ß/g, "ss")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d");
+}
+
+function splitSongGenres(genresStr) {
+  if (!genresStr || typeof genresStr !== "string") return [];
+  return genresStr
+    .split(" · ")
+    .map((g) => g.trim())
+    .filter(Boolean);
+}
+
+function hasActiveViewFilters(filters = STATE.filters) {
+  if (!filters) return false;
+  return (
+    Boolean(String(filters.query || "").trim()) ||
+    (filters.genres?.size || 0) > 0 ||
+    (filters.lists?.size || 0) > 0
+  );
 }
 
 function artistGroupKey(song) {
@@ -588,6 +651,76 @@ const RankingEngine = {
       sourceDetails: item.sourceDetails,
     }));
   },
+
+  normalizeSearchText,
+  splitSongGenres,
+
+  filterRanked(rankedSongs, filters = {}) {
+    if (!Array.isArray(rankedSongs)) return [];
+    const rawQuery = typeof filters?.query === "string" ? filters.query : "";
+    const tokens = normalizeSearchText(rawQuery)
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const genreIter = filters?.genres || [];
+    const genreSet = new Set();
+    for (const g of genreIter) {
+      const trimmed = typeof g === "string" ? g.trim() : "";
+      if (trimmed) genreSet.add(trimmed);
+    }
+
+    const listIter = filters?.lists || [];
+    const listSet = new Set();
+    for (const src of listIter) {
+      const trimmed = typeof src === "string" ? src.trim() : "";
+      if (trimmed) listSet.add(trimmed);
+    }
+
+    if (tokens.length === 0 && genreSet.size === 0 && listSet.size === 0) {
+      return rankedSongs.slice();
+    }
+
+    return rankedSongs.filter((song) => {
+      if (tokens.length > 0) {
+        const haystack =
+          typeof song._normalizedHaystack === "string"
+            ? song._normalizedHaystack
+            : normalizeSearchText(
+                `${song.name || ""} ${song.artist || ""} ${song.genres || ""}`,
+              );
+        for (const tok of tokens) {
+          if (!haystack.includes(tok)) return false;
+        }
+      }
+
+      if (genreSet.size > 0) {
+        const songGenres = Array.isArray(song._genreTags)
+          ? song._genreTags
+          : splitSongGenres(song.genres);
+        let matchedGenre = false;
+        for (const g of songGenres) {
+          if (genreSet.has(g)) {
+            matchedGenre = true;
+            break;
+          }
+        }
+        if (!matchedGenre) return false;
+      }
+
+      if (listSet.size > 0) {
+        let matchedList = false;
+        for (const cit of song.sources || []) {
+          if (listSet.has(cit.name)) {
+            matchedList = true;
+            break;
+          }
+        }
+        if (!matchedList) return false;
+      }
+
+      return true;
+    });
+  },
 };
 
 window.RankingEngine = RankingEngine;
@@ -735,6 +868,35 @@ function syncStateFromURL(defaultConfig, totalSongCount) {
     }
   }
 
+  STATE.filters.query = (params.get("q") || "").trim();
+  STATE.filters.genres.clear();
+  STATE.filters.lists.clear();
+
+  for (const rawGenre of params.getAll("genre")) {
+    const trimmed = String(rawGenre || "").trim();
+    if (!trimmed) continue;
+    const canonical =
+      STATE.canonicalGenreLookup.get(trimmed.toLowerCase()) || trimmed;
+    STATE.filters.genres.add(canonical);
+  }
+
+  const sourceKeyLookup = new Map(
+    Object.keys(config.sources).map((k) => [k.toLowerCase(), k]),
+  );
+  for (const rawList of params.getAll("list")) {
+    const trimmed = String(rawList || "").trim();
+    if (!trimmed) continue;
+    const canonicalSrc = sourceKeyLookup.get(trimmed.toLowerCase());
+    if (canonicalSrc) {
+      STATE.filters.lists.add(canonicalSrc);
+    }
+  }
+
+  STATE.filterPanelOpen = hasActiveViewFilters();
+  if (UI.searchInput) {
+    UI.searchInput.value = STATE.filters.query;
+  }
+
   return config;
 }
 
@@ -820,11 +982,25 @@ function updateURL(config = STATE.config) {
   const params = new URLSearchParams();
 
   if (STATE.displayLimit !== INITIAL_DISPLAY_LIMIT) {
-    if (STATE.displayLimit >= APP_DATA.songs.length) {
+    const activePoolLen = hasActiveViewFilters()
+      ? STATE.songs.length
+      : APP_DATA.songs.length;
+    if (activePoolLen > 0 && STATE.displayLimit >= activePoolLen) {
       params.set("n", "all");
     } else {
       params.set("n", String(STATE.displayLimit));
     }
+  }
+
+  const trimmedQuery = STATE.filters.query.trim();
+  if (trimmedQuery) {
+    params.set("q", trimmedQuery);
+  }
+  for (const g of Array.from(STATE.filters.genres).sort(codepointCmp)) {
+    params.append("genre", g);
+  }
+  for (const l of Array.from(STATE.filters.lists).sort(codepointCmp)) {
+    params.append("list", l);
   }
 
   if (
@@ -1023,6 +1199,10 @@ function updateTuneIndicators() {
 
   if (UI.openTuneBtn && UI.openTuneLabel) {
     UI.openTuneBtn.classList.toggle("tuned", customized);
+    UI.openTuneBtn.setAttribute(
+      "title",
+      customized ? "Tuned ranking" : "Tune ranking",
+    );
     UI.openTuneLabel.textContent = customized ? "Tuned" : "Tune";
   }
 
@@ -1185,7 +1365,295 @@ function renderErrorState(title, message) {
   if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
 }
 
+function closeFilterPopover() {
+  setFilterPopover(null);
+}
+
+function setFilterPopover(which) {
+  const next = STATE.openFilterPopover === which ? null : which;
+  STATE.openFilterPopover = next;
+  if (UI.genrePopover && UI.genreTrigger) {
+    const isGenre = next === "genre";
+    UI.genrePopover.hidden = !isGenre;
+    UI.genreTrigger.setAttribute("aria-expanded", String(isGenre));
+    if (isGenre) {
+      renderGenrePopover();
+      UI.genreFilterInput?.focus();
+    }
+  }
+  if (UI.listPopover && UI.listTrigger) {
+    const isList = next === "list";
+    UI.listPopover.hidden = !isList;
+    UI.listTrigger.setAttribute("aria-expanded", String(isList));
+    if (isList) {
+      renderListPopover();
+      UI.listFilterInput?.focus();
+    }
+  }
+}
+
+function renderGenrePopover() {
+  if (!UI.genreOptionsList) return;
+  const filterNorm = normalizeSearchText(UI.genreFilterInput?.value || "");
+  if (UI.genreClearBtn) {
+    UI.genreClearBtn.hidden = STATE.filters.genres.size === 0;
+  }
+
+  const counts = new Map();
+  for (const g of STATE.filters.genres) {
+    counts.set(g, 0);
+  }
+  for (const song of STATE.rankedSongs) {
+    const tags = Array.isArray(song._genreTags)
+      ? song._genreTags
+      : splitSongGenres(song.genres);
+    for (const g of tags) {
+      counts.set(g, (counts.get(g) || 0) + 1);
+    }
+  }
+
+  const entries = Array.from(counts.entries())
+    .filter(([g]) => !filterNorm || normalizeSearchText(g).includes(filterNorm))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  if (entries.length === 0) {
+    UI.genreOptionsList.innerHTML =
+      '<div class="popover-empty">No matching genres</div>';
+    return;
+  }
+
+  const ordered = filterNorm
+    ? entries
+    : [
+        ...entries.filter(([g]) => STATE.filters.genres.has(g)),
+        ...entries.filter(([g]) => !STATE.filters.genres.has(g)),
+      ];
+
+  UI.genreOptionsList.innerHTML = ordered
+    .map(([g, cnt]) => {
+      const selected = STATE.filters.genres.has(g);
+      return `
+        <button
+          type="button"
+          class="popover-option${selected ? " is-selected" : ""}"
+          data-action="toggle-genre"
+          data-genre="${escapeHtml(g)}"
+          aria-pressed="${selected}"
+        >
+          <span class="popover-opt-left">
+            <span class="popover-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+            <span class="popover-opt-name">${escapeHtml(g)}</span>
+          </span>
+          <span class="popover-opt-count">${cnt}</span>
+        </button>
+      `;
+    })
+    .join("");
+}
+
+function renderListPopover() {
+  if (!UI.listOptionsList || !APP_DATA?.config?.sources) return;
+  const filterNorm = normalizeSearchText(UI.listFilterInput?.value || "");
+  if (UI.listClearBtn) {
+    UI.listClearBtn.hidden = STATE.filters.lists.size === 0;
+  }
+
+  const rankedCounts = new Map();
+  for (const song of STATE.rankedSongs) {
+    for (const cit of song.sources || []) {
+      rankedCounts.set(cit.name, (rankedCounts.get(cit.name) || 0) + 1);
+    }
+  }
+
+  const sources = APP_DATA.config.sources;
+  const clustersMeta = APP_DATA.config.clusters || {};
+  const renderOption = (key) => {
+    const cfg = sources[key];
+    if (!cfg) return "";
+    const selected = STATE.filters.lists.has(key);
+    const shortName = cfg.card_name || key;
+    const fullName = cfg.full_name || shortName;
+    const tooltip =
+      fullName !== shortName ? `${shortName} (${fullName})` : shortName;
+    const cnt = rankedCounts.get(key) ?? 0;
+    return `
+      <button
+        type="button"
+        class="popover-option${selected ? " is-selected" : ""}"
+        data-action="toggle-list"
+        data-list="${escapeHtml(key)}"
+        aria-pressed="${selected}"
+      >
+        <span class="popover-opt-left">
+          <span class="popover-check"><svg aria-hidden="true"><use href="#icon-check"></use></svg></span>
+          <span class="popover-opt-name" title="${escapeHtml(tooltip)}">${escapeHtml(shortName)}</span>
+        </span>
+        <span class="popover-opt-count">${cnt}</span>
+      </button>
+    `;
+  };
+
+  const parts = [];
+  if (!filterNorm && STATE.filters.lists.size > 0) {
+    parts.push('<div class="popover-group-heading"><span>Selected</span></div>');
+    for (const key of Array.from(STATE.filters.lists).sort((a, b) =>
+      a.localeCompare(b),
+    )) {
+      parts.push(renderOption(key));
+    }
+  }
+
+  const allClusters = [
+    ...CLUSTER_ORDER,
+    ...Object.keys(clustersMeta)
+      .filter((c) => !CLUSTER_ORDER.includes(c))
+      .sort(),
+  ];
+
+  for (const clusterKey of allClusters) {
+    const clusterName = clustersMeta[clusterKey]?.name || clusterKey;
+    const matchingKeys = Object.entries(sources)
+      .filter(
+        ([key, cfg]) =>
+          cfg.cluster === clusterKey &&
+          (Boolean(filterNorm) || !STATE.filters.lists.has(key)),
+      )
+      .filter(([key, cfg]) => {
+        if (!filterNorm) return true;
+        const hay = normalizeSearchText(
+          `${key} ${cfg.card_name || ""} ${cfg.full_name || ""}`,
+        );
+        return hay.includes(filterNorm);
+      })
+      .map(([key]) => key)
+      .sort((a, b) => a.localeCompare(b));
+
+    if (matchingKeys.length === 0) continue;
+    parts.push(`
+      <div class="popover-group-heading">
+        ${renderClusterIcon(clusterKey)}
+        <span>${escapeHtml(clusterName)}</span>
+      </div>
+    `);
+    for (const key of matchingKeys) {
+      parts.push(renderOption(key));
+    }
+  }
+
+  UI.listOptionsList.innerHTML = parts.length
+    ? parts.join("")
+    : '<div class="popover-empty">No matching publications</div>';
+}
+
+function renderFilterBarUI() {
+  const trimmedQuery = STATE.filters.query.trim();
+  const hasQuery = trimmedQuery.length > 0;
+  const hasGenres = STATE.filters.genres.size > 0;
+  const hasLists = STATE.filters.lists.size > 0;
+  const anyViewFilter = hasQuery || hasGenres || hasLists;
+
+  if (UI.filterDeck) {
+    UI.filterDeck.hidden = !STATE.filterPanelOpen;
+  }
+  if (UI.toggleSearchBtn) {
+    UI.toggleSearchBtn.setAttribute(
+      "aria-expanded",
+      String(STATE.filterPanelOpen),
+    );
+    UI.toggleSearchBtn.classList.toggle("is-filtered", anyViewFilter);
+  }
+
+  if (UI.searchBox) {
+    UI.searchBox.classList.toggle("has-query", hasQuery);
+  }
+  if (UI.searchClearBtn) {
+    UI.searchClearBtn.hidden = !hasQuery;
+  }
+
+  if (UI.genreTrigger && UI.genreBadge) {
+    UI.genreTrigger.classList.toggle("is-filtered", hasGenres);
+    UI.genreBadge.hidden = !hasGenres;
+    UI.genreBadge.textContent = String(STATE.filters.genres.size);
+  }
+
+  if (UI.listTrigger && UI.listBadge) {
+    UI.listTrigger.classList.toggle("is-filtered", hasLists);
+    UI.listBadge.hidden = !hasLists;
+    if (STATE.filters.lists.size === 1) {
+      const onlyKey = Array.from(STATE.filters.lists)[0];
+      UI.listBadge.textContent =
+        APP_DATA?.config?.sources?.[onlyKey]?.card_name || onlyKey;
+    } else {
+      UI.listBadge.textContent = String(STATE.filters.lists.size);
+    }
+  }
+
+  if (UI.activeFiltersRow) {
+    UI.activeFiltersRow.hidden = !anyViewFilter;
+  }
+  if (anyViewFilter) {
+    if (UI.filterResultCount) {
+      UI.filterResultCount.innerHTML = `Showing <strong>${STATE.songs.length.toLocaleString()}</strong> of ${STATE.rankedSongs.length.toLocaleString()} songs`;
+    }
+    if (UI.activeChipsWrap) {
+      const chips = [];
+      if (hasQuery) {
+        chips.push(
+          `<button type="button" class="active-filter-chip" data-action="remove-query"><span><span class="chip-kind">Search:</span> “${escapeHtml(trimmedQuery)}”</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+        );
+      }
+      for (const g of STATE.filters.genres) {
+        chips.push(
+          `<button type="button" class="active-filter-chip" data-action="remove-genre" data-genre="${escapeHtml(g)}"><span><span class="chip-kind">Genre:</span> ${escapeHtml(g)}</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+        );
+      }
+      for (const l of STATE.filters.lists) {
+        const label = APP_DATA?.config?.sources?.[l]?.card_name || l;
+        chips.push(
+          `<button type="button" class="active-filter-chip" data-action="remove-list" data-list="${escapeHtml(l)}"><span><span class="chip-kind">List:</span> ${escapeHtml(label)}</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+        );
+      }
+      UI.activeChipsWrap.innerHTML = chips.join(" ");
+    }
+  }
+
+  if (STATE.openFilterPopover === "genre") renderGenrePopover();
+  if (STATE.openFilterPopover === "list") renderListPopover();
+}
+
+function clearAllViewFilters({ keepPanelOpen = true } = {}) {
+  STATE.filters.query = "";
+  STATE.filters.genres.clear();
+  STATE.filters.lists.clear();
+  if (UI.searchInput) UI.searchInput.value = "";
+  STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+  if (keepPanelOpen) STATE.filterPanelOpen = true;
+  render();
+  updateURL(STATE.config);
+}
+
 function renderEmptyFilterState() {
+  if (STATE.rankedSongs.length > 0 && hasActiveViewFilters()) {
+    if (UI.songList) {
+      UI.songList.innerHTML = `
+        <article class="state-card empty-filter-state">
+          <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+          <h3>No songs match your search or filters</h3>
+          <p>Try broadening your search terms or clearing selected filters.</p>
+          <button type="button" data-action="clear-view-filters">
+            Clear Search &amp; Filters
+          </button>
+        </article>
+      `;
+    }
+    if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
+    if (UI.togglePlayerBtn) UI.togglePlayerBtn.disabled = !STATE.player.open;
+    renderFilterBarUI();
+    updateTuneIndicators();
+    syncMiniPlayerWithRanking();
+    return;
+  }
+
   const minSources = STATE.config.ranking.min_sources;
   const disabledSources = Object.values(STATE.config.sources).filter(
     (s) => s.weight <= 0,
@@ -1215,6 +1683,7 @@ function renderEmptyFilterState() {
   }
   if (UI.loadMoreBtn) UI.loadMoreBtn.hidden = true;
   if (UI.togglePlayerBtn) UI.togglePlayerBtn.disabled = !STATE.player.open;
+  renderFilterBarUI();
   updateTuneIndicators();
   syncMiniPlayerWithRanking();
 }
@@ -1223,17 +1692,20 @@ function render() {
   if (!APP_DATA || !STATE.config) return;
 
   STATE.totalSongs = APP_DATA.songs.length;
-  STATE.songs = RankingEngine.compute(APP_DATA.songs, STATE.config);
+  STATE.rankedSongs = RankingEngine.compute(APP_DATA.songs, STATE.config);
+  STATE.songs = RankingEngine.filterRanked(STATE.rankedSongs, STATE.filters);
 
   const counter = document.getElementById("eligible-songs-counter");
   if (counter) {
-    counter.innerHTML = `Including <strong>${STATE.songs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs`;
+    counter.innerHTML = `Including <strong>${STATE.rankedSongs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs`;
   }
 
   if (STATE.songs.length === 0) {
     renderEmptyFilterState();
     return;
   }
+
+  renderFilterBarUI();
 
   if (UI.togglePlayerBtn) {
     UI.togglePlayerBtn.disabled =
@@ -1363,6 +1835,12 @@ function findPlayableSongIndex(startIdx, direction = 1) {
     }
   }
   return -1;
+}
+
+function findIndexAtOrAfterRank(targetRank) {
+  if (STATE.songs.length === 0) return 0;
+  const idx = STATE.songs.findIndex((s) => s.rank >= targetRank);
+  return idx !== -1 ? idx : STATE.songs.length;
 }
 
 function deactivateInlineLiteYouTubeEmbeds() {
@@ -1563,7 +2041,7 @@ function syncHeaderPlayerToggleUI() {
     ? "Pause"
     : open
       ? "Play"
-      : "Play all songs from #1";
+      : "Play all";
   UI.togglePlayerBtn.setAttribute("aria-label", actionLabel);
   UI.togglePlayerBtn.setAttribute("title", actionLabel);
   if (UI.togglePlayerIcon) {
@@ -1630,12 +2108,13 @@ function syncMiniPlayerTransportUI() {
     syncMiniPlayerTextOverflow();
   }
 
+  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
   const prevStart = inList
     ? curIdx - 1
-    : clamp((STATE.player.lastKnownRank || 1) - 2, -1, STATE.songs.length - 1);
+    : clamp(fallbackPos - 1, -1, STATE.songs.length - 1);
   const nextStart = inList
     ? curIdx + 1
-    : clamp((STATE.player.lastKnownRank || 1) - 1, 0, STATE.songs.length);
+    : clamp(fallbackPos, 0, STATE.songs.length);
 
   if (UI.miniPlayerPrev) {
     UI.miniPlayerPrev.disabled = findPlayableSongIndex(prevStart, -1) === -1;
@@ -1826,21 +2305,14 @@ function advanceMiniPlayer(
 
   const step = direction < 0 ? -1 : 1;
   const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
   let searchStart;
   if (curIdx !== -1) {
     searchStart = curIdx + step;
   } else if (step > 0) {
-    searchStart = clamp(
-      (STATE.player.lastKnownRank || 1) - 1,
-      0,
-      STATE.songs.length - 1,
-    );
+    searchStart = clamp(fallbackPos, 0, STATE.songs.length - 1);
   } else {
-    searchStart = clamp(
-      (STATE.player.lastKnownRank || 1) - 2,
-      0,
-      STATE.songs.length - 1,
-    );
+    searchStart = clamp(fallbackPos - 1, 0, STATE.songs.length - 1);
   }
 
   const nextIdx = findPlayableSongIndex(searchStart, step);
@@ -1896,11 +2368,8 @@ function handleExcludedPlayingSongSettled() {
     return;
   }
 
-  const targetStart = clamp(
-    (STATE.player.lastKnownRank || 1) - 1,
-    0,
-    STATE.songs.length - 1,
-  );
+  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
+  const targetStart = clamp(fallbackPos, 0, STATE.songs.length - 1);
   let nextIdx = findPlayableSongIndex(targetStart, 1);
   if (nextIdx === -1) {
     nextIdx = findPlayableSongIndex(targetStart - 1, -1);
@@ -3248,16 +3717,96 @@ function wireEvents() {
       if (STATE.displayLimit === 25) STATE.displayLimit = 100;
       else if (STATE.displayLimit === 100) STATE.displayLimit = 200;
       else if (STATE.displayLimit === 200) STATE.displayLimit = 500;
-      else STATE.displayLimit = APP_DATA.songs.length;
+      else STATE.displayLimit = STATE.songs.length;
       updateURL(STATE.config);
       render();
     });
   }
 
+  if (UI.toggleSearchBtn) {
+    UI.toggleSearchBtn.addEventListener("click", () => {
+      closeHamburgerMenu();
+      closeHeaderYearMenu();
+      STATE.filterPanelOpen = !STATE.filterPanelOpen;
+      if (!STATE.filterPanelOpen) {
+        closeFilterPopover();
+      }
+      renderFilterBarUI();
+      if (
+        STATE.filterPanelOpen &&
+        window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches
+      ) {
+        UI.searchInput?.focus();
+      }
+    });
+  }
+
+  UI.searchInput?.addEventListener("input", () => {
+    STATE.filters.query = UI.searchInput.value;
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    debouncedUpdateURL();
+  });
+
+  UI.searchClearBtn?.addEventListener("click", () => {
+    STATE.filters.query = "";
+    if (UI.searchInput) {
+      UI.searchInput.value = "";
+      UI.searchInput.focus();
+    }
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+  });
+
+  UI.genreTrigger?.addEventListener("click", () => {
+    closeHamburgerMenu();
+    closeHeaderYearMenu();
+    setFilterPopover("genre");
+  });
+
+  UI.listTrigger?.addEventListener("click", () => {
+    closeHamburgerMenu();
+    closeHeaderYearMenu();
+    setFilterPopover("list");
+  });
+
+  UI.genreFilterInput?.addEventListener("input", renderGenrePopover);
+  UI.listFilterInput?.addEventListener("input", renderListPopover);
+
+  UI.genreClearBtn?.addEventListener("click", () => {
+    STATE.filters.genres.clear();
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+  });
+
+  UI.listClearBtn?.addEventListener("click", () => {
+    STATE.filters.lists.clear();
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+  });
+
+  UI.clearAllFiltersBtn?.addEventListener("click", () => {
+    clearAllViewFilters({ keepPanelOpen: true });
+  });
+
+  const mqCompactSearch = window.matchMedia?.("(max-width: 479.98px)");
+  const syncSearchPlaceholder = () => {
+    if (!UI.searchInput) return;
+    UI.searchInput.placeholder = mqCompactSearch?.matches
+      ? "Search…"
+      : "Search songs or artists…";
+  };
+  syncSearchPlaceholder();
+  mqCompactSearch?.addEventListener?.("change", syncSearchPlaceholder);
+
   if (UI.openTuneBtn) {
     UI.openTuneBtn.addEventListener("click", () => {
       closeHamburgerMenu();
       closeHeaderYearMenu();
+      closeFilterPopover();
       setLiveBarOpen(false);
       renderSettingsUI();
       UI.tuneModal?.showModal();
@@ -3288,6 +3837,71 @@ function wireEvents() {
       setLiveBarOpen(false);
       renderSettingsUI();
       UI.tuneModal?.showModal();
+    }
+
+    if (e.target.closest("[data-action='clear-view-filters']")) {
+      clearAllViewFilters({ keepPanelOpen: true });
+    }
+
+    const genreOpt = e.target.closest("[data-action='toggle-genre']");
+    if (genreOpt) {
+      const g = genreOpt.dataset.genre;
+      if (g) {
+        if (STATE.filters.genres.has(g)) STATE.filters.genres.delete(g);
+        else STATE.filters.genres.add(g);
+        STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+        render();
+        updateURL(STATE.config);
+      }
+      return;
+    }
+
+    const listOpt = e.target.closest("[data-action='toggle-list']");
+    if (listOpt) {
+      const src = listOpt.dataset.list;
+      if (src) {
+        if (STATE.filters.lists.has(src)) STATE.filters.lists.delete(src);
+        else STATE.filters.lists.add(src);
+        STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+        render();
+        updateURL(STATE.config);
+      }
+      return;
+    }
+
+    if (e.target.closest("[data-action='remove-query']")) {
+      STATE.filters.query = "";
+      if (UI.searchInput) UI.searchInput.value = "";
+      STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+      render();
+      updateURL(STATE.config);
+      return;
+    }
+
+    const rmGenre = e.target.closest("[data-action='remove-genre']");
+    if (rmGenre) {
+      STATE.filters.genres.delete(rmGenre.dataset.genre);
+      STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+      render();
+      updateURL(STATE.config);
+      return;
+    }
+
+    const rmList = e.target.closest("[data-action='remove-list']");
+    if (rmList) {
+      STATE.filters.lists.delete(rmList.dataset.list);
+      STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+      render();
+      updateURL(STATE.config);
+      return;
+    }
+
+    if (
+      STATE.openFilterPopover &&
+      !UI.genreWrap?.contains(e.target) &&
+      !UI.listWrap?.contains(e.target)
+    ) {
+      closeFilterPopover();
     }
 
     const bttTrigger = e.target.closest(".btt-trigger");
@@ -3504,6 +4118,7 @@ function wireEvents() {
   UI.togglePlayerBtn?.addEventListener("click", () => {
     closeHeaderYearMenu();
     closeHamburgerMenu();
+    closeFilterPopover();
     if (STATE.player.open) {
       toggleMiniPlayerPlayPause();
     } else {
@@ -3649,6 +4264,7 @@ function wireEvents() {
       e.stopPropagation();
       if (UI.yearPillBtn.disabled || !UI.headerYearMenu.children.length) return;
       closeHamburgerMenu();
+      closeFilterPopover();
       const willOpen = UI.headerYearMenu.hidden;
       UI.headerYearMenu.hidden = !willOpen;
       UI.yearPillBtn.setAttribute("aria-expanded", String(willOpen));
@@ -3690,6 +4306,7 @@ function wireEvents() {
     UI.hamburgerBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       closeHeaderYearMenu();
+      closeFilterPopover();
       const willOpen = UI.hamburgerMenu.hidden;
       UI.hamburgerMenu.hidden = !willOpen;
       UI.hamburgerBtn.setAttribute("aria-expanded", String(willOpen));
@@ -3758,12 +4375,41 @@ function wireEvents() {
   );
 }
 
-// Dismiss open tooltips on Escape
+// Dismiss open tooltips or filter popovers on Escape; `/` opens search
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    if (STATE.openFilterPopover) {
+      const trigger =
+        STATE.openFilterPopover === "genre" ? UI.genreTrigger : UI.listTrigger;
+      closeFilterPopover();
+      trigger?.focus();
+    }
     closeOpenTooltips();
     if (document.activeElement?.matches?.("[data-tooltip]")) {
       document.activeElement.blur();
+    }
+  } else if (
+    e.key === "/" &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    !document.querySelector("dialog[open]")
+  ) {
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (
+      tag !== "input" &&
+      tag !== "textarea" &&
+      !document.activeElement?.isContentEditable
+    ) {
+      e.preventDefault();
+      closeHamburgerMenu();
+      closeHeaderYearMenu();
+      closeFilterPopover();
+      if (!STATE.filterPanelOpen) {
+        STATE.filterPanelOpen = true;
+        renderFilterBarUI();
+      }
+      UI.searchInput?.focus();
     }
   }
 });
@@ -3876,7 +4522,18 @@ async function init() {
   }
 
   const maxRankedSlot = {};
+  const canonicalGenreLookup = new Map();
   for (const song of APP_DATA.songs || []) {
+    song._genreTags = splitSongGenres(song.genres);
+    song._normalizedHaystack = normalizeSearchText(
+      `${song.name || ""} ${song.artist || ""} ${song.genres || ""}`,
+    );
+    for (const g of song._genreTags) {
+      const lower = g.toLowerCase();
+      if (!canonicalGenreLookup.has(lower)) {
+        canonicalGenreLookup.set(lower, g);
+      }
+    }
     for (const cit of song.sources || []) {
       if (
         !cit.uses_shadow_rank &&
@@ -3891,6 +4548,7 @@ async function init() {
     }
   }
   STATE.maxRankedSlot = maxRankedSlot;
+  STATE.canonicalGenreLookup = canonicalGenreLookup;
 
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();

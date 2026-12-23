@@ -218,7 +218,7 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
     synthetic_page.locator("#mini-player-close").click()
     expect(synthetic_page.locator("#mini-player")).to_be_hidden()
     expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-    expect(toggle_btn).to_have_attribute("aria-label", "Play all songs from #1")
+    expect(toggle_btn).to_have_attribute("aria-label", "Play all")
     assert synthetic_page.locator("#mini-player-frame-wrap iframe").count() == 0
 
 

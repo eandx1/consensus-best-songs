@@ -195,3 +195,56 @@ def test_js_and_python_parity_with_artist_boost_and_one_per_artist(
         assert math.isclose(
             js_item["normalizedScore"], py_item.normalized_score, rel_tol=1e-12, abs_tol=1e-12
         )
+
+
+@pytest.mark.parametrize(
+    ("query", "genres", "lists"),
+    [
+        ("", ["Hip-Hop"], []),
+        ("", ["Hip-Hop", "Electronic"], ["POW", "RA"]),
+        ("ronnenfelt", [], []),
+        ("tinashe melatonin", ["Pop"], ["Rolling Stone"]),
+        ("楽音", [], []),
+    ],
+)
+def test_js_and_python_parity_for_search_genre_and_list_filters(
+    page: Page,
+    server_url: str,
+    query: str,
+    genres: list[str],
+    lists: list[str],
+) -> None:
+    """Verify strict 1:1 Global Order filtering parity across search, genre (OR), and list (OR)."""
+    from urllib.parse import urlencode
+
+    payload = load_data_json(DATA_2026_PATH)
+    py_filtered = rank_songs(payload, query=query, genres=genres, lists=lists)
+    assert len(py_filtered) > 0
+
+    pairs: list[tuple[str, str]] = []
+    if query:
+        pairs.append(("q", query))
+    for g in genres:
+        pairs.append(("genre", g))
+    for src in lists:
+        pairs.append(("list", src))
+
+    page.goto(f"{server_url}/2026/?{urlencode(pairs)}")
+    page.wait_for_selector("article.song-card")
+
+    js_filtered = page.evaluate(
+        """() => STATE.songs.map((s) => ({
+            id: s.id,
+            rank: s.rank,
+            normalizedScore: s.normalizedScore,
+        }))"""
+    )
+
+    assert len(js_filtered) == len(py_filtered)
+    for py_item, js_item in zip(py_filtered, js_filtered, strict=True):
+        assert js_item["id"] == py_item.song.id
+        assert js_item["rank"] == py_item.rank
+        assert math.isclose(
+            js_item["normalizedScore"], py_item.normalized_score, rel_tol=1e-12, abs_tol=1e-12
+        )
+

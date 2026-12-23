@@ -443,18 +443,22 @@ def test_mobile_header_stats_single_line_and_touch_pill_jump(
         header_metrics = page.evaluate(
             """() => {
                 const title = document.getElementById('site-title');
+                const nav = document.querySelector('.nav-actions');
                 const tuneIcon = document.querySelector('#open-tune .tune-icon');
                 const tuneBtn = document.getElementById('open-tune');
                 return {
                     tuneIconDisplay: getComputedStyle(tuneIcon).display,
                     titleHeight: title.getBoundingClientRect().height,
                     titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
+                    titleRight: title.getBoundingClientRect().left + title.scrollWidth,
+                    navLeft: nav.getBoundingClientRect().left,
                     tuneFontSize: parseFloat(getComputedStyle(tuneBtn).fontSize),
                 };
             }"""
         )
-        assert header_metrics["tuneIconDisplay"] == "none"
+        assert header_metrics["tuneIconDisplay"] == "block"
         assert header_metrics["titleHeight"] < header_metrics["titleLineHeight"] * 1.4
+        assert header_metrics["titleRight"] <= header_metrics["navLeft"] - 4
         assert header_metrics["tuneFontSize"] < 18.0
 
         # Ranking Details on mobile: 1rem side padding + source name & #rank stay on 1 line

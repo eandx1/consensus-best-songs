@@ -68,6 +68,29 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
 
     _assert_zero_serious_axe_violations(synthetic_page, "Default song list")
 
+    # 0. Search & Filter Control Bar (open bar, Genre popover, List popover, active chips, & search empty state)
+    synthetic_page.locator("#toggle-search").click()
+    expect(synthetic_page.locator("#filter-deck")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Open search & filter bar")
+
+    synthetic_page.locator("#genre-trigger").click()
+    expect(synthetic_page.locator("#genre-popover")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Open Genre filter popover")
+    synthetic_page.locator("#genre-options-list button.popover-option").first.click()
+    _assert_zero_serious_axe_violations(synthetic_page, "Genre selected + active filter chips")
+
+    synthetic_page.locator("#list-trigger").click()
+    expect(synthetic_page.locator("#list-popover")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Open List filter popover")
+
+    synthetic_page.locator("#search-input").fill("zzznonexistentsongqueryzzz")
+    expect(synthetic_page.locator(".empty-filter-state")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Search empty filter state")
+
+    synthetic_page.locator("[data-action='clear-view-filters']").click()
+    synthetic_page.locator("#toggle-search").click()
+    expect(synthetic_page.locator("#filter-deck")).to_be_hidden()
+
     # 1. Tune modal + Artist Options switches + Minimized Live-Tuning Bar
     synthetic_page.locator("#open-tune").click()
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
