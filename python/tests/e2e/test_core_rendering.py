@@ -239,7 +239,7 @@ def test_vercel_analytics_gated_off_on_localhost(
 def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `loading='eager'` on top 2 card posters."""
+    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `loading='eager'` on top 5 desktop / top 2 mobile card posters."""
     data_2026_requests: list[str] = []
     data_2025_requests: list[str] = []
     preload_warnings: list[str] = []
@@ -264,10 +264,11 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert data_2025_requests == []
     assert preload_warnings == []
 
+    # Default Playwright viewport is desktop (`1280x720`, `>= 820px`) -> top 5 cards use `loading="eager"`
     previews = synthetic_page.locator("article.song-card button.video-preview")
-    assert previews.nth(0).locator("img").get_attribute("loading") == "eager"
-    assert previews.nth(1).locator("img").get_attribute("loading") == "eager"
-    assert previews.nth(2).locator("img").get_attribute("loading") == "lazy"
+    for eager_idx in range(5):
+        assert previews.nth(eager_idx).locator("img").get_attribute("loading") == "eager"
+    assert previews.nth(5).locator("img").get_attribute("loading") == "lazy"
 
     # Verify native `.video-preview` button has accessible `Play: <Song> by <Artist>` label and zero top vignette (`::before`)
     preview_info = previews.nth(0).evaluate(
@@ -287,3 +288,12 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     )
     assert preview_info["beforeContent"] == "none"
     assert preview_info["beforeBgImage"] == "none"
+
+    # Mobile (`< 820px`) -> only top 2 cards use `loading="eager"`, 3rd+ use `loading="lazy"`
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.reload()
+    synthetic_page.wait_for_selector("article.song-card")
+    mobile_previews = synthetic_page.locator("article.song-card button.video-preview")
+    assert mobile_previews.nth(0).locator("img").get_attribute("loading") == "eager"
+    assert mobile_previews.nth(1).locator("img").get_attribute("loading") == "eager"
+    assert mobile_previews.nth(2).locator("img").get_attribute("loading") == "lazy"

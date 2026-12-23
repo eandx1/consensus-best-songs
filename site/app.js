@@ -1712,6 +1712,9 @@ function render() {
       !STATE.player.open && !hasAnyPlayableSong();
   }
 
+  const eagerPosterLimit = window.matchMedia?.("(min-width: 820px)")?.matches
+    ? 5
+    : 2;
   const visible = STATE.songs.slice(0, STATE.displayLimit);
 
   UI.songList.innerHTML = visible
@@ -1727,7 +1730,7 @@ function render() {
       );
       const videoTitle = `${song.name} by ${song.artist}`;
       const videoActionLabel = `${isActivelyPlaying ? "Pause" : "Play"}: ${videoTitle}`;
-      const imgLoading = idx < 2 ? "eager" : "lazy";
+      const imgLoading = idx < eagerPosterLimit ? "eager" : "lazy";
       const encodedVid = safeEmbedId ? encodeURIComponent(safeEmbedId) : "";
       const videoHtml = safeEmbedId
         ? `<button
