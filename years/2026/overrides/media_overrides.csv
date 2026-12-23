@@ -13,7 +13,7 @@ GBLZC2600065,Burial,Shy Occult,,,Gp3x9bYU3dM,https://burial.bandcamp.com/track/s
 DEF272638307,Donato Dozzy,Ryoma - Lò Song,,,12WlQlh89bY,https://donaotodozzy.bandcamp.com/track/ryoma-l-song,,,,
 FR9W12611839,Eliana Glass,On the Way Down (E at Home Version),,hh2MEduQeSc,,https://elianaglass.bandcamp.com/track/on-the-way-down-2,,,,replacement_url has the E at Home album version
 US38Y2546738,EsDeeKid,4 Raws,,,none,,,,,"This seems like a lyric video by ""HipHopLyrics"" which is not the label. It _is_ the right song but I'm a bit hesitant to link to a likely transient upload like this. The other video available is the remix with Timothée Chalamet. Since the review wanted the original, let's blocklist the youtube_video version and fall back to the youtube music version which is the same as the spotify one."
-OTHER:https://doo-solution.bandcamp.com/track/simmer,Excalibur and DJ Spence,Simmer,,,eI1OGz9KqAg,,,,,Official Doo M Solution Oriented label channel upload recovered from Resident Advisor YouTube playlist.
+OTHER:https://doo-solution.bandcamp.com/track/simmer,Excalibur and DJ Spence,Simmer,,,eI1OGz9KqAg,,,,Dub · Electronic,Official Doo M Solution Oriented label channel upload recovered from Resident Advisor YouTube playlist.
 QZZ4J2600026,fakemink,Blow The Speaker .,,,hSl6aOjbOA8,,,,,Official music video clip (DhiZ02PDwds is full audio over a still image; YTM audio is PYBJ5Pw77DQ).
 CH7812672343,Fatt Smaxk & Playboi Carti,Smaxk Or Die (feat. Playboi Carti),,,W3fAdzPjv-g,,,,,
 US2U62640805,feeble little horse,Dior,,,none,,,,,David Dean Burkhart upload is a fan/curator upload; official YTM Art Track eqw_qj0vtd0 is already in youtube_music_id.
@@ -103,8 +103,25 @@ QZ5FN2633824,Paulie Swan,Me vs. Mothra,,,,https://paulieswan.bandcamp.com/track/
 GXJBJ2576143,"E L U C I D, Sebb Bash, & billy woods",The Lorax (feat. billy woods),,,,https://elucid.bandcamp.com/track/the-lorax-feat-billy-woods,,,,Verified Bandcamp /track/ link from Stage 3 review
 USBQU2600068,RIP Magic,Screwdark,,,,none,,,,Bandcamp album page has no public individual /track/ URL (BC09)
 CA5KR2653611,Judah Weston & IsoKeys,RA TA DIA,,,mk28QAQkzis,,,,,Official MV premiere on Lyrical Lemonade
-YT:DnaA-kF-yfE,RXKNephew & RXKZeroTheGod,Dear Gucci,,,DnaA-kF-yfE,,,,,Official artist channel MV on RXKNephew
+YT:DnaA-kF-yfE,RXKNephew & RXKZeroTheGod,Dear Gucci,,,DnaA-kF-yfE,,,,Hip-Hop · Rap,Official artist channel MV on RXKNephew
 QT8KN2600016,"Curly Castro, Fatboi Sharif, Blueprint, Brian Ennals, Skech185, AJ Suede, & billy woods",Black Don't Crack,,uAOW_URZKYo,,https://curlycastro.bandcamp.com/track/black-don-t-crack-ft-fatboi-sharif-blueprint-brian-ennals-skech185-aj-suede-billy-woods,,,,Official Curly Castro - Topic Art Track + Bandcamp track URL
 USUYG1826610,"Jay Worthy, George Clinton, LNDN DRGS, & Snoop Dogg",Knee Deep,,,3w4SHmYbTfY,,,,,Official MV on LNDN DRGS channel
 GBBPW2602766,Cletus Strap & Earl Sweatshirt,nonchalant - feat. Earl Sweatshirt,,,5iGemeSr9h0,,,,,Official MV on Cletus Strap artist channel
 GXLEV2610237,Gabe 'Nandez & Preservation,Galleon,,,KmgJq45Ma5k,https://gabenandez.bandcamp.com/track/galleon,,,,Official MV on backwoodz studioz label channel + Bandcamp track URL
+CAZ8K2600006,Helena Deland,Great Dreams,,,,https://helenadeland.bandcamp.com/track/great-dreams,,,,Verified Bandcamp /track/ link from Eternity Shrugs album JSON-LD
+OTHER:https://losthuthanaka.bandcamp.com/track/quta-capo-kullawada,Los Thuthanaka,Quta (capo-kullawada),,,,,,,Experimental · Electronic,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://wulyf.bandcamp.com/track/tib-st-tabernacle,WU LYF,Tib St. Tabernacle,,,,,,,Psychedelic Rock · Indie Rock,Manual genre override for non-Spotify/non-Apple release
+YT:qPcX4F5J4fk,Ulo S.,Visitors From The Low End,,,,,,https://www.discogs.com/release/37632573-Ulo-S-Visitors-From-The-Low-End,Electro · Techno,Manual genre override + Discogs vinyl release link
+YT:XnpVWfJ2hig,"Dean Blunt, Elias Rønnenfelt, & Vegyn",RIP MY BRO,,,,,,,Experimental · Art Pop,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://soundcloud.com/chuquimamani-condori/thought-of-you-e-dj-edit,Chuquimamani-Condori,thought of you e dj edit,,,,,,,Experimental · Electronic,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://circusoperandi.bandcamp.com/track/blah-blah,Circus Operandi,Blah Blah,,,,,,,Electronic,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://amadeupsound.bandcamp.com/track/12-kinetic-sculpture,ex_libris,#12 (Kinetic Sculpture),,,,,,,Electronic,Manual genre override for non-Spotify/non-Apple release
+YT:060AT8YTFfQ,Sietegang Yabbie,Phuka Batch Anthem,,,,,,,Rap,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://isla.bandcamp.com/track/rompeolas,RodMan,Rompeolas,,,,,,,Dub · Electronic,Manual genre override for non-Spotify/non-Apple release
+YT:dVVpLg7pnME,Jay-Z,Roots Picnic Freestyle,,,,,,,Hip-Hop,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://submerge.com/product/ur7isf3-06-indigo-interstellar-fugitives-7ep/,saylem celeste,Untitled (Indigo),,,,,,,Detroit Techno · Electro,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://thestandingstones.bandcamp.com/track/twa-sisters-featuring-iona-zajac-and-daragh-lynch-2,The Standing Stones,Twa Sisters (feat. Iona Zajac & Daragh Lynch),,,,,,,Folktronica,Manual genre override for non-Spotify/non-Apple release
+YT:axZpjifNQ1k,"Rio Da Yung OG, Dc2trill, & RMC Mike",CANT GO UNDER,,,,,,,Rap,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://sensoryleakage.bandcamp.com/track/itself-felt,Danny Riley,Itself Felt,,,,,,,Experimental,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://koqueen.bandcamp.com/track/butch-baby-2,K.O. QUEEN,BUTCH BABY,,,,,,,Hardcore Punk · Queercore,Manual genre override for non-Spotify/non-Apple release
+OTHER:https://wrongtapes.bandcamp.com/track/my-jsme-bo-bojovn-ci,Kalich,My jsme boží bojovníci,,,,,,,Experimental,Manual genre override for non-Spotify/non-Apple release

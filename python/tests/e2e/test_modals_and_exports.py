@@ -56,7 +56,7 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
         "href", "https://www.billboard.com/lists/best-songs-2026/neon-velvet-aurora-borealis/"
     )
 
-    # Rough Trade is unranked -> displays ghost icon + tooltip (top-end) + underlined orange mono shadow rank
+    # Rough Trade is unranked -> displays ghost icon + tooltip + underlined orange mono shadow rank
     rt_entry = entries.nth(4)
     rt_shadow = rt_entry.locator(".review-shadow-badge")
     assert rt_shadow.count() == 1
@@ -74,6 +74,46 @@ def test_reviews_modal_quotes_unranked_badges_and_deep_link_fallbacks(
     )
     rt_shadow.click()
     expect(rt_shadow).to_have_attribute("data-tooltip-open", "true")
+
+    # Desktop (>=640px): rank badge sits directly to the right of the publication name and tooltip anchors left (0px)
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    desktop_geom = pf_entry.evaluate(
+        """el => {
+            const row = el.querySelector('.review-title-row').getBoundingClientRect();
+            const h4 = el.querySelector('h4').getBoundingClientRect();
+            const badge = el.querySelector('.review-rank-badge').getBoundingClientRect();
+            const shadowEl = document.querySelector('#modal-reviews .review-shadow-badge');
+            return {
+                gapFromTitle: badge.left - h4.right,
+                spaceToRightEdge: row.right - badge.right,
+                centerYDiff: Math.abs((h4.top + h4.height / 2) - (badge.top + badge.height / 2)),
+                shadowTooltipLeft: getComputedStyle(shadowEl, '::after').left,
+            };
+        }"""
+    )
+    assert 2 <= desktop_geom["gapFromTitle"] <= 20
+    assert desktop_geom["spaceToRightEdge"] > 150
+    assert desktop_geom["centerYDiff"] < 4
+    assert desktop_geom["shadowTooltipLeft"] == "0px"
+
+    # Mobile (<640px): rank badge stays pinned to the far right edge and tooltip anchors right (0px)
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    mobile_geom = pf_entry.evaluate(
+        """el => {
+            const row = el.querySelector('.review-title-row').getBoundingClientRect();
+            const h4 = el.querySelector('h4').getBoundingClientRect();
+            const badge = el.querySelector('.review-rank-badge').getBoundingClientRect();
+            const shadowEl = document.querySelector('#modal-reviews .review-shadow-badge');
+            return {
+                gapFromTitle: badge.left - h4.right,
+                distFromRightEdge: Math.abs(row.right - badge.right),
+                shadowTooltipRight: getComputedStyle(shadowEl, '::after').right,
+            };
+        }"""
+    )
+    assert mobile_geom["distFromRightEdge"] < 2
+    assert mobile_geom["gapFromTitle"] > 100
+    assert mobile_geom["shadowTooltipRight"] == "0px"
 
 
 def test_ranking_details_modal_simplified_scoring_and_category_indicators(
@@ -443,18 +483,22 @@ def test_mobile_header_stats_single_line_and_touch_pill_jump(
         header_metrics = page.evaluate(
             """() => {
                 const title = document.getElementById('site-title');
+                const nav = document.querySelector('.nav-actions');
                 const tuneIcon = document.querySelector('#open-tune .tune-icon');
                 const tuneBtn = document.getElementById('open-tune');
                 return {
                     tuneIconDisplay: getComputedStyle(tuneIcon).display,
                     titleHeight: title.getBoundingClientRect().height,
                     titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
+                    titleRight: title.getBoundingClientRect().left + title.scrollWidth,
+                    navLeft: nav.getBoundingClientRect().left,
                     tuneFontSize: parseFloat(getComputedStyle(tuneBtn).fontSize),
                 };
             }"""
         )
-        assert header_metrics["tuneIconDisplay"] == "none"
+        assert header_metrics["tuneIconDisplay"] == "block"
         assert header_metrics["titleHeight"] < header_metrics["titleLineHeight"] * 1.4
+        assert header_metrics["titleRight"] <= header_metrics["navLeft"] - 4
         assert header_metrics["tuneFontSize"] < 18.0
 
         # Ranking Details on mobile: 1rem side padding + source name & #rank stay on 1 line

@@ -130,7 +130,7 @@ Because publication layouts and DOM markup change significantly every year, all 
 | `best_songs_merge.ipynb` cells 259–271 (Quote extraction) | **Extract to `consensus_songs/quotes.py`** | Benchmarked **Gemini 4 Hydrogen (`low` / `medium`) vs. Claude Haiku 5.5 (`medium` / `high`)** on a 40-blurb stratified sample; standardized on **`claude-haiku-5-5` (`effort="high"`)** with forward-order `verify_quote` substring/`" ... "` verification. |
 | `python/notebooks/parameter_sensitivity.py` | **Adapt in `consensus_songs/analysis/sensitivity.py`** | Run 300-trial split-half reliability & stability checks across the new single-curve parameter $t \in [0, 100]$. |
 | `python/tests/*` & `scripts/test-docker.sh` | **Port & adapt** | Keep local CORS test server, `test_score_accuracy.py` Python-vs-JS parity suite, filter/export E2E tests, and `axe` accessibility checks. |
-| `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, `lite-youtube`, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
+| `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, lazy YouTube poster previews, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
 
 ---
 
@@ -232,7 +232,7 @@ Let visitors play sequentially through the active ranking while reading critic q
   - **Mobile (`< 768px`)**: Top-docked sticky split shelf (`top: 0`, `16:9` inline video on the left + track info & controls on the right), leaving `#live-tune-bar` at `bottom: 0` completely unobstructed.
 - **Controls, Error Fallback, & Single-Audio Hygiene**:
   - Header **`Play` ↔ `Pause`** button next to `Tune` synced 1:1 with the in-player **`Play` ↔ `Pause`** (`▶` / `⏸`) button (both sharing solid cyan fill with dark ink while actively playing), persistent top-right `✕` close button on the mini-player, `⏮` / `⏭`, and `⌖` jump-to-card, with `video_id` preferred and automatic fallback to `music_id` when missing or on YouTube embed error before auto-skipping unplayable songs.
-  - Mutual exclusion with inline `<lite-youtube>` song card embeds so two tracks never play simultaneously, plus `navigator.mediaSession` metadata and hardware media-key handlers.
+  - Zero-dependency native `<button class="video-preview">` + `<picture>` song-card previews (`hqdefault.webp` with `hqdefault.jpg` fallback) keep hover/mobile Play and active Pause badges while routing all clicks directly to the Mini-Player (opening the player at that track, jumping the queue, or toggling Pause/Play if already active—never mounting separate in-card iframes), plus `navigator.mediaSession` metadata and hardware media-key handlers.
 - **Live Re-Ranking Semantics ("Follow the Current Song" + Debounced Exclusion Skip)**:
   - Keyed by immutable `song.id`: re-sorting the list updates the active song's displayed `#rank` live without interrupting audio, and advances next from the song's *new* rank position.
   - If a filter or zeroed source weight (`0.00`) excludes the currently playing song completely, wait for a short slider-settle debounce (`~350ms` / `change`) and auto-advance immediately to the song now occupying its previous rank `#N` (or stop cleanly if `0` songs remain).
@@ -261,14 +261,16 @@ Let visitors play sequentially through the active ranking while reading critic q
   - 2025 backfill (`site/data/2025/data.json`), multi-year switcher, and `vercel.json` host redirects (`bestsongs2025.com` -> `/2025/`, `bestsongs2026.com` -> `/2026/`).
   - In-Page Continuous Mini-Player ("Play Through the List" persistent YouTube split-shelf player with live re-ranking queue tracking).
   - **Artist Options** in Tune Ranking: **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`) with 1:1 Python + JS parity and Ranking Details breakdown.
-  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`88 -> 390` songs, `34.7%`) and 2025 (`44 -> 282` songs, `32.0%`).
+  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`395 / 1,160` songs, `34.1%`) and 2025 (`282 / 882` songs, `32.0%`).
+  - **35-List 2026 Roster, `1.00/0.90` Flagship Weight Calibration, & `100%` Genre Coverage**: Added *The Quietus* (`100` tracks) and *POW Magazine* (`50` rap singles) to `Specialists` (`1,160` songs / `1,780` citations), rebalanced default source weights under a `1.00` flagship ceiling (`Tastemakers 44.7%`, `Critical Authority 25.8%`, `Mainstream 19.0%`, `Specialists 10.5%` of Consensus Top-50 points), completed `100%` genre coverage across both 2026 (`1,160 / 1,160`) and 2025 (`882 / 882`), and disabled the `lite-youtube` top thumbnail vignette across embeds and `og-image.png`.
+  - **Collapsible Search & Genre / Publication List Filter Bar**: Header search icon toggle (`/` shortcut) revealing a flush control bar above `#1` with diacritic-insensitive multi-token search (`?q=`), searchable multi-select `Genre` (`?genre=`) and `List` (`?list=`) dropdowns (`OR` within Genre/List, `AND` across controls), Global Order rank preservation, and 1:1 Python + JS parity.
 - **Remaining in v1.1**:
   1. **Expanded 2026 Repo Analyses (`years/2026/analysis/`)**: Deep-dive 2025-style analyses (multi-track artist acclaim & vote-splitting, genre/category breakdowns, year write-up).
-  2. **Instant Search & Genre / Publication Filter Pills** (plus optional per-list **`Rank Cutoff` Filter**).
-  3. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
-  4. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
-  5. *(As published)* **Final Late-December 2026 Lists** (*Okayplayer*, *Time*, etc. if released).
+  2. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+  3. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
+  4. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
 - **Deferred to v1.2**:
+  - **`+Acclaim` Indicator on Song Cards**: Show a compact `+Acclaim` badge/indicator on song cards whose score is actively boosted by **Artist Acclaim Boost** (`?artist_boost=1`), making it immediately visible while scrolling which artists received a multi-song boost without opening Ranking Details.
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
@@ -287,6 +289,5 @@ Let visitors play sequentially through the active ranking while reading critic q
 
 ## 7. Remaining Open Questions
 
-1. **Evergreen Domain & Branding (`thestereorecord.com`)**: Domain selected (`thestereorecord.com` — *The Stereo Record*); next explore branding and UI look prototypes before cutting over metadata and skins.
-2. **2026 Source Roster**: Finalize remaining incoming late-December lists (dropped *USA Today*'s 12-hit-songs roundup; keeping 2025-release carryovers placed on legitimate 2026 critic lists as-published).
-3. **Visual Skins**: Choose which 3–4 skins from Section 6 to ship in v1.0.
+1. **Late-Straggler 2026 Lists**: Monitor whether *Time* or *Okayplayer* publish year-end 2026 song lists before closing out the 2026 roster at `35` publications.
+2. **Additional Optional Visual Skins**: Decide whether Dark (*Midnight Blue Note*) and Light (*Daylight Ivory*) cover all needs for 2026 or if a third optional theme from `years/2026/experiments/theme_exploration/` is worth adding.
