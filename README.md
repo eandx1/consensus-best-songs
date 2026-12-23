@@ -132,7 +132,7 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [ ] **[v1.1] Instant search & genre / publication filter pills** (plus optional per-list `Rank Cutoff` filter) and **in-app "Year in Data" analysis tab**.
 - [ ] **[v1.1] Revisit songs missing genres**: Review the few non-Spotify / non-Apple Music tracks with empty `genres` in `03_media` for optional `genres_override` entries.
 - [ ] **[v1.1] Optional late-straggler 2026 lists**: Add *Time* or *Okayplayer* if published late.
-- [ ] **[v1.2] Hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
+- [ ] **[v1.2] `+Acclaim` badge on boosted song cards**, **hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
 - [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when opening a customized URL (`?curve=...`, `?artist_boost=1`, `?one_per_artist=1`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) with quick *Edit* / *Reset* actions.
 - [ ] **[v1.4] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
 

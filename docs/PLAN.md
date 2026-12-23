@@ -271,6 +271,7 @@ Let visitors play sequentially through the active ranking while reading critic q
   5. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
   6. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
 - **Deferred to v1.2**:
+  - **`+Acclaim` Indicator on Song Cards**: Show a compact `+Acclaim` badge/indicator on song cards whose score is actively boosted by **Artist Acclaim Boost** (`?artist_boost=1`), making it immediately visible while scrolling which artists received a multi-song boost without opening Ranking Details.
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
   - **Re-enable Playwright Docker Visual Regression on PRs** (remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once v1.0–v1.1 UI & multi-skin iteration stabilizes).
   - **Spotify OAuth Playlist Export** (PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification).
