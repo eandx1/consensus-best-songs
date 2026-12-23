@@ -142,7 +142,7 @@ def mask_video_embeds(page: Page) -> None:
     """Hide video embed frames during visual snapshots so frames stay deterministic."""
     page.add_style_tag(
         content="""
-        lite-youtube, .video-placeholder, #mini-player-frame-wrap {
+        button.video-preview, button.video-preview::after, .video-placeholder, #mini-player-frame-wrap {
             visibility: hidden !important;
         }
         """

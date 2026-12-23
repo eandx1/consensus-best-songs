@@ -130,7 +130,7 @@ Because publication layouts and DOM markup change significantly every year, all 
 | `best_songs_merge.ipynb` cells 259–271 (Quote extraction) | **Extract to `consensus_songs/quotes.py`** | Benchmarked **Gemini 4 Hydrogen (`low` / `medium`) vs. Claude Haiku 5.5 (`medium` / `high`)** on a 40-blurb stratified sample; standardized on **`claude-haiku-5-5` (`effort="high"`)** with forward-order `verify_quote` substring/`" ... "` verification. |
 | `python/notebooks/parameter_sensitivity.py` | **Adapt in `consensus_songs/analysis/sensitivity.py`** | Run 300-trial split-half reliability & stability checks across the new single-curve parameter $t \in [0, 100]$. |
 | `python/tests/*` & `scripts/test-docker.sh` | **Port & adapt** | Keep local CORS test server, `test_score_accuracy.py` Python-vs-JS parity suite, filter/export E2E tests, and `axe` accessibility checks. |
-| `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, `lite-youtube`, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
+| `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, lazy YouTube poster previews, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
 
 ---
 
@@ -232,7 +232,7 @@ Let visitors play sequentially through the active ranking while reading critic q
   - **Mobile (`< 768px`)**: Top-docked sticky split shelf (`top: 0`, `16:9` inline video on the left + track info & controls on the right), leaving `#live-tune-bar` at `bottom: 0` completely unobstructed.
 - **Controls, Error Fallback, & Single-Audio Hygiene**:
   - Header **`Play` ↔ `Pause`** button next to `Tune` synced 1:1 with the in-player **`Play` ↔ `Pause`** (`▶` / `⏸`) button (both sharing solid cyan fill with dark ink while actively playing), persistent top-right `✕` close button on the mini-player, `⏮` / `⏭`, and `⌖` jump-to-card, with `video_id` preferred and automatic fallback to `music_id` when missing or on YouTube embed error before auto-skipping unplayable songs.
-  - Mutual exclusion with inline `<lite-youtube>` song card embeds so two tracks never play simultaneously, plus `navigator.mediaSession` metadata and hardware media-key handlers.
+  - Zero-dependency native `<button class="video-preview">` + `<picture>` song-card previews (`hqdefault.webp` with `hqdefault.jpg` fallback) keep hover/mobile Play and active Pause badges while routing all clicks directly to the Mini-Player (opening the player at that track, jumping the queue, or toggling Pause/Play if already active—never mounting separate in-card iframes), plus `navigator.mediaSession` metadata and hardware media-key handlers.
 - **Live Re-Ranking Semantics ("Follow the Current Song" + Debounced Exclusion Skip)**:
   - Keyed by immutable `song.id`: re-sorting the list updates the active song's displayed `#rank` live without interrupting audio, and advances next from the song's *new* rank position.
   - If a filter or zeroed source weight (`0.00`) excludes the currently playing song completely, wait for a short slider-settle debounce (`~350ms` / `change`) and auto-advance immediately to the song now occupying its previous rank `#N` (or stop cleanly if `0` songs remain).

@@ -92,10 +92,6 @@ def build_site_base_css() -> None:
 
 def build_index_html() -> None:
     site_html = (SITE_DIR / "index.html").read_text("utf-8")
-    lite_yt_js = (
-        SITE_DIR / "third_party" / "lite-youtube" / "lite-youtube.js"
-    ).read_text("utf-8")
-    lite_yt_inline = re.sub(r"^export\s+class\s+", "class ", lite_yt_js, count=1)
 
     body_match = re.search(r"<body>(.*)</body>", site_html, flags=re.S)
     if not body_match:
@@ -780,7 +776,6 @@ def build_index_html() -> None:
     <style>{lab_css}</style>
     <script src="payload.js"></script>
     <script>{bootstrap_js}</script>
-    <script type="module">{lite_yt_inline}</script>
     <script src="../../../../site/app.js" defer></script>
     <script defer>{controller_js}</script>
   </head>

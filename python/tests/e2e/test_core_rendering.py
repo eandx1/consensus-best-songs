@@ -42,19 +42,28 @@ def test_video_embed_priority_music_fallback_and_placeholder(
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
 
-    # Song 1 (`USRC12600001`) has both video_id and music_id -> embeds video_id
+    # Song 1 (`USRC12600001`) has both video_id and music_id -> previews video_id (`hqdefault.webp` + `hqdefault.jpg`)
     card_both = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
-    expect(card_both.locator("lite-youtube")).to_have_attribute("videoid", "dQw4w9WgXcQ")
+    preview_both = card_both.locator("button.video-preview")
+    expect(preview_both).to_have_attribute("data-videoid", "dQw4w9WgXcQ")
+    expect(preview_both.locator("source[type='image/webp']")).to_have_attribute(
+        "srcset", "https://i.ytimg.com/vi_webp/dQw4w9WgXcQ/hqdefault.webp"
+    )
+    expect(preview_both.locator("img")).to_have_attribute(
+        "src", "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+    )
 
-    # Song 5 (`USRC12600005`) has only music_id -> embeds music_id
+    # Song 5 (`USRC12600005`) has only music_id -> previews music_id
     card_music_only = synthetic_page.locator("article.song-card[data-song-id='USRC12600005']")
-    expect(card_music_only.locator("lite-youtube")).to_have_attribute("videoid", "fJ9rUzIMcZQ")
+    expect(card_music_only.locator("button.video-preview")).to_have_attribute(
+        "data-videoid", "fJ9rUzIMcZQ"
+    )
 
     # Song 4 (`fallback:static_youth:ghost`) has no YouTube IDs -> renders placeholder
     card_none = synthetic_page.locator(
         "article.song-card[data-song-id='fallback:static_youth:ghost']"
     )
-    expect(card_none.locator("lite-youtube")).to_have_count(0)
+    expect(card_none.locator("button.video-preview")).to_have_count(0)
     expect(card_none.locator(".video-placeholder")).to_contain_text("Preview unavailable")
 
 
@@ -115,26 +124,28 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert xss_card.locator("h3 b").count() == 0
     assert xss_card.locator("h4 script").count() == 0
 
-    # Verify `<lite-youtube nocookie disablenoscript>` preserves exact visual characters in
-    # hover tooltip & click-to-play `<iframe title>` without attribute breakout or DoubleClick preconnects
-    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
-    yt_el = xss_card.locator("lite-youtube")
+    # Verify native `<button class="video-preview">` preserves exact visual characters in
+    # hover `title` / `aria-label` & Mini-Player `<iframe title>` without attribute breakout or DoubleClick preconnects
+    preview_btn = xss_card.locator("button.video-preview")
     expected_raw_title = 'Signal <b>Check</b> by Lab <script>window.__xss=1</script> & "Quotes", Inc.'
-    assert yt_el.get_attribute("title") == f"Play: {expected_raw_title}"
-    assert yt_el.locator("noscript").count() == 0
+    assert preview_btn.get_attribute("title") == f"Play: {expected_raw_title}"
+    assert preview_btn.get_attribute("aria-label") == f"Play: {expected_raw_title}"
+    assert preview_btn.get_attribute("data-video-title") == expected_raw_title
 
-    yt_el.dispatch_event("pointerover")
+    preview_btn.dispatch_event("pointerover")
     preconnect_hrefs = synthetic_page.evaluate(
         "() => Array.from(document.querySelectorAll('link[rel=\"preconnect\"]'), l => l.href)"
     )
     assert any("youtube-nocookie.com" in h for h in preconnect_hrefs)
+    assert any("s.ytimg.com" in h for h in preconnect_hrefs)
     assert not any("doubleclick.net" in h for h in preconnect_hrefs)
     assert not any("www.google.com" in h for h in preconnect_hrefs)
 
-    yt_el.click()
-    iframe_info = yt_el.evaluate(
-        """el => {
-            const ifr = el.shadowRoot?.querySelector('iframe');
+    preview_btn.click()
+    assert xss_card.locator("iframe").count() == 0
+    iframe_info = synthetic_page.evaluate(
+        """() => {
+            const ifr = document.querySelector('#mini-player-frame-wrap iframe');
             return ifr ? { title: ifr.getAttribute('title'), src: ifr.getAttribute('src') } : null;
         }"""
     )
@@ -149,91 +160,43 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert quote_block.locator("img").count() == 0
 
 
-def test_lite_youtube_title_escaping_across_tooltip_aria_iframe_and_noscript(
+def test_missing_120x90_webp_poster_falls_back_to_hqdefault_jpeg(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Exercise quote/tag breakout payloads across tooltip `title`, button/poster `aria-label`, `<iframe>`, and `<noscript>`."""
+    """When YouTube returns a 120x90 missing-WebP placeholder on `vi_webp`, `<source type='image/webp'>` is removed so `hqdefault.jpg` loads."""
+    svg_120x90 = b'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90"></svg>'
+    svg_480x360 = b'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"></svg>'
+
+    def handle_ytimg(route) -> None:
+        url = route.request.url
+        if "vi_webp/dQw4w9WgXcQ/" in url:
+            route.fulfill(status=200, content_type="image/svg+xml", body=svg_120x90)
+        else:
+            route.fulfill(status=200, content_type="image/svg+xml", body=svg_480x360)
+
+    synthetic_page.route("https://i.ytimg.com/**", handle_ytimg)
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
-    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
 
-    payload_title = (
-        'LOS DESPECHAOS by Tito "El Bambino" & Friends '
-        '\'" onload="window.__xss=1" data-injected="1"</noscript><img id="noscript-breakout" src=x onerror="window.__xss=1">'
+    card_1_preview = synthetic_page.locator(
+        "article.song-card[data-song-id='USRC12600001'] button.video-preview"
+    )
+    card_2_preview = synthetic_page.locator(
+        "article.song-card[data-song-id='USRC12600002'] button.video-preview"
     )
 
-    result = synthetic_page.evaluate(
-        """(payload) => {
-            // 1. Standard site configuration (`nocookie` + `disablenoscript`)
-            const el = document.createElement('lite-youtube');
-            el.setAttribute('nocookie', '');
-            el.setAttribute('disablenoscript', '');
-            el.setAttribute('videoid', 'dQw4w9WgXcQ');
-            el.setAttribute('videotitle', payload);
-            document.body.appendChild(el);
-
-            const hostTooltip = el.getAttribute('title');
-            const playBtnAria = el.shadowRoot?.querySelector('#playButton')?.getAttribute('aria-label');
-            const imgAria = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('aria-label');
-            const imgAlt = el.shadowRoot?.querySelector('#fallbackPlaceholder')?.getAttribute('alt');
-
-            // Click to mount live `<iframe>` via `insertAdjacentHTML`
-            el.click();
-            const ifr = el.shadowRoot?.querySelector('iframe');
-            const iframeTitle = ifr?.getAttribute('title');
-            const iframeAttrNames = ifr ? Array.from(ifr.attributes, a => a.name).sort() : [];
-
-            // 2. Also exercise `injectSearchNoScript()` (when `disablenoscript` is omitted)
-            const elWithNoscript = document.createElement('lite-youtube');
-            elWithNoscript.setAttribute('nocookie', '');
-            elWithNoscript.setAttribute('videoid', 'dQw4w9WgXcQ');
-            elWithNoscript.setAttribute('videotitle', payload);
-            document.body.appendChild(elWithNoscript);
-            const brokenOutImg = elWithNoscript.querySelector('#noscript-breakout');
-
-            el.remove();
-            elWithNoscript.remove();
-
-            return {
-                hostTooltip,
-                playBtnAria,
-                imgAria,
-                imgAlt,
-                iframeTitle,
-                iframeAttrNames,
-                hasBrokenOutImg: Boolean(brokenOutImg),
-                xssTriggered: Boolean(window.__xss),
-            };
-        }""",
-        payload_title,
+    # Song 1 received a 120x90 WebP placeholder -> `<source type="image/webp">` removed and 480x360 JPEG loaded
+    expect(card_1_preview.locator("source[type='image/webp']")).to_have_count(0)
+    synthetic_page.wait_for_function(
+        "() => document.querySelector(\"article.song-card[data-song-id='USRC12600001'] button.video-preview img\")?.naturalWidth === 480"
+    )
+    assert (
+        card_1_preview.locator("img").evaluate("img => img.currentSrc")
+        == "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
     )
 
-    expected_prefixed = f"Play: {payload_title}"
-    # Exact raw characters preserved (no `&quot;` or `&lt;` leakage in plain-text attributes)
-    assert result["hostTooltip"] == expected_prefixed
-    assert result["playBtnAria"] == expected_prefixed
-    assert result["imgAria"] == expected_prefixed
-    assert result["imgAlt"] == expected_prefixed
-    assert "&quot;" not in result["hostTooltip"]
-    assert "&lt;" not in result["hostTooltip"]
-
-    # Exact raw characters decoded onto `<iframe title>` with zero injected attributes
-    assert result["iframeTitle"] == payload_title
-    assert "onload" not in result["iframeAttrNames"]
-    assert "data-injected" not in result["iframeAttrNames"]
-    assert result["iframeAttrNames"] == [
-        "allow",
-        "allowfullscreen",
-        "credentialless",
-        "frameborder",
-        "referrerpolicy",
-        "src",
-        "title",
-    ]
-
-    # Even without `disablenoscript`, `</noscript>` cannot break out of `<noscript>`
-    assert result["hasBrokenOutImg"] is False
-    assert result["xssTriggered"] is False
+    # Song 2 received a full 480x360 WebP poster -> `<source type="image/webp">` stays intact
+    expect(card_2_preview.locator("source[type='image/webp']")).to_have_count(1)
 
 
 def test_data_load_failure_renders_clean_error_state(
@@ -276,7 +239,7 @@ def test_vercel_analytics_gated_off_on_localhost(
 def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `posterloading='eager'` on top 2 cards."""
+    """`/2026/` reuses preloaded `2026/data.json` without double-fetching, skips `2025/data.json`, and sets `loading='eager'` on top 2 card posters."""
     data_2026_requests: list[str] = []
     data_2025_requests: list[str] = []
     preload_warnings: list[str] = []
@@ -301,28 +264,26 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert data_2025_requests == []
     assert preload_warnings == []
 
-    yt_embeds = synthetic_page.locator("article.song-card lite-youtube")
-    assert yt_embeds.nth(0).get_attribute("posterloading") == "eager"
-    assert yt_embeds.nth(1).get_attribute("posterloading") == "eager"
-    assert yt_embeds.nth(2).get_attribute("posterloading") is None
+    previews = synthetic_page.locator("article.song-card button.video-preview")
+    assert previews.nth(0).locator("img").get_attribute("loading") == "eager"
+    assert previews.nth(1).locator("img").get_attribute("loading") == "eager"
+    assert previews.nth(2).locator("img").get_attribute("loading") == "lazy"
 
-    # Verify self-hosted `lite-youtube` v1.9.0 custom element upgraded with accessible playButton label
-    # and with the top `#frame::before` vignette disabled (`--lite-youtube-frame-shadow-visible: no`)
-    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
-    yt_shadow_info = yt_embeds.nth(0).evaluate(
+    # Verify native `.video-preview` button has accessible `Play: <Song> by <Artist>` label and zero top vignette (`::before`)
+    preview_info = previews.nth(0).evaluate(
         """el => {
-            const playBtn = el.shadowRoot?.querySelector('#playButton');
-            const frame = el.shadowRoot?.querySelector('#frame');
-            const beforeStyle = frame ? getComputedStyle(frame, '::before') : null;
+            const beforeStyle = getComputedStyle(el, '::before');
             return {
-                playAria: playBtn?.getAttribute('aria-label') ?? null,
-                frameShadowVar: getComputedStyle(el).getPropertyValue('--lite-youtube-frame-shadow-visible').trim(),
-                beforeContent: beforeStyle?.content ?? null,
-                beforeBgImage: beforeStyle?.backgroundImage ?? null,
+                playAria: el.getAttribute('aria-label'),
+                beforeContent: beforeStyle.content,
+                beforeBgImage: beforeStyle.backgroundImage,
             };
         }"""
     )
-    assert yt_shadow_info["playAria"] and "Play:" in yt_shadow_info["playAria"] and "by" in yt_shadow_info["playAria"]
-    assert yt_shadow_info["frameShadowVar"] == "no"
-    assert yt_shadow_info["beforeContent"] == "none"
-    assert yt_shadow_info["beforeBgImage"] == "none"
+    assert (
+        preview_info["playAria"]
+        and "Play:" in preview_info["playAria"]
+        and "by" in preview_info["playAria"]
+    )
+    assert preview_info["beforeContent"] == "none"
+    assert preview_info["beforeBgImage"] == "none"
