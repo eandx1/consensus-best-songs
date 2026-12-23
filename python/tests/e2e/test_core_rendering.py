@@ -132,9 +132,10 @@ def test_xss_escaping_in_song_cards_and_modals(
     assert not any("www.google.com" in h for h in preconnect_hrefs)
 
     yt_el.click()
-    iframe_info = yt_el.evaluate(
-        """el => {
-            const ifr = el.shadowRoot?.querySelector('iframe');
+    assert yt_el.evaluate("el => Boolean(el.shadowRoot?.querySelector('iframe'))") is False
+    iframe_info = synthetic_page.evaluate(
+        """() => {
+            const ifr = document.querySelector('#mini-player-frame-wrap iframe');
             return ifr ? { title: ifr.getAttribute('title'), src: ifr.getAttribute('src') } : null;
         }"""
     )

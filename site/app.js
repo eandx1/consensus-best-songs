@@ -1741,9 +1741,12 @@ function render() {
       const isPlayingCard =
         STATE.player.open && STATE.player.songId === song.id;
       const cardClass = isPlayingCard ? "song-card is-playing" : "song-card";
+      const playbackAttr = isPlayingCard
+        ? ` data-playback="${STATE.player.isPlaying ? "playing" : "paused"}"`
+        : "";
 
       return `
-        <article class="${cardClass}" data-song-id="${escapeHtml(song.id)}">
+        <article class="${cardClass}" data-song-id="${escapeHtml(song.id)}"${playbackAttr}>
           <div class="song-card-layout">
             <aside class="rank-display" aria-label="Rank ${song.rank}">${song.rank}</aside>
             <figure class="video-figure">${videoHtml}</figure>
@@ -1841,27 +1844,6 @@ function findIndexAtOrAfterRank(targetRank) {
   if (STATE.songs.length === 0) return 0;
   const idx = STATE.songs.findIndex((s) => s.rank >= targetRank);
   return idx !== -1 ? idx : STATE.songs.length;
-}
-
-function deactivateInlineLiteYouTubeEmbeds() {
-  if (!UI.songList) return;
-  UI.songList.querySelectorAll("lite-youtube").forEach((el) => {
-    const root = el.shadowRoot;
-    const iframe = root?.querySelector("iframe");
-    if (iframe) {
-      try {
-        iframe.contentWindow?.postMessage(
-          '{"event":"command","func":"pauseVideo","args":""}',
-          "*",
-        );
-      } catch {
-        // Ignore cross-origin frame teardown errors.
-      }
-      iframe.remove();
-    }
-    root?.querySelector("#frame")?.classList.remove("activated");
-    el.isIframeLoaded = false;
-  });
 }
 
 function buildMiniPlayerEmbedSrc(embedId) {
@@ -2005,21 +1987,46 @@ function showMiniPlayerStatus(text) {
   }, PLAYER_STATUS_HIDE_MS);
 }
 
+function syncCardLiteYouTubeLabel(cardEl, isActivelyPlaying) {
+  const liteEl = cardEl?.querySelector("lite-youtube");
+  if (!liteEl) return;
+  const videoTitle = liteEl.getAttribute("videotitle");
+  if (!videoTitle) return;
+  const label = `${isActivelyPlaying ? "Pause" : "Play"}: ${videoTitle}`;
+  if (liteEl.getAttribute("title") !== label) {
+    liteEl.setAttribute("title", label);
+  }
+  const playBtn = liteEl.shadowRoot?.querySelector("#playButton");
+  if (playBtn && playBtn.getAttribute("aria-label") !== label) {
+    playBtn.setAttribute("aria-label", label);
+  }
+}
+
 function syncPlayingCardHighlight() {
   if (!UI.songList) return;
   const activeId = STATE.player.open ? STATE.player.songId : null;
+  const activelyPlaying = Boolean(STATE.player.open && STATE.player.isPlaying);
   UI.songList
-    .querySelectorAll("article.song-card.is-playing")
+    .querySelectorAll("article.song-card.is-playing, article.song-card[data-playback]")
     .forEach((el) => {
       if (el.dataset.songId !== activeId) {
         el.classList.remove("is-playing");
+        el.removeAttribute("data-playback");
+        syncCardLiteYouTubeLabel(el, false);
       }
     });
   if (activeId) {
     const match = Array.from(
       UI.songList.querySelectorAll("article.song-card"),
     ).find((el) => el.dataset.songId === activeId);
-    if (match) match.classList.add("is-playing");
+    if (match) {
+      match.classList.add("is-playing");
+      match.setAttribute(
+        "data-playback",
+        activelyPlaying ? "playing" : "paused",
+      );
+      syncCardLiteYouTubeLabel(match, activelyPlaying);
+    }
   }
 }
 
@@ -2070,6 +2077,7 @@ function syncMiniPlayerTextOverflow() {
 
 function syncMiniPlayerTransportUI() {
   syncHeaderPlayerToggleUI();
+  syncPlayingCardHighlight();
   const open = STATE.player.open;
   if (!open) return;
 
@@ -2207,8 +2215,6 @@ function loadMiniPlayerSong(
     playerExclusionTimer = null;
   }
 
-  deactivateInlineLiteYouTubeEmbeds();
-
   STATE.player.open = true;
   STATE.player.songId = song.id;
   STATE.player.songSnapshot = song;
@@ -2225,7 +2231,6 @@ function loadMiniPlayerSong(
   const songIdx = STATE.songs.findIndex((s) => s.id === song.id);
   const didRerender = ensureSongIndexRendered(songIdx);
   if (!didRerender) {
-    syncPlayingCardHighlight();
     syncMiniPlayerTransportUI();
   }
   showMiniPlayerStatus(statusMsg);
@@ -2396,12 +2401,10 @@ function syncMiniPlayerWithRanking() {
     }
     STATE.player.songSnapshot = STATE.songs[idx];
     STATE.player.lastKnownRank = STATE.songs[idx].rank;
-    syncPlayingCardHighlight();
     syncMiniPlayerTransportUI();
     return;
   }
 
-  syncPlayingCardHighlight();
   syncMiniPlayerTransportUI();
 
   if (playerExclusionTimer) {
@@ -2515,11 +2518,11 @@ function showReviews(idx, targetSource = null) {
       return `
         <article class="review-entry" data-source="${escapeHtml(cit.name)}">
           <header class="review-entry-header">
-            <div>
+            <div class="review-title-row">
               <h4>${escapeHtml(displayName)}</h4>
-              ${clusterName ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}</span></p>` : ""}
+              ${badgeHtml}
             </div>
-            ${badgeHtml}
+            ${clusterName ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}</span></p>` : ""}
           </header>
           ${quoteHtml}
           ${linkHtml}
@@ -4190,13 +4193,19 @@ function wireEvents() {
     }
   });
 
-  // When mini-player is open, clicking a card's <lite-youtube> preview jumps the active queue to that song
+  // Clicking any card's <lite-youtube> preview always plays in the persistent Mini-Player
+  // (opening it if closed, or toggling Pause/Play if that song is already active).
   UI.songList?.addEventListener(
     "click",
     (e) => {
-      if (!STATE.player.open) return;
       const liteEl = e.target.closest("lite-youtube");
       if (!liteEl) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.detail > 0) {
+        liteEl.shadowRoot?.activeElement?.blur?.();
+        liteEl.blur?.();
+      }
       const cardEl = liteEl.closest("article.song-card");
       const songId = cardEl?.dataset?.songId;
       if (!songId) return;
@@ -4204,8 +4213,19 @@ function wireEvents() {
       if (!targetSong || getSongYouTubeCandidates(targetSong).length === 0) {
         return;
       }
-      e.preventDefault();
-      e.stopPropagation();
+      closeHeaderYearMenu();
+      closeHamburgerMenu();
+      closeFilterPopover();
+      if (STATE.player.open && STATE.player.songId === targetSong.id) {
+        toggleMiniPlayerPlayPause();
+        return;
+      }
+      if (!STATE.player.open) {
+        STATE.player.failedSongIds.clear();
+      } else {
+        STATE.player.failedSongIds.delete(targetSong.id);
+      }
+      STATE.player.consecutiveErrors = 0;
       loadMiniPlayerSong(targetSong, { candidateIdx: 0 });
     },
     true,
@@ -4553,6 +4573,9 @@ async function init() {
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();
   render();
+  customElements
+    ?.whenDefined?.("lite-youtube")
+    ?.then(() => syncPlayingCardHighlight());
 }
 
 init();

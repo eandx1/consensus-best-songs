@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 
-from playwright.sync_api import Frame, Page, expect
+from playwright.sync_api import Browser, Frame, Page, expect
 
 from .conftest import disable_animations
 
@@ -109,26 +109,113 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
 
-    # First activate an inline <lite-youtube> card to verify mutual exclusion when starting the mini-player
+    # Clicking any card's <lite-youtube> preview while Mini-Player is closed opens Mini-Player at that song
+    # without ever mounting an inline card iframe, while keeping desktop hover & mobile play-button overlays intact.
     synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
     card_2 = synthetic_page.locator("article.song-card[data-song-id='USRC12600002']")
-    card_2.locator("lite-youtube").click()
+    card_2_yt = card_2.locator("lite-youtube")
+
+    # Desktop (`hover: hover`): play button is hidden at rest (`0`) and appears on hover (`1`)
+    synthetic_page.mouse.move(0, 0)
     assert (
-        card_2.locator("lite-youtube").evaluate(
-            "(el) => Boolean(el.shadowRoot.querySelector('iframe'))"
+        card_2_yt.evaluate(
+            "(el) => getComputedStyle(el.shadowRoot.querySelector('#playButton')).opacity"
         )
-        is True
+        == "0"
     )
+    card_2_yt.hover()
+    assert (
+        card_2_yt.evaluate(
+            "(el) => getComputedStyle(el.shadowRoot.querySelector('#playButton')).opacity"
+        )
+        == "1"
+    )
+
+    card_2_yt.click()
+    assert (
+        card_2_yt.evaluate("(el) => Boolean(el.shadowRoot.querySelector('iframe'))")
+        is False
+    )
+    expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Obsidian Crown")
+    expect(card_2).to_have_class("song-card is-playing")
+    expect(card_2).to_have_attribute("data-playback", "playing")
+    expect(card_2_yt).to_have_attribute("title", "Pause: Obsidian Crown by Vespera")
+    _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
+
+    # While actively playing and hovered on desktop, the Play icon is hidden (`0`) and the Pause overlay is shown (`1`)
+    card_2_yt.hover()
+    playing_hover_overlay = card_2.evaluate(
+        """el => {
+            const playBtn = el.querySelector('lite-youtube').shadowRoot.querySelector('#playButton');
+            const figAfter = getComputedStyle(el.querySelector('.video-figure'), '::after');
+            return {
+                playBtnOpacity: getComputedStyle(playBtn).opacity,
+                pauseOverlayOpacity: figAfter.opacity,
+                playBtnAria: playBtn.getAttribute('aria-label'),
+            };
+        }"""
+    )
+    assert playing_hover_overlay["playBtnOpacity"] == "0"
+    assert playing_hover_overlay["pauseOverlayOpacity"] == "1"
+    assert playing_hover_overlay["playBtnAria"] == "Pause: Obsidian Crown by Vespera"
+
+    # Moving the mouse off the actively playing card keeps the Pause overlay fully visible (`1`) and Play hidden (`0`)
+    synthetic_page.mouse.move(0, 0)
+    assert (
+        card_2.evaluate(
+            """el => {
+                const playBtn = el.querySelector('lite-youtube').shadowRoot.querySelector('#playButton');
+                const figAfter = getComputedStyle(el.querySelector('.video-figure'), '::after');
+                return {
+                    playOp: getComputedStyle(playBtn).opacity,
+                    pauseOp: figAfter.opacity,
+                };
+            }"""
+        )
+        == {"playOp": "0", "pauseOp": "1"}
+    )
+
+    # Clicking the active song's card thumbnail toggles Pause (swapping hovered overlay back to Play),
+    # and clicking again resumes Play (swapping hovered overlay back to Pause) on the same iframe
+    card_2_yt.click()
+    expect(card_2).to_have_attribute("data-playback", "paused")
+    expect(card_2_yt).to_have_attribute("title", "Play: Obsidian Crown by Vespera")
+    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
+    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
+        "aria-label", "Play"
+    )
+    card_2_yt.hover()
+    paused_hover_overlay = card_2.evaluate(
+        """el => {
+            const playBtn = el.querySelector('lite-youtube').shadowRoot.querySelector('#playButton');
+            const figAfter = getComputedStyle(el.querySelector('.video-figure'), '::after');
+            return {
+                playOp: getComputedStyle(playBtn).opacity,
+                pauseOp: figAfter.opacity,
+            };
+        }"""
+    )
+    assert paused_hover_overlay == {"playOp": "1", "pauseOp": "0"}
+
+    card_2_yt.click()
+    expect(card_2).to_have_attribute("data-playback", "playing")
+    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
+    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
+        "aria-label", "Pause"
+    )
+
+    # Close Mini-Player and start fresh from #1 via header Play button
+    synthetic_page.locator("#mini-player-close").click()
+    expect(synthetic_page.locator("#mini-player")).to_be_hidden()
 
     toggle_btn = synthetic_page.locator("#toggle-player")
     expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
     toggle_btn.click()
 
-    # Inline card iframe is torn down so two videos never play simultaneously
     assert (
-        card_2.locator("lite-youtube").evaluate(
-            "(el) => Boolean(el.shadowRoot.querySelector('iframe'))"
-        )
+        card_2_yt.evaluate("(el) => Boolean(el.shadowRoot.querySelector('iframe'))")
         is False
     )
 
@@ -264,9 +351,23 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
     )
 
     # Move curve to Conviction (95): "Obsidian Crown" takes #1, "Aurora Borealis" moves to #2 uninterrupted
+    # and the re-rendered card at #2 preserves `data-playback="playing"`, the Pause overlay (`1`), and "Pause:" title
     synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 95)")
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
     expect(synthetic_page.locator("#mini-player-title")).to_have_text("Aurora Borealis")
+    rerendered_playing_card = synthetic_page.locator(
+        "article.song-card[data-song-id='USRC12600001']"
+    )
+    expect(rerendered_playing_card).to_have_attribute("data-playback", "playing")
+    expect(rerendered_playing_card.locator("lite-youtube")).to_have_attribute(
+        "title", "Pause: Aurora Borealis by Neon Velvet"
+    )
+    assert (
+        rerendered_playing_card.evaluate(
+            "el => getComputedStyle(el.querySelector('.video-figure'), '::after').opacity"
+        )
+        == "1"
+    )
     assert (
         synthetic_page.evaluate(
             "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
@@ -434,3 +535,103 @@ def test_mini_player_responsive_geometry_no_overlap_desktop_and_mobile(
     assert mobile_scrolled["pos"] == "sticky"
     assert abs(mobile_scrolled["playerTop"]) <= 1.0
     assert mobile_scrolled["liveTop"] - mobile_scrolled["playerBottom"] > 450
+
+
+def test_mobile_touch_card_play_button_slightly_visible_and_taps_into_mini_player(
+    browser: Browser, server_url: str, synthetic_data_bytes: bytes
+) -> None:
+    """On touch devices (`hover: none`), card play buttons stay subtly visible (`0.25`) and tap into Mini-Player (`1.0` Pause)."""
+    ctx = browser.new_context(
+        viewport={"width": 393, "height": 852},
+        has_touch=True,
+        is_mobile=True,
+        color_scheme="dark",
+    )
+    try:
+        page = ctx.new_page()
+        page.route(
+            "**/data/2026/data.json",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=synthetic_data_bytes,
+            ),
+        )
+        page.route(
+            "https://i.ytimg.com/**",
+            lambda route: route.fulfill(status=200, content_type="image/gif", body=b""),
+        )
+        _install_mock_yt_embed(page)
+
+        page.goto(f"{server_url}/2026/")
+        page.wait_for_selector("article.song-card")
+        disable_animations(page)
+        page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+
+        first_yt = page.locator("article.song-card lite-youtube").first
+        opacity = float(
+            first_yt.evaluate(
+                "(el) => getComputedStyle(el.shadowRoot.querySelector('#playButton')).opacity"
+            )
+        )
+        assert abs(opacity - 0.25) < 0.02
+
+        first_yt.tap()
+        expect(page.locator("#mini-player")).to_be_visible()
+        expect(page.locator("#mini-player-rank")).to_have_text("#1")
+        assert (
+            first_yt.evaluate("(el) => Boolean(el.shadowRoot.querySelector('iframe'))")
+            is False
+        )
+        mobile_playing_overlay = page.locator("article.song-card").first.evaluate(
+            """el => {
+                const playBtn = el.querySelector('lite-youtube').shadowRoot.querySelector('#playButton');
+                const figAfter = getComputedStyle(el.querySelector('.video-figure'), '::after');
+                return {
+                    playOp: parseFloat(getComputedStyle(playBtn).opacity),
+                    pauseOp: parseFloat(figAfter.opacity),
+                };
+            }"""
+        )
+        assert mobile_playing_overlay["playOp"] == 0.0
+        assert mobile_playing_overlay["pauseOp"] == 1.0
+    finally:
+        ctx.close()
+
+
+def test_keyboard_activation_on_card_video_opens_and_toggles_mini_player(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Keyboard Enter/Space on a card's `#playButton` opens Mini-Player and retains focus to toggle Pause."""
+    _install_mock_yt_embed(synthetic_page)
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+    synthetic_page.wait_for_function("() => Boolean(customElements.get('lite-youtube'))")
+
+    card_1 = synthetic_page.locator("article.song-card").first
+    card_1.locator("lite-youtube").evaluate(
+        "(el) => el.shadowRoot.querySelector('#playButton').focus()"
+    )
+    assert (
+        card_1.locator("lite-youtube").evaluate(
+            "(el) => getComputedStyle(el.shadowRoot.querySelector('#playButton')).opacity"
+        )
+        == "1"
+    )
+
+    synthetic_page.keyboard.press("Enter")
+    expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    expect(card_1).to_have_attribute("data-playback", "playing")
+    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+
+    # Focus stays on `#playButton` after keyboard activation (`e.detail === 0`), so Space toggles Pause
+    assert (
+        card_1.locator("lite-youtube").evaluate(
+            "(el) => el.shadowRoot.activeElement?.id === 'playButton'"
+        )
+        is True
+    )
+    synthetic_page.keyboard.press("Space")
+    expect(card_1).to_have_attribute("data-playback", "paused")
+    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")

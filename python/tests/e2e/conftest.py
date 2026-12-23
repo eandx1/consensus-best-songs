@@ -125,7 +125,7 @@ def disable_animations(page: Page) -> None:
     """Disable CSS animations and transitions for deterministic UI & visual tests."""
     page.add_style_tag(
         content="""
-        *, *::before, *::after, dialog::backdrop, dialog[open]::backdrop {
+        *, *::before, *::after, lite-youtube::part(playButton), dialog::backdrop, dialog[open]::backdrop {
             animation: none !important;
             animation-duration: 0s !important;
             animation-delay: 0s !important;
@@ -142,7 +142,7 @@ def mask_video_embeds(page: Page) -> None:
     """Hide video embed frames during visual snapshots so frames stay deterministic."""
     page.add_style_tag(
         content="""
-        lite-youtube, .video-placeholder, #mini-player-frame-wrap {
+        lite-youtube, .video-figure::after, .video-placeholder, #mini-player-frame-wrap {
             visibility: hidden !important;
         }
         """

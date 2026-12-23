@@ -6,7 +6,7 @@ from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Page, expect
 import pytest
 
-from .conftest import disable_animations
+from .conftest import disable_animations, mask_video_embeds, wait_for_fonts
 
 SNAPSHOT_THRESHOLD = 0.1
 
@@ -19,23 +19,9 @@ def _prepare_visual_page(
     page.goto(f"{server_url}/2026/")
     page.wait_for_selector("article.song-card")
     page.wait_for_load_state("networkidle")
-    page.evaluate("() => document.fonts.ready")
-    page.add_style_tag(
-        content="""
-        *, *::before, *::after, dialog::backdrop, dialog[open]::backdrop {
-            animation: none !important;
-            animation-duration: 0s !important;
-            animation-delay: 0s !important;
-            transition: none !important;
-            transition-duration: 0s !important;
-            transition-delay: 0s !important;
-            scroll-behavior: auto !important;
-        }
-        lite-youtube, .video-placeholder, #mini-player-frame-wrap {
-            visibility: hidden !important;
-        }
-        """
-    )
+    wait_for_fonts(page)
+    disable_animations(page)
+    mask_video_embeds(page)
 
 
 def _assert_zero_serious_axe_violations(page: Page, context_name: str) -> None:
