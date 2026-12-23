@@ -99,6 +99,17 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     _assert_zero_serious_axe_violations(
         synthetic_page, "Mini-Player + Live-Tuning Bar (375px mobile)"
     )
+    synthetic_page.locator("#mini-player-handle").click()
+    expect(synthetic_page.locator("#mini-player")).to_have_class(
+        "mini-player is-expanded"
+    )
+    _assert_zero_serious_axe_violations(
+        synthetic_page, "Expanded Mini-Player (375px mobile portrait)"
+    )
+    synthetic_page.set_viewport_size({"width": 844, "height": 390})
+    _assert_zero_serious_axe_violations(
+        synthetic_page, "Auto-Expanded Mini-Player (844x390 mobile landscape)"
+    )
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.locator("#mini-player-close").click()
     expect(synthetic_page.locator("#mini-player")).to_be_hidden()

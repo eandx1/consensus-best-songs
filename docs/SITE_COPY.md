@@ -120,12 +120,18 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     > Switched to audio track
   - When all YouTube IDs for a song fail to embed:
     > Skipped unavailable preview
+  - When mobile browser policy blocks cross-origin playback until the user taps the YouTube video once:
+    > Tap video to start
 
 - **Control Tooltips:**
   - Previous: `Previous song`
   - Play / Pause: `Play` / `Pause`
   - Next: `Next song`
   - Target icon: `Scroll to current song card`
+  - Minimize (mobile expanded view): `Minimize player`
+  - Bottom grab handle (mobile compact / expanded portrait):
+    - Compact (`aria-label` / `title`): `Expand player` / `Drag or tap to expand player`
+    - Expanded (`aria-label` / `title`): `Minimize player` / `Drag up or tap to minimize player`
   - Close (`×`): `Stop and close player`
 
 ### Empty Filter State & Load Error State
