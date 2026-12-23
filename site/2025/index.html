@@ -250,6 +250,43 @@
       </symbol>
 
       <symbol
+        id="icon-search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+
+      <symbol
+        id="icon-chevron-down"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+
+      <symbol
         id="icon-minimize"
         viewBox="0 0 24 24"
         fill="none"
@@ -485,7 +522,25 @@
             </button>
           </li>
           <li>
-            <button id="open-tune" type="button" class="outline secondary">
+            <button
+              id="toggle-search"
+              type="button"
+              class="outline secondary"
+              aria-label="Search and filter songs"
+              aria-expanded="false"
+              aria-controls="filter-deck"
+              title="Search and filter songs"
+            >
+              <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </li>
+          <li>
+            <button
+              id="open-tune"
+              type="button"
+              class="outline secondary"
+              title="Tune ranking"
+            >
               <svg class="tune-icon" aria-hidden="true">
                 <use href="#icon-sliders"></use>
               </svg>
@@ -644,6 +699,147 @@
     </aside>
 
     <main class="container" id="app">
+      <section
+        id="filter-deck"
+        class="filter-deck"
+        aria-label="Search and filter songs"
+        hidden
+      >
+        <div class="filter-controls-row">
+          <div id="search-box" class="search-box">
+            <svg class="search-icon" aria-hidden="true">
+              <use href="#icon-search"></use>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search songs or artists…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search songs or artists"
+            />
+            <span class="search-kbd-hint" aria-hidden="true">/</span>
+            <button
+              type="button"
+              id="search-clear-btn"
+              class="search-clear-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="filter-picker-wrap" id="genre-picker-wrap">
+            <button
+              type="button"
+              id="genre-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="genre-popover"
+            >
+              <span>Genre</span>
+              <span id="genre-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="genre-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by genre"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="genre-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find genre…"
+                  aria-label="Find genre"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="genre-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="genre-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+
+          <div class="filter-picker-wrap" id="list-picker-wrap">
+            <button
+              type="button"
+              id="list-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="list-popover"
+            >
+              <span>List</span>
+              <span id="list-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="list-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by publication list"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="list-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find publication…"
+                  aria-label="Find publication"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="list-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="list-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="active-filters-row" class="active-filters-row" hidden>
+          <div class="active-filters-left">
+            <span id="filter-result-count" class="filter-result-count"></span>
+            <div id="active-chips-wrap" class="active-filters-left"></div>
+          </div>
+          <div class="active-filters-right">
+            <button
+              type="button"
+              id="clear-all-filters-btn"
+              class="clear-all-filters-btn"
+            >
+              Clear all
+            </button>
+          </div>
+        </div>
+      </section>
+
       <div id="song-list"></div>
 
       <section class="page-controls">

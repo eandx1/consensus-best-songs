@@ -37,9 +37,12 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Play Button (initial tooltip / `aria-label`, before opening player):**
   > Play all songs from #1
 
-- **Tune Button Label (default / when customized):**
-  > Tune
-  > Tuned
+- **Search & Filter Toggle Button (tooltip / `aria-label`):**
+  > Search and filter songs
+
+- **Tune Button Label & Tooltip (default / when customized):**
+  > Tune / Tune ranking
+  > Tuned / Tuned ranking
 
 - **Hamburger Menu Section Headings & Links:**
   - Section 1 (`Year`): `Year`
@@ -54,6 +57,44 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     > Listen on YouTube
     > Download playlist
     > About
+
+### Search & Filter Control Bar (revealed when clicking header Search icon or pressing `/`)
+- **Search Input Placeholder (desktop & tablet / compact `<480px` mobile):**
+  > Search songs or artists…
+  > Search…
+
+- **Clear Search Button (`×`) Tooltip:**
+  > Clear search
+
+- **Filter Dropdown Buttons & Popovers:**
+  - Genre dropdown button:
+    > Genre
+    - Search input placeholder:
+      > Find genre…
+    - Clear selection button (shown when 1+ genres selected):
+      > Clear
+    - Empty search message:
+      > No matching genres
+  - Publication list dropdown button:
+    > List
+    - Search input placeholder:
+      > Find publication…
+    - Clear selection button (shown when 1+ lists selected):
+      > Clear
+    - Active group heading (shown at top when 1+ lists selected):
+      > Selected
+    - Empty search message:
+      > No matching publications
+
+- **Active Filter Summary & Chips Row (shown when a search query, genre, or list filter is active):**
+  - Result counter:
+    > Showing **{filtered_count}** of {eligible_count} songs
+  - Removable chips:
+    > Search: “{query}”
+    > Genre: {genre_name}
+    > List: {publication_short_name}
+  - Clear all action:
+    > Clear all
 
 ### Song Cards & Pagination
 - **Ranking Details (`i`) Button Tooltip:**
@@ -88,7 +129,15 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Close (`×`): `Stop and close player`
 
 ### Empty Filter State & Load Error State
-- **Empty Filter State (when `0` songs match current weights / minimum source count):**
+- **Empty Search / View-Filter State (when `0` songs match active search query, genre, or list filters):**
+  - Heading:
+    > No songs match your search or filters
+  - Helper text:
+    > Try broadening your search terms or clearing selected filters.
+  - Button:
+    > Clear Search & Filters
+
+- **Empty Tune Filter State (when `0` songs match current weights / minimum source count):**
   - Heading:
     > No songs match your current filters
   - Filter badges (shown when active):

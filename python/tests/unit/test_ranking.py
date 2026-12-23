@@ -685,4 +685,82 @@ def test_one_song_per_artist_deduplication_and_curve_leader_swap() -> None:
     assert split_conv_entry.artist_boost_details[0].song_id == "SPLIT_CONS"
 
 
+def test_filter_ranked_songs_global_order_and_diacritic_search() -> None:
+    from consensus_songs.ranking import (
+        filter_ranked_songs,
+        normalize_search_text,
+        split_song_genres,
+    )
+
+    assert normalize_search_text("Elias Rønnenfelt & Rosalía — 楽音が") == (
+        "elias ronnenfelt & rosalia — 楽音か\u3099"
+        if "\u3099" in normalize_search_text("が")
+        else "elias ronnenfelt & rosalia — 楽音が"
+    )
+    assert "ronnenfelt" in normalize_search_text("Elias Rønnenfelt")
+    assert "rosalia" in normalize_search_text("Rosalía")
+    assert "楽音" in normalize_search_text("楽音")
+    assert split_song_genres("Hip-Hop · Alternative R&B · ") == (
+        "Hip-Hop",
+        "Alternative R&B",
+    )
+
+    payload = DataJson(
+        year=2026,
+        config=AppConfig(
+            ranking=RankingConfig(curve_position=25.0, min_sources=1),
+            clusters={"C": ClusterConfig(name="C", descriptor="Desc")},
+            sources={
+                "S1": SourceConfig(
+                    url="https://s1.example", weight=1.0, cluster="C", type="ranked", song_count=50
+                ),
+                "S2": SourceConfig(
+                    url="https://s2.example", weight=0.8, cluster="C", type="ranked", song_count=50
+                ),
+                "S3": SourceConfig(
+                    url="https://s3.example", weight=0.6, cluster="C", type="ranked", song_count=50
+                ),
+            },
+        ),
+        songs=[
+            Song(
+                id="SONG_1",
+                artist="Tinashe",
+                name="Melatonin",
+                genres="Alternative R&B · Pop",
+                list_count=2,
+                sources=[SourceCitation(name="S1", rank=1), SourceCitation(name="S2", rank=2)],
+            ),
+            Song(
+                id="SONG_2",
+                artist="Elias Rønnenfelt",
+                name="Midnight Wire",
+                genres="Post-Punk · Indie Rock",
+                list_count=1,
+                sources=[SourceCitation(name="S1", rank=3)],
+            ),
+            Song(
+                id="SONG_3",
+                artist="Yung Miami",
+                name="Spend Dat",
+                genres="Hip-Hop · Rap",
+                list_count=1,
+                sources=[SourceCitation(name="S3", rank=1)],
+            ),
+        ],
+    )
+
+    full = rank_songs(payload)
+    assert [r.rank for r in full] == [1, 2, 3]
+
+    # Genre OR + Global Order rank preservation (#1 and #3 keep ranks 1 and 3)
+    by_genre = filter_ranked_songs(full, genres=["Pop", "Hip-Hop"])
+    assert [(r.song.id, r.rank) for r in by_genre] == [("SONG_1", 1), ("SONG_3", 3)]
+
+    # List OR + Search AND (diacritic-folded multi-token out-of-order query)
+    by_query = rank_songs(payload, query="ronnenfelt wire", lists=["S1", "S3"])
+    assert [(r.song.id, r.rank) for r in by_query] == [("SONG_2", 2)]
+
+
+
 

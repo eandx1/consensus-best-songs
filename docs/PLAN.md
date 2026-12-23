@@ -263,12 +263,12 @@ Let visitors play sequentially through the active ranking while reading critic q
   - **Artist Options** in Tune Ranking: **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`) with 1:1 Python + JS parity and Ranking Details breakdown.
   - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`395 / 1,160` songs, `34.1%`) and 2025 (`282 / 882` songs, `32.0%`).
   - **35-List 2026 Roster, `1.00/0.90` Flagship Weight Calibration, & `100%` Genre Coverage**: Added *The Quietus* (`100` tracks) and *POW Magazine* (`50` rap singles) to `Specialists` (`1,160` songs / `1,780` citations), rebalanced default source weights under a `1.00` flagship ceiling (`Tastemakers 44.7%`, `Critical Authority 25.8%`, `Mainstream 19.0%`, `Specialists 10.5%` of Consensus Top-50 points), completed `100%` genre coverage across both 2026 (`1,160 / 1,160`) and 2025 (`882 / 882`), and disabled the `lite-youtube` top thumbnail vignette across embeds and `og-image.png`.
+  - **Collapsible Search & Genre / Publication List Filter Bar**: Header search icon toggle (`/` shortcut) revealing a flush control bar above `#1` with diacritic-insensitive multi-token search (`?q=`), searchable multi-select `Genre` (`?genre=`) and `List` (`?list=`) dropdowns (`OR` within Genre/List, `AND` across controls), Global Order rank preservation, and 1:1 Python + JS parity.
 - **Remaining in v1.1**:
   1. **Expanded 2026 Repo Analyses (`years/2026/analysis/`)**: Deep-dive 2025-style analyses (multi-track artist acclaim & vote-splitting, genre/category breakdowns, year write-up).
-  2. **Instant Search & Genre / Publication Filter Pills** (plus optional per-list **`Rank Cutoff` Filter**).
-  3. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
-  4. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
-  5. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
+  2. **In-App "Year in Data" Analysis Tab** (interactive exclusivity, overlap, and artist charts).
+  3. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
+  4. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
 - **Deferred to v1.2**:
   - **`+Acclaim` Indicator on Song Cards**: Show a compact `+Acclaim` badge/indicator on song cards whose score is actively boosted by **Artist Acclaim Boost** (`?artist_boost=1`), making it immediately visible while scrolling which artists received a multi-song boost without opening Ranking Details.
   - **Hide Zero-Weight Sources on Song Cards** (omit `.source-pill` citations from song cards when a publication's weight is set to `0.00`, matching its zeroed score and `min_sources` exclusion).
