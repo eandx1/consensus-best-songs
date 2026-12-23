@@ -153,3 +153,37 @@ def test_mobile_header_four_icon_layout_and_popover_bounds(
     assert box is not None
     assert box["x"] >= 8
     assert box["x"] + box["width"] <= 368
+
+
+def test_mobile_active_filter_pills_left_aligned_without_space_between_gaps(
+    page: Page, server_url: str
+) -> None:
+    """On 393px iPhone 16, counter + Clear all share top row and multi-line filter pills pack left-aligned."""
+    page.set_viewport_size({"width": 393, "height": 852})
+    page.goto(
+        f"{server_url}/2026/?genre=Gospel&genre=G-Funk&list=LA+Times&list=NYT+(Zoladz)"
+        "&list=Rolling+Stone&list=Pitchfork&list=Treble"
+    )
+    page.wait_for_selector("#active-filters-row")
+
+    layout = page.evaluate(
+        """() => {
+            const countRect = document.getElementById('filter-result-count').getBoundingClientRect();
+            const clearRect = document.getElementById('clear-all-filters-btn').getBoundingClientRect();
+            const chips = Array.from(
+                document.querySelectorAll('#active-chips-wrap .active-filter-chip'),
+                (el) => el.getBoundingClientRect(),
+            );
+            return {
+                sameTopRow: Math.abs(countRect.top - clearRect.top) < 8,
+                chipsBelowStatus: chips[0].top >= countRect.bottom - 2,
+                firstPairSameRow: Math.abs(chips[0].top - chips[1].top) < 4,
+                firstPairGap: chips[1].left - chips[0].right,
+            };
+        }"""
+    )
+    assert layout["sameTopRow"]
+    assert layout["chipsBelowStatus"]
+    assert layout["firstPairSameRow"]
+    assert 2 <= layout["firstPairGap"] <= 14
+

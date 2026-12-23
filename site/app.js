@@ -1599,18 +1599,18 @@ function renderFilterBarUI() {
       const chips = [];
       if (hasQuery) {
         chips.push(
-          `<button type="button" class="active-filter-chip" data-action="remove-query"><span class="chip-kind">Search:</span> “${escapeHtml(trimmedQuery)}”<span class="sr-only"> (remove filter)</span> <svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+          `<button type="button" class="active-filter-chip" data-action="remove-query"><span><span class="chip-kind">Search:</span> “${escapeHtml(trimmedQuery)}”</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
         );
       }
       for (const g of STATE.filters.genres) {
         chips.push(
-          `<button type="button" class="active-filter-chip" data-action="remove-genre" data-genre="${escapeHtml(g)}"><span class="chip-kind">Genre:</span> ${escapeHtml(g)}<span class="sr-only"> (remove filter)</span> <svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+          `<button type="button" class="active-filter-chip" data-action="remove-genre" data-genre="${escapeHtml(g)}"><span><span class="chip-kind">Genre:</span> ${escapeHtml(g)}</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
         );
       }
       for (const l of STATE.filters.lists) {
         const label = APP_DATA?.config?.sources?.[l]?.card_name || l;
         chips.push(
-          `<button type="button" class="active-filter-chip" data-action="remove-list" data-list="${escapeHtml(l)}"><span class="chip-kind">List:</span> ${escapeHtml(label)}<span class="sr-only"> (remove filter)</span> <svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
+          `<button type="button" class="active-filter-chip" data-action="remove-list" data-list="${escapeHtml(l)}"><span><span class="chip-kind">List:</span> ${escapeHtml(label)}</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
         );
       }
       UI.activeChipsWrap.innerHTML = chips.join("");
