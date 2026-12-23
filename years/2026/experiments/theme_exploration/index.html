@@ -296,398 +296,6 @@
         };
       })();
     </script>
-    <script type="module">class LiteYTEmbed extends HTMLElement {
-    constructor() {
-        super();
-        this.isIframeLoaded = false;
-        this.isPlaylistThumbnailLoaded = false;
-        this.setupDom();
-    }
-    static get observedAttributes() {
-        return ['videoid', 'playlistid', 'videoplay', 'videotitle'];
-    }
-    connectedCallback() {
-        this.addEventListener('pointerover', () => LiteYTEmbed.warmConnections(this), {
-            once: true,
-        });
-        this.addEventListener('click', () => this.addIframe());
-    }
-    get videoId() {
-        return encodeURIComponent(this.getAttribute('videoid') || '');
-    }
-    set videoId(id) {
-        this.setAttribute('videoid', id);
-    }
-    get playlistId() {
-        return encodeURIComponent(this.getAttribute('playlistid') || '');
-    }
-    set playlistId(id) {
-        this.setAttribute('playlistid', id);
-    }
-    get videoTitle() {
-        return this.getAttribute('videotitle') || 'Video';
-    }
-    set videoTitle(title) {
-        this.setAttribute('videotitle', title);
-    }
-    get videoPlay() {
-        return this.getAttribute('videoplay') || 'Play';
-    }
-    set videoPlay(name) {
-        this.setAttribute('videoplay', name);
-    }
-    get videoStartAt() {
-        return this.getAttribute('videoStartAt') || '0';
-    }
-    get autoLoad() {
-        return this.hasAttribute('autoload');
-    }
-    get autoPause() {
-        return this.hasAttribute('autopause');
-    }
-    get noCookie() {
-        return this.hasAttribute('nocookie');
-    }
-    get posterQuality() {
-        return this.getAttribute('posterquality') || 'hqdefault';
-    }
-    get posterLoading() {
-        return (this.getAttribute('posterloading') ||
-            'lazy');
-    }
-    get params() {
-        return `start=${this.videoStartAt}&${this.getAttribute('params')}`;
-    }
-    set params(opts) {
-        this.setAttribute('params', opts);
-    }
-    set posterQuality(opts) {
-        this.setAttribute('posterquality', opts);
-    }
-    get disableNoscript() {
-        return this.hasAttribute('disablenoscript');
-    }
-    setupDom() {
-        const shadowDom = this.attachShadow({ mode: 'open' });
-        let nonce = '';
-        if (window.liteYouTubeNonce) {
-            nonce = `nonce="${window.liteYouTubeNonce}"`;
-        }
-        shadowDom.innerHTML = `
-      <style ${nonce}>
-        :host {
-          --aspect-ratio: var(--lite-youtube-aspect-ratio, 16 / 9);
-          --aspect-ratio-short: var(--lite-youtube-aspect-ratio-short, 9 / 16);
-          --frame-shadow-visible: var(--lite-youtube-frame-shadow-visible, yes);
-          contain: content;
-          display: block;
-          position: relative;
-          width: 100%;
-          aspect-ratio: var(--aspect-ratio);
-        }
-
-        @media (max-width: 40em) {
-          :host([short]) {
-            aspect-ratio: var(--aspect-ratio-short);
-          }
-        }
-
-        #frame, #fallbackPlaceholder, iframe {
-          position: absolute;
-          width: 100%;
-          height: 100%;
-          left: 0;
-          top: 0;
-        }
-
-        #frame {
-          cursor: pointer;
-        }
-
-        #fallbackPlaceholder, slot[name=image]::slotted(*) {
-          object-fit: cover;
-          width: 100%;
-          height: 100%;
-        }
-
-        @container style(--frame-shadow-visible: yes) {
-          #frame::before {
-            content: '';
-            display: block;
-            position: absolute;
-            top: 0;
-            background-image: linear-gradient(180deg, #111 -20%, transparent 90%);
-            height: 60px;
-            width: 100%;
-            z-index: 1;
-          }
-        }
-
-        #playButton {
-          width: 68px;
-          height: 48px;
-          background-color: transparent;
-          background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 48"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="red"/><path d="M45 24 27 14v20" fill="white"/></svg>');
-          z-index: 1;
-          border: 0;
-          border-radius: inherit;
-        }
-
-        #playButton:before {
-          content: '';
-          border-style: solid;
-          border-width: 11px 0 11px 19px;
-          border-color: transparent transparent transparent #fff;
-        }
-
-        #playButton,
-        #playButton:before {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate3d(-50%, -50%, 0);
-          cursor: inherit;
-        }
-
-        /* Post-click styles */
-        .activated {
-          cursor: unset;
-        }
-
-        #frame.activated::before,
-        #frame.activated > #playButton {
-          display: none;
-        }
-      </style>
-      <div id="frame">
-        <picture>
-          <slot name="image">
-            <source id="webpPlaceholder" type="image/webp">
-            <source id="jpegPlaceholder" type="image/jpeg">
-            <img id="fallbackPlaceholder" referrerpolicy="origin" loading="lazy">
-          </slot>
-        </picture>
-        <button id="playButton" part="playButton"></button>
-      </div>
-    `;
-        this.domRefFrame = shadowDom.querySelector('#frame');
-        this.domRefImg = {
-            fallback: shadowDom.querySelector('#fallbackPlaceholder'),
-            webp: shadowDom.querySelector('#webpPlaceholder'),
-            jpeg: shadowDom.querySelector('#jpegPlaceholder'),
-        };
-        this.domRefPlayButton = shadowDom.querySelector('#playButton');
-    }
-    setupComponent() {
-        const hasImgSlot = this.shadowRoot.querySelector('slot[name=image]');
-        if (hasImgSlot.assignedNodes().length === 0) {
-            this.initImagePlaceholder();
-        }
-        this.domRefPlayButton.setAttribute('aria-label', `${this.videoPlay}: ${this.videoTitle}`);
-        this.setAttribute('title', `${this.videoPlay}: ${this.videoTitle}`);
-        if (this.autoLoad || this.isYouTubeShort() || this.autoPause) {
-            this.initIntersectionObserver();
-        }
-        if (!this.disableNoscript) {
-            this.injectSearchNoScript();
-        }
-    }
-    attributeChangedCallback(name, oldVal, newVal) {
-        if (oldVal !== newVal) {
-            if (name === 'playlistid' && oldVal !== null && oldVal !== newVal) {
-                this.isPlaylistThumbnailLoaded = false;
-            }
-            this.setupComponent();
-            if (this.domRefFrame.classList.contains('activated')) {
-                this.domRefFrame.classList.remove('activated');
-                this.shadowRoot.querySelector('iframe').remove();
-                this.isIframeLoaded = false;
-            }
-        }
-    }
-    injectSearchNoScript() {
-        const eleNoScript = document.createElement('noscript');
-        this.prepend(eleNoScript);
-        eleNoScript.innerHTML = this.generateIframe();
-    }
-    generateIframe(isIntersectionObserver = false) {
-        let autoplay = isIntersectionObserver ? 0 : 1;
-        let autoPause = this.autoPause ? '&enablejsapi=1' : '';
-        const wantsNoCookie = this.noCookie ? '-nocookie' : '';
-        const safeTitle = this.videoTitle
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-        let embedTarget;
-        if (this.playlistId) {
-            embedTarget = `?listType=playlist&list=${this.playlistId}&`;
-        }
-        else {
-            embedTarget = `${this.videoId}?`;
-        }
-        if (this.isYouTubeShort()) {
-            this.params = `loop=1&mute=1&modestbranding=1&playsinline=1&rel=0&enablejsapi=1&playlist=${this.videoId}`;
-            autoplay = 1;
-        }
-        return `
-<iframe credentialless frameborder="0" title="${safeTitle}"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
-  src="https://www.youtube${wantsNoCookie}.com/embed/${embedTarget}autoplay=${autoplay}${autoPause}&${this.params}"
-></iframe>`;
-    }
-    addIframe(isIntersectionObserver = false) {
-        if (!this.isIframeLoaded) {
-            const iframeHTML = this.generateIframe(isIntersectionObserver);
-            this.domRefFrame.insertAdjacentHTML('beforeend', iframeHTML);
-            this.domRefFrame.classList.add('activated');
-            this.isIframeLoaded = true;
-            this.attemptShortAutoPlay();
-            this.dispatchEvent(new CustomEvent('liteYoutubeIframeLoaded', {
-                detail: {
-                    videoId: this.videoId,
-                },
-                bubbles: true,
-                cancelable: true,
-            }));
-        }
-    }
-    initImagePlaceholder() {
-        if (this.playlistId && !this.videoId) {
-            this.loadPlaylistThumbnail();
-        }
-        else {
-            this.testPosterImage();
-        }
-        this.domRefImg.fallback.setAttribute('aria-label', `${this.videoPlay}: ${this.videoTitle}`);
-        this.domRefImg?.fallback?.setAttribute('alt', `${this.videoPlay}: ${this.videoTitle}`);
-    }
-    async loadPlaylistThumbnail() {
-        if (this.isPlaylistThumbnailLoaded) {
-            return;
-        }
-        this.isPlaylistThumbnailLoaded = true;
-        try {
-            const oEmbedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/playlist?list=${this.playlistId}&format=json`;
-            const response = await fetch(oEmbedUrl);
-            if (!response.ok) {
-                throw new Error(`Failed to fetch playlist thumbnail: ${response.status}`);
-            }
-            const data = await response.json();
-            if (data.thumbnail_url) {
-                const thumbnailUrl = data.thumbnail_url;
-                const videoIdMatch = thumbnailUrl.match(/\/vi\/([^\/]+)\//);
-                if (videoIdMatch) {
-                    const extractedVideoId = videoIdMatch[1];
-                    this.loadThumbnailImages(extractedVideoId);
-                }
-                else {
-                    this.domRefImg.fallback.src = thumbnailUrl;
-                    this.domRefImg.fallback.loading = this.posterLoading;
-                }
-            }
-        }
-        catch (error) {
-            console.warn('Failed to load playlist thumbnail:', error);
-        }
-    }
-    loadThumbnailImages(videoId) {
-        const posterUrlWebp = `https://i.ytimg.com/vi_webp/${videoId}/${this.posterQuality}.webp`;
-        this.domRefImg.webp.srcset = posterUrlWebp;
-        const posterUrlJpeg = `https://i.ytimg.com/vi/${videoId}/${this.posterQuality}.jpg`;
-        this.domRefImg.jpeg.srcset = posterUrlJpeg;
-        this.domRefImg.fallback.src = posterUrlJpeg;
-        this.domRefImg.fallback.loading = this.posterLoading;
-    }
-    async testPosterImage() {
-        setTimeout(() => {
-            const webpUrl = `https://i.ytimg.com/vi_webp/${this.videoId}/${this.posterQuality}.webp`;
-            const img = new Image();
-            img.fetchPriority = 'low';
-            img.referrerPolicy = 'origin';
-            img.src = webpUrl;
-            img.onload = async (e) => {
-                const target = e.target;
-                const noPoster = target?.naturalHeight == 90 && target?.naturalWidth == 120;
-                if (noPoster) {
-                    this.posterQuality = 'hqdefault';
-                }
-                this.loadThumbnailImages(this.videoId);
-            };
-        }, 100);
-    }
-    initIntersectionObserver() {
-        const options = {
-            root: null,
-            rootMargin: '0px',
-            threshold: 0,
-        };
-        const observer = new IntersectionObserver((entries, observer) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting && !this.isIframeLoaded) {
-                    LiteYTEmbed.warmConnections(this);
-                    this.addIframe(true);
-                    observer.unobserve(this);
-                }
-            });
-        }, options);
-        observer.observe(this);
-        if (this.autoPause) {
-            const windowPause = new IntersectionObserver((e, o) => {
-                e.forEach(entry => {
-                    if (entry.intersectionRatio !== 1) {
-                        this.shadowRoot
-                            .querySelector('iframe')
-                            ?.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                    }
-                });
-            }, { threshold: 1 });
-            windowPause.observe(this);
-        }
-    }
-    attemptShortAutoPlay() {
-        if (this.isYouTubeShort()) {
-            setTimeout(() => {
-                this.shadowRoot
-                    .querySelector('iframe')
-                    ?.contentWindow?.postMessage('{"event":"command","func":"' + 'playVideo' + '","args":""}', '*');
-            }, 2000);
-        }
-    }
-    isYouTubeShort() {
-        return (this.getAttribute('short') === '' &&
-            window.matchMedia('(max-width: 40em)').matches);
-    }
-    static addPrefetch(kind, url) {
-        const linkElem = document.createElement('link');
-        linkElem.rel = kind;
-        linkElem.href = url;
-        linkElem.crossOrigin = 'true';
-        document.head.append(linkElem);
-    }
-    static warmConnections(context) {
-        if (LiteYTEmbed.isPreconnected || window.liteYouTubeIsPreconnected)
-            return;
-        LiteYTEmbed.addPrefetch('preconnect', 'https://i.ytimg.com/');
-        LiteYTEmbed.addPrefetch('preconnect', 'https://s.ytimg.com');
-        if (!context.noCookie) {
-            LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube.com');
-            LiteYTEmbed.addPrefetch('preconnect', 'https://www.google.com');
-            LiteYTEmbed.addPrefetch('preconnect', 'https://googleads.g.doubleclick.net');
-            LiteYTEmbed.addPrefetch('preconnect', 'https://static.doubleclick.net');
-        }
-        else {
-            LiteYTEmbed.addPrefetch('preconnect', 'https://www.youtube-nocookie.com');
-        }
-        LiteYTEmbed.isPreconnected = true;
-        window.liteYouTubeIsPreconnected = true;
-    }
-}
-LiteYTEmbed.isPreconnected = false;
-customElements.define('lite-youtube', LiteYTEmbed);
-//# sourceMappingURL=lite-youtube.js.map</script>
     <script src="../../../../site/app.js" defer></script>
     <script defer>
       (function () {
@@ -1190,6 +798,43 @@ customElements.define('lite-youtube', LiteYTEmbed);
       </symbol>
 
       <symbol
+        id="icon-search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+
+      <symbol
+        id="icon-chevron-down"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+
+      <symbol
         id="icon-minimize"
         viewBox="0 0 24 24"
         fill="none"
@@ -1396,13 +1041,13 @@ customElements.define('lite-youtube', LiteYTEmbed);
                   class="year-pill js-year-text"
                   aria-expanded="false"
                   aria-controls="header-year-menu"
-                  title="Switch year edition"
+                  title="Switch year"
                 >2026</button>
                 <div
                   id="header-year-menu"
                   class="header-year-menu"
                   role="group"
-                  aria-label="Select year edition"
+                  aria-label="Select year"
                   hidden
                 ></div>
               </div>
@@ -1415,8 +1060,8 @@ customElements.define('lite-youtube', LiteYTEmbed);
               id="toggle-player"
               type="button"
               class="outline secondary"
-              aria-label="Play all songs from #1"
-              title="Play all songs from #1"
+              aria-label="Play all"
+              title="Play all"
             >
               <svg aria-hidden="true">
                 <use id="toggle-player-icon" href="#icon-play"></use>
@@ -1425,7 +1070,25 @@ customElements.define('lite-youtube', LiteYTEmbed);
             </button>
           </li>
           <li>
-            <button id="open-tune" type="button" class="outline secondary">
+            <button
+              id="toggle-search"
+              type="button"
+              class="outline secondary"
+              aria-label="Search and filter songs"
+              aria-expanded="false"
+              aria-controls="filter-deck"
+              title="Search and filter songs"
+            >
+              <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </li>
+          <li>
+            <button
+              id="open-tune"
+              type="button"
+              class="outline secondary"
+              title="Tune ranking"
+            >
               <svg class="tune-icon" aria-hidden="true">
                 <use href="#icon-sliders"></use>
               </svg>
@@ -1450,8 +1113,46 @@ customElements.define('lite-youtube', LiteYTEmbed);
       <aside id="hamburger-menu" class="hamburger-menu" hidden>
         <nav aria-label="Tools and information">
           <div id="menu-year-switcher" class="menu-year-switcher" hidden>
-            <span class="menu-section-label">Edition</span>
-            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year edition"></div>
+            <span class="menu-section-label">Year</span>
+            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year"></div>
+          </div>
+          <div id="menu-theme-switcher" class="menu-theme-switcher">
+            <span class="menu-section-label">Theme</span>
+            <div class="menu-theme-pills" role="radiogroup" aria-label="Theme">
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                class="menu-theme-pill is-active"
+                data-action="set-theme"
+                data-theme="auto"
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="light"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="dark"
+              >
+                Dark
+              </button>
+            </div>
           </div>
           <ul>
             <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
@@ -1546,6 +1247,143 @@ customElements.define('lite-youtube', LiteYTEmbed);
     </aside>
 
     <main class="container" id="app">
+      <section
+        id="filter-deck"
+        class="filter-deck"
+        aria-label="Search and filter songs"
+        hidden
+      >
+        <div class="filter-controls-row">
+          <div id="search-box" class="search-box">
+            <svg class="search-icon" aria-hidden="true">
+              <use href="#icon-search"></use>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search songs or artists…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search songs or artists"
+            />
+            <span class="search-kbd-hint" aria-hidden="true">/</span>
+            <button
+              type="button"
+              id="search-clear-btn"
+              class="search-clear-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="filter-picker-wrap" id="genre-picker-wrap">
+            <button
+              type="button"
+              id="genre-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="genre-popover"
+            >
+              <span>Genre</span>
+              <span id="genre-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="genre-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by genre"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="genre-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find genre…"
+                  aria-label="Find genre"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="genre-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="genre-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+
+          <div class="filter-picker-wrap" id="list-picker-wrap">
+            <button
+              type="button"
+              id="list-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="list-popover"
+            >
+              <span>List</span>
+              <span id="list-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="list-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by publication list"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="list-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find publication…"
+                  aria-label="Find publication"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="list-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="list-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="active-filters-row" class="active-filters-row" hidden>
+          <span id="filter-result-count" class="filter-result-count"></span>
+          <div id="active-chips-wrap" class="active-chips-wrap"></div>
+          <button
+            type="button"
+            id="clear-all-filters-btn"
+            class="outline secondary clear-all-filters-btn"
+          >
+            Clear all
+          </button>
+        </div>
+      </section>
+
       <div id="song-list"></div>
 
       <section class="page-controls">
@@ -1563,7 +1401,9 @@ customElements.define('lite-youtube', LiteYTEmbed);
     >
       <div class="live-tune-inner">
         <div class="live-tune-slider-wrap">
-          <span class="live-curve-symbol" aria-hidden="true">C</span>
+          <span class="live-curve-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#icon-sliders"></use></svg>
+          </span>
           <input
             type="range"
             id="live-curve-slider"
@@ -1571,7 +1411,7 @@ customElements.define('lite-youtube', LiteYTEmbed);
             max="100"
             step="1"
             value="25"
-            aria-label="Curve Position (C)"
+            aria-label="Consensus vs. Conviction"
           />
         </div>
         <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
@@ -1619,7 +1459,7 @@ customElements.define('lite-youtube', LiteYTEmbed);
               </svg>
               <span id="tune-modal-title-text">Tune Ranking</span>
             </h3>
-            <p>Adjust the ranking curve, publication weights, and minimum list count</p>
+            <p>Adjust the ranking curve, publication weights, and more</p>
           </hgroup>
           <div class="modal-header-actions">
             <button
@@ -1769,12 +1609,13 @@ customElements.define('lite-youtube', LiteYTEmbed);
               <p>Music discovery through customizable critic aggregation</p>
             </hgroup>
             <p>
-              I'm Everett. Each December I read through dozens of
-              <strong>"Best Songs of the Year"</strong> lists to find great tracks
-              I missed. With <kbd id="total-songs-count">...</kbd> unique songs
-              cited across <kbd id="total-sources-count">...</kbd> lists in
-              <span class="js-year-text">2026</span>, ranking the overlap is
-              how I prioritize what to hear first.
+              Each December I read through dozens of
+              <strong>"Best Songs of the Year"</strong> lists to find great songs
+              I missed. This site combines those rankings to prioritize what I
+              listen to first. You can adjust the ranking curve and each
+              publication's weight. For <span class="js-year-text">2026</span>,
+              there are <kbd id="total-songs-count">...</kbd> unique songs cited
+              across <kbd id="total-sources-count">...</kbd> lists.
             </p>
             <p id="about-edition-note" class="about-edition-note" hidden></p>
             <p>
@@ -1782,7 +1623,7 @@ customElements.define('lite-youtube', LiteYTEmbed);
                 href="https://github.com/eandx1/consensus-best-songs"
                 target="_blank"
                 rel="noopener noreferrer"
-                >Source code, methodology, and analysis on GitHub</a
+                >GitHub</a
               >
               ·
               <a
@@ -1799,7 +1640,7 @@ customElements.define('lite-youtube', LiteYTEmbed);
           <section id="about-methodology" class="about-section">
             <hgroup>
               <h4>How it works</h4>
-              <p>Purely additive single-curve scoring</p>
+              <p>Ranking across Best Songs of the Year lists</p>
             </hgroup>
             <p>
               Every song's <strong>raw score</strong> is the sum across its
@@ -1843,42 +1684,52 @@ customElements.define('lite-youtube', LiteYTEmbed);
               </div>
             </div>
             <p>
-              The decay term is a normalized <strong>Zipf&ndash;Mandelbrot</strong>
-              curve, extending <strong>Reciprocal Rank Fusion</strong>
+              The decay term extends <strong>Reciprocal Rank Fusion</strong>
               (<span class="about-inline-math"><var>P</var> = 1</span>) with an
               exponent <span class="about-inline-math"><var>P</var></span> so
               one formula spans both gentle reciprocal-rank decay and steep
               power-law decay
               (<span class="about-inline-math">1/<var>r</var><sup><var>P</var></sup></span>).
               Mapping <span class="about-inline-math"><var>K</var></span> and
-              <span class="about-inline-math"><var>P</var></span> to the curve
-              slider <span class="about-inline-math"><var class="math-c">C</var></span>
+              <span class="about-inline-math"><var>P</var></span> to the
+              0&ndash;100 curve slider
+              (<span class="about-inline-math"><var class="math-c">C</var></span>)
               keeps tuning gradual through the middle while giving accelerating
-              overdrive toward both extremes (0 and 100).
+              overdrive toward both extremes.
             </p>
             <div class="about-methodology-grid">
               <div class="about-methodology-box is-consensus">
-                <h5>Consensus (C = 25, Default)</h5>
+                <h5>Consensus Mode (0–25)</h5>
                 <p>
-                  Gentle reciprocal-rank decay (<span class="about-inline-math"><var>K</var> &approx; 20.3, <var>P</var> &approx; 1</span>;
-                  #2 is worth 96% of #1 and #10 is worth 70%, broadening
-                  further toward <span class="about-inline-math"><var>C</var> = 0</span>).
-                  Rewards tracks cited across a wide coalition of publications.
+                  Rewards tracks cited across more publications with less
+                  emphasis on their ranks. At the default (<strong>25</strong>),
+                  rank #2 is worth 96% of #1 and #10 is worth 70%, broadening
+                  further toward <strong>0</strong>.
                 </p>
               </div>
               <div class="about-methodology-box is-conviction">
-                <h5>Conviction (C = 75–100)</h5>
+                <h5>Conviction Mode (75–100)</h5>
                 <p>
-                  Steep power-law decay (<span class="about-inline-math"><var>K</var> &rarr; 0, <var>P</var> &approx; 1.36–3.00</span>;
-                  #2 drops from 45% to 12.5% of #1). Elevates passionate #1 and
-                  podium picks over broad middle-of-the-pack agreement.
+                  Favors top-ranked picks over broad middle-of-the-pack
+                  agreement. At <strong>75</strong>, rank #2 is only worth 45%
+                  of #1 and drops to 12.5% by <strong>100</strong>.
                 </p>
               </div>
             </div>
+            <h5 class="about-subheading">Other tuning options</h5>
             <ul>
               <li>
-                <strong>Source weights:</strong> Dial individual publications up
-                to 1.5x or down to 0 to exclude them completely.
+                <strong>Artist acclaim boost:</strong> Boost the top-ranked song
+                by an artist based on the scores of their other tracks, helping
+                artists whose acclaim was split across multiple songs.
+              </li>
+              <li>
+                <strong>One song per artist:</strong> Filter the list to each
+                artist's highest-scoring song.
+              </li>
+              <li>
+                <strong>Source weights:</strong> Boost individual publications
+                or set to 0 to exclude completely.
               </li>
               <li>
                 <strong>Shadow ranks:</strong> Unranked lists receive their list
@@ -1894,8 +1745,8 @@ customElements.define('lite-youtube', LiteYTEmbed);
               </li>
             </ul>
             <p class="about-url-note">
-              Every custom slider change is saved in the URL so you can bookmark
-              or share your exact ranking.
+              Every custom slider or toggle change is saved in the URL so you
+              can bookmark or share your exact ranking.
             </p>
           </section>
 
