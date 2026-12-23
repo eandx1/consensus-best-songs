@@ -7848,6 +7848,7 @@
       "artist": "Los Thuthanaka",
       "name": "Quta (capo-kullawada)",
       "list_count": 1,
+      "genres": "Experimental · Electronic",
       "sources": [
         {
           "name": "Pitchfork",
@@ -9229,6 +9230,7 @@
       "artist": "WU LYF",
       "name": "Tib St. Tabernacle",
       "list_count": 1,
+      "genres": "Psychedelic Rock · Indie Rock",
       "sources": [
         {
           "name": "Consequence",
@@ -9603,6 +9605,7 @@
       "artist": "RXKNephew & RXKZeroTheGod",
       "name": "Dear Gucci",
       "list_count": 1,
+      "genres": "Hip-Hop · Rap",
       "sources": [
         {
           "name": "POW",
@@ -11085,6 +11088,7 @@
       "artist": "Ulo S.",
       "name": "Visitors From The Low End",
       "list_count": 1,
+      "genres": "Electro · Techno",
       "sources": [
         {
           "name": "RA",
@@ -11092,7 +11096,11 @@
           "quote": "The title track is just over eight minutes of gloriously sleazy chug."
         }
       ],
-      "media": {}
+      "media": {
+        "other": {
+          "url": "https://www.discogs.com/release/37632573-Ulo-S-Visitors-From-The-Low-End"
+        }
+      }
     },
     {
       "id": "QT8KN2600057",
@@ -16732,6 +16740,7 @@
       "artist": "Dean Blunt, Elias Rønnenfelt, & Vegyn",
       "name": "RIP MY BRO",
       "list_count": 1,
+      "genres": "Experimental · Art Pop",
       "sources": [
         {
           "name": "GvsB",
@@ -17400,6 +17409,7 @@
       "artist": "Chuquimamani-Condori",
       "name": "thought of you e dj edit",
       "list_count": 1,
+      "genres": "Experimental · Electronic",
       "sources": [
         {
           "name": "Paste",
@@ -17550,6 +17560,7 @@
       "artist": "Circus Operandi",
       "name": "Blah Blah",
       "list_count": 1,
+      "genres": "Electronic",
       "sources": [
         {
           "name": "RA",
@@ -17730,6 +17741,7 @@
       "artist": "ex_libris",
       "name": "#12 (Kinetic Sculpture)",
       "list_count": 1,
+      "genres": "Electronic",
       "sources": [
         {
           "name": "Crack",
@@ -18179,6 +18191,7 @@
       "artist": "Excalibur and DJ Spence",
       "name": "Simmer",
       "list_count": 1,
+      "genres": "Dub · Electronic",
       "sources": [
         {
           "name": "RA",
@@ -19196,6 +19209,7 @@
       "artist": "Sietegang Yabbie",
       "name": "Phuka Batch Anthem",
       "list_count": 1,
+      "genres": "Rap",
       "sources": [
         {
           "name": "POW",
@@ -21536,6 +21550,7 @@
       "artist": "RodMan",
       "name": "Rompeolas",
       "list_count": 1,
+      "genres": "Dub · Electronic",
       "sources": [
         {
           "name": "RA",
@@ -22261,6 +22276,7 @@
       "artist": "Jay-Z",
       "name": "Roots Picnic Freestyle",
       "list_count": 1,
+      "genres": "Hip-Hop",
       "sources": [
         {
           "name": "Billboard Staff",
@@ -22280,6 +22296,7 @@
       "artist": "saylem celeste",
       "name": "Untitled (Indigo)",
       "list_count": 1,
+      "genres": "Detroit Techno · Electro",
       "sources": [
         {
           "name": "RA",
@@ -23860,6 +23877,7 @@
       "artist": "The Standing Stones",
       "name": "Twa Sisters (feat. Iona Zajac & Daragh Lynch)",
       "list_count": 1,
+      "genres": "Folktronica",
       "sources": [
         {
           "name": "Quietus",
@@ -24442,6 +24460,7 @@
       "artist": "Rio Da Yung OG, Dc2trill, & RMC Mike",
       "name": "CANT GO UNDER",
       "list_count": 1,
+      "genres": "Rap",
       "sources": [
         {
           "name": "POW",
@@ -25675,6 +25694,7 @@
       "artist": "Danny Riley",
       "name": "Itself Felt",
       "list_count": 1,
+      "genres": "Experimental",
       "sources": [
         {
           "name": "Rough Trade",
@@ -29086,6 +29106,7 @@
       "artist": "K.O. QUEEN",
       "name": "BUTCH BABY",
       "list_count": 1,
+      "genres": "Hardcore Punk · Queercore",
       "sources": [
         {
           "name": "Quietus",
@@ -31321,6 +31342,7 @@
       "artist": "Kalich",
       "name": "My jsme boží bojovníci",
       "list_count": 1,
+      "genres": "Experimental",
       "sources": [
         {
           "name": "Quietus",
