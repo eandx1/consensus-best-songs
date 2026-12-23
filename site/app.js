@@ -1613,7 +1613,7 @@ function renderFilterBarUI() {
           `<button type="button" class="active-filter-chip" data-action="remove-list" data-list="${escapeHtml(l)}"><span><span class="chip-kind">List:</span> ${escapeHtml(label)}</span><span class="sr-only"> (remove filter)</span><svg aria-hidden="true"><use href="#icon-close"></use></svg></button>`,
         );
       }
-      UI.activeChipsWrap.innerHTML = chips.join("");
+      UI.activeChipsWrap.innerHTML = chips.join(" ");
     }
   }
 
