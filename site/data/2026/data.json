@@ -10490,17 +10490,33 @@
       }
     },
     {
-      "id": "NAME:Helena Deland -- Great Dreams",
+      "id": "CAZ8K2600006",
       "artist": "Helena Deland",
+      "artist_id": "0BJeP79i5wKgCqsEEiQ7G0",
       "name": "Great Dreams",
       "list_count": 1,
+      "genres": "Alternative Folk · Singer-Songwriter",
       "sources": [
         {
           "name": "GvsB",
           "rank": 9
         }
       ],
-      "media": {}
+      "media": {
+        "spotify": {
+          "id": "7o0F4YBNQlnbGChUWa1xyc"
+        },
+        "youtube": {
+          "video_id": "Y69B1vUH_bI",
+          "music_id": "2YhMZPQ23CQ"
+        },
+        "apple": {
+          "url": "https://geo.music.apple.com/us/album/great-dreams/6815397344?i=6815397580"
+        },
+        "bandcamp": {
+          "url": "https://helenadeland.bandcamp.com/track/great-dreams"
+        }
+      }
     },
     {
       "id": "USUG12600534",
