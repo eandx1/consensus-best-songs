@@ -35,7 +35,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Switch year
 
 - **Play Button (initial tooltip / `aria-label`, before opening player):**
-  > Play all songs from #1
+  > Play all
 
 - **Search & Filter Toggle Button (tooltip / `aria-label`):**
   > Search and filter songs

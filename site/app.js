@@ -2041,7 +2041,7 @@ function syncHeaderPlayerToggleUI() {
     ? "Pause"
     : open
       ? "Play"
-      : "Play all songs from #1";
+      : "Play all";
   UI.togglePlayerBtn.setAttribute("aria-label", actionLabel);
   UI.togglePlayerBtn.setAttribute("title", actionLabel);
   if (UI.togglePlayerIcon) {
