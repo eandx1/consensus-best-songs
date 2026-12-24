@@ -34,9 +34,6 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Year Pill Tooltip:**
   > Switch year
 
-- **Play Button (initial tooltip / `aria-label`, before opening player):**
-  > Play all
-
 - **Search & Filter Toggle Button (tooltip / `aria-label`):**
   > Search and filter songs
 
@@ -127,11 +124,8 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Previous: `Previous song`
   - Play / Pause: `Play` / `Pause`
   - Next: `Next song`
-  - Target icon: `Scroll to current song card`
-  - Minimize (mobile expanded view): `Minimize player`
-  - Bottom grab handle (mobile compact / expanded portrait):
-    - Compact (`aria-label` / `title`): `Expand player` / `Drag or tap to expand player`
-    - Expanded (`aria-label` / `title`): `Minimize player` / `Drag up or tap to minimize player`
+  - Target icon (desktop docked PiP) / Mobile docked thumbnail jump: `Scroll to current song card`
+  - Minimize (mobile landscape theater view): `Minimize player`
   - Close (`×`): `Stop and close player`
 
 ### Empty Filter State & Load Error State
