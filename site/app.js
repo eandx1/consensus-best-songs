@@ -393,6 +393,22 @@ function closeOpenTooltips(except = null) {
   });
 }
 
+function syncDynamicTooltipPlacement(el) {
+  if (!el || !el.classList.contains("acclaim-badge")) return;
+  const rect = el.getBoundingClientRect();
+  const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+  if (vw <= 0) return;
+  const centerX = (rect.left + rect.right) / 2;
+  const halfTipEstimate = Math.min(172, vw * 0.34);
+  if (centerX - halfTipEstimate < 12) {
+    el.setAttribute("data-placement", "top-start");
+  } else if (centerX + halfTipEstimate > vw - 12) {
+    el.setAttribute("data-placement", "top-end");
+  } else {
+    el.removeAttribute("data-placement");
+  }
+}
+
 // ============================================================================
 // Ranking Engine (Strict 1:1 Parity with consensus_songs.ranking)
 // ============================================================================
@@ -1762,6 +1778,20 @@ function render() {
         .filter(Boolean)
         .join(" ");
 
+      const hasArtistBoost =
+        typeof song.artistBoost === "number" && song.artistBoost > 0;
+      const boostSiblingCount = Array.isArray(song.artistBoostDetails)
+        ? song.artistBoostDetails.length
+        : 0;
+      const acclaimTooltip = hasArtistBoost
+        ? boostSiblingCount > 0
+          ? `Boosted +${song.artistBoost.toFixed(4)} from ${boostSiblingCount} other cited ${boostSiblingCount === 1 ? "song" : "songs"}`
+          : `Boosted +${song.artistBoost.toFixed(4)} from artist's other cited songs`
+        : "";
+      const acclaimBadgeHtml = hasArtistBoost
+        ? ` <abbr class="acclaim-badge" tabindex="0" data-tooltip="${escapeHtml(acclaimTooltip)}">+Acclaim</abbr>`
+        : "";
+
       const genresHtml = song.genres
         ? `<p class="song-genres">${escapeHtml(song.genres)}</p>`
         : "";
@@ -1781,7 +1811,7 @@ function render() {
               <header>
                 <hgroup>
                   <h3>${escapeHtml(song.name)}</h3>
-                  <h4>${escapeHtml(song.artist)}</h4>
+                  <h4>${escapeHtml(song.artist)}${acclaimBadgeHtml}</h4>
                   ${genresHtml}
                 </hgroup>
                 <button
@@ -4233,6 +4263,7 @@ function wireEvents() {
 
     const tooltipEl = e.target.closest("[data-tooltip]");
     if (tooltipEl) {
+      syncDynamicTooltipPlacement(tooltipEl);
       const wasOpen = tooltipEl.getAttribute("data-tooltip-open") === "true";
       closeOpenTooltips(tooltipEl);
       if (wasOpen) {
@@ -4246,6 +4277,16 @@ function wireEvents() {
     } else {
       closeOpenTooltips();
     }
+  });
+
+  document.addEventListener("pointerover", (e) => {
+    const badge = e.target.closest?.(".acclaim-badge[data-tooltip]");
+    if (badge) syncDynamicTooltipPlacement(badge);
+  });
+
+  document.addEventListener("focusin", (e) => {
+    const badge = e.target.closest?.(".acclaim-badge[data-tooltip]");
+    if (badge) syncDynamicTooltipPlacement(badge);
   });
 
   // Close <dialog> on backdrop click & clear tooltips on dialog close

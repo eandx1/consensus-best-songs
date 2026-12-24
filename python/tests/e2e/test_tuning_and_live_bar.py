@@ -703,6 +703,7 @@ def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
     synthetic_page.goto(f"{server_url}/2026/?n=all")
     synthetic_page.wait_for_selector("article.song-card")
     assert synthetic_page.locator("article.song-card").count() == 30
+    assert synthetic_page.locator("article.song-card .acclaim-badge").count() == 0
 
     # Default Ranking Details on #1 Aurora Borealis omits Artist Acclaim Boost rows
     synthetic_page.locator("article.song-card").first.locator(
@@ -729,6 +730,30 @@ def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
     assert "artist_boost=1" in synthetic_page.url
     assert "one_per_artist" not in synthetic_page.url
 
+    # Lead song of multi-song artist Neon Velvet ('Aurora Borealis') renders static borderless blue +Acclaim pill;
+    # sibling track ('Bundled Echoes') and single-song artists ('Obsidian Crown') do not.
+    lead_badge = synthetic_page.locator(
+        "article.song-card[data-song-id='USRC12600001'] h4 .acclaim-badge"
+    )
+    expect(lead_badge).to_have_text("+Acclaim")
+    expect(lead_badge).to_have_css("border-top-width", "0px")
+    expect(lead_badge).to_have_css("color", "rgb(56, 189, 248)")
+    tooltip_attr = lead_badge.get_attribute("data-tooltip") or ""
+    assert tooltip_attr.startswith("Boosted +0.")
+    assert tooltip_attr.endswith("from 1 other cited song")
+    assert (
+        synthetic_page.locator(
+            "article.song-card[data-song-id='USRC12600003'] .acclaim-badge"
+        ).count()
+        == 0
+    )
+    assert (
+        synthetic_page.locator(
+            "article.song-card[data-song-id='USRC12600002'] .acclaim-badge"
+        ).count()
+        == 0
+    )
+
     # Toggle One Song Per Artist ON -> Neon Velvet's second song ('Bundled Echoes') is filtered out (30 -> 29)
     one_switch.click()
     expect(one_switch).to_be_checked()
@@ -741,6 +766,42 @@ def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
     assert synthetic_page.locator("article.song-card").count() == 29
 
     synthetic_page.locator("#modal-tune .close-modal").first.click()
+
+    # Narrow mobile (320px): tapping +Acclaim opens tooltip cleanly within viewport with zero horizontal scroll overflow
+    synthetic_page.set_viewport_size({"width": 320, "height": 667})
+    lead_badge.click()
+    expect(lead_badge).to_have_attribute("data-tooltip-open", "true")
+    mobile_bounds = synthetic_page.evaluate(
+        """() => {
+            const badge = document.querySelector("article.song-card[data-song-id='USRC12600001'] h4 .acclaim-badge");
+            const rect = badge.getBoundingClientRect();
+            const tipW = parseFloat(getComputedStyle(badge, '::after').width) || 0;
+            const placement = badge.getAttribute('data-placement') || 'center';
+            let tipLeft, tipRight;
+            if (placement === 'top-start') {
+                tipLeft = rect.left;
+                tipRight = rect.left + tipW;
+            } else if (placement === 'top-end') {
+                tipRight = rect.right;
+                tipLeft = rect.right - tipW;
+            } else {
+                const cx = (rect.left + rect.right) / 2;
+                tipLeft = cx - tipW / 2;
+                tipRight = cx + tipW / 2;
+            }
+            return {
+                scrollWidth: document.documentElement.scrollWidth,
+                tipLeft,
+                tipRight,
+            };
+        }"""
+    )
+    assert mobile_bounds["scrollWidth"] <= 320
+    assert mobile_bounds["tipLeft"] >= 4
+    assert mobile_bounds["tipRight"] <= 316
+    lead_badge.click()
+    expect(lead_badge).not_to_have_attribute("data-tooltip-open", "true")
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
 
     # Ranking Details on #1 Aurora Borealis now shows Song Score, Artist Acclaim Boost, and Bundled Echoes breakdown
     synthetic_page.locator("article.song-card").first.locator(
@@ -779,6 +840,7 @@ def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
     expect(synthetic_page.locator("#setting-ranking-one_per_artist")).not_to_be_checked()
     expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tune")
     assert synthetic_page.locator("article.song-card").count() == 30
+    assert synthetic_page.locator("article.song-card .acclaim-badge").count() == 0
     assert "artist_boost" not in synthetic_page.url
     assert "one_per_artist" not in synthetic_page.url
 
