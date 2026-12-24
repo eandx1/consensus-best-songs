@@ -75,7 +75,6 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 ├── Header & Nav
 │   ├── [UPGRADE] Clean editorial title ("The Stereo Record · Best Songs <year>") with clickable year switcher
 │   ├── [PARKING] View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, moved to Parking Lot)
-│   ├── [v1.1]    "Play" button -> launches continuous Mini-Player and syncs 1:1 as solid-cyan "Pause" <-> "Play"
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
 │   │   ├── [v1.1] Year selector (`EDITION`: `2026` / `2025` pills)
@@ -89,16 +88,17 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
 │   │             [C ━━●━━] + floating HUD mode pill + [Reset] + [Expand Tune ⤢]
-│   └── [v1.1]    In-Page Continuous Mini-Player (bottom-right desktop / top-docked mobile split shelf
-│                 with pull-down full-screen portrait expansion & automatic mobile landscape theater mode;
-│                 persistent `youtube-nocookie.com` iframe via `postMessage`, iOS startup autoplay verification,
-│                 `video_id` -> `music_id` fallback, `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` rank tracking & debounced exclusion auto-advance)
+│   └── [v1.1]    Auto-Docking Continuous Video Player (plays in-card via `position: absolute` over `.video-figure`,
+│                 auto-docks when scrolled `<25%` visible while playing into desktop bottom-right PiP or slim `~66px`
+│                 mobile top Now-Playing bar, undocks back into card at `>=65%` visible, and auto-expands into Option B
+│                 full-viewport landscape theater on rotated mobile; persistent `youtube-nocookie.com` iframe via `postMessage`,
+│                 iOS startup autoplay verification, `video_id` -> `music_id` fallback, `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` tracking)
 │
 ├── Main Song List & Page Controls
 │   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode moved to Parking Lot)
 │   │   ├── [KEEP] Rank number (#N), Title, Artist, Genres subtitle
 │   │   ├── [PARKING] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (moved to Parking Lot)
-│   │   ├── [UPGRADE] Zero-dependency native `<button class="video-preview">` + `<picture>` thumbnail (`video_id` preferred, `music_id` fallback, disc fallback when neither exists; routes all playback to Mini-Player)
+│   │   ├── [UPGRADE] Zero-dependency native `<button class="video-preview">` + `<picture>` thumbnail (`video_id` preferred, `music_id` fallback, disc fallback when neither exists; engages in-card persistent player with continuous auto-advance)
 │   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
 │   │   │   └── [v1.2] Hide citations on song cards when a source's weight is set to `0.00`
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
