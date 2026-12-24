@@ -1,0 +1,132 @@
+# The Stereo Record — 2026 Edition
+
+Live interactive rankings: **[thestereorecord.com/2026/](https://www.thestereorecord.com/2026/)** · Full empirical report & 15-SVG chart suite: **[`YEAR_IN_DATA.md`](YEAR_IN_DATA.md)** · Interactive 3D publication contrast explorer: **[thestereorecord.com/analysis/2026/taste-space-3d.html](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**
+
+This directory holds the per-publication BeautifulSoup parsers, manual verification overrides, stage notebooks, and empirical analyses for the **2026** edition of **The Stereo Record** (*Consensus Best Songs*).
+
+---
+
+## 2026 at a Glance
+
+| Metric | **2026** | **2025** *(Backfilled)* |
+| :--- | ---: | ---: |
+| **Publications aggregated** | **35** (`30` ranked, `5` unranked) | **29** (`22` ranked, `7` unranked) |
+| **Total song citations** | **1,780** | **1,438** |
+| **Unique canonical songs** | **1,160** | **882** |
+| **Single-list exclusive songs (`list_count = 1`)** | **905** (`78.0%`) | **662** (`75.1%`) |
+| **Multi-list songs (`list_count >= 2`)** | **255** (`22.0%`) | **220** (`24.9%`) |
+| **Unique primary artists** | **829** | **628** |
+| **Average / median list length** | **50.9** / **50.0** songs | **49.6** / **48.0** songs |
+| **Genre coverage** | **1,160 / 1,160** (`100.0%`) | **882 / 882** (`100.0%`) |
+| **Playable YouTube / Apple / Spotify / Bandcamp** | `98.4%` / `98.4%` / `97.6%` / `34.1%` | `99.2%` / `99.1%` / `98.2%` / `32.0%` |
+
+### Companion 2026 Analysis & Reference Pages
+
+- **[`YEAR_IN_DATA.md`](YEAR_IN_DATA.md)** — Full 9-section **2026 Year in Data** analysis and 15-SVG visualization suite (citation fragmentation, multi-track vote-splitting, 2025→2026 artist churn, 2D/3D taste maps, cross-category coalitions, the Nov–Dec ballot dead zone & 2025/2026 split hits, Consensus vs. Conviction, genre shifts, and streaming/Bandcamp/runtime profiles).
+- **[Interactive 3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)** *(local copy: [`analysis/06_publication_taste_space_3d.html`](analysis/06_publication_taste_space_3d.html))* — Zero-dependency rotatable 3D MDS viewer with head-to-head **`Contrast with...` / `Shift+Click`** pairwise publication comparison.
+- **[`ARTISTS.md`](ARTISTS.md)** — All **829** cited primary artists with Consensus rank, `+Acclaim` boost rank, song counts, and citing lists.
+- **[`EXCLUSIVE_SONGS.md`](EXCLUSIVE_SONGS.md)** — All **905** single-list exclusive songs grouped by publication.
+
+### Top 10 Consensus Songs of 2026 (`C = 25` Default)
+
+| Rank | Conviction (`C = 75`) | Artist | Song | Lists | Peak Placement | Score |
+| ---: | ---: | :--- | :--- | ---: | :--- | ---: |
+| **#1** | #1 | **Tinashe** | **Melatonin** | 20 | `#1` (*Rolling Stone, Slant, Dazed*) | `1.0000` |
+| **#2** | #3 | **Slayyyter** | **brand new chanel$** | 15 | `#1` (*Time Out*) | `0.7059` |
+| **#3** | #4 | **Olivia Rodrigo** | **the cure** | 12 | `#1` (*EW*) | `0.5913` |
+| **#4** | #2 | **ADÉLA** | **Nicole Kidman** | 11 | `#1` (*Billboard Staff, LA Times*) | `0.5247` |
+| **#5** | #7 | **Yung Miami** | **Spend Dat** | 11 | `#1` (*POW*) | `0.5167` |
+| **#6** | #30 | **Madonna** | **Danceteria** | 13 | `#3` (*Guardian*) | `0.5122` |
+| **#7** | #6 | **@** | **Autosmile** | 12 | `#1` (*Pitchfork*) | `0.4507` |
+| **#8** | #9 | **Drake** | **Janice STFU** | 9 | `#1` (*HNHH*) | `0.4073` |
+| **#9** | #57 | **Robyn** | **Talk To Me** | 10 | `#5` (*Guardian*) | `0.3717` |
+| **#10** | #17 | **KAROL G, Judeline, & rusowsky** | **BbY WOW** | 8 | `#2` (*Rolling Stone, LA Times*) | `0.3664` |
+
+---
+
+## Major Changes & New Features vs. 2025
+
+Building on [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025), the 2026 edition redesigned the ranking engine, data pipeline, and frontend from the ground up:
+
+1. **Evergreen Multi-Year Architecture (*The Stereo Record*)**:
+   - Migrated from year-locked repos/domains (`bestsongs2025.com`) to a single evergreen domain (**[`thestereorecord.com`](https://www.thestereorecord.com/)**) with path-based year routing (`/2026/` and a full backfilled `/2025/`), isolated per-year `data.json` payloads, and 308 domain redirects.
+   - Replaced 2025's 340-cell `best_songs_merge.ipynb` monolith with a modular, unit-tested Python 3.13 package ([`consensus_songs`](../../python/src/consensus_songs/)) plus isolated per-year BeautifulSoup parsers ([`parsers/`](parsers/)) that extract embedded media seeds and per-song DOM `#anchor` deep links so clicking a publication badge jumps straight to that song's review.
+2. **Purely Additive Single-Curve Ranking Engine + Optional Artist Controls**:
+   - Retired all four 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation`, `Cluster`, and `Consensus` boosts) and unified Consensus and Conviction into a **single continuous Zipf–Mandelbrot `(4, 6)` Ranking Curve slider (`C ∈ [0, 100]`)**: $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ (`C = 25` Consensus default, `C = 75` Conviction).
+   - Because scoring is 100% additive ($\sum_s w_s \cdot W(r_{i,s};\, C)$), 200-song lists remain **completely uncapped** without distorting top scores, every row in Ranking Details sums transparently to the displayed total, and hybrid multi-song slots (*The Guardian*'s 7 bundled runner-up picks @ `15.5`) work seamlessly alongside unranked midpoint shadow ranks.
+   - Added **Artist Acclaim Boost** (`?artist_boost=1`, with inline `+Acclaim` card badges and sibling-song breakdowns) and **One Song Per Artist** (`?one_per_artist=1`) to address album-wide critic vote-splitting, maintained with strict 1:1 Python <-> JavaScript parity.
+3. **Ensemble Entity Verification, Automated Bandcamp Hydration, & Verified Quotes**:
+   - Paired deterministic **RapidFuzz** heuristics with **TypeSafe Jev** (`/v1/systemone`) across Spotify, Apple Music (`98.4%`), YouTube Music (`97.4%`), and embeddable Official YouTube Videos (`72.7%`), plus an automated publication-playlist cross-audit ([`playlists.py`](../../python/src/consensus_songs/matching/playlists.py)).
+   - Built a cached 3-step **Bandcamp hydration pipeline** ([`bandcamp.py`](../../python/src/consensus_songs/matching/bandcamp.py)) combining bulk Wikidata SPARQL artist anchors, Serper web search, and two-tier verification (`34.1%` overall coverage; `64.3%` among off-Spotify releases), alongside `100%` normalized genre coverage across both 2025 and 2026.
+   - Standardized Stage 4 review quote extraction on **Claude Haiku 5.5 (`effort="high"`)** after benchmarking against Gemini 4 Hydrogen ([`QUOTE_EXPERIMENT_2026.md`](../../docs/QUOTE_EXPERIMENT_2026.md)), achieving `100%` deterministic substring verification across `1,285` extracted quotes.
+4. **Zero-Dependency Modern CSS, Live-Tuning Bar, Search/Filter Bar, & Auto-Docking Video**:
+   - Dropped Pico CSS and `lite-youtube` in favor of zero-build, zero-dependency Vanilla Modern CSS (`@layer`, CSS Grid, self-hosted WOFF2 fonts) with `Auto` / `Dark` (*Midnight Blue Note*) / `Light` (*Daylight Ivory*) themes.
+   - Added a dockable **Minimized Live-Tuning Bar** for real-time curve dragging, a collapsible **Search & Multi-Select Genre / Publication Filter Bar** (`/` shortcut, synced to `?q=`, `?genre=`, `?list=`), and a single persistent `youtube-nocookie.com` player that plays **directly inside song cards**, **auto-docks into a floating Mini-Player** when scrolled out of view while playing, and **expands into a full-viewport theater view** when rotated horizontally on mobile.
+5. **AI Development Platform**:
+   - **Gemini Carbon (Medium effort) in Antigravity CLI** served as the primary implementation model and agentic development platform across the 2026 codebase, data pipeline, UI design, Playwright E2E/accessibility suite, and empirical analyses—paired with Claude Haiku 5.5 for offline quote extraction, TypeSafe Jev for candidate entity verification, and automated Claude Code PR reviews in GitHub Actions.
+
+---
+
+## Standout Findings from [`YEAR_IN_DATA.md`](YEAR_IN_DATA.md)
+
+Read the full 9-part breakdown and all 15 SVG charts in **[`YEAR_IN_DATA.md`](YEAR_IN_DATA.md)**. Highlights:
+
+- **Fragmentation deepened even with 35 lists**: **`78.0%` of cited songs (`905 / 1,160`)** and **`66.3%` of primary artists (`550 / 829`)** appear on only a single publication's list. Scene specialists like *Resident Advisor* (`76%` exclusive artists), *Holler* (`68%`), *The Quietus* (`62%`), and *POW Magazine* (`56%`) dig into largely non-overlapping artist worlds.
+- **Multi-track vote-splitting vs. single-song convergence**: *Olivia Rodrigo* (`25` lists, `34` citations across `7` songs) and *Slayyyter* (`25` lists, `30` citations across `5` songs) appeared on more publications than `#1` winner *Tinashe* (`24` lists, `20` uniting behind *"Melatonin"*). Eight-song album splitters *Charli xcx* (`#28 -> #12`) and *Phoebe Bridgers* (`#27 -> #17`) surge into the Top 20 when **Artist Acclaim Boost** (`?artist_boost=1`) is enabled.
+- **`83.7%` year-over-year artist turnover (`2025 -> 2026`)**: `694` of 2026's `829` primary artists were absent from 2025 lists, and only **8 of 2025's Top 25 most-cited stars** returned with a primary-artist track in 2026. *Charli xcx* (`29` combined citations) leads all two-year returning alumni, ahead of *PinkPantheress*, *ADÉLA*, and *Drake* (`23` each).
+- **No autumn recency bias—instead, a Nov–Dec ballot "Dead Zone" and cross-year split**: January through October 2026 is flat at `92–116` cited songs/month (`4–6` Top-50 hits every month), before November drops `63%` (`0` Top-50 hits) as ballots lock. Songs caught on that Q4/chart-peak boundary got split across 2025 and 2026: on a unified ballot, **Ella Langley — *"Choosin' Texas"*** jumps **`+53` spots from `#63` to `#10`** (`7` lists) and **PinkPantheress — *"Stateside"*** jumps **`+32` spots from `#62` to `#30`**.
+- **Hyperpop's `3.9×` Top-50 punch & why specialist lists mattered**: Hyperpop is `3.6%` of the 1,160-song field yet claims **`14.0%` (`7 / 50`) of the Consensus Top 50**, while Rock (`46` songs) and Alt Country (`34` songs) placed `0` songs in the Top 50. Across the 27 generalist outlets present in both years, `Hip-Hop` dipped `-1.4pp` (`8.9% -> 7.5%`)—making *HotNewHipHop* and *POW Magazine* essential for lifting full-roster `Rap` (`+1.7pp`).
+- **Bandcamp rescues off-Spotify music & scene runtimes diverge by 2+ minutes**: Bandcamp hosts `34.1%` of all 2026 songs and **`64.3%` (`18 / 28`) of off-Spotify tracks** (leaving just `3` vinyl/offline-only tracks outside all DSPs). Median track length is `3:30` (with more `5:00+` epics at `14.3%` than `<2:30` micro-tracks at `11.0%`), stretching from `~2:56` on rap lists to **`5:07`** on *Resident Advisor*.
+
+**[Read the full 2026 Year in Data report & charts (`YEAR_IN_DATA.md`) ->](YEAR_IN_DATA.md)**
+
+---
+
+## 2026 Sources (`35` Lists)
+
+### Ranked Sources (30)
+
+| Publication | Key | Songs | Default Weight | Category | 1-List Exclusive Songs | Top-50 Point Share |
+| :--- | :--- | ---: | ---: | :--- | ---: | ---: |
+| [Billboard (Staff Picks)](https://www.billboard.com/lists/best-songs-2026/) | `Billboard Staff` | 100 | 0.70 | Mainstream | 32 (32%) | 5.7% |
+| [Buzzfeed](https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026) | `Buzzfeed` | 50 | 0.50 | Mainstream | 29 (58%) | 1.1% |
+| [Complex](https://www.complex.com/music/a/dimassanfiorenzo/best-songs-2026) | `Complex` | 50 | 0.65 | Tastemakers | 14 (28%) | 4.0% |
+| [Consequence](https://consequence.net/list/200-best-songs-of-2026-annual-report/) | `Consequence` | 200 | 0.70 | Tastemakers | 131 (66%) | 4.2% |
+| [Crack Magazine](https://crackmagazine.net/article/list-article/best-tracks-2026/) | `Crack` | 25 | 0.60 | Specialists | 14 (56%) | 1.2% |
+| [Dazed](https://www.dazeddigital.com/music/article/71422/1/the-20-best-tracks-of-2026-ranked-tinashe-melatonin-fakemink-adela-madonna) | `Dazed` | 20 | 0.50 | Tastemakers | 7 (35%) | 2.0% |
+| [Entertainment Weekly](https://ew.com/the-10-best-songs-of-2026-12290936) | `EW` | 10 | 0.50 | Mainstream | 1 (10%) | 1.7% |
+| [Exclaim!](https://exclaim.ca/music/article/exclaim-s-20-best-songs-of-2026) | `Exclaim!` | 20 | 0.55 | Tastemakers | 2 (10%) | 2.9% |
+| [Gorilla vs. Bear](https://www.gorillavsbear.net/gorilla-vs-bears-songs-of-2026/) | `GvsB` | 40 | 0.70 | Tastemakers | 25 (62%) | 1.2% |
+| [Holler](https://holler.country/lists/essentials/the-best-country-songs-of-2026/) | `Holler` | 25 | 0.70 | Specialists | 21 (84%) | 0.4% |
+| [HotNewHipHop](https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026) | `HNHH` | 40 | 0.70 | Specialists | 19 (48%) | 2.4% |
+| [LA Times](https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026) | `LA Times` | 20 | 0.90 | Critical Authority | 11 (55%) | 2.6% |
+| [New York Times (Jon Caramanica)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Caramanica)` | 10 | 1.00 | Critical Authority | 4 (40%) | 1.7% |
+| [New York Times (Lindsay Zoladz)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Zoladz)` | 10 | 1.00 | Critical Authority | 3 (30%) | 2.0% |
+| [NME](https://www.nme.com/lists/end-of-year/best-songs-2026-3978405) | `NME` | 50 | 0.65 | Tastemakers | 20 (40%) | 4.6% |
+| [NPR](https://www.npr.org/2026/12/08/nx-s1-6060298/npr-music-50-best-songs-2026) | `NPR` | 50 | 1.00 | Critical Authority | 27 (54%) | 2.5% |
+| [Paste](https://www.pastemagazine.com/music/soty/the-50-best-songs-of-2026) | `Paste` | 50 | 0.55 | Tastemakers | 16 (32%) | 3.2% |
+| [Pitchfork](https://pitchfork.com/story/best-songs-2026/) | `Pitchfork` | 100 | 1.00 | Tastemakers | 38 (38%) | 9.4% |
+| [POW Magazine](https://www.powmag.net/p/the-50-best-rap-singles-of-2026) | `POW` | 50 | 0.70 | Specialists | 37 (74%) | 1.6% |
+| [Resident Advisor](https://ra.co/features/4533) | `RA` | 50 | 0.70 | Specialists | 42 (84%) | 1.4% |
+| [Rolling Stone](https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/) | `Rolling Stone` | 100 | 1.00 | Critical Authority | 45 (45%) | 6.7% |
+| [Slant](https://www.slantmagazine.com/music/the-50-best-songs-of-2026/) | `Slant` | 50 | 0.55 | Tastemakers | 17 (34%) | 4.1% |
+| [Spotify (Editors' Picks)](https://newsroom.spotify.com/2026-12-09/best-songs-of-the-year/) | `Spotify Editors` | 100 | 0.70 | Mainstream | 55 (55%) | 3.4% |
+| [Stereogum](https://stereogum.com/2523504/the-50-best-songs-of-2026/lists/year-in-review/2026-in-review) | `Stereogum` | 50 | 0.65 | Tastemakers | 21 (42%) | 4.7% |
+| [The FADER](https://www.thefader.com/2026/12/07/the-50-best-songs-2026) | `FADER` | 50 | 0.70 | Tastemakers | 27 (54%) | 2.3% |
+| [The Guardian](https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026) | `Guardian` | 27 *(20 ranked + 7 bundled @ `15.5`)* | 0.90 | Critical Authority | 2 (7%) | 8.8% |
+| [The Quietus](https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/) | `Quietus` | 100 | 0.60 | Specialists | 71 (71%) | 2.6% |
+| [Time Out](https://www.timeout.com/music/best-songs-of-2026) | `Time Out` | 21 | 0.60 | Mainstream | 7 (33%) | 1.6% |
+| [Treble](https://www.treblezine.com/the-100-best-songs-of-2026/) | `Treble` | 100 | 0.50 | Tastemakers | 65 (65%) | 1.8% |
+| [Vulture](https://www.vulture.com/article/the-best-songs-of-2026.html) | `Vulture` | 10 | 0.90 | Critical Authority | 2 (20%) | 1.5% |
+
+### Unranked Sources (5)
+
+| Publication | Key | Songs | Default Weight | Midpoint Shadow Rank | Category | 1-List Exclusive Songs | Top-50 Point Share |
+| :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: |
+| [Associated Press](https://apnews.com/article/best-songs-2026-621e07e5eec5f7a1ffa6299521e35e62) | `AP` | 10 | 0.60 | 5.5 | Mainstream | 2 (20%) | 1.3% |
+| [ELLE](https://www.elle.com/culture/music/a74479976/best-new-songs-2026/) | `ELLE` | 50 | 0.50 | 25.5 | Mainstream | 18 (36%) | 1.7% |
+| [Rough Trade](https://blog.roughtrade.com/the-best-songs-of-2026/) | `Rough Trade` | 60 | 0.50 | 30.5 | Specialists | 37 (62%) | 1.0% |
+| [The Independent](https://www.the-independent.com/arts-entertainment/music/features/songs-of-the-year-2026-slayyyter-tinashe-b3103063.html) | `Independent` | 10 | 0.60 | 5.5 | Mainstream | 4 (40%) | 1.0% |
+| [Variety](https://variety.com/lists/best-songs-of-2026/) | `Variety` | 72 | 0.50 | 36.5 | Mainstream | 39 (54%) | 1.6% |
+
+> **Note on *The Guardian*'s hybrid multi-song slots:** When multiple songs by the same artist made *The Guardian*'s Top 20 poll, editors bundled runner-up tracks under the artist's highest-ranked numbered slot (`7` bundled tracks total). Lead tracks use their published integer rank `1..20`, while bundled tracks receive a configurable back-half Top-20 shadow rank (`15.5`).
