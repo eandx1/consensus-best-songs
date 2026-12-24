@@ -99,6 +99,9 @@ const STATE = {
     candidateIdx: 0,
     isPlaying: false,
     bridgeReady: false,
+    hasPlayedInIframe: false,
+    manualExpanded: false,
+    landscapeDismissed: false,
     failedSongIds: new Set(),
     consecutiveErrors: 0,
   },
@@ -153,7 +156,9 @@ const UI = {
   ),
   miniPlayerNext: document.getElementById("mini-player-next"),
   miniPlayerLocate: document.getElementById("mini-player-locate"),
+  miniPlayerCollapse: document.getElementById("mini-player-collapse"),
   miniPlayerClose: document.getElementById("mini-player-close"),
+  miniPlayerHandle: document.getElementById("mini-player-handle"),
   tuneModal: document.getElementById("modal-tune"),
   tuneContent: document.getElementById("tune-content"),
   statsModal: document.getElementById("modal-stats"),
@@ -1712,6 +1717,9 @@ function render() {
       !STATE.player.open && !hasAnyPlayableSong();
   }
 
+  const eagerPosterLimit = window.matchMedia?.("(min-width: 820px)")?.matches
+    ? 5
+    : 2;
   const visible = STATE.songs.slice(0, STATE.displayLimit);
 
   UI.songList.innerHTML = visible
@@ -1727,7 +1735,7 @@ function render() {
       );
       const videoTitle = `${song.name} by ${song.artist}`;
       const videoActionLabel = `${isActivelyPlaying ? "Pause" : "Play"}: ${videoTitle}`;
-      const imgLoading = idx < 2 ? "eager" : "lazy";
+      const imgLoading = idx < eagerPosterLimit ? "eager" : "lazy";
       const encodedVid = safeEmbedId ? encodeURIComponent(safeEmbedId) : "";
       const videoHtml = safeEmbedId
         ? `<button
@@ -1819,14 +1827,24 @@ function render() {
 const PLAYER_WIDGET_ID = "stereo-mini-player";
 const PLAYER_EXCLUSION_DEBOUNCE_MS = 350;
 const PLAYER_STATUS_HIDE_MS = 2800;
+const PLAYER_AUTOPLAY_VERIFY_MS = 550;
+const DESKTOP_PLAYER_MQ = "(min-width: 768px) and (min-height: 521px)";
+const MOBILE_LANDSCAPE_MQ =
+  "(orientation: landscape) and (max-height: 520px) and (max-width: 1024px)";
+const PLAYER_DRAG_START_PX = 10;
+const PLAYER_DRAG_COMMIT_PX = 42;
 
 let playerIframeEl = null;
 let playerHandshakeTimer = null;
 let playerExclusionTimer = null;
 let playerStatusTimer = null;
+let playerPlayVerifyTimer = null;
+let playerVerifyFromManualTap = false;
 let playerTransitionLockUntil = 0;
 let lastObservedPlayerState = null;
 let ytPlayerPreconnected = false;
+let activePlayerDrag = null;
+let suppressNextPlayerClickUntil = 0;
 
 function warmYouTubePlayerConnections() {
   if (ytPlayerPreconnected) return;
@@ -1841,6 +1859,86 @@ function warmYouTubePlayerConnections() {
     link.crossOrigin = "anonymous";
     document.head.appendChild(link);
   }
+}
+
+function clearPlayerPlayVerifyTimer() {
+  if (playerPlayVerifyTimer) {
+    clearTimeout(playerPlayVerifyTimer);
+    playerPlayVerifyTimer = null;
+  }
+  playerVerifyFromManualTap = false;
+}
+
+function armPlayerPlayVerifyTimer({ fromManualTap = false } = {}) {
+  clearPlayerPlayVerifyTimer();
+  playerVerifyFromManualTap = fromManualTap;
+  playerPlayVerifyTimer = setTimeout(() => {
+    playerPlayVerifyTimer = null;
+    const wasManualTap = playerVerifyFromManualTap;
+    playerVerifyFromManualTap = false;
+    if (
+      !STATE.player.open ||
+      !STATE.player.bridgeReady ||
+      !STATE.player.isPlaying
+    ) {
+      return;
+    }
+    if (lastObservedPlayerState !== 1 && lastObservedPlayerState !== 3) {
+      STATE.player.isPlaying = false;
+      syncMiniPlayerTransportUI();
+      if (wasManualTap && !STATE.player.hasPlayedInIframe) {
+        showMiniPlayerStatus("Tap video to start");
+      }
+    }
+  }, PLAYER_AUTOPLAY_VERIFY_MS);
+}
+
+function isDesktopMiniPlayerViewport() {
+  return Boolean(window.matchMedia?.(DESKTOP_PLAYER_MQ)?.matches);
+}
+
+function isMobileLandscapeViewport() {
+  return Boolean(window.matchMedia?.(MOBILE_LANDSCAPE_MQ)?.matches);
+}
+
+function isMiniPlayerExpanded() {
+  if (!STATE.player.open || isDesktopMiniPlayerViewport()) return false;
+  if (isMobileLandscapeViewport()) {
+    return !STATE.player.landscapeDismissed;
+  }
+  return Boolean(STATE.player.manualExpanded);
+}
+
+function syncMiniPlayerExpandedUI() {
+  const expanded = isMiniPlayerExpanded();
+  document.body.classList.toggle("player-expanded", expanded);
+  if (UI.miniPlayer) {
+    UI.miniPlayer.classList.toggle("is-expanded", expanded);
+  }
+  if (UI.miniPlayerHandle) {
+    UI.miniPlayerHandle.setAttribute("aria-expanded", String(expanded));
+    const label = expanded ? "Minimize player" : "Expand player";
+    const title = expanded
+      ? "Drag up or tap to minimize player"
+      : "Drag or tap to expand player";
+    UI.miniPlayerHandle.setAttribute("aria-label", label);
+    UI.miniPlayerHandle.setAttribute("title", title);
+  }
+  syncMiniPlayerTextOverflow();
+}
+
+function setMiniPlayerExpanded(wantExpanded) {
+  if (!STATE.player.open || isDesktopMiniPlayerViewport()) return;
+  const target = Boolean(wantExpanded);
+  if (isMobileLandscapeViewport()) {
+    STATE.player.landscapeDismissed = !target;
+    if (!target) {
+      STATE.player.manualExpanded = false;
+    }
+  } else {
+    STATE.player.manualExpanded = target;
+  }
+  syncMiniPlayerExpandedUI();
 }
 
 function isValidYouTubeId(id) {
@@ -1975,8 +2073,12 @@ function mountOrSwitchPlayerEmbed(embedId, song) {
     ? `${song.name} by ${song.artist}`
     : "Song video player";
 
+  clearPlayerPlayVerifyTimer();
+
   if (!playerIframeEl || !UI.miniPlayerFrameWrap.contains(playerIframeEl)) {
     STATE.player.bridgeReady = false;
+    STATE.player.hasPlayedInIframe = false;
+    lastObservedPlayerState = null;
     UI.miniPlayerFrameWrap.innerHTML = "";
     const iframe = document.createElement("iframe");
     iframe.title = titleLabel;
@@ -2001,6 +2103,7 @@ function mountOrSwitchPlayerEmbed(embedId, song) {
 
   if (STATE.player.bridgeReady) {
     postPlayerCommand("loadVideoById", [embedId]);
+    armPlayerPlayVerifyTimer({ fromManualTap: false });
   } else {
     playerIframeEl.src = buildMiniPlayerEmbedSrc(embedId);
   }
@@ -2077,6 +2180,7 @@ function syncHeaderPlayerToggleUI() {
 
   document.body.classList.toggle("player-open", open);
   if (UI.miniPlayer) UI.miniPlayer.hidden = !open;
+  syncMiniPlayerExpandedUI();
   if (!UI.togglePlayerBtn) return;
 
   UI.togglePlayerBtn.classList.toggle("outline", !playing);
@@ -2295,8 +2399,15 @@ function stopMiniPlayer() {
     clearTimeout(playerExclusionTimer);
     playerExclusionTimer = null;
   }
+  clearPlayerPlayVerifyTimer();
   stopPlayerHandshakeLoop();
   showMiniPlayerStatus("");
+
+  if (UI.miniPlayer) {
+    UI.miniPlayer.classList.remove("is-dragging");
+    UI.miniPlayer.style.transform = "";
+  }
+  activePlayerDrag = null;
 
   STATE.player.open = false;
   STATE.player.songId = null;
@@ -2305,6 +2416,9 @@ function stopMiniPlayer() {
   STATE.player.candidateIdx = 0;
   STATE.player.isPlaying = false;
   STATE.player.bridgeReady = false;
+  STATE.player.hasPlayedInIframe = false;
+  STATE.player.manualExpanded = false;
+  STATE.player.landscapeDismissed = false;
   STATE.player.consecutiveErrors = 0;
   lastObservedPlayerState = null;
 
@@ -2328,12 +2442,16 @@ function stopMiniPlayer() {
 
 function toggleMiniPlayerPlayPause() {
   if (!STATE.player.open) return;
+  clearPlayerPlayVerifyTimer();
   if (STATE.player.isPlaying) {
     postPlayerCommand("pauseVideo", []);
     STATE.player.isPlaying = false;
   } else {
     postPlayerCommand("playVideo", []);
     STATE.player.isPlaying = true;
+    if (STATE.player.bridgeReady) {
+      armPlayerPlayVerifyTimer({ fromManualTap: true });
+    }
   }
   syncMiniPlayerTransportUI();
 }
@@ -2384,6 +2502,9 @@ function scrollToMiniPlayerCard() {
   if (!STATE.player.open || !STATE.player.songId) return;
   const songIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
   if (songIdx === -1) return;
+  if (isMiniPlayerExpanded()) {
+    setMiniPlayerExpanded(false);
+  }
   ensureSongIndexRendered(songIdx);
   const card = Array.from(
     UI.songList?.querySelectorAll("article.song-card") || [],
@@ -2459,20 +2580,34 @@ function syncMiniPlayerWithRanking() {
 function handleMiniPlayerStateChange(state) {
   if (!STATE.player.open) return;
   if (state === 1) {
+    clearPlayerPlayVerifyTimer();
     playerTransitionLockUntil = 0;
     STATE.player.consecutiveErrors = 0;
+    STATE.player.hasPlayedInIframe = true;
     STATE.player.isPlaying = true;
     lastObservedPlayerState = 1;
     syncMiniPlayerTransportUI();
   } else if (state === 3) {
+    clearPlayerPlayVerifyTimer();
     STATE.player.isPlaying = true;
     lastObservedPlayerState = 3;
     syncMiniPlayerTransportUI();
-  } else if (state === 2 || state === 5) {
+  } else if (state === 2) {
+    clearPlayerPlayVerifyTimer();
     STATE.player.isPlaying = false;
-    lastObservedPlayerState = state;
+    lastObservedPlayerState = 2;
     syncMiniPlayerTransportUI();
+  } else if (state === -1 || state === 5) {
+    lastObservedPlayerState = state;
+    if (STATE.player.isPlaying) {
+      if (STATE.player.bridgeReady && !playerPlayVerifyTimer) {
+        armPlayerPlayVerifyTimer({ fromManualTap: false });
+      }
+    } else {
+      syncMiniPlayerTransportUI();
+    }
   } else if (state === 0) {
+    clearPlayerPlayVerifyTimer();
     if (
       performance.now() < playerTransitionLockUntil ||
       lastObservedPlayerState === 0
@@ -4189,6 +4324,121 @@ function wireEvents() {
     scrollToMiniPlayerCard();
   });
 
+  UI.miniPlayerCollapse?.addEventListener("click", () => {
+    setMiniPlayerExpanded(false);
+  });
+
+  UI.miniPlayerHandle?.addEventListener("click", () => {
+    setMiniPlayerExpanded(!isMiniPlayerExpanded());
+  });
+
+  if (UI.miniPlayer) {
+    UI.miniPlayer.addEventListener(
+      "click",
+      (e) => {
+        if (performance.now() < suppressNextPlayerClickUntil) {
+          suppressNextPlayerClickUntil = 0;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    UI.miniPlayer.addEventListener("pointerdown", (e) => {
+      if (!STATE.player.open || isDesktopMiniPlayerViewport()) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      activePlayerDrag = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startExpanded: isMiniPlayerExpanded(),
+        dragging: false,
+      };
+    });
+
+    document.addEventListener("pointermove", (e) => {
+      if (!activePlayerDrag || e.pointerId !== activePlayerDrag.pointerId) {
+        return;
+      }
+      const dx = e.clientX - activePlayerDrag.startX;
+      const dy = e.clientY - activePlayerDrag.startY;
+      if (!activePlayerDrag.dragging) {
+        const validPullDown =
+          !activePlayerDrag.startExpanded && dy >= PLAYER_DRAG_START_PX;
+        const validPushUp =
+          activePlayerDrag.startExpanded && dy <= -PLAYER_DRAG_START_PX;
+        if (
+          (validPullDown || validPushUp) &&
+          Math.abs(dy) > Math.abs(dx) * 1.15
+        ) {
+          activePlayerDrag.dragging = true;
+          suppressNextPlayerClickUntil = performance.now() + 350;
+          UI.miniPlayer.classList.add("is-dragging");
+        }
+      }
+
+      if (activePlayerDrag.dragging) {
+        if (!activePlayerDrag.startExpanded) {
+          const offset = clamp(dy * 0.45, 0, 56);
+          UI.miniPlayer.style.transform = `translateY(${offset.toFixed(1)}px)`;
+        } else {
+          const offset = clamp(dy * 0.65, -180, 0);
+          UI.miniPlayer.style.transform = `translateY(${offset.toFixed(1)}px)`;
+        }
+      }
+    });
+
+    const finishPlayerDrag = (e, cancelled) => {
+      if (!activePlayerDrag || e.pointerId !== activePlayerDrag.pointerId) {
+        return;
+      }
+      const drag = activePlayerDrag;
+      activePlayerDrag = null;
+      UI.miniPlayer.classList.remove("is-dragging");
+      UI.miniPlayer.style.transform = "";
+      if (drag.dragging && !cancelled) {
+        const dy = e.clientY - drag.startY;
+        if (!drag.startExpanded && dy >= PLAYER_DRAG_COMMIT_PX) {
+          setMiniPlayerExpanded(true);
+        } else if (drag.startExpanded && dy <= -PLAYER_DRAG_COMMIT_PX) {
+          setMiniPlayerExpanded(false);
+        }
+      }
+    };
+
+    document.addEventListener("pointerup", (e) =>
+      finishPlayerDrag(e, false),
+    );
+    document.addEventListener("pointercancel", (e) =>
+      finishPlayerDrag(e, true),
+    );
+    document.addEventListener(
+      "touchmove",
+      (e) => {
+        if (activePlayerDrag?.dragging && e.cancelable) {
+          e.preventDefault();
+        }
+      },
+      { passive: false },
+    );
+  }
+
+  const handlePlayerViewportChange = () => {
+    if (!isMobileLandscapeViewport()) {
+      STATE.player.landscapeDismissed = false;
+    }
+    if (STATE.player.open) {
+      syncMiniPlayerExpandedUI();
+    }
+  };
+  window
+    .matchMedia?.(MOBILE_LANDSCAPE_MQ)
+    ?.addEventListener?.("change", handlePlayerViewportChange);
+  window
+    .matchMedia?.(DESKTOP_PLAYER_MQ)
+    ?.addEventListener?.("change", handlePlayerViewportChange);
+
   window.addEventListener("message", (e) => {
     if (
       !STATE.player.open ||
@@ -4213,7 +4463,20 @@ function wireEvents() {
     }
 
     if (msg.event === "onError" && msg.info !== undefined) {
+      clearPlayerPlayVerifyTimer();
       handleMiniPlayerEmbedError();
+      return;
+    }
+
+    if (msg.event === "onReady") {
+      if (
+        STATE.player.isPlaying &&
+        lastObservedPlayerState !== 1 &&
+        lastObservedPlayerState !== 3
+      ) {
+        postPlayerCommand("playVideo", []);
+        armPlayerPlayVerifyTimer({ fromManualTap: false });
+      }
       return;
     }
 
@@ -4221,7 +4484,7 @@ function wireEvents() {
     if (msg.event === "onStateChange" && typeof msg.info === "number") {
       nextState = msg.info;
     } else if (
-      msg.event === "infoDelivery" &&
+      (msg.event === "infoDelivery" || msg.event === "initialDelivery") &&
       msg.info &&
       typeof msg.info.playerState === "number"
     ) {
@@ -4233,23 +4496,22 @@ function wireEvents() {
     }
   });
 
-  UI.togglePlayerBtn?.addEventListener(
-    "pointerover",
-    warmYouTubePlayerConnections,
-    { once: true, passive: true },
-  );
-
-  // Preconnect YouTube player origins on first card-video hover, and fall back from
-  // missing 120x90 `vi_webp` placeholders to `hqdefault.jpg`
-  UI.songList?.addEventListener(
-    "pointerover",
-    (e) => {
-      if (e.target.closest?.("button.video-preview")) {
-        warmYouTubePlayerConnections();
-      }
-    },
-    { passive: true },
-  );
+  for (const evtName of ["pointerdown", "pointerover"]) {
+    UI.togglePlayerBtn?.addEventListener(
+      evtName,
+      warmYouTubePlayerConnections,
+      { once: true, passive: true },
+    );
+    UI.songList?.addEventListener(
+      evtName,
+      (e) => {
+        if (e.target.closest?.("button.video-preview")) {
+          warmYouTubePlayerConnections();
+        }
+      },
+      { passive: true },
+    );
+  }
 
   UI.songList?.addEventListener(
     "load",
@@ -4442,11 +4704,11 @@ function wireEvents() {
       UI.aboutModal?.showModal();
     });
 
-  // Floating Back to Top visibility & responsive text-fade recalculation
+  // Floating Back to Top visibility & responsive player state/text-fade recalculation
   window.addEventListener(
     "resize",
     () => {
-      if (STATE.player.open) syncMiniPlayerTextOverflow();
+      handlePlayerViewportChange();
     },
     { passive: true },
   );
@@ -4468,6 +4730,14 @@ document.addEventListener("keydown", (e) => {
         STATE.openFilterPopover === "genre" ? UI.genreTrigger : UI.listTrigger;
       closeFilterPopover();
       trigger?.focus();
+    } else if (
+      isMiniPlayerExpanded() &&
+      !document.querySelector("dialog[open]") &&
+      (UI.hamburgerMenu?.hidden ?? true) &&
+      (UI.headerYearMenu?.hidden ?? true)
+    ) {
+      setMiniPlayerExpanded(false);
+      UI.miniPlayerHandle?.focus();
     }
     closeOpenTooltips();
     if (document.activeElement?.matches?.("[data-tooltip]")) {

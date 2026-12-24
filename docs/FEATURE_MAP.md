@@ -89,9 +89,10 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
 │   │             [C ━━●━━] + floating HUD mode pill + [Reset] + [Expand Tune ⤢]
-│   └── [v1.1]    In-Page Continuous Mini-Player (bottom-right desktop / top-docked mobile split shelf;
-│                 persistent `youtube-nocookie.com` iframe via `postMessage`, `video_id` -> `music_id` fallback,
-│                 `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` rank tracking & debounced exclusion auto-advance)
+│   └── [v1.1]    In-Page Continuous Mini-Player (bottom-right desktop / top-docked mobile split shelf
+│                 with pull-down full-screen portrait expansion & automatic mobile landscape theater mode;
+│                 persistent `youtube-nocookie.com` iframe via `postMessage`, iOS startup autoplay verification,
+│                 `video_id` -> `music_id` fallback, `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` rank tracking & debounced exclusion auto-advance)
 │
 ├── Main Song List & Page Controls
 │   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode moved to Parking Lot)

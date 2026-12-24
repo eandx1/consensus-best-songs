@@ -1177,15 +1177,26 @@
           <div class="mini-player-meta">
             <div class="mini-player-eyebrow">
               <span id="mini-player-rank" class="mini-player-rank">#1</span>
-              <button
-                type="button"
-                id="mini-player-close"
-                class="icon-close-btn mini-player-close"
-                aria-label="Stop and close player"
-                title="Stop and close player"
-              >
-                <svg aria-hidden="true"><use href="#icon-close"></use></svg>
-              </button>
+              <div class="mini-player-top-actions">
+                <button
+                  type="button"
+                  id="mini-player-collapse"
+                  class="icon-chrome-btn mini-player-collapse"
+                  aria-label="Minimize player"
+                  title="Minimize player"
+                >
+                  <svg aria-hidden="true"><use href="#icon-minimize"></use></svg>
+                </button>
+                <button
+                  type="button"
+                  id="mini-player-close"
+                  class="icon-close-btn mini-player-close"
+                  aria-label="Stop and close player"
+                  title="Stop and close player"
+                >
+                  <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+                </button>
+              </div>
             </div>
             <p id="mini-player-title" class="mini-player-title"></p>
             <p id="mini-player-artist" class="mini-player-artist"></p>
@@ -1244,6 +1255,16 @@
           </div>
         </div>
       </div>
+      <button
+        type="button"
+        id="mini-player-handle"
+        class="mini-player-handle"
+        aria-label="Expand player"
+        aria-expanded="false"
+        title="Drag or tap to expand player"
+      >
+        <span class="mini-player-handle-pill" aria-hidden="true"></span>
+      </button>
     </aside>
 
     <main class="container" id="app">

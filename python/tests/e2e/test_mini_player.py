@@ -608,3 +608,267 @@ def test_keyboard_activation_on_card_video_opens_and_toggles_mini_player(
     synthetic_page.keyboard.press("Space")
     expect(card_1).to_have_attribute("data-playback", "paused")
     expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
+
+
+_MOCK_IOS_BLOCKED_YT_EMBED_HTML = """<!doctype html>
+<html>
+<head><title>Mock iOS Autoplay-Blocked YouTube Embed</title></head>
+<body>
+<script>
+  const initialMatch = location.pathname.match(/\\/embed\\/([^/?]+)/);
+  window.__currentVideoId = initialMatch ? decodeURIComponent(initialMatch[1]) : "";
+  window.__handshakeDone = false;
+  window.__iframeUnlockedByTap = false;
+  window.__commands = [];
+
+  function sendToParent(payload) {
+    window.parent.postMessage(JSON.stringify(payload), "*");
+  }
+
+  window.addEventListener("message", (e) => {
+    if (typeof e.data !== "string") return;
+    let msg;
+    try {
+      msg = JSON.parse(e.data);
+    } catch {
+      return;
+    }
+    if (msg.event === "listening") {
+      window.__handshakeDone = true;
+      // Simulate iOS WebKit cold-start autoplay block: player boots in UNSTARTED (-1) at red Play button
+      sendToParent({ event: "initialDelivery", info: { playerState: -1 } });
+      sendToParent({ event: "onReady", info: null });
+      return;
+    }
+    if (msg.event === "command") {
+      window.__commands.push({ func: msg.func, args: msg.args || [] });
+      if (msg.func === "playVideo") {
+        if (window.__iframeUnlockedByTap) {
+          sendToParent({ event: "onStateChange", info: 1 });
+        } else {
+          // Cross-origin playVideo rejected until user taps inside iframe once
+          sendToParent({ event: "infoDelivery", info: { playerState: -1 } });
+        }
+      } else if (msg.func === "pauseVideo") {
+        sendToParent({ event: "onStateChange", info: 2 });
+      } else if (msg.func === "__testUserTappedIframePlay") {
+        window.__iframeUnlockedByTap = true;
+        sendToParent({ event: "onStateChange", info: 1 });
+      }
+    }
+  });
+</script>
+</body>
+</html>
+"""
+
+
+def test_mini_player_ios_blocked_autoplay_resets_pause_ui_and_recovers_on_iframe_play(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """When iOS WebKit leaves cold-loaded YouTube in UNSTARTED (-1), UI flips back to Play instead of staying stuck on Pause."""
+    synthetic_page.route(
+        "https://www.youtube-nocookie.com/embed/**",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="text/html",
+            body=_MOCK_IOS_BLOCKED_YT_EMBED_HTML,
+        ),
+    )
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+
+    card_1 = synthetic_page.locator("article.song-card").first
+    card_1.locator("button.video-preview").click()
+    expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+
+    # After the startup verification window (~550ms), UI truthfully resets to Play across header, player, and card
+    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
+        "aria-label", "Play", timeout=2500
+    )
+    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
+    expect(card_1).to_have_attribute("data-playback", "paused")
+    expect(card_1.locator("button.video-preview")).to_have_attribute(
+        "aria-label", "Play: Aurora Borealis by Neon Velvet"
+    )
+
+    # Tapping our Play button sends `playVideo` (never `pauseVideo`), and if still blocked prompts user to tap video
+    synthetic_page.locator("#mini-player-playpause").click()
+    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
+        "aria-label", "Play", timeout=2500
+    )
+    expect(synthetic_page.locator("#mini-player-status")).to_contain_text(
+        "Tap video to start"
+    )
+    frame = _get_player_frame(synthetic_page)
+    recorded_funcs = frame.evaluate("() => window.__commands.map(c => c.func)")
+    assert "pauseVideo" not in recorded_funcs
+    assert recorded_funcs.count("playVideo") >= 2
+
+    # Once the user taps YouTube's red Play button inside the iframe, all controls sync to Pause
+    _emit_mock_player_command(synthetic_page, "__testUserTappedIframePlay")
+    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
+        "aria-label", "Pause"
+    )
+    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
+    expect(card_1).to_have_attribute("data-playback", "playing")
+
+
+def test_mobile_player_portrait_drag_expand_and_landscape_auto_theater(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Mobile portrait supports pull-down/push-up expansion; mobile landscape (<768px & >=768px) auto-expands without iframe reload."""
+    _install_mock_yt_embed(synthetic_page)
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+
+    synthetic_page.locator("#toggle-player").click()
+    expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+    synthetic_page.evaluate(
+        "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'theater'; }"
+    )
+
+    # Compact mobile portrait: sticky top shelf, handle visible, collapse button hidden
+    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
+        "mini-player is-expanded"
+    )
+    expect(synthetic_page.locator("#mini-player-handle")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player-handle")).to_have_attribute(
+        "aria-expanded", "false"
+    )
+    expect(synthetic_page.locator("#mini-player-collapse")).to_be_hidden()
+
+    # Pull down from `#mini-player-handle` (dy = +90px) -> expands to full-viewport portrait theater
+    handle_box = synthetic_page.locator("#mini-player-handle").bounding_box()
+    assert handle_box is not None
+    hx = handle_box["x"] + handle_box["width"] / 2
+    hy = handle_box["y"] + handle_box["height"] / 2
+    synthetic_page.mouse.move(hx, hy)
+    synthetic_page.mouse.down()
+    synthetic_page.mouse.move(hx, hy + 24, steps=3)
+    synthetic_page.mouse.move(hx, hy + 96, steps=4)
+    synthetic_page.mouse.up()
+
+    expect(synthetic_page.locator("#mini-player")).to_have_class(
+        "mini-player is-expanded"
+    )
+    expect(synthetic_page.locator("#mini-player-handle")).to_have_attribute(
+        "aria-expanded", "true"
+    )
+    expect(synthetic_page.locator("#mini-player-collapse")).to_be_visible()
+    portrait_expanded = synthetic_page.evaluate(
+        """() => {
+            const p = document.getElementById('mini-player').getBoundingClientRect();
+            const s = document.querySelector('.mini-player-stage').getBoundingClientRect();
+            return {
+                pos: getComputedStyle(document.getElementById('mini-player')).position,
+                bodyLocked: document.body.classList.contains('player-expanded'),
+                pWidth: p.width,
+                pHeight: p.height,
+                sWidth: s.width,
+                sHeight: s.height,
+            };
+        }"""
+    )
+    assert portrait_expanded["pos"] == "fixed"
+    assert portrait_expanded["bodyLocked"] is True
+    assert abs(portrait_expanded["pWidth"] - 393) <= 1
+    assert abs(portrait_expanded["pHeight"] - 852) <= 1
+    assert portrait_expanded["sWidth"] >= 370
+    assert abs((portrait_expanded["sWidth"] / portrait_expanded["sHeight"]) - (16 / 9)) < 0.05
+
+    # Drag upward on `.mini-player-body` (dy = -96px) -> collapses back to compact top shelf
+    body_box = synthetic_page.locator(".mini-player-meta").bounding_box()
+    assert body_box is not None
+    bx = body_box["x"] + body_box["width"] / 2
+    by = body_box["y"] + body_box["height"] / 2
+    synthetic_page.mouse.move(bx, by)
+    synthetic_page.mouse.down()
+    synthetic_page.mouse.move(bx, by - 24, steps=3)
+    synthetic_page.mouse.move(bx, by - 96, steps=4)
+    synthetic_page.mouse.up()
+
+    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
+        "mini-player is-expanded"
+    )
+    assert (
+        synthetic_page.evaluate(
+            "() => document.body.classList.contains('player-expanded')"
+        )
+        is False
+    )
+
+    # Tap handle to expand, then click Locate -> minimizes overlay so scrolled song card is visible
+    synthetic_page.locator("#mini-player-handle").click()
+    expect(synthetic_page.locator("#mini-player")).to_have_class(
+        "mini-player is-expanded"
+    )
+    synthetic_page.locator("#mini-player-locate").click()
+    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
+        "mini-player is-expanded"
+    )
+
+    # Rotate horizontally: test BOTH Chrome iOS safe-area width (740x320, <768px) and Safari iOS (852x393, >=768px)
+    for lw, lh, min_stage_w in [(740, 320, 440), (852, 393, 520)]:
+        synthetic_page.set_viewport_size({"width": lw, "height": lh})
+        expect(synthetic_page.locator("#mini-player")).to_have_class(
+            "mini-player is-expanded"
+        )
+        landscape_box = synthetic_page.evaluate(
+            """() => {
+                const p = document.getElementById('mini-player').getBoundingClientRect();
+                const s = document.querySelector('.mini-player-stage').getBoundingClientRect();
+                const b = document.querySelector('.mini-player-body').getBoundingClientRect();
+                const locate = document.getElementById('mini-player-locate').getBoundingClientRect();
+                return {
+                    pW: p.width,
+                    pH: p.height,
+                    sW: s.width,
+                    sH: s.height,
+                    sRight: s.right,
+                    sBottom: s.bottom,
+                    bLeft: b.left,
+                    locateBottom: locate.bottom,
+                    locateRight: locate.right,
+                };
+            }"""
+        )
+        assert abs(landscape_box["pW"] - lw) <= 1
+        assert abs(landscape_box["pH"] - lh) <= 1
+        assert landscape_box["sW"] >= min_stage_w
+        assert abs((landscape_box["sW"] / landscape_box["sH"]) - (16 / 9)) < 0.05
+        assert landscape_box["sRight"] <= landscape_box["bLeft"] + 0.5
+        assert landscape_box["sBottom"] <= lh + 0.5
+        assert landscape_box["locateBottom"] <= lh + 0.5
+        assert landscape_box["locateRight"] <= lw + 0.5
+
+    # Clicking Minimize while in landscape temporarily collapses to compact top shelf;
+    # rotating back to portrait and back to landscape restores auto-theater expansion
+    synthetic_page.locator("#mini-player-collapse").click()
+    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
+        "mini-player is-expanded"
+    )
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
+    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
+        "mini-player is-expanded"
+    )
+    synthetic_page.set_viewport_size({"width": 852, "height": 393})
+    expect(synthetic_page.locator("#mini-player")).to_have_class(
+        "mini-player is-expanded"
+    )
+
+    # Exact same <iframe> element survived every expand, minimize, and orientation change without reloading
+    assert (
+        synthetic_page.evaluate(
+            "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
+        )
+        == "theater"
+    )
+
