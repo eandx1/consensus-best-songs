@@ -103,8 +103,9 @@ uv run --directory python python ../personal/server.py --year 2026 --port 8765 -
 
 Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal/data/2026.sqlite`). See [`personal/README.md`](personal/README.md) for details and keyboard shortcuts.
 
-## Design Docs
+## Design Docs & Year-in-Data Analyses
 
+- **[2026 Edition Overview (`years/2026/README.md`)](years/2026/README.md)** & **[2026 Year in Data (`years/2026/YEAR_IN_DATA.md`)](years/2026/YEAR_IN_DATA.md)** — 2026 overview, 2025->2026 architecture/feature upgrades, 35-source directory, and full 9-part empirical analysis & 15-SVG visual suite (including the interactive **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**, **[`ARTISTS.md`](years/2026/ARTISTS.md)**, and **[`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md)**).
 - **[AGENTS.md](AGENTS.md)** — Technical invariants, data schemas, security rules, and test commands for contributors and coding agents.
 - **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
 - **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
@@ -128,10 +129,12 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [x] **v1.1 Artist Acclaim Boost & One Song Per Artist** (1:1 Python [`ranking.py`](python/src/consensus_songs/ranking.py) + JS [`site/app.js`](site/app.js) parity and Ranking Details boost breakdown).
 - [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `395 / 1,160` songs in 2026, `282 / 882` songs in 2025).
 - [x] **v1.1 Late-December 2026 roster expansion, `1.00/0.90` flagship weight calibration, & `100%` genre coverage** (`35` lists / `1,160` songs / `1,780` citations adding *The Quietus* and *POW Magazine*, `1.00`-ceiling weight tiering in [`years/2026/sources.py`](years/2026/sources.py), and `100%` genre coverage across both `1,160 / 1,160` 2026 songs and `882 / 882` 2025 songs).
-- [ ] **[v1.1] Expanded 2026 repo analyses (`years/2026/analysis/`)**: Deep-dive analyses on multi-track artist acclaim & vote-splitting, genre/category distributions, and a reader-facing 2026 write-up.
-- [ ] **[v1.1] Instant search & genre / publication filter pills** (plus optional per-list `Rank Cutoff` filter) and **in-app "Year in Data" analysis tab**.
+- [x] **v1.1 Collapsible Search & Genre / Publication Filter Bar** (`/` shortcut, diacritic-insensitive multi-token search `?q=`, searchable multi-select `?genre=` and `?list=` dropdowns in Global Order, 1:1 Python + JS parity).
+- [x] **v1.1 `+Acclaim` badge & accessible tooltip on boosted song cards** (inline borderless `--primary` indicator when `?artist_boost=1` boosts an artist's lead track).
+- [x] **v1.1 Expanded 2026 Year in Data repo analyses ([`years/2026/README.md`](years/2026/README.md), [`YEAR_IN_DATA.md`](years/2026/YEAR_IN_DATA.md), [`ARTISTS.md`](years/2026/ARTISTS.md), [`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md))** (`15` SVG visualizations + interactive 3D publication contrast explorer mirrored at `/analysis/2026/taste-space-3d.html`).
+- [ ] **[v1.1] In-app "Year in Data" analysis tab** (curated mobile-friendly highlights inside `site/`).
 - [ ] **[v1.1] Optional late-straggler 2026 lists**: Add *Time* or *Okayplayer* if published late.
-- [ ] **[v1.2] `+Acclaim` badge on boosted song cards**, **hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
+- [ ] **[v1.2] Hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
 - [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when opening a customized URL (`?curve=...`, `?artist_boost=1`, `?one_per_artist=1`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) with quick *Edit* / *Reset* actions.
 - [ ] **[v1.4] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
 

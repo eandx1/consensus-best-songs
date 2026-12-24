@@ -94,6 +94,12 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     > Clear all
 
 ### Song Cards & Pagination
+- **Artist Acclaim Boost Card Indicator & Tooltip (inline next to artist name when `Artist Acclaim Boost` is active on a multi-song artist's lead track):**
+  - Pill label:
+    > +Acclaim
+  - Hover / tap tooltip:
+    > Boosted +{boost_score} from {count} other cited {song|songs}
+
 - **Ranking Details (`i`) Button Tooltip:**
   > Ranking details
 

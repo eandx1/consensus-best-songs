@@ -77,12 +77,16 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     synthetic_page.locator("#toggle-search").click()
     expect(synthetic_page.locator("#filter-deck")).to_be_hidden()
 
-    # 1. Tune modal + Artist Options switches + Minimized Live-Tuning Bar
+    # 1. Tune modal + Artist Options switches + +Acclaim card badge + Minimized Live-Tuning Bar
     synthetic_page.locator("#open-tune").click()
     expect(synthetic_page.locator("#modal-tune")).to_be_visible()
     _assert_zero_serious_axe_violations(synthetic_page, "Tune modal")
     synthetic_page.locator("#setting-ranking-artist_boost").click()
     _assert_zero_serious_axe_violations(synthetic_page, "Tune modal (artist_boost checked)")
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+    expect(synthetic_page.locator("article.song-card .acclaim-badge").first).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "Song list with +Acclaim badge")
+    synthetic_page.locator("#open-tune").click()
     synthetic_page.locator("#setting-ranking-artist_boost").click()
 
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()

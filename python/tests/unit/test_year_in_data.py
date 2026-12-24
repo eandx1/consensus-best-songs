@@ -1,0 +1,96 @@
+"""Unit tests for 2026 Year in Data generators, 3D contrast viewer, and Markdown link integrity."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+import pandas as pd
+
+from consensus_songs.analysis import (
+    compute_overlap_matrices,
+    compute_publication_taste_coords_nd,
+    write_artists_markdown,
+    write_exclusive_songs_markdown,
+    write_interactive_taste_space_3d_html,
+)
+from consensus_songs.analysis.year_in_data import (
+    plot_citation_distribution_and_step_ladder,
+    plot_song_vs_artist_exclusivity_by_source,
+)
+from consensus_songs.schema import DataJson
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _github_slug(heading: str) -> str:
+    """Replicate GitHub Markdown heading anchor slugification."""
+    clean = re.sub(r"`([^`]*)`", r"\1", heading.strip().lower())
+    clean = re.sub(r"[^\w\s-]", "", clean)
+    return re.sub(r"\s", "-", clean)
+
+
+def test_2026_readme_and_year_in_data_links_and_toc_anchors_resolve() -> None:
+    """Every local relative image/file link and #anchor in years/2026/README.md and YEAR_IN_DATA.md must resolve."""
+    for rel_doc in ("years/2026/README.md", "years/2026/YEAR_IN_DATA.md"):
+        doc_path = REPO_ROOT / rel_doc
+        assert doc_path.exists(), f"Missing {rel_doc}"
+        text = doc_path.read_text(encoding="utf-8")
+
+        headings = {
+            _github_slug(m.group(1))
+            for m in re.finditer(r"^#{1,6}\s+(.+)$", text, flags=re.MULTILINE)
+        }
+
+        for match in re.finditer(r"!?\[[^\]]*\]\(([^)]+)\)", text):
+            target = match.group(1).strip()
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            if target.startswith("#"):
+                anchor = target[1:]
+                assert anchor in headings, f"Broken ToC anchor #{anchor} in {rel_doc}"
+            else:
+                rel_part = target.split("#", 1)[0]
+                resolved = (doc_path.parent / rel_part).resolve()
+                assert resolved.exists(), f"Broken relative path {target} -> {resolved} in {rel_doc}"
+
+
+def test_mirrored_3d_html_contains_pairwise_contrast_and_matches_repo_copy() -> None:
+    """site/analysis/2026/taste-space-3d.html must match the repo copy and include contrast UI."""
+    repo_html = REPO_ROOT / "years/2026/analysis/06_publication_taste_space_3d.html"
+    site_html = REPO_ROOT / "site/analysis/2026/taste-space-3d.html"
+    assert repo_html.exists() and site_html.exists()
+    content = site_html.read_text(encoding="utf-8")
+    assert content == repo_html.read_text(encoding="utf-8")
+    assert 'id="sel-contrast"' in content
+    assert '"pairs":' in content
+    assert "https://www.thestereorecord.com/2026/" in content
+
+
+def test_year_in_data_markdown_and_svg_generators(tmp_path: Path) -> None:
+    """Generators produce valid non-empty Markdown tables, SVGs, and 3D HTML from data.json."""
+    p26 = DataJson.model_validate_json((REPO_ROOT / "site/data/2026/data.json").read_text(encoding="utf-8"))
+    p25 = DataJson.model_validate_json((REPO_ROOT / "site/data/2025/data.json").read_text(encoding="utf-8"))
+
+    artists_md = write_artists_markdown(p26, tmp_path / "ARTISTS.md")
+    excl_md = write_exclusive_songs_markdown(p26, tmp_path / "EXCLUSIVE_SONGS.md")
+    assert "Olivia Rodrigo" in artists_md.read_text(encoding="utf-8")
+    assert "+Acclaim #12" in artists_md.read_text(encoding="utf-8")
+    assert "Exclusive Songs by Publication (905 of 1,160 Songs)" in excl_md.read_text(encoding="utf-8")
+
+    svg7 = plot_citation_distribution_and_step_ladder(p26, p25, tmp_path / "07.svg")
+    svg8 = plot_song_vs_artist_exclusivity_by_source(p26, tmp_path / "08.svg")
+    assert svg7.read_text(encoding="utf-8").lstrip().startswith("<?xml")
+    assert svg8.read_text(encoding="utf-8").lstrip().startswith("<?xml")
+
+    matrices = compute_overlap_matrices(p26)
+    coords_nd, var_nd = compute_publication_taste_coords_nd(p26, matrices, n_dims=5)
+    html_out = write_interactive_taste_space_3d_html(
+        payload=p26,
+        matrices=matrices,
+        coords_df=coords_nd,
+        var_explained_nd=var_nd,
+        output_path=tmp_path / "taste3d.html",
+    )
+    assert isinstance(coords_nd, pd.DataFrame)
+    assert html_out.stat().st_size > 50_000
