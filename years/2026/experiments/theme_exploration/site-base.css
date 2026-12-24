@@ -1619,6 +1619,38 @@
     overflow-wrap: anywhere;
   }
 
+  .acclaim-badge {
+    position: relative;
+    display: inline-block;
+    margin-left: 0.28rem;
+    padding: 0.1rem 0.44rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: 0.2em;
+    cursor: help;
+  }
+
+  .acclaim-badge:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .acclaim-badge[data-tooltip]::after {
+    max-width: min(19rem, 65vw);
+  }
+
+  .acclaim-badge[data-tooltip]:not(:hover):not(:focus):not(:focus-visible):not([data-tooltip-open="true"])::after {
+    display: none;
+  }
+
   .song-genres {
     margin-top: 0.24rem;
     font-size: 0.82rem;
@@ -2079,6 +2111,7 @@
     color: var(--text-primary);
     font-size: 0.76rem;
     font-weight: 500;
+    letter-spacing: normal;
     line-height: 1.35;
     white-space: normal;
     width: max-content;
