@@ -504,20 +504,6 @@
         <ul class="nav-actions">
           <li>
             <button
-              id="toggle-player"
-              type="button"
-              class="outline secondary"
-              aria-label="Play all"
-              title="Play all"
-            >
-              <svg aria-hidden="true">
-                <use id="toggle-player-icon" href="#icon-play"></use>
-              </svg>
-              <span id="toggle-player-label">Play</span>
-            </button>
-          </li>
-          <li>
-            <button
               id="toggle-search"
               type="button"
               class="outline secondary"
@@ -613,15 +599,24 @@
     <aside
       id="mini-player"
       class="mini-player"
+      data-mode="card"
       aria-label="Continuous song player"
       hidden
     >
       <div class="mini-player-inner">
         <div class="mini-player-stage">
           <div id="mini-player-frame-wrap" class="mini-player-frame-wrap"></div>
+          <button
+            type="button"
+            id="mini-player-stage-jump"
+            class="mini-player-stage-jump"
+            aria-label="Scroll to current song card"
+            title="Scroll to current song card"
+            hidden
+          ></button>
         </div>
         <div class="mini-player-body">
-          <div class="mini-player-meta">
+          <div id="mini-player-meta" class="mini-player-meta">
             <div class="mini-player-eyebrow">
               <span id="mini-player-rank" class="mini-player-rank">#1</span>
               <div class="mini-player-top-actions">
@@ -702,16 +697,6 @@
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        id="mini-player-handle"
-        class="mini-player-handle"
-        aria-label="Expand player"
-        aria-expanded="false"
-        title="Drag or tap to expand player"
-      >
-        <span class="mini-player-handle-pill" aria-hidden="true"></span>
-      </button>
     </aside>
 
     <main class="container" id="app">

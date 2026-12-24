@@ -89,30 +89,50 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     expect(synthetic_page.locator("#live-tune-bar")).to_be_visible()
     _assert_zero_serious_axe_violations(synthetic_page, "Minimized Live-Tuning Bar")
 
-    # 1b. Continuous Mini-Player alongside Minimized Live-Tuning Bar (desktop & mobile)
-    synthetic_page.locator("#toggle-player").click()
+    # 1b. Persistent Player (In-Card, Auto-Docked Desktop PiP, Slim Mobile Bar, & Landscape Theater)
+    synthetic_page.locator("article.song-card button.video-preview").first.click()
     expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
     _assert_zero_serious_axe_violations(
-        synthetic_page, "Mini-Player + Live-Tuning Bar (desktop)"
+        synthetic_page, "In-Card Player + Live-Tuning Bar (desktop)"
+    )
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
+    )
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
+    _assert_zero_serious_axe_violations(
+        synthetic_page, "Auto-Docked Mini-Player + Live-Tuning Bar (desktop)"
     )
     synthetic_page.set_viewport_size({"width": 375, "height": 812})
-    _assert_zero_serious_axe_violations(
-        synthetic_page, "Mini-Player + Live-Tuning Bar (375px mobile)"
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
     )
-    synthetic_page.locator("#mini-player-handle").click()
-    expect(synthetic_page.locator("#mini-player")).to_have_class(
-        "mini-player is-expanded"
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
     )
     _assert_zero_serious_axe_violations(
-        synthetic_page, "Expanded Mini-Player (375px mobile portrait)"
+        synthetic_page, "Auto-Docked Slim Mini-Player + Live-Tuning Bar (375px mobile)"
     )
     synthetic_page.set_viewport_size({"width": 844, "height": 390})
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "landscape"
+    )
     _assert_zero_serious_axe_violations(
         synthetic_page, "Auto-Expanded Mini-Player (844x390 mobile landscape)"
     )
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
+    )
     synthetic_page.locator("#mini-player-close").click()
     expect(synthetic_page.locator("#mini-player")).to_be_hidden()
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 0, behavior: 'instant' })"
+    )
     synthetic_page.locator("#live-tune-close").click()
 
     # 2. Ranking Details & Reviews modals
@@ -253,8 +273,14 @@ class TestVisualRegression:
         self, synthetic_page: Page, server_url: str, assert_snapshot
     ) -> None:
         _prepare_visual_page(synthetic_page, server_url, width=1280, height=800)
-        synthetic_page.locator("#toggle-player").click()
+        synthetic_page.locator("article.song-card button.video-preview").first.dispatch_event(
+            "click"
+        )
+        synthetic_page.evaluate(
+            "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
+        )
         player = synthetic_page.locator("#mini-player")
+        expect(player).to_have_attribute("data-mode", "docked")
         expect(player).to_be_visible()
         assert_snapshot(
             player.screenshot(),
@@ -266,8 +292,14 @@ class TestVisualRegression:
         self, synthetic_page: Page, server_url: str, assert_snapshot
     ) -> None:
         _prepare_visual_page(synthetic_page, server_url, width=390, height=844)
-        synthetic_page.locator("#toggle-player").click()
+        synthetic_page.locator("article.song-card button.video-preview").first.dispatch_event(
+            "click"
+        )
+        synthetic_page.evaluate(
+            "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
+        )
         player = synthetic_page.locator("#mini-player")
+        expect(player).to_have_attribute("data-mode", "docked")
         expect(player).to_be_visible()
         assert_snapshot(
             player.screenshot(),

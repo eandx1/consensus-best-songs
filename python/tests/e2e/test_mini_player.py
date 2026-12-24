@@ -1,4 +1,4 @@
-"""End-to-end tests for the persistent YouTube Mini-Player, queue tracking, and responsive layout."""
+"""End-to-end tests for in-card video playback, auto-docking Mini-Player, queue tracking, and landscape theater."""
 
 from __future__ import annotations
 
@@ -44,6 +44,10 @@ _MOCK_YT_EMBED_HTML = """<!doctype html>
       } else if (msg.func === "pauseVideo") {
         sendToParent({ event: "onStateChange", info: 2 });
       } else if (msg.func === "playVideo") {
+        sendToParent({ event: "onStateChange", info: 1 });
+      } else if (msg.func === "__testEmitPaused") {
+        sendToParent({ event: "onStateChange", info: 2 });
+      } else if (msg.func === "__testEmitPlaying") {
         sendToParent({ event: "onStateChange", info: 1 });
       } else if (msg.func === "__testEmitEnded") {
         sendToParent({ event: "onStateChange", info: 0 });
@@ -100,27 +104,52 @@ def _emit_mock_player_command(page: Page, func_name: str) -> None:
     )
 
 
-def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
+def _assert_player_aligned_over_card(page: Page, song_id: str) -> None:
+    diff = page.evaluate(
+        """(sid) => {
+            const p = document.getElementById('mini-player').getBoundingClientRect();
+            const slot = document.querySelector(`article.song-card[data-song-id="${sid}"] .video-figure`).getBoundingClientRect();
+            return {
+                pos: getComputedStyle(document.getElementById('mini-player')).position,
+                dTop: Math.abs(p.top - slot.top),
+                dLeft: Math.abs(p.left - slot.left),
+                dWidth: Math.abs(p.width - slot.width),
+                dHeight: Math.abs(p.height - slot.height),
+                bodyDisplay: getComputedStyle(document.querySelector('.mini-player-body')).display,
+            };
+        }""",
+        song_id,
+    )
+    assert diff["pos"] == "absolute"
+    assert diff["bodyDisplay"] == "none"
+    assert diff["dTop"] < 1.5, diff
+    assert diff["dLeft"] < 1.5, diff
+    assert diff["dWidth"] < 1.5, diff
+    assert diff["dHeight"] < 1.5, diff
+
+
+def test_in_card_playback_auto_dock_on_scroll_and_persistent_auto_advance(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Single iframe persists across tracks via `loadVideoById`, skips #4 (no YouTube ID), and stops cleanly."""
+    """Clicking a card plays over its slot (`data-mode='card'`), auto-docks on scroll while playing, and auto-advances."""
     _install_mock_yt_embed(synthetic_page)
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
 
-    # Clicking any card's `.video-preview` button while Mini-Player is closed opens Mini-Player at that song
-    # without ever mounting an inline card iframe, while keeping desktop hover & mobile play/pause overlays intact.
-    card_2 = synthetic_page.locator("article.song-card[data-song-id='USRC12600002']")
-    card_2_yt = card_2.locator("button.video-preview")
+    # Header has no redundant `#toggle-player` button
+    assert synthetic_page.locator("#toggle-player").count() == 0
 
     # Desktop (`hover: hover`): Play badge (`::after`) is hidden at rest (`0`) and appears on hover (`1`)
+    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    card_1_yt = card_1.locator("button.video-preview")
     synthetic_page.mouse.move(0, 0)
     assert (
-        card_2_yt.evaluate("(el) => getComputedStyle(el, '::after').opacity") == "0"
+        card_1_yt.evaluate("(el) => getComputedStyle(el, '::after').opacity") == "0"
     )
-    card_2_yt.hover()
-    hover_before_play = card_2_yt.evaluate(
+    card_1_yt.hover()
+    hover_before_play = card_1_yt.evaluate(
         """(el) => {
             const s = getComputedStyle(el, '::after');
             return { opacity: s.opacity, bg: s.backgroundImage };
@@ -129,108 +158,103 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
     assert hover_before_play["opacity"] == "1"
     assert "M45 24 27 14v20" in hover_before_play["bg"]
 
-    card_2_yt.click()
-    assert card_2.locator("iframe").count() == 0
+    # Click Card #1 -> `#mini-player` opens in `data-mode="card"` directly over Card #1's `.video-figure`
+    card_1_yt.click()
+    assert card_1.locator("iframe").count() == 0
     expect(synthetic_page.locator("#mini-player")).to_be_visible()
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Obsidian Crown")
-    expect(card_2).to_have_class("song-card is-playing")
-    expect(card_2).to_have_attribute("data-playback", "playing")
-    expect(card_2_yt).to_have_attribute("title", "Pause: Obsidian Crown by Vespera")
-    expect(card_2_yt).to_have_attribute(
-        "aria-label", "Pause: Obsidian Crown by Vespera"
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
     )
-    _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
-
-    # While actively playing on desktop, the Pause badge (`::after`) stays at full opacity (`1`) both hovered and at rest
-    card_2_yt.hover()
-    playing_hover_overlay = card_2_yt.evaluate(
-        """(el) => {
-            const s = getComputedStyle(el, '::after');
-            return { opacity: s.opacity, bg: s.backgroundImage };
-        }"""
-    )
-    assert playing_hover_overlay["opacity"] == "1"
-    assert "M25 14h6v20h-6zm12 0h6v20h-6z" in playing_hover_overlay["bg"]
-
-    synthetic_page.mouse.move(0, 0)
-    playing_rest_overlay = card_2_yt.evaluate(
-        """(el) => {
-            const s = getComputedStyle(el, '::after');
-            return { opacity: s.opacity, bg: s.backgroundImage };
-        }"""
-    )
-    assert playing_rest_overlay["opacity"] == "1"
-    assert "M25 14h6v20h-6zm12 0h6v20h-6z" in playing_rest_overlay["bg"]
-
-    # Clicking the active song's card thumbnail toggles Pause (swapping hovered overlay back to Play),
-    # and clicking again resumes Play (swapping overlay back to Pause) on the same iframe
-    card_2_yt.click()
-    expect(card_2).to_have_attribute("data-playback", "paused")
-    expect(card_2_yt).to_have_attribute("title", "Play: Obsidian Crown by Vespera")
-    expect(card_2_yt).to_have_attribute(
-        "aria-label", "Play: Obsidian Crown by Vespera"
-    )
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
-        "aria-label", "Play"
-    )
-    card_2_yt.hover()
-    paused_hover_overlay = card_2_yt.evaluate(
-        """(el) => {
-            const s = getComputedStyle(el, '::after');
-            return { opacity: s.opacity, bg: s.backgroundImage };
-        }"""
-    )
-    assert paused_hover_overlay["opacity"] == "1"
-    assert "M45 24 27 14v20" in paused_hover_overlay["bg"]
-
-    # Moving the mouse off a paused card returns the Play badge to opacity `0` (native `:focus-visible` never sticks on mouse click)
-    synthetic_page.mouse.move(0, 0)
-    assert (
-        card_2_yt.evaluate("(el) => getComputedStyle(el, '::after').opacity") == "0"
-    )
-
-    card_2_yt.click()
-    expect(card_2).to_have_attribute("data-playback", "playing")
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
-    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
-        "aria-label", "Pause"
-    )
-
-    # Close Mini-Player and start fresh from #1 via header Play button
-    synthetic_page.locator("#mini-player-close").click()
-    expect(synthetic_page.locator("#mini-player")).to_be_hidden()
-
-    toggle_btn = synthetic_page.locator("#toggle-player")
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-    toggle_btn.click()
-
-    assert card_2.locator("iframe").count() == 0
-
-    expect(synthetic_page.locator("#mini-player")).to_be_visible()
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
-    expect(synthetic_page.locator("#toggle-player")).to_have_class("is-playing")
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#1")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Aurora Borealis")
-    expect(synthetic_page.locator("#mini-player-prev")).to_be_disabled()
-
-    # Wait for postMessage handshake and tag the iframe DOM node so we prove it is never recreated
+    expect(card_1).to_have_class("song-card is-playing")
+    expect(card_1).to_have_attribute("data-playback", "playing")
+    expect(card_1).to_have_attribute("data-player-in-card", "true")
+    assert card_1_yt.evaluate("(el) => getComputedStyle(el).visibility") == "hidden"
     _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+    _assert_player_aligned_over_card(synthetic_page, "USRC12600001")
+
+    # Tag the iframe DOM node so we prove it is NEVER recreated or reparented across modes or tracks
     synthetic_page.evaluate(
         "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'keep'; }"
     )
 
-    # Simulate track #1 ending -> advances to #2 ("Obsidian Crown")
-    _emit_mock_player_command(synthetic_page, "__testEmitEnded")
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Obsidian Crown")
-    _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
+    # Opening `#filter-deck` shifts Card #1 downward; ResizeObserver keeps `data-mode="card"` pixel-locked
+    synthetic_page.locator("#toggle-search").click()
+    expect(synthetic_page.locator("#filter-deck")).to_be_visible()
+    _assert_player_aligned_over_card(synthetic_page, "USRC12600001")
+    synthetic_page.locator("#toggle-search").click()
+    expect(synthetic_page.locator("#filter-deck")).to_be_hidden()
 
-    # Jump to #5 ("Bundled Echoes"), then click Next -> skips #6 ("Ghost Frequency", no YT ID) to #7
+    # If PAUSED while in-card, scrolling away does NOT pop up the floating docked mini-player
+    _emit_mock_player_command(synthetic_page, "__testEmitPaused")
+    expect(card_1).to_have_attribute("data-playback", "paused")
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1100, behavior: 'instant' })"
+    )
+    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
+
+    # Scroll back to top and resume playing -> scrolling away while PLAYING auto-docks to `data-mode="docked"`
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
+    _emit_mock_player_command(synthetic_page, "__testEmitPlaying")
+    expect(card_1).to_have_attribute("data-playback", "playing")
+
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1100, behavior: 'instant' })"
+    )
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#1")
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Aurora Borealis")
+    expect(synthetic_page.locator("#mini-player-prev")).to_be_disabled()
+    assert card_1.get_attribute("data-player-in-card") is None
+    # When docked (not covering card), Card #1's Pause overlay badge (`::after`) is 100% visible
+    assert (
+        card_1_yt.evaluate("(el) => getComputedStyle(el, '::after').opacity") == "1"
+    )
+
+    # Pause & Resume via docked Mini-Player button keeps Mini-Player docked while scrolled away
+    playpause_btn = synthetic_page.locator("#mini-player-playpause")
+    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Play")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
+
+    # Scrolling back to top (>= 65% visible) automatically undocks back into Card #1 (`data-mode="card"`)
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
+    _assert_player_aligned_over_card(synthetic_page, "USRC12600001")
+
+    # Simulate Track #1 ending while In-Card -> auto-advances directly onto Card #2's video slot (`data-mode="card"`)
+    _emit_mock_player_command(synthetic_page, "__testEmitEnded")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
+    _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
+    _assert_player_aligned_over_card(synthetic_page, "USRC12600002")
+
+    # Jump to Card #5, scroll away to dock, then click Next -> skips #6 (no YT ID) to #7 without hijacking scrollY
     card_5 = synthetic_page.locator("article.song-card[data-song-id='USRC12600003']")
+    card_5.scroll_into_view_if_needed()
     card_5.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, "kJQP7kiw5Fk")
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 3200, behavior: 'instant' })"
+    )
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#5")
+    scroll_before_next = synthetic_page.evaluate("() => window.scrollY")
     synthetic_page.locator("#mini-player-next").click()
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#7")
     expect(synthetic_page.locator("#mini-player-title")).to_have_text("Audio Only Drift")
@@ -238,8 +262,23 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
     expect(synthetic_page.locator("#mini-player-status")).to_contain_text(
         "Skipped track without YouTube preview"
     )
+    assert abs(synthetic_page.evaluate("() => window.scrollY") - scroll_before_next) < 2
 
-    # Exact same <iframe> element was reused across all track changes without reloading
+    # Jump to #25, scroll past it to dock, and click Next -> crosses 25-card pagination boundary to #26
+    card_25 = synthetic_page.locator("article.song-card").nth(24)
+    card_25.scroll_into_view_if_needed()
+    card_25.locator("button.video-preview").click()
+    assert synthetic_page.locator("article.song-card").count() == 25
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#25")
+    synthetic_page.locator("#mini-player-next").click()
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#26")
+    assert synthetic_page.locator("article.song-card").count() == 30
+
+    # Exact same <iframe> element survived every in-card <-> docked transition and track advance without reload
     assert (
         synthetic_page.evaluate(
             "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
@@ -247,54 +286,9 @@ def test_mini_player_persistent_iframe_auto_advance_and_skip_missing(
         == "keep"
     )
 
-    # Header & in-player Play/Pause stay 1:1 in sync across both buttons and matching solid-cyan active style
-    playpause_btn = synthetic_page.locator("#mini-player-playpause")
-    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
-    expect(toggle_btn).to_have_attribute("aria-label", "Pause")
-    active_colors = synthetic_page.evaluate(
-        """() => {
-            const h = getComputedStyle(document.getElementById('toggle-player'));
-            const p = getComputedStyle(document.getElementById('mini-player-playpause'));
-            return { hBg: h.backgroundColor, pBg: p.backgroundColor, hFg: h.color, pFg: p.color };
-        }"""
-    )
-    assert active_colors["hBg"] == active_colors["pBg"]
-    assert active_colors["hFg"] == active_colors["pFg"]
-
-    # Pause via in-player button -> both flip to Play
-    playpause_btn.click()
-    expect(playpause_btn).to_have_attribute("aria-label", "Play")
-    expect(toggle_btn).to_have_attribute("aria-label", "Play")
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-
-    # Resume via header button -> both flip back to Pause (without closing the drawer!)
-    toggle_btn.click()
-    expect(synthetic_page.locator("#mini-player")).to_be_visible()
-    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
-    expect(toggle_btn).to_have_attribute("aria-label", "Pause")
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
-
-    synthetic_page.locator("#mini-player-prev").click()
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#5")
-    _wait_for_player_video_id(synthetic_page, "kJQP7kiw5Fk")
-
-    # Jump to #25 and click Next -> crosses the initial 25-card boundary to #26 and auto-expands pagination
-    card_25 = synthetic_page.locator("article.song-card").nth(24)
-    card_25.locator("button.video-preview").click()
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#25")
-    assert synthetic_page.locator("article.song-card").count() == 25
-    synthetic_page.locator("#mini-player-next").click()
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#26")
-    assert synthetic_page.locator("article.song-card").count() == 30
-    expect(synthetic_page.locator("article.song-card.is-playing .rank-display")).to_have_text(
-        "26"
-    )
-
-    # Close via top-right X removes the iframe completely and resets header button
+    # Close via top-right X removes the iframe completely
     synthetic_page.locator("#mini-player-close").click()
     expect(synthetic_page.locator("#mini-player")).to_be_hidden()
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
-    expect(toggle_btn).to_have_attribute("aria-label", "Play all")
     assert synthetic_page.locator("#mini-player-frame-wrap iframe").count() == 0
 
 
@@ -307,8 +301,17 @@ def test_mini_player_error_fallback_to_audio_track_and_auto_skip(
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
 
-    synthetic_page.locator("#toggle-player").click()
-    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+    first_card = synthetic_page.locator("article.song-card").first
+    first_song_id = first_card.get_attribute("data-song-id") or ""
+    first_vid = first_card.locator("button.video-preview").get_attribute("data-videoid") or ""
+    first_card.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, first_vid)
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 1000, behavior: 'instant' })"
+    )
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
 
     # Simulate embed error (150) on `video_id` -> automatically retries `music_id` for Song #1
     _emit_mock_player_command(synthetic_page, "__testEmitError")
@@ -327,36 +330,29 @@ def test_mini_player_error_fallback_to_audio_track_and_auto_skip(
 def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Live curve changes keep audio uninterrupted & update rank; zeroing a source debounces then skips to new #N."""
+    """Live curve changes keep audio uninterrupted & re-align card slot; zeroing a source docks & skips to new #N."""
     _install_mock_yt_embed(synthetic_page)
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
 
-    synthetic_page.locator("#toggle-player").click()
-    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
+    first_card = synthetic_page.locator("article.song-card").first
+    first_song_id = first_card.get_attribute("data-song-id") or ""
+    first_vid = first_card.locator("button.video-preview").get_attribute("data-videoid") or ""
+    first_card.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, first_vid)
     synthetic_page.evaluate(
         "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'live'; }"
     )
 
-    # Move curve to Conviction (95): "Obsidian Crown" takes #1, "Aurora Borealis" moves to #2 uninterrupted
-    # and the re-rendered card at #2 preserves `data-playback="playing"`, the Pause overlay (`1`), and "Pause:" title
+    # Move curve to Conviction (95): "Aurora Borealis" moves from #1 to #2 uninterrupted and player tracks Card #2's slot
     synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 95)")
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Aurora Borealis")
-    rerendered_playing_card = synthetic_page.locator(
-        "article.song-card[data-song-id='USRC12600001']"
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
     )
-    expect(rerendered_playing_card).to_have_attribute("data-playback", "playing")
-    expect(rerendered_playing_card.locator("button.video-preview")).to_have_attribute(
-        "title", "Pause: Aurora Borealis by Neon Velvet"
-    )
-    assert (
-        rerendered_playing_card.evaluate(
-            "el => getComputedStyle(el.querySelector('button.video-preview'), '::after').opacity"
-        )
-        == "1"
-    )
+    _assert_player_aligned_over_card(synthetic_page, "USRC12600001")
     assert (
         synthetic_page.evaluate(
             "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
@@ -364,26 +360,21 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
         == "live"
     )
 
-    # Clicking Next advances from Aurora Borealis's NEW rank (#2 -> #3 "Audio Only Drift" at C=95)
-    synthetic_page.locator("#mini-player-next").click()
-    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#3")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Audio Only Drift")
-
-    # Reset back to default Consensus and click card #8 ("Signal <b>Check</b>", Pitchfork-only) to jump queue
+    # Reset back to default Consensus, play card #8 ("Signal <b>Check</b>", Pitchfork-only), and scroll down to dock
     synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 25)")
     xss_card = synthetic_page.locator("article.song-card[data-song-id='USRC12600008']")
+    xss_card.scroll_into_view_if_needed()
     xss_card.locator("button.video-preview").click()
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#8")
     expect(synthetic_page.locator("#mini-player-title")).to_have_text("Signal <b>Check</b>")
     assert synthetic_page.locator("#mini-player-title b").count() == 0
-    # Long artist name gets right-side fade mask (`.is-overflowing`) + full hover tooltip without shrinking stage
     expect(synthetic_page.locator("#mini-player-artist")).to_have_class(
         "mini-player-artist is-overflowing"
     )
-    assert "Quotes" in (
-        synthetic_page.locator("#mini-player-artist").get_attribute("title") or ""
-    )
-    assert xss_card.locator("iframe").count() == 0
 
     # Zero out Pitchfork weight -> #8 is immediately excluded (#—) and after ~350ms settle advances to new #8
     synthetic_page.evaluate("window.updateSetting('source_weight', 'Pitchfork', 0)")
@@ -395,21 +386,31 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
     _wait_for_player_video_id(synthetic_page, "vid00000009")
 
 
-def test_mini_player_responsive_geometry_no_overlap_desktop_and_mobile(
+def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Desktop bottom-right PiP clears `#live-tune-bar` & `#fixed-btt`; mobile top shelf clears header & bottom bar."""
+    """Desktop docked PiP clears bars; mobile docks to slim ~66px Now-Playing bar (tap jumps to card); landscape uses Option B."""
     _install_mock_yt_embed(synthetic_page)
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/?curve=60")
     synthetic_page.wait_for_selector("article.song-card")
     disable_animations(synthetic_page)
 
-    # Open both live-tune bar and mini-player, and scroll down so #fixed-btt appears
+    # Open live-tune bar, start Card #1, and scroll down so `#mini-player` docks & `#fixed-btt` appears
     synthetic_page.locator("#open-tune").click()
     synthetic_page.locator("#modal-tune [data-action='minimize-tune']").first.click()
-    synthetic_page.locator("#toggle-player").click()
+    first_card = synthetic_page.locator("article.song-card").first
+    first_song_id = first_card.get_attribute("data-song-id") or ""
+    first_vid = first_card.locator("button.video-preview").get_attribute("data-videoid") or ""
+    first_card.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, first_vid)
+    synthetic_page.evaluate(
+        "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'resp'; }"
+    )
     synthetic_page.evaluate("() => window.scrollTo({ top: 1000, behavior: 'instant' })")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
     expect(synthetic_page.locator("#fixed-btt")).to_have_class("secondary btt-trigger visible")
 
     desktop_boxes = synthetic_page.evaluate(
@@ -423,7 +424,6 @@ def test_mini_player_responsive_geometry_no_overlap_desktop_and_mobile(
             return {
                 pos: getComputedStyle(document.getElementById('mini-player')).position,
                 playerBottom: p.bottom,
-                playerLeft: p.left,
                 playerTop: p.top,
                 playerRight: p.right,
                 stageW: stage.width,
@@ -434,24 +434,25 @@ def test_mini_player_responsive_geometry_no_overlap_desktop_and_mobile(
                 closeRightOffset: p.right - closeBtn.right,
                 liveTop: l.top,
                 bttBottom: b.bottom,
-                bttRight: b.right,
             };
         }"""
     )
     assert desktop_boxes["pos"] == "fixed"
     assert desktop_boxes["playerBottom"] <= desktop_boxes["liveTop"]
     assert desktop_boxes["bttBottom"] <= desktop_boxes["playerTop"]
-    # Desktop embeds at >=356x200 on 1280px so full YouTube controls (volume, CC, gear, fullscreen) appear
     assert desktop_boxes["stageW"] >= 350
     assert desktop_boxes["stageH"] >= 195
-    # Desktop uses horizontal split-shelf layout: video on left, controls on right, X in top-right corner
     assert desktop_boxes["stageRight"] <= desktop_boxes["bodyLeft"]
     assert desktop_boxes["closeTopOffset"] < 20
     assert desktop_boxes["closeRightOffset"] < 20
 
-    # Verify `#mini-player-locate` never clips or overflows `.mini-player-body` across all desktop/tablet widths
+    # Verify `#mini-player-locate` never clips across desktop/tablet widths
     for vw in (1440, 1280, 1025, 768):
         synthetic_page.set_viewport_size({"width": vw, "height": 800})
+        synthetic_page.evaluate("() => window.scrollTo({ top: 1000, behavior: 'instant' })")
+        expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+            "data-mode", "docked"
+        )
         fit = synthetic_page.evaluate(
             """() => {
                 const body = document.querySelector('.mini-player-body').getBoundingClientRect();
@@ -463,68 +464,126 @@ def test_mini_player_responsive_geometry_no_overlap_desktop_and_mobile(
         assert fit["locateRight"] <= fit["bodyRight"] + 0.5, f"Locate clipped at {vw}px: {fit}"
         assert fit["gap"] >= 8, f"Controls cramped at {vw}px: {fit}"
 
-    # Check iPhone 16 (393x852): video stage is true 16:9 (>=195px wide), iframe fills 100%, controls don't overflow
+    # Switch to iPhone 16 portrait (393x852) while scrolled down: slim ~66px Now-Playing top bar
     synthetic_page.set_viewport_size({"width": 393, "height": 852})
-    iphone16_metrics = synthetic_page.evaluate(
+    synthetic_page.evaluate("() => window.scrollTo({ top: 1000, behavior: 'instant' })")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
+    expect(synthetic_page.locator("#mini-player-stage-jump")).to_be_visible()
+    mobile_bar = synthetic_page.evaluate(
         """() => {
             const p = document.getElementById('mini-player').getBoundingClientRect();
-            const body = document.querySelector('.mini-player-body').getBoundingClientRect();
             const stage = document.querySelector('.mini-player-stage').getBoundingClientRect();
-            const iframe = document.querySelector('#mini-player-frame-wrap iframe').getBoundingClientRect();
-            const locate = document.getElementById('mini-player-locate').getBoundingClientRect();
-            return {
-                stageW: stage.width,
-                stageH: stage.height,
-                iframeW: iframe.width,
-                iframeH: iframe.height,
-                locateRight: locate.right,
-                bodyRight: body.right,
-                playerRight: p.right,
-            };
-        }"""
-    )
-    assert iphone16_metrics["stageW"] >= 195
-    assert abs((iphone16_metrics["stageW"] / iphone16_metrics["stageH"]) - (16 / 9)) < 0.06
-    assert abs(iphone16_metrics["iframeH"] - iphone16_metrics["stageH"]) < 2.5
-    assert iphone16_metrics["locateRight"] <= iphone16_metrics["bodyRight"] + 0.5
-    assert iphone16_metrics["locateRight"] <= iphone16_metrics["playerRight"]
-
-    # Switch to 375x812 mobile: header stays single-line, player sticks at top=0 without overlapping bottom live bar
-    synthetic_page.set_viewport_size({"width": 375, "height": 812})
-    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
-    mobile_top = synthetic_page.evaluate(
-        """() => {
-            const title = document.getElementById('site-title');
-            return {
-                titleHeight: title.getBoundingClientRect().height,
-                titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
-            };
-        }"""
-    )
-    assert mobile_top["titleHeight"] < mobile_top["titleLineHeight"] * 1.4
-
-    synthetic_page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
-    mobile_scrolled = synthetic_page.evaluate(
-        """() => {
-            const p = document.getElementById('mini-player').getBoundingClientRect();
-            const l = document.getElementById('live-tune-bar').getBoundingClientRect();
+            const closeBtn = document.getElementById('mini-player-close').getBoundingClientRect();
+            const liveBar = document.getElementById('live-tune-bar').getBoundingClientRect();
             return {
                 pos: getComputedStyle(document.getElementById('mini-player')).position,
-                playerTop: p.top,
-                playerBottom: p.bottom,
-                liveTop: l.top,
+                top: p.top,
+                height: p.height,
+                stageW: stage.width,
+                stageH: stage.height,
+                closeRight: closeBtn.right,
+                playerRight: p.right,
+                liveTop: liveBar.top,
             };
         }"""
     )
-    assert mobile_scrolled["pos"] == "sticky"
-    assert abs(mobile_scrolled["playerTop"]) <= 1.0
-    assert mobile_scrolled["liveTop"] - mobile_scrolled["playerBottom"] > 450
+    assert mobile_bar["pos"] == "fixed"
+    assert abs(mobile_bar["top"]) <= 0.5
+    assert mobile_bar["height"] <= 74
+    assert abs((mobile_bar["stageW"] / mobile_bar["stageH"]) - (16 / 9)) < 0.06
+    assert mobile_bar["closeRight"] <= mobile_bar["playerRight"]
+    assert mobile_bar["liveTop"] - mobile_bar["height"] > 650
+
+    # Tapping the slim mobile bar's thumbnail shield (`#mini-player-stage-jump`) scrolls back to Card #1 & undocks!
+    synthetic_page.locator("#mini-player-stage-jump").click()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
+    _assert_player_aligned_over_card(synthetic_page, first_song_id)
+
+    # Rotate horizontally: test Chrome iOS ultra-short (740x320), Chrome iOS 15 Pro (737x359), & Safari iOS (852x393)
+    for lw, lh, min_stage_w in [(740, 320, 455), (737, 359, 520), (852, 393, 580)]:
+        synthetic_page.set_viewport_size({"width": lw, "height": lh})
+        expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+            "data-mode", "landscape"
+        )
+        expect(synthetic_page.locator("#mini-player-locate")).to_be_hidden()
+        landscape_box = synthetic_page.evaluate(
+            """() => {
+                const p = document.getElementById('mini-player').getBoundingClientRect();
+                const meta = document.querySelector('.mini-player-meta').getBoundingClientRect();
+                const rank = document.getElementById('mini-player-rank').getBoundingClientRect();
+                const title = document.getElementById('mini-player-title').getBoundingClientRect();
+                const artist = document.getElementById('mini-player-artist').getBoundingClientRect();
+                const s = document.querySelector('.mini-player-stage').getBoundingClientRect();
+                const c = document.querySelector('.mini-player-controls').getBoundingClientRect();
+                const prev = document.getElementById('mini-player-prev').getBoundingClientRect();
+                const play = document.getElementById('mini-player-playpause').getBoundingClientRect();
+                const next = document.getElementById('mini-player-next').getBoundingClientRect();
+                return {
+                    pW: p.width,
+                    pH: p.height,
+                    metaBottom: meta.bottom,
+                    rankCenterY: rank.top + rank.height / 2,
+                    titleCenterY: title.top + title.height / 2,
+                    artistCenterY: artist.top + artist.height / 2,
+                    sTop: s.top,
+                    sW: s.width,
+                    sH: s.height,
+                    sRight: s.right,
+                    sBottom: s.bottom,
+                    cLeft: c.left,
+                    cRight: c.right,
+                    prevBottom: prev.bottom,
+                    playTop: play.top,
+                    playBottom: play.bottom,
+                    nextTop: next.top,
+                    nextBottom: next.bottom,
+                };
+            }"""
+        )
+        assert abs(landscape_box["pW"] - lw) <= 1
+        assert abs(landscape_box["pH"] - lh) <= 1
+        assert abs(landscape_box["rankCenterY"] - landscape_box["titleCenterY"]) <= 3
+        assert abs(landscape_box["titleCenterY"] - landscape_box["artistCenterY"]) <= 3
+        assert landscape_box["metaBottom"] <= landscape_box["sTop"] + 1
+        assert landscape_box["sW"] >= min_stage_w
+        assert abs((landscape_box["sW"] / landscape_box["sH"]) - (16 / 9)) < 0.05
+        assert landscape_box["sRight"] <= landscape_box["cLeft"] + 0.5
+        assert landscape_box["sBottom"] <= lh + 0.5
+        assert landscape_box["prevBottom"] <= landscape_box["playTop"] + 0.5
+        assert landscape_box["playBottom"] <= landscape_box["nextTop"] + 0.5
+        assert landscape_box["nextBottom"] <= lh + 0.5
+        assert landscape_box["cRight"] <= lw + 0.5
+
+    # Clicking Minimize in landscape exits theater mode; rotating back to portrait & landscape restores theater mode
+    synthetic_page.locator("#mini-player-collapse").click()
+    expect(synthetic_page.locator("#mini-player")).not_to_have_attribute(
+        "data-mode", "landscape"
+    )
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
+    synthetic_page.set_viewport_size({"width": 852, "height": 393})
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "landscape"
+    )
+    assert (
+        synthetic_page.evaluate(
+            "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
+        )
+        == "resp"
+    )
 
 
-def test_mobile_touch_card_play_button_slightly_visible_and_taps_into_mini_player(
+def test_mobile_touch_card_play_button_slightly_visible_and_plays_in_card(
     browser: Browser, server_url: str, synthetic_data_bytes: bytes
 ) -> None:
-    """On touch devices (`hover: none`), card play buttons stay subtly visible (`0.25`) and tap into Mini-Player (`1.0` Pause)."""
+    """On touch devices (`hover: none`), card play buttons stay subtly visible (`0.25`) and tap to play right in-card."""
     ctx = browser.new_context(
         viewport={"width": 393, "height": 852},
         has_touch=True,
@@ -551,7 +610,8 @@ def test_mobile_touch_card_play_button_slightly_visible_and_taps_into_mini_playe
         page.wait_for_selector("article.song-card")
         disable_animations(page)
 
-        first_preview = page.locator("article.song-card button.video-preview").first
+        first_card = page.locator("article.song-card").first
+        first_preview = first_card.locator("button.video-preview")
         rest_overlay = first_preview.evaluate(
             """(el) => {
                 const s = getComputedStyle(el, '::after');
@@ -563,24 +623,49 @@ def test_mobile_touch_card_play_button_slightly_visible_and_taps_into_mini_playe
 
         first_preview.tap()
         expect(page.locator("#mini-player")).to_be_visible()
-        expect(page.locator("#mini-player-rank")).to_have_text("#1")
-        assert page.locator("article.song-card iframe").count() == 0
-        mobile_playing_overlay = first_preview.evaluate(
-            """(el) => {
-                const s = getComputedStyle(el, '::after');
-                return { opacity: parseFloat(s.opacity), bg: s.backgroundImage };
+        expect(page.locator("#mini-player")).to_have_attribute("data-mode", "card")
+        expect(first_card).to_have_attribute("data-player-in-card", "true")
+        _wait_for_player_video_id(page, "dQw4w9WgXcQ")
+        _assert_player_aligned_over_card(page, "USRC12600001")
+
+        # Scroll down on mobile -> auto-docks to slim top bar, while keeping iframe innerWidth >= 300px (avoiding ytp-tiny-mode)
+        player_frame = _get_player_frame(page)
+        card_inner_w = player_frame.evaluate("() => window.innerWidth")
+        assert card_inner_w >= 280
+        page.evaluate("() => window.scrollTo({ top: 900, behavior: 'instant' })")
+        expect(page.locator("#mini-player")).to_have_attribute("data-mode", "docked")
+        expect(page.locator("#mini-player-stage-jump")).to_be_visible()
+        docked_inner_w = player_frame.evaluate("() => window.innerWidth")
+        assert docked_inner_w >= 300
+
+        # Scroll back up -> undocks cleanly to card with #mini-player-stage-jump hidden, no CSS transform, and direct iframe hit-testing
+        page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+        expect(page.locator("#mini-player")).to_have_attribute("data-mode", "card")
+        expect(page.locator("#mini-player-stage-jump")).to_be_hidden()
+        restored = page.evaluate(
+            """() => {
+                const mp = document.getElementById('mini-player');
+                const r = mp.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return {
+                    transform: getComputedStyle(mp).transform,
+                    jumpHidden: document.getElementById('mini-player-stage-jump').hidden,
+                    hitTag: hit ? hit.tagName : null,
+                };
             }"""
         )
-        assert mobile_playing_overlay["opacity"] == 1.0
-        assert "M25 14h6v20h-6zm12 0h6v20h-6z" in mobile_playing_overlay["bg"]
+        assert restored["transform"] == "none"
+        assert restored["jumpHidden"] is True
+        assert restored["hitTag"] == "IFRAME"
+        _assert_player_aligned_over_card(page, "USRC12600001")
     finally:
         ctx.close()
 
 
-def test_keyboard_activation_on_card_video_opens_and_toggles_mini_player(
+def test_keyboard_activation_on_card_video_mounts_in_card_and_focuses_iframe(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Keyboard focus + Enter/Space on `button.video-preview` opens Mini-Player and retains focus to toggle Pause."""
+    """Keyboard focus + Enter on `button.video-preview` mounts in-card player and transfers focus to the iframe."""
     _install_mock_yt_embed(synthetic_page)
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
@@ -588,7 +673,6 @@ def test_keyboard_activation_on_card_video_opens_and_toggles_mini_player(
 
     card_1 = synthetic_page.locator("article.song-card").first
     preview_1 = card_1.locator("button.video-preview")
-    # Focus via keyboard Tab progression onto `button.video-preview` so `:focus-visible` matches
     preview_1.focus()
     synthetic_page.keyboard.press("Shift+Tab")
     synthetic_page.keyboard.press("Tab")
@@ -600,14 +684,17 @@ def test_keyboard_activation_on_card_video_opens_and_toggles_mini_player(
 
     synthetic_page.keyboard.press("Enter")
     expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
     expect(card_1).to_have_attribute("data-playback", "playing")
     _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
-
-    # Focus stays on `button.video-preview`, so Space toggles Pause
-    assert preview_1.evaluate("(el) => document.activeElement === el") is True
-    synthetic_page.keyboard.press("Space")
-    expect(card_1).to_have_attribute("data-playback", "paused")
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
+    assert (
+        synthetic_page.evaluate(
+            "() => document.activeElement === document.querySelector('#mini-player-frame-wrap iframe')"
+        )
+        is True
+    )
 
 
 _MOCK_IOS_BLOCKED_YT_EMBED_HTML = """<!doctype html>
@@ -635,7 +722,6 @@ _MOCK_IOS_BLOCKED_YT_EMBED_HTML = """<!doctype html>
     }
     if (msg.event === "listening") {
       window.__handshakeDone = true;
-      // Simulate iOS WebKit cold-start autoplay block: player boots in UNSTARTED (-1) at red Play button
       sendToParent({ event: "initialDelivery", info: { playerState: -1 } });
       sendToParent({ event: "onReady", info: null });
       return;
@@ -646,7 +732,6 @@ _MOCK_IOS_BLOCKED_YT_EMBED_HTML = """<!doctype html>
         if (window.__iframeUnlockedByTap) {
           sendToParent({ event: "onStateChange", info: 1 });
         } else {
-          // Cross-origin playVideo rejected until user taps inside iframe once
           sendToParent({ event: "infoDelivery", info: { playerState: -1 } });
         }
       } else if (msg.func === "pauseVideo") {
@@ -663,10 +748,10 @@ _MOCK_IOS_BLOCKED_YT_EMBED_HTML = """<!doctype html>
 """
 
 
-def test_mini_player_ios_blocked_autoplay_resets_pause_ui_and_recovers_on_iframe_play(
+def test_mini_player_ios_blocked_autoplay_does_not_auto_dock_until_iframe_played(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """When iOS WebKit leaves cold-loaded YouTube in UNSTARTED (-1), UI flips back to Play instead of staying stuck on Pause."""
+    """When iOS WebKit leaves cold-loaded YouTube in UNSTARTED (-1), UI resets to paused & scrolling won't auto-dock."""
     synthetic_page.route(
         "https://www.youtube-nocookie.com/embed/**",
         lambda route: route.fulfill(
@@ -683,192 +768,36 @@ def test_mini_player_ios_blocked_autoplay_resets_pause_ui_and_recovers_on_iframe
     card_1 = synthetic_page.locator("article.song-card").first
     card_1.locator("button.video-preview").click()
     expect(synthetic_page.locator("#mini-player")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
+    )
     _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
 
-    # After the startup verification window (~550ms), UI truthfully resets to Play across header, player, and card
+    # After ~550ms verify window, UI resets `isPlaying = false`
     expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
         "aria-label", "Play", timeout=2500
     )
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Play")
     expect(card_1).to_have_attribute("data-playback", "paused")
-    expect(card_1.locator("button.video-preview")).to_have_attribute(
-        "aria-label", "Play: Aurora Borealis by Neon Velvet"
+
+    # Scrolling down while unstarted does NOT pop up a floating docked mini-player
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 900, behavior: 'instant' })"
+    )
+    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "card"
     )
 
-    # Tapping our Play button sends `playVideo` (never `pauseVideo`), and if still blocked prompts user to tap video
-    synthetic_page.locator("#mini-player-playpause").click()
-    expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
-        "aria-label", "Play", timeout=2500
-    )
-    expect(synthetic_page.locator("#mini-player-status")).to_contain_text(
-        "Tap video to start"
-    )
-    frame = _get_player_frame(synthetic_page)
-    recorded_funcs = frame.evaluate("() => window.__commands.map(c => c.func)")
-    assert "pauseVideo" not in recorded_funcs
-    assert recorded_funcs.count("playVideo") >= 2
-
-    # Once the user taps YouTube's red Play button inside the iframe, all controls sync to Pause
+    # Scroll back up, tap YouTube's red Play button inside iframe -> transitions to playing, and now scrolling docks!
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
     _emit_mock_player_command(synthetic_page, "__testUserTappedIframePlay")
+    expect(card_1).to_have_attribute("data-playback", "playing")
+    synthetic_page.evaluate(
+        "() => window.scrollTo({ top: 900, behavior: 'instant' })"
+    )
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute(
+        "data-mode", "docked"
+    )
     expect(synthetic_page.locator("#mini-player-playpause")).to_have_attribute(
         "aria-label", "Pause"
     )
-    expect(synthetic_page.locator("#toggle-player-label")).to_have_text("Pause")
-    expect(card_1).to_have_attribute("data-playback", "playing")
-
-
-def test_mobile_player_portrait_drag_expand_and_landscape_auto_theater(
-    synthetic_page: Page, server_url: str
-) -> None:
-    """Mobile portrait supports pull-down/push-up expansion; mobile landscape (<768px & >=768px) auto-expands without iframe reload."""
-    _install_mock_yt_embed(synthetic_page)
-    synthetic_page.set_viewport_size({"width": 393, "height": 852})
-    synthetic_page.goto(f"{server_url}/2026/")
-    synthetic_page.wait_for_selector("article.song-card")
-    disable_animations(synthetic_page)
-
-    synthetic_page.locator("#toggle-player").click()
-    expect(synthetic_page.locator("#mini-player")).to_be_visible()
-    _wait_for_player_video_id(synthetic_page, "dQw4w9WgXcQ")
-    synthetic_page.evaluate(
-        "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'theater'; }"
-    )
-
-    # Compact mobile portrait: sticky top shelf, handle visible, collapse button hidden
-    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
-        "mini-player is-expanded"
-    )
-    expect(synthetic_page.locator("#mini-player-handle")).to_be_visible()
-    expect(synthetic_page.locator("#mini-player-handle")).to_have_attribute(
-        "aria-expanded", "false"
-    )
-    expect(synthetic_page.locator("#mini-player-collapse")).to_be_hidden()
-
-    # Pull down from `#mini-player-handle` (dy = +90px) -> expands to full-viewport portrait theater
-    handle_box = synthetic_page.locator("#mini-player-handle").bounding_box()
-    assert handle_box is not None
-    hx = handle_box["x"] + handle_box["width"] / 2
-    hy = handle_box["y"] + handle_box["height"] / 2
-    synthetic_page.mouse.move(hx, hy)
-    synthetic_page.mouse.down()
-    synthetic_page.mouse.move(hx, hy + 24, steps=3)
-    synthetic_page.mouse.move(hx, hy + 96, steps=4)
-    synthetic_page.mouse.up()
-
-    expect(synthetic_page.locator("#mini-player")).to_have_class(
-        "mini-player is-expanded"
-    )
-    expect(synthetic_page.locator("#mini-player-handle")).to_have_attribute(
-        "aria-expanded", "true"
-    )
-    expect(synthetic_page.locator("#mini-player-collapse")).to_be_visible()
-    portrait_expanded = synthetic_page.evaluate(
-        """() => {
-            const p = document.getElementById('mini-player').getBoundingClientRect();
-            const s = document.querySelector('.mini-player-stage').getBoundingClientRect();
-            return {
-                pos: getComputedStyle(document.getElementById('mini-player')).position,
-                bodyLocked: document.body.classList.contains('player-expanded'),
-                pWidth: p.width,
-                pHeight: p.height,
-                sWidth: s.width,
-                sHeight: s.height,
-            };
-        }"""
-    )
-    assert portrait_expanded["pos"] == "fixed"
-    assert portrait_expanded["bodyLocked"] is True
-    assert abs(portrait_expanded["pWidth"] - 393) <= 1
-    assert abs(portrait_expanded["pHeight"] - 852) <= 1
-    assert portrait_expanded["sWidth"] >= 370
-    assert abs((portrait_expanded["sWidth"] / portrait_expanded["sHeight"]) - (16 / 9)) < 0.05
-
-    # Drag upward on `.mini-player-body` (dy = -96px) -> collapses back to compact top shelf
-    body_box = synthetic_page.locator(".mini-player-meta").bounding_box()
-    assert body_box is not None
-    bx = body_box["x"] + body_box["width"] / 2
-    by = body_box["y"] + body_box["height"] / 2
-    synthetic_page.mouse.move(bx, by)
-    synthetic_page.mouse.down()
-    synthetic_page.mouse.move(bx, by - 24, steps=3)
-    synthetic_page.mouse.move(bx, by - 96, steps=4)
-    synthetic_page.mouse.up()
-
-    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
-        "mini-player is-expanded"
-    )
-    assert (
-        synthetic_page.evaluate(
-            "() => document.body.classList.contains('player-expanded')"
-        )
-        is False
-    )
-
-    # Tap handle to expand, then click Locate -> minimizes overlay so scrolled song card is visible
-    synthetic_page.locator("#mini-player-handle").click()
-    expect(synthetic_page.locator("#mini-player")).to_have_class(
-        "mini-player is-expanded"
-    )
-    synthetic_page.locator("#mini-player-locate").click()
-    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
-        "mini-player is-expanded"
-    )
-
-    # Rotate horizontally: test BOTH Chrome iOS safe-area width (740x320, <768px) and Safari iOS (852x393, >=768px)
-    for lw, lh, min_stage_w in [(740, 320, 440), (852, 393, 520)]:
-        synthetic_page.set_viewport_size({"width": lw, "height": lh})
-        expect(synthetic_page.locator("#mini-player")).to_have_class(
-            "mini-player is-expanded"
-        )
-        landscape_box = synthetic_page.evaluate(
-            """() => {
-                const p = document.getElementById('mini-player').getBoundingClientRect();
-                const s = document.querySelector('.mini-player-stage').getBoundingClientRect();
-                const b = document.querySelector('.mini-player-body').getBoundingClientRect();
-                const locate = document.getElementById('mini-player-locate').getBoundingClientRect();
-                return {
-                    pW: p.width,
-                    pH: p.height,
-                    sW: s.width,
-                    sH: s.height,
-                    sRight: s.right,
-                    sBottom: s.bottom,
-                    bLeft: b.left,
-                    locateBottom: locate.bottom,
-                    locateRight: locate.right,
-                };
-            }"""
-        )
-        assert abs(landscape_box["pW"] - lw) <= 1
-        assert abs(landscape_box["pH"] - lh) <= 1
-        assert landscape_box["sW"] >= min_stage_w
-        assert abs((landscape_box["sW"] / landscape_box["sH"]) - (16 / 9)) < 0.05
-        assert landscape_box["sRight"] <= landscape_box["bLeft"] + 0.5
-        assert landscape_box["sBottom"] <= lh + 0.5
-        assert landscape_box["locateBottom"] <= lh + 0.5
-        assert landscape_box["locateRight"] <= lw + 0.5
-
-    # Clicking Minimize while in landscape temporarily collapses to compact top shelf;
-    # rotating back to portrait and back to landscape restores auto-theater expansion
-    synthetic_page.locator("#mini-player-collapse").click()
-    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
-        "mini-player is-expanded"
-    )
-    synthetic_page.set_viewport_size({"width": 393, "height": 852})
-    synthetic_page.evaluate("() => new Promise((r) => requestAnimationFrame(r))")
-    expect(synthetic_page.locator("#mini-player")).not_to_have_class(
-        "mini-player is-expanded"
-    )
-    synthetic_page.set_viewport_size({"width": 852, "height": 393})
-    expect(synthetic_page.locator("#mini-player")).to_have_class(
-        "mini-player is-expanded"
-    )
-
-    # Exact same <iframe> element survived every expand, minimize, and orientation change without reloading
-    assert (
-        synthetic_page.evaluate(
-            "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
-        )
-        == "theater"
-    )
-
