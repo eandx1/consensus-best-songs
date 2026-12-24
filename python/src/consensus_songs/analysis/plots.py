@@ -912,6 +912,10 @@ def write_interactive_taste_space_3d_html(
         },
     ][:n_dims]
 
+    # Map song IDs to compact integer indices so client-side pairwise contrast stays <110 KB
+    song_id_to_idx: dict[str, int] = {s.id: idx for idx, s in enumerate(payload.songs)}
+    song_labels: list[str] = [f"{s.artist} — {s.name}" for s in payload.songs]
+
     nodes_data: list[dict[str, Any]] = []
     for row in coords_df.to_dict(orient="records"):
         sk = str(row["source_key"])
@@ -942,6 +946,10 @@ def write_interactive_taste_space_3d_html(
                 }
             )
 
+        # Ordered song indices (sorted by effective rank) for instant pairwise contrast in JS
+        sorted_my = sorted(my_songs.items(), key=lambda kv: (kv[1][1], kv[1][0]))
+        ordered_song_idxs = [song_id_to_idx[sid] for sid, _ in sorted_my if sid in song_id_to_idx]
+
         nodes_data.append(
             {
                 "key": sk,
@@ -955,15 +963,33 @@ def write_interactive_taste_space_3d_html(
                 "mean_peer_sim": round(float(row.get("mean_peer_similarity", 0.0)), 3),
                 "dims": dims,
                 "neighbors": neighbors,
+                "songs": ordered_song_idxs,
             }
         )
+
+    # Compact upper-triangle pairwise metrics ("A|B" -> [sim, shared_songs, song_ov_pct, artist_ov_pct])
+    pair_lookup: dict[str, list[float | int]] = {}
+    skeys = [str(n["key"]) for n in nodes_data]
+    for i in range(len(skeys)):
+        a = skeys[i]
+        for j in range(i + 1, len(skeys)):
+            b = skeys[j]
+            pair_key = f"{a}|{b}" if a < b else f"{b}|{a}"
+            pair_lookup[pair_key] = [
+                round(float(sim_df.loc[a, b]), 3),
+                int(shared_df.loc[a, b]),
+                int(round(float(song_ov_df.loc[a, b]) * 100.0)),
+                int(round(float(artist_ov_df.loc[a, b]) * 100.0)),
+            ]
 
     embedded_json = json.dumps(
         {
             "year": payload.year,
             "dims": dim_meta,
             "clusters": CLUSTER_COLORS,
+            "song_labels": song_labels,
             "nodes": nodes_data,
+            "pairs": pair_lookup,
         },
         ensure_ascii=False,
     ).replace("</", "<\\/")
@@ -1126,9 +1152,19 @@ def write_interactive_taste_space_3d_html(
   </div>
   <aside>
     <div>
-      <h1>{payload.year} Publication Taste Space (3D+)</h1>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+        <a href="https://www.thestereorecord.com/{payload.year}/" style="color:#38bdf8;text-decoration:none;font-weight:600;">← {payload.year} Song Rankings</a>
+        <span style="color:#64748b;">The Stereo Record</span>
+      </div>
+      <h1>{payload.year} Publication Taste &amp; Contrast Space (3D+)</h1>
       <p class="sub" id="var-readout"></p>
-      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Hover or click any bubble to lock and inspect its true {len(nodes_data)}-D closest peers (with zero pass-through clutter).</p>
+      <p class="sub" style="margin-top:4px;">Drag to rotate · Scroll to zoom · Click a bubble to lock it, then <strong>Shift+Click</strong> a second bubble (or use <em>Contrast with</em> below) to compare any two lists head-to-head.</p>
+      <div style="margin-top:8px;display:flex;gap:6px;align-items:center;">
+        <label for="sel-contrast" style="font-size:11.5px;color:#94a3b8;white-space:nowrap;">Contrast with:</label>
+        <select id="sel-contrast" style="flex:1;min-width:0;">
+          <option value="">None (show Top 5 closest peers)</option>
+        </select>
+      </div>
     </div>
     <div id="inspector" class="card"></div>
   </aside>
@@ -1141,7 +1177,7 @@ def write_interactive_taste_space_3d_html(
     let axisX = 0, axisY = 1, axisZ = 2;
     let yaw = -0.68, pitch = 0.36, zoom = 1.0;
     let showPins = true, autoSpin = false;
-    let hoveredNode = null, lockedNode = null;
+    let hoveredNode = null, lockedNode = null, contrastNode = null;
     let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
     let projectedNodes = [];
 
@@ -1195,6 +1231,26 @@ def write_interactive_taste_space_3d_html(
         leg.appendChild(item);
       }});
 
+      const selContrast = document.getElementById("sel-contrast");
+      [...DATA.nodes].sort((a, b) => a.key.localeCompare(b.key)).forEach((n) => {{
+        const opt = document.createElement("option");
+        opt.value = n.key;
+        opt.textContent = `${{n.key}} (${{n.cluster}})`;
+        selContrast.appendChild(opt);
+      }});
+      selContrast.addEventListener("change", (e) => {{
+        const val = e.target.value;
+        contrastNode = val ? (DATA.nodes.find((n) => n.key === val) || null) : null;
+        if (contrastNode && !lockedNode) {{
+          lockedNode = hoveredNode || DATA.nodes.find((n) => n.key === "Guardian") || DATA.nodes[0];
+        }}
+        if (contrastNode && lockedNode && contrastNode.key === lockedNode.key) {{
+          contrastNode = null;
+          selContrast.value = "";
+        }}
+        renderInspector(lockedNode || hoveredNode || DATA.nodes[0], Boolean(lockedNode));
+      }});
+
       updateVarReadout();
       renderInspector(DATA.nodes.find((n) => n.key === "Guardian") || DATA.nodes[0], false);
     }}
@@ -1237,9 +1293,69 @@ def write_interactive_taste_space_3d_html(
     }}
     window.addEventListener("resize", resize);
 
+    function getPairStats(nodeA, nodeB) {{
+      if (!DATA.pairs || !nodeA || !nodeB || nodeA.key === nodeB.key) return null;
+      const pk = nodeA.key < nodeB.key ? `${{nodeA.key}}|${{nodeB.key}}` : `${{nodeB.key}}|${{nodeA.key}}`;
+      const arr = DATA.pairs[pk];
+      if (!arr) return null;
+      const setA = new Set(nodeA.songs || []);
+      const setB = new Set(nodeB.songs || []);
+      const rankB = new Map((nodeB.songs || []).map((sid, i) => [sid, i]));
+      const common = (nodeA.songs || [])
+        .filter((sid) => setB.has(sid))
+        .sort((x, y) => ((nodeA.songs.indexOf(x) + (rankB.get(x) || 0)) - (nodeA.songs.indexOf(y) + (rankB.get(y) || 0))))
+        .slice(0, 6)
+        .map((sid) => DATA.song_labels[sid]);
+      const onlyA = (nodeA.songs || []).filter((sid) => !setB.has(sid)).slice(0, 4).map((sid) => DATA.song_labels[sid]);
+      const onlyB = (nodeB.songs || []).filter((sid) => !setA.has(sid)).slice(0, 4).map((sid) => DATA.song_labels[sid]);
+      return {{
+        sim: arr[0],
+        shared_songs: arr[1],
+        song_ov: arr[2],
+        artist_ov: arr[3],
+        examples: common,
+        onlyA,
+        onlyB,
+      }};
+    }}
+
     function renderInspector(node, isLocked) {{
       const box = document.getElementById("inspector");
       if (!node) return;
+
+      if (contrastNode && contrastNode.key !== node.key) {{
+        const pr = getPairStats(node, contrastNode);
+        const sharedHtml = pr && pr.examples && pr.examples.length
+          ? `<div class="nbr-songs"><strong>Shared Songs:</strong> ${{pr.examples.map(escapeHtml).join(" · ")}}</div>`
+          : `<div class="nbr-songs"><em>Zero shared songs between these two lists.</em></div>`;
+        const onlyA = (pr && pr.onlyA) || [];
+        const onlyB = (pr && pr.onlyB) || [];
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="badge" style="background:${{escapeHtml(node.color)}}">${{escapeHtml(node.key)}}</span>
+            <span style="font-size:11px;color:#fbbf24;font-weight:700;">VS</span>
+            <span class="badge" style="background:${{escapeHtml(contrastNode.color)}}">${{escapeHtml(contrastNode.key)}}</span>
+          </div>
+          <h2 style="margin:2px 0 0;font-size:15.5px;">${{escapeHtml(node.full_name)}} vs. ${{escapeHtml(contrastNode.full_name)}}</h2>
+          <div class="stat-grid">
+            <div class="stat-box"><span>Taste Similarity</span><strong style="color:#fbbf24;">${{pr ? (pr.sim * 100).toFixed(1) : "0.0"}}%</strong></div>
+            <div class="stat-box"><span>Shared Songs</span><strong>${{pr ? pr.shared_songs : 0}} (${{pr ? pr.song_ov : 0}}%)</strong></div>
+            <div class="stat-box"><span>Artist Overlap</span><strong>${{pr ? pr.artist_ov : 0}}%</strong></div>
+            <div class="stat-box"><span>List Lengths</span><strong>${{node.song_count}} vs. ${{contrastNode.song_count}}</strong></div>
+          </div>
+          <div style="margin-top:10px;">${{sharedHtml}}</div>
+          <div class="nbr-item" style="margin-top:10px;">
+            <div class="nbr-head"><span>Top ${{escapeHtml(node.key)}} picks omitted by ${{escapeHtml(contrastNode.key)}}</span></div>
+            <div class="nbr-songs">${{onlyA.length ? onlyA.map(escapeHtml).join(" · ") : "None"}}</div>
+          </div>
+          <div class="nbr-item" style="margin-top:8px;">
+            <div class="nbr-head"><span>Top ${{escapeHtml(contrastNode.key)}} picks omitted by ${{escapeHtml(node.key)}}</span></div>
+            <div class="nbr-songs">${{onlyB.length ? onlyB.map(escapeHtml).join(" · ") : "None"}}</div>
+          </div>
+        `;
+        return;
+      }}
+
       const nbrHtml = node.neighbors.map((nb, idx) => {{
         const ex = nb.examples.length
           ? `<div class="nbr-songs">Shared: ${{nb.examples.map(escapeHtml).join(" · ")}}</div>`
@@ -1311,8 +1427,9 @@ def write_interactive_taste_space_3d_html(
       }});
 
       const activeNode = lockedNode || hoveredNode;
+      const isPairMode = Boolean(activeNode && contrastNode && activeNode.key !== contrastNode.key);
       const activeNeighborMap = new Map();
-      if (activeNode) {{
+      if (activeNode && !isPairMode) {{
         activeNode.neighbors.forEach((nb, idx) => activeNeighborMap.set(nb.key, {{ ...nb, rank: idx + 1 }}));
       }}
 
@@ -1329,7 +1446,8 @@ def write_interactive_taste_space_3d_html(
       // Drop-pins first
       if (showPins) {{
         items.forEach((it) => {{
-          const dimmed = activeNode && it.node.key !== activeNode.key && !activeNeighborMap.has(it.node.key);
+          const isContrastTarget = isPairMode && it.node.key === contrastNode.key;
+          const dimmed = activeNode && it.node.key !== activeNode.key && !isContrastTarget && !activeNeighborMap.has(it.node.key);
           ctx.strokeStyle = it.node.color;
           ctx.globalAlpha = dimmed ? 0.10 : 0.35;
           ctx.lineWidth = 1;
@@ -1345,8 +1463,39 @@ def write_interactive_taste_space_3d_html(
         ctx.globalAlpha = 1.0;
       }}
 
-      // Curved neighbor arcs for active hovered/locked node
-      if (activeNode) {{
+      // Pairwise contrast arc OR top-5 neighbor arcs
+      if (isPairMode) {{
+        const srcIt = items.find((it) => it.node.key === activeNode.key);
+        const dstIt = items.find((it) => it.node.key === contrastNode.key);
+        if (srcIt && dstIt) {{
+          const pr = getPairStats(activeNode, contrastNode);
+          const mx = (srcIt.p.sx + dstIt.p.sx) * 0.5;
+          const my = (srcIt.p.sy + dstIt.p.sy) * 0.5 - 32;
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 2.8;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(srcIt.p.sx, srcIt.p.sy);
+          ctx.quadraticCurveTo(mx, my, dstIt.p.sx, dstIt.p.sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const lx = 0.25 * srcIt.p.sx + 0.5 * mx + 0.25 * dstIt.p.sx;
+          const ly = 0.25 * srcIt.p.sy + 0.5 * my + 0.25 * dstIt.p.sy;
+          const pillTxt = pr ? `${{(pr.sim * 100).toFixed(0)}}% sim · ${{pr.shared_songs}} shared` : "0% sim";
+          ctx.font = "700 11px -apple-system, sans-serif";
+          const tw = ctx.measureText(pillTxt).width + 14;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+          ctx.fillRect(lx - tw * 0.5, ly - 10, tw, 19);
+          ctx.strokeStyle = "#fbbf24";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(lx - tw * 0.5, ly - 10, tw, 19);
+          ctx.fillStyle = "#fbbf24";
+          ctx.textAlign = "center";
+          ctx.fillText(pillTxt, lx, ly + 3);
+          ctx.textAlign = "left";
+        }}
+      }} else if (activeNode) {{
         const srcIt = items.find((it) => it.node.key === activeNode.key);
         if (srcIt) {{
           activeNode.neighbors.forEach((nb, idx) => {{
@@ -1381,22 +1530,23 @@ def write_interactive_taste_space_3d_html(
 
       items.forEach((it) => {{
         const isSelf = activeNode && it.node.key === activeNode.key;
+        const isContrastTarget = isPairMode && it.node.key === contrastNode.key;
         const isNbr = activeNeighborMap.has(it.node.key);
-        const dimmed = activeNode && !isSelf && !isNbr;
+        const dimmed = activeNode && !isSelf && !isContrastTarget && !isNbr;
 
         ctx.globalAlpha = dimmed ? 0.22 : 0.94;
         ctx.fillStyle = it.node.color;
         ctx.beginPath();
-        ctx.arc(it.p.sx, it.p.sy, isSelf ? it.r * 1.22 : it.r, 0, Math.PI * 2);
+        ctx.arc(it.p.sx, it.p.sy, (isSelf || isContrastTarget) ? it.r * 1.22 : it.r, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.lineWidth = isSelf ? 2.6 : isNbr ? 2.0 : 1.1;
-        ctx.strokeStyle = isSelf ? "#ffffff" : isNbr ? "#38bdf8" : "rgba(255,255,255,0.75)";
+        ctx.lineWidth = (isSelf || isContrastTarget) ? 2.6 : isNbr ? 2.0 : 1.1;
+        ctx.strokeStyle = isContrastTarget ? "#fbbf24" : isSelf ? "#ffffff" : isNbr ? "#38bdf8" : "rgba(255,255,255,0.75)";
         ctx.stroke();
 
         ctx.globalAlpha = dimmed ? 0.28 : 1.0;
-        ctx.font = `${{isSelf || isNbr ? "700" : "600"}} ${{isSelf ? 12.5 : 11}}px -apple-system, sans-serif`;
-        ctx.fillStyle = isSelf ? "#ffffff" : "#e2e8f0";
+        ctx.font = `${{(isSelf || isContrastTarget || isNbr) ? "700" : "600"}} ${{(isSelf || isContrastTarget) ? 12.5 : 11}}px -apple-system, sans-serif`;
+        ctx.fillStyle = isContrastTarget ? "#fbbf24" : isSelf ? "#ffffff" : "#e2e8f0";
         ctx.fillText(it.node.key, it.p.sx + it.r + 5, it.p.sy + 4);
       }});
       ctx.globalAlpha = 1.0;
@@ -1446,7 +1596,31 @@ def write_interactive_taste_space_3d_html(
       isDragging = false;
       if (!dragMoved) {{
         const hit = hitTest(e.clientX, e.clientY);
-        lockedNode = (hit && lockedNode === hit) ? null : hit;
+        const selContrast = document.getElementById("sel-contrast");
+        if (e.shiftKey && hit) {{
+          if (!lockedNode) {{
+            lockedNode = hoveredNode || DATA.nodes.find((n) => n.key !== hit.key) || DATA.nodes[0];
+          }}
+          if (lockedNode && hit.key !== lockedNode.key) {{
+            contrastNode = hit;
+            selContrast.value = hit.key;
+            renderInspector(lockedNode, true);
+            return;
+          }}
+        }}
+        if (!hit) {{
+          lockedNode = null;
+          contrastNode = null;
+          selContrast.value = "";
+        }} else if (lockedNode === hit) {{
+          lockedNode = null;
+        }} else {{
+          lockedNode = hit;
+          if (contrastNode && contrastNode.key === hit.key) {{
+            contrastNode = null;
+            selContrast.value = "";
+          }}
+        }}
         if (lockedNode) renderInspector(lockedNode, true);
         else if (hoveredNode) renderInspector(hoveredNode, false);
       }}
