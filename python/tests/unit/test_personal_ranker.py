@@ -8,8 +8,6 @@ import json
 import math
 from pathlib import Path
 import sys
-import threading
-import urllib.request
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PERSONAL_DIR = REPO_ROOT / "personal"
@@ -20,7 +18,6 @@ if str(PERSONAL_DIR) not in sys.path:
 
 import btl  # noqa: E402
 import db  # noqa: E402
-import server  # noqa: E402
 
 
 def test_btl_order_independence_priors_and_uncertainty_shrinkage() -> None:
@@ -182,4 +179,66 @@ def test_personal_store_fallback_id_healing_and_exports(tmp_path: Path) -> None:
     assert summary["tracks_upserted"] == 3
     assert summary["comparisons_imported"] == 1
     assert restored_store.get_rankings_view()["items"][0]["id"] == "USRC12699999"
+
+
+def test_personal_store_default_curve_25_zero_curve_and_citation_badges(
+    tmp_path: Path,
+) -> None:
+    """Default curve resolves to 25 from data.json, curve=0 works, and badge labels match site/app.js."""
+    from consensus_songs.ranking import load_data_json, rank_songs
+
+    raw = json.loads(TEST_DATA_2026.read_text(encoding="utf-8"))
+    # Add an explicit `card_name` + `badge_label` source (like 2025 NPR Top 25) to test custom labels
+    raw["config"]["sources"]["AP"]["card_name"] = "Assoc. Press"
+    raw["config"]["sources"]["AP"]["badge_label"] = "Top 10 Picks"
+    data_copy = tmp_path / "data.json"
+    data_copy.write_text(json.dumps(raw), encoding="utf-8")
+
+    payload = load_data_json(data_copy)
+    store = db.PersonalStore(
+        year=2026,
+        data_json_path=data_copy,
+        db_path=tmp_path / "curve_parity.sqlite",
+    )
+
+    # 1. Omitting `curve_position` uses config.ranking.curve_position (25), not stale 30
+    cat_default = store.get_catalog_state()
+    assert store.default_curve_position == 25
+    assert cat_default["curve_position"] == 25
+    assert cat_default["default_curve_position"] == 25
+    expected_25 = [it.song.id for it in rank_songs(payload, curve_position=25)]
+    assert [s["id"] for s in cat_default["songs"]] == expected_25
+
+    # 2. Explicit `curve_position=0` evaluates C=0 (where Bundled Echoes rises to #3 above Autosmile)
+    cat_zero = store.get_catalog_state(curve_position=0)
+    assert cat_zero["curve_position"] == 0
+    expected_0 = [it.song.id for it in rank_songs(payload, curve_position=0)]
+    assert [s["id"] for s in cat_zero["songs"]] == expected_0
+    assert cat_zero["songs"][2]["id"] == "USRC12600003"  # Bundled Echoes at #3 for C=0
+    assert cat_default["songs"][2]["id"] == "USRC12600006"  # Autosmile at #3 for C=25
+
+    # 3. Verify citation `card_name` and `badge_label` across ranked, unranked, hybrid, and custom sources
+    by_id = {s["id"]: s for s in cat_default["songs"]}
+
+    aurora_cits = {c["name"]: c for c in by_id["USRC12600001"]["sources"]}
+    assert aurora_cits["Pitchfork"]["card_name"] == "Pitchfork"
+    assert aurora_cits["Pitchfork"]["badge_label"] == "#4"
+    assert aurora_cits["Rough Trade"]["card_name"] == "Rough Trade"
+    assert aurora_cits["Rough Trade"]["badge_label"] == "Top 60"
+
+    # Hybrid ranked list (`Guardian` uses max ranked slot in fixture when `uses_shadow_rank=True`)
+    bundled_cits = {c["name"]: c for c in by_id["USRC12600003"]["sources"]}
+    expected_guardian_slot = max(
+        int(c.rank)
+        for s in payload.songs
+        for c in s.sources
+        if c.name == "Guardian" and not c.uses_shadow_rank and c.rank is not None
+    )
+    assert bundled_cits["Guardian"]["uses_shadow_rank"] is True
+    assert bundled_cits["Guardian"]["badge_label"] == f"Top {expected_guardian_slot}"
+
+    # Custom `card_name` + `badge_label` override
+    ghost_cits = {c["name"]: c for c in by_id["fallback:static_youth:ghost"]["sources"]}
+    assert ghost_cits["AP"]["card_name"] == "Assoc. Press"
+    assert ghost_cits["AP"]["badge_label"] == "Top 10 Picks"
 

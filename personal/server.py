@@ -128,7 +128,12 @@ def create_app_server(
                     return
 
                 if path == "/api/catalog":
-                    curve = int(float((qs.get("curve") or ["30"])[0]))
+                    raw_curve = (qs.get("curve") or [None])[0]
+                    curve = (
+                        int(float(raw_curve))
+                        if raw_curve is not None and raw_curve != ""
+                        else None
+                    )
                     with lock:
                         payload = store.get_catalog_state(curve_position=curve)
                     self._send_json(200, payload)
