@@ -19,6 +19,7 @@ from .schema import CrossYearJson, DataJson, Song
 _TEMPLATE_YEAR = 2026
 CANONICAL_ORIGIN = "https://www.thestereorecord.com"
 _COLLAB_RE = re.compile(r"\s+(?:&|feat\.|featuring|with|\+|and|,)\s+", re.IGNORECASE)
+_ISRC_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{3}\d{7}$")
 
 _CLUSTER_ICON_IDS: dict[str, str] = {
     "Critical Authority": "icon-cat-authority",
@@ -665,48 +666,127 @@ def render_year_in_data_body_html(
     )
 
 
-def render_year_html(template_html: str, year: int) -> str:
-    """Transform ``site/index.html`` into a deterministic static shell for ``year``."""
-    target_year = _validate_year(year)
-    if target_year == _TEMPLATE_YEAR:
-        return template_html
+def render_top_songs_jsonld(data_json: DataJson, *, top_n: int = 25) -> str:
+    """Render a Schema.org ``ItemList`` JSON-LD payload for the Top ``top_n`` Consensus songs."""
+    year = data_json.year
+    ranked_top = rank_songs(data_json)[:top_n]
+    items: list[dict[str, object]] = []
+    for entry in ranked_top:
+        song = entry.song
+        recording: dict[str, object] = {
+            "@type": "MusicRecording",
+            "name": song.name,
+            "byArtist": {
+                "@type": "MusicGroup",
+                "name": song.artist,
+            },
+        }
+        if _ISRC_RE.match(song.id):
+            recording["isrcCode"] = song.id
+        genres = _split_song_genres(song.genres)
+        if genres:
+            recording["genre"] = genres if len(genres) > 1 else genres[0]
 
-    replacements = (
-        (
-            f"{CANONICAL_ORIGIN}/{_TEMPLATE_YEAR}/",
-            f"{CANONICAL_ORIGIN}/{target_year}/",
+        same_as: list[str] = []
+        if song.media.spotify and song.media.spotify.id:
+            same_as.append(f"https://open.spotify.com/track/{song.media.spotify.id}")
+        if song.media.youtube and song.media.youtube.video_id:
+            same_as.append(f"https://www.youtube.com/watch?v={song.media.youtube.video_id}")
+        elif song.media.youtube and song.media.youtube.music_id:
+            same_as.append(f"https://music.youtube.com/watch?v={song.media.youtube.music_id}")
+        if song.media.apple and song.media.apple.url:
+            same_as.append(song.media.apple.url)
+        if song.media.bandcamp and song.media.bandcamp.url:
+            same_as.append(song.media.bandcamp.url)
+        if same_as:
+            recording["sameAs"] = same_as
+
+        items.append(
+            {
+                "@type": "ListItem",
+                "position": entry.rank,
+                "item": recording,
+            }
+        )
+
+    payload: dict[str, object] = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": f"Best Songs of {year} — The Stereo Record",
+        "description": (
+            f"Top {len(items)} consensus songs of {year} aggregated across "
+            f"{len(data_json.config.sources)} year-end music critic lists "
+            f"({len(data_json.songs):,} total cited songs)."
         ),
-        (
-            f'href="/{_TEMPLATE_YEAR}/"\n              id="view-ranking-btn"',
-            f'href="/{target_year}/"\n              id="view-ranking-btn"',
-        ),
-        (
-            f"/{_TEMPLATE_YEAR}/year-in-data/",
-            f"/{target_year}/year-in-data/",
-        ),
-        (
-            f"/data/{_TEMPLATE_YEAR}/data.json",
-            f"/data/{target_year}/data.json",
-        ),
-        (f"Best Songs {_TEMPLATE_YEAR}", f"Best Songs {target_year}"),
-        (f"top songs of {_TEMPLATE_YEAR}", f"top songs of {target_year}"),
-        (
-            f'<span id="site-year-pill" class="year-pill js-year-text">{_TEMPLATE_YEAR}</span>',
-            f'<span id="site-year-pill" class="year-pill js-year-text">{target_year}</span>',
-        ),
-        (
-            f">{_TEMPLATE_YEAR}</button>",
-            f">{target_year}</button>",
-        ),
-        (
-            f'<span class="js-year-text">{_TEMPLATE_YEAR}</span>',
-            f'<span class="js-year-text">{target_year}</span>',
-        ),
+        "url": f"{CANONICAL_ORIGIN}/{year}/",
+        "itemListOrder": "https://schema.org/ItemListOrderDescending",
+        "numberOfItems": len(items),
+        "itemListElement": items,
+    }
+    return (
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
     )
 
+
+def render_year_html(
+    template_html: str,
+    year: int,
+    site_dir: Path | None = None,
+) -> str:
+    """Transform ``site/index.html`` into a deterministic static shell for ``year``."""
+    target_year = _validate_year(year)
     rendered = template_html
-    for old, new in replacements:
-        rendered = rendered.replace(old, new)
+    if target_year != _TEMPLATE_YEAR:
+        replacements = (
+            (
+                f"{CANONICAL_ORIGIN}/{_TEMPLATE_YEAR}/",
+                f"{CANONICAL_ORIGIN}/{target_year}/",
+            ),
+            (
+                f'href="/{_TEMPLATE_YEAR}/"\n              id="view-ranking-btn"',
+                f'href="/{target_year}/"\n              id="view-ranking-btn"',
+            ),
+            (
+                f"/{_TEMPLATE_YEAR}/year-in-data/",
+                f"/{target_year}/year-in-data/",
+            ),
+            (
+                f"/data/{_TEMPLATE_YEAR}/data.json",
+                f"/data/{target_year}/data.json",
+            ),
+            (f"Best Songs {_TEMPLATE_YEAR}", f"Best Songs {target_year}"),
+            (f"top songs of {_TEMPLATE_YEAR}", f"top songs of {target_year}"),
+            (
+                f'<span id="site-year-pill" class="year-pill js-year-text">{_TEMPLATE_YEAR}</span>',
+                f'<span id="site-year-pill" class="year-pill js-year-text">{target_year}</span>',
+            ),
+            (
+                f">{_TEMPLATE_YEAR}</button>",
+                f">{target_year}</button>",
+            ),
+            (
+                f'<span class="js-year-text">{_TEMPLATE_YEAR}</span>',
+                f'<span class="js-year-text">{target_year}</span>',
+            ),
+        )
+        for old, new in replacements:
+            rendered = rendered.replace(old, new)
+
+    if site_dir is not None:
+        data_path = Path(site_dir) / "data" / str(target_year) / "data.json"
+        if data_path.is_file() and "</head>" in rendered:
+            data_json = DataJson.model_validate_json(data_path.read_text(encoding="utf-8"))
+            jsonld_str = render_top_songs_jsonld(data_json, top_n=25)
+            script_block = (
+                '    <script id="year-itemlist-jsonld" type="application/ld+json">\n'
+                f"{jsonld_str}\n"
+                "    </script>\n"
+            )
+            rendered = rendered.replace("  </head>", f"{script_block}  </head>", 1)
+
     return rendered
 
 
@@ -852,7 +932,10 @@ def sync_year_html_shells(site_dir: Path) -> list[Path]:
         out_dir = site_path / str(year)
         out_dir.mkdir(parents=True, exist_ok=True)
         out_path = out_dir / "index.html"
-        out_path.write_text(render_year_html(template_html, year), encoding="utf-8")
+        out_path.write_text(
+            render_year_html(template_html, year, site_path),
+            encoding="utf-8",
+        )
         written.append(out_path)
 
         yd_dir = out_dir / "year-in-data"
@@ -883,7 +966,7 @@ def check_year_html_shells(site_dir: Path) -> list[Path]:
     mismatched: list[Path] = []
     for year in years:
         shell_path = site_path / str(year) / "index.html"
-        expected = render_year_html(template_html, year)
+        expected = render_year_html(template_html, year, site_path)
         if not shell_path.is_file() or shell_path.read_text(encoding="utf-8") != expected:
             mismatched.append(shell_path)
 

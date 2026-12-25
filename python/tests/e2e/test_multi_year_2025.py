@@ -202,3 +202,14 @@ def test_header_year_pill_switcher_has_no_chevron_and_passes_axe(
     assert page.url.endswith("/2025/")
     expect(page.locator("#site-year-pill")).to_have_text("2025")
 
+    # Switching years while on Year in Data keeps the user on /<year>/year-in-data/
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    expect(page.locator("#year-data-view")).to_be_visible()
+    assert page.url.endswith("/2025/year-in-data/")
+    page.locator("#site-year-pill").click()
+    year_menu.locator("a.header-year-option", has_text="2026").click()
+    expect(page.locator("#year-data-view")).to_be_visible()
+    assert page.url.endswith("/2026/year-in-data/")
+    expect(page.locator("#year-data-title")).to_have_text("2026 year in data")
+

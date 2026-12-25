@@ -29,7 +29,7 @@ consensus-best-songs/
 │   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 entity-matching verifier experiment write-up
 │   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 quote-extraction model bakeoff write-up
 ├── site/                         # Static web root deployed by Vercel
-│   ├── 2025/ & 2026/             # Thin per-year static HTML shells (social preview meta tags)
+│   ├── 2025/ & 2026/             # Per-year static HTML shells (Top-25 JSON-LD + pre-rendered /year-in-data/ subpages)
 │   ├── styles/                   # Base CSS + per-skin stylesheets
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/
@@ -105,7 +105,7 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 
 ## Design Docs & Year-in-Data Analyses
 
-- **[2026 Edition Overview (`years/2026/README.md`)](years/2026/README.md)** & **[2026 Year in Data (`years/2026/YEAR_IN_DATA.md`)](years/2026/YEAR_IN_DATA.md)** — 2026 overview, 2025->2026 architecture/feature upgrades, 35-source directory, and full 9-part empirical analysis & 15-SVG visual suite (including the interactive **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**, **[`ARTISTS.md`](years/2026/ARTISTS.md)**, and **[`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md)**).
+- **[2026 Edition Overview (`years/2026/README.md`)](years/2026/README.md)** & **[2026 Year in Data (`years/2026/YEAR_IN_DATA.md`)](years/2026/YEAR_IN_DATA.md)** — 2026 overview, 2025->2026 architecture/feature upgrades, 35-source directory, and full 9-part empirical analysis & 16-SVG visual suite (including the interactive **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**, crawlable **[`/2026/year-in-data/`](https://www.thestereorecord.com/2026/year-in-data/)**, **[`ARTISTS.md`](years/2026/ARTISTS.md)**, and **[`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md)**).
 - **[AGENTS.md](AGENTS.md)** — Technical invariants, data schemas, security rules, and test commands for contributors and coding agents.
 - **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
 - **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
@@ -131,11 +131,12 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [x] **v1.1 Late-December 2026 roster expansion, `1.00/0.90` flagship weight calibration, & `100%` genre coverage** (`35` lists / `1,160` songs / `1,780` citations adding *The Quietus* and *POW Magazine*, `1.00`-ceiling weight tiering in [`years/2026/sources.py`](years/2026/sources.py), and `100%` genre coverage across both `1,160 / 1,160` 2026 songs and `882 / 882` 2025 songs).
 - [x] **v1.1 Collapsible Search & Genre / Publication Filter Bar** (`/` shortcut, diacritic-insensitive multi-token search `?q=`, searchable multi-select `?genre=` and `?list=` dropdowns in Global Order, 1:1 Python + JS parity).
 - [x] **v1.1 `+Acclaim` badge & accessible tooltip on boosted song cards** (inline borderless `--primary` indicator when `?artist_boost=1` boosts an artist's lead track).
-- [x] **v1.1 Expanded 2026 Year in Data repo analyses & in-app "Year in Data" modal ([`years/2026/README.md`](years/2026/README.md), [`YEAR_IN_DATA.md`](years/2026/YEAR_IN_DATA.md), [`ARTISTS.md`](years/2026/ARTISTS.md), [`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md))** (`16` SVG visualizations, interactive 3D publication contrast explorer mirrored at `/analysis/2026/taste-space-3d.html`, and live per-year `#modal-year-data` inside `☰`).
+- [x] **v1.1 Expanded 2026 Year in Data repo analyses, crawlable `/<year>/year-in-data/` full-page view, & Top-25 `ItemList` JSON-LD ([`years/2026/README.md`](years/2026/README.md), [`YEAR_IN_DATA.md`](years/2026/YEAR_IN_DATA.md), [`ARTISTS.md`](years/2026/ARTISTS.md), [`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md), [`site_shells.py`](python/src/consensus_songs/site_shells.py))** (`16` SVG visualizations, interactive 3D publication contrast explorer mirrored at `/analysis/2026/taste-space-3d.html`, `2025 & 2026` cross-year vote-splitting sidecar `cross_year.json`, pre-rendered `/<year>/year-in-data/` subpages with full Back/Forward scroll restoration, and Schema.org Top-25 `ItemList` JSON-LD in `site/<year>/index.html`).
 - [ ] **[v1.1] Optional late-straggler 2026 lists**: Add *Time* or *Okayplayer* if published late.
-- [ ] **[v1.2] Hide zero-weight (`0.00`) sources on song cards**, **re-enable Playwright Docker visual regression checks on PRs**, **standalone `uv run check-links` CLI**, and **Spotify OAuth playlist export**.
-- [ ] **[v1.3] Shared custom-URL explanation banner**: Show a compact summary bar above `#1` when opening a customized URL (`?curve=...`, `?artist_boost=1`, `?one_per_artist=1`, `?min_sources=...`, `?w_*=...`, `?sr_*=...`) with quick *Edit* / *Reset* actions.
-- [ ] **[v1.4] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
+- [ ] **[v1.2] Finish custom-ranking sharing loop**: Shared custom-URL summary banner above `#1` (with *Tune* / *Reset* actions), **`Copy link`** button in the Tune modal footer, and **hiding `0.00`-weight (muted) source pills on song cards**.
+- [ ] **[v1.2] One-tap Source Weight Presets ("Lenses") in `Tune Ranking`**: Preset chips / per-category toggles at the top of *Source Weights* (e.g. *Default*, *Critics & Indie*, *Specialists*, *Pop & Mainstream*) for quick mobile & desktop weight tuning.
+- [ ] **[v1.2] Pre-`live` hardening & maintenance**: Standalone **`uv run check-links`** CLI (`link_checker.py` auditing 2025 & 2026 YouTube embeddability, Spotify, Apple Music, and Bandcamp URLs), **re-enable Playwright Docker visual regression checks on PRs**, and **Spotify OAuth playlist export** (pending developer tier quota verification).
+- [ ] **[v1.3] Apple Music ISRC fallback for non-Spotify songs**: Promote verified Apple Music ISRCs onto non-Spotify songs for richer CSV playlist exports.
 
 ## License
 
