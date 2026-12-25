@@ -56,39 +56,24 @@ def plot_publication_similarity_clustermap(
     matrices: OverlapMatrices,
     output_path: Path,
 ) -> Path:
-    """Render dendrogram-ordered publication similarity heatmap with editorial cluster color badges."""
+    """Render hierarchically ordered publication similarity heatmap with editorial cluster color badges."""
     _apply_clean_rc()
     order = list(matrices.dendrogram_order)
     sim = matrices.blended_taste_similarity.loc[order, order].to_numpy(dtype=np.float64)
     n = len(order)
 
-    fig = plt.figure(figsize=(12.5, 11.2))
+    fig = plt.figure(figsize=(11.8, 11.4))
     gs = fig.add_gridspec(
         nrows=2,
-        ncols=3,
-        width_ratios=[1.8, 9.2, 0.35],
-        height_ratios=[0.7, 9.2],
+        ncols=2,
+        width_ratios=[9.4, 0.35],
+        height_ratios=[1.15, 9.2],
         wspace=0.05,
         hspace=0.08,
     )
 
-    # Left dendrogram
-    ax_dendro = fig.add_subplot(gs[1, 0])
-    if len(matrices.linkage_matrix) > 0:
-        dendrogram(
-            matrices.linkage_matrix,
-            orientation="left",
-            ax=ax_dendro,
-            color_threshold=0,
-            above_threshold_color="#64748b",
-            no_labels=True,
-        )
-        ax_dendro.invert_yaxis()
-    ax_dendro.set_axis_off()
-
-    # Main heatmap
-    ax_heat = fig.add_subplot(gs[1, 1])
-    # Mask diagonal 1.0 slightly or cap vmax at 0.55 so off-diagonal structure pops clearly
+    # Main heatmap (rows/columns ordered by hierarchical clustering; no left dendrogram overlapping y-labels)
+    ax_heat = fig.add_subplot(gs[1, 0])
     off_diag = sim[~np.eye(n, dtype=bool)]
     vmax = max(0.45, float(np.percentile(off_diag, 99)) * 1.08) if len(off_diag) > 0 else 0.6
     display_mat = np.where(np.eye(n, dtype=bool), np.nan, sim)
@@ -112,7 +97,7 @@ def plot_publication_similarity_clustermap(
         tick.set_color(c)
         tick.set_fontweight("bold")
 
-    # Annotate cells with similarity >= 0.22 (as integer %)
+    # Annotate cells with similarity >= 0.20 (as integer %)
     for i in range(n):
         for j in range(n):
             if i == j:
@@ -131,26 +116,26 @@ def plot_publication_similarity_clustermap(
                 )
 
     # Colorbar
-    ax_cbar = fig.add_subplot(gs[1, 2])
+    ax_cbar = fig.add_subplot(gs[1, 1])
     cbar = fig.colorbar(im, cax=ax_cbar)
     cbar.set_label("Taste Similarity (0–1, Song + Artist Overlap)", fontsize=9)
 
-    # Top title + cluster legend
+    # Top title, subtitle, and dedicated legend row (zero text overlap)
     ax_top = fig.add_subplot(gs[0, :])
     ax_top.set_axis_off()
     ax_top.text(
         0.0,
-        0.72,
-        f"{payload.year} Publication Taste Similarity & Hierarchical Clustering ({len(payload.config.sources)} Lists)",
+        0.82,
+        f"{payload.year} Publication Taste Similarity Matrix ({len(payload.config.sources)} Lists)",
         fontsize=14,
         fontweight="bold",
         color="#0f172a",
     )
     ax_top.text(
         0.0,
-        0.22,
-        "Ordered automatically by empirical song + artist overlap (not pre-grouped). Label colors show current 4 editorial groups; cell numbers = similarity × 100.",
-        fontsize=9.5,
+        0.48,
+        "Ordered automatically by empirical song + artist overlap (not pre-grouped). Label colors show editorial groups; cell numbers = similarity × 100.",
+        fontsize=9.3,
         color="#475569",
     )
     legend_handles = [
@@ -160,10 +145,12 @@ def plot_publication_similarity_clustermap(
     ]
     ax_top.legend(
         handles=legend_handles,
-        loc="lower right",
+        bbox_to_anchor=(0.0, 0.0),
+        loc="lower left",
         ncol=len(legend_handles),
         frameon=False,
-        fontsize=9,
+        fontsize=9.2,
+        borderaxespad=0.0,
     )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

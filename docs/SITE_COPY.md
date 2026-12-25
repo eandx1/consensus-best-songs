@@ -53,6 +53,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Menu links:
     > Listen on YouTube
     > Download playlist
+    > Year in data
     > About
 
 ### Search & Filter Control Bar (revealed when clicking header Search icon or pressing `/`)
@@ -533,3 +534,66 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
     > Import via Soundiiz
     > Import via TuneMyMusic
     > Download Again
+
+
+---
+
+## 9. Modal: Year in data (`#modal-year-data`)
+*Sources: `site/index.html`, `site/app.js`*
+
+### Modal Header
+- **Title:**
+  > {year} year in data
+- **Subtitle:**
+  > Artists, critic overlap, curve movers, and genres
+
+### Summary KPI Strip
+- **Cards:**
+  > Unique songs (`{total_citations}` total citations)
+  > 1-list songs (`{exclusive_songs}` single-list picks)
+  > Primary artists (`{exclusive_artist_pct}%` cited on 1 list)
+  > Distinct genres (`across {total_sources} critic lists`)
+
+### Section 1: Artists of the year & vote-splitting
+- **Heading & Subtitle:**
+  > Artists of the year & vote-splitting
+  > Cumulative acclaim across all cited songs · Click any artist to filter
+- **Action Button (off / on):**
+  > Try acclaim boost
+  > Acclaim boost: On
+
+### Section 2: Deep-cut lists vs. consensus lists
+- **Heading & Subtitle:**
+  > Deep-cut lists vs. consensus lists
+  > Shared multi-list songs vs. 1-list exclusives · Click any list to filter
+- **Expand / Collapse Button:**
+  > Show all {total_sources}
+  > Show top 12
+- **Subheadings (compact view):**
+  > Most deep cuts (1-list picks)
+  > Most shared picks
+- **3D Explorer Callout (2026):**
+  > **Interactive 3D publication taste & contrast space**
+  > Rotate all 35 publications in 3D and compare any two lists head-to-head.
+  > Open 3D map
+
+### Section 3: Conviction risers & boldest #1 lone wolves
+- **Heading & Subtitle:**
+  > Conviction risers & boldest #1 lone wolves
+  > Songs powered by #1 passion · Click any song to jump to its card
+- **Action Button:**
+  > Try Conviction (75)
+  > Switch to Consensus (25)
+- **Subheadings:**
+  > Multi-list Conviction risers (C = 75)
+  > Single-list #1 / #2 lone wolves
+
+### Section 4: Genre mix
+- **Heading & Subtitle:**
+  > Genre mix: Top 50 vs. full catalog
+  > Genres punching above their catalog share · Click any genre to filter
+
+### Footer GitHub Report Callout
+- **Heading & Button:**
+  > **Full empirical essay & charts on GitHub**
+  > Read report

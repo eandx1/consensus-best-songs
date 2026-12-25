@@ -16,8 +16,8 @@ This directory holds the per-publication BeautifulSoup parsers, manual verificat
 | **Single-list exclusive songs (`list_count = 1`)** | **905** (`78.0%`) | **662** (`75.1%`) |
 | **Multi-list songs (`list_count >= 2`)** | **255** (`22.0%`) | **220** (`24.9%`) |
 | **Unique primary artists** | **829** | **628** |
+| **Distinct genres** | **284** | **253** |
 | **Average / median list length** | **50.9** / **50.0** songs | **49.6** / **48.0** songs |
-| **Genre coverage** | **1,160 / 1,160** (`100.0%`) | **882 / 882** (`100.0%`) |
 | **Playable YouTube / Apple / Spotify / Bandcamp** | `98.4%` / `98.4%` / `97.6%` / `34.1%` | `99.2%` / `99.1%` / `98.2%` / `32.0%` |
 
 ### Companion 2026 Analysis & Reference Pages
@@ -84,49 +84,51 @@ Read the full 9-part breakdown and all 15 SVG charts in **[`YEAR_IN_DATA.md`](YE
 
 ## 2026 Sources (`35` Lists)
 
+**How to read `All-Songs Point Share` vs. `Top-50 Point Share`:** `All-Songs Point Share` reflects how much total voting mass a publication emits across all `1,160` songs given its length and weight (for example, *Gorilla vs. Bear* at `2.9%` and *Resident Advisor* at `3.3%` emit more total points than *Exclaim!* at `1.4%` and match *The Guardian* at `3.0%`). `Top-50 Point Share` measures what share of the Consensus Top 50's points came from that list—naturally higher for consensus-aligned lists (*The Guardian* `93%` shared -> `8.8%` Top-50 share; *Exclaim!* `90%` shared -> `2.9%`) than for niche crate-diggers (*Gorilla vs. Bear* `62%` exclusive -> `1.2%`; *Resident Advisor* `84%` exclusive -> `1.4%`) whose points land on 1-list discoveries below `#50`.
+
 ### Ranked Sources (30)
 
-| Publication | Key | Songs | Default Weight | Category | 1-List Exclusive Songs | Top-50 Point Share |
-| :--- | :--- | ---: | ---: | :--- | ---: | ---: |
-| [Billboard (Staff Picks)](https://www.billboard.com/lists/best-songs-2026/) | `Billboard Staff` | 100 | 0.70 | Mainstream | 32 (32%) | 5.7% |
-| [Buzzfeed](https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026) | `Buzzfeed` | 50 | 0.50 | Mainstream | 29 (58%) | 1.1% |
-| [Complex](https://www.complex.com/music/a/dimassanfiorenzo/best-songs-2026) | `Complex` | 50 | 0.65 | Tastemakers | 14 (28%) | 4.0% |
-| [Consequence](https://consequence.net/list/200-best-songs-of-2026-annual-report/) | `Consequence` | 200 | 0.70 | Tastemakers | 131 (66%) | 4.2% |
-| [Crack Magazine](https://crackmagazine.net/article/list-article/best-tracks-2026/) | `Crack` | 25 | 0.60 | Specialists | 14 (56%) | 1.2% |
-| [Dazed](https://www.dazeddigital.com/music/article/71422/1/the-20-best-tracks-of-2026-ranked-tinashe-melatonin-fakemink-adela-madonna) | `Dazed` | 20 | 0.50 | Tastemakers | 7 (35%) | 2.0% |
-| [Entertainment Weekly](https://ew.com/the-10-best-songs-of-2026-12290936) | `EW` | 10 | 0.50 | Mainstream | 1 (10%) | 1.7% |
-| [Exclaim!](https://exclaim.ca/music/article/exclaim-s-20-best-songs-of-2026) | `Exclaim!` | 20 | 0.55 | Tastemakers | 2 (10%) | 2.9% |
-| [Gorilla vs. Bear](https://www.gorillavsbear.net/gorilla-vs-bears-songs-of-2026/) | `GvsB` | 40 | 0.70 | Tastemakers | 25 (62%) | 1.2% |
-| [Holler](https://holler.country/lists/essentials/the-best-country-songs-of-2026/) | `Holler` | 25 | 0.70 | Specialists | 21 (84%) | 0.4% |
-| [HotNewHipHop](https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026) | `HNHH` | 40 | 0.70 | Specialists | 19 (48%) | 2.4% |
-| [LA Times](https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026) | `LA Times` | 20 | 0.90 | Critical Authority | 11 (55%) | 2.6% |
-| [New York Times (Jon Caramanica)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Caramanica)` | 10 | 1.00 | Critical Authority | 4 (40%) | 1.7% |
-| [New York Times (Lindsay Zoladz)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Zoladz)` | 10 | 1.00 | Critical Authority | 3 (30%) | 2.0% |
-| [NME](https://www.nme.com/lists/end-of-year/best-songs-2026-3978405) | `NME` | 50 | 0.65 | Tastemakers | 20 (40%) | 4.6% |
-| [NPR](https://www.npr.org/2026/12/08/nx-s1-6060298/npr-music-50-best-songs-2026) | `NPR` | 50 | 1.00 | Critical Authority | 27 (54%) | 2.5% |
-| [Paste](https://www.pastemagazine.com/music/soty/the-50-best-songs-of-2026) | `Paste` | 50 | 0.55 | Tastemakers | 16 (32%) | 3.2% |
-| [Pitchfork](https://pitchfork.com/story/best-songs-2026/) | `Pitchfork` | 100 | 1.00 | Tastemakers | 38 (38%) | 9.4% |
-| [POW Magazine](https://www.powmag.net/p/the-50-best-rap-singles-of-2026) | `POW` | 50 | 0.70 | Specialists | 37 (74%) | 1.6% |
-| [Resident Advisor](https://ra.co/features/4533) | `RA` | 50 | 0.70 | Specialists | 42 (84%) | 1.4% |
-| [Rolling Stone](https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/) | `Rolling Stone` | 100 | 1.00 | Critical Authority | 45 (45%) | 6.7% |
-| [Slant](https://www.slantmagazine.com/music/the-50-best-songs-of-2026/) | `Slant` | 50 | 0.55 | Tastemakers | 17 (34%) | 4.1% |
-| [Spotify (Editors' Picks)](https://newsroom.spotify.com/2026-12-09/best-songs-of-the-year/) | `Spotify Editors` | 100 | 0.70 | Mainstream | 55 (55%) | 3.4% |
-| [Stereogum](https://stereogum.com/2523504/the-50-best-songs-of-2026/lists/year-in-review/2026-in-review) | `Stereogum` | 50 | 0.65 | Tastemakers | 21 (42%) | 4.7% |
-| [The FADER](https://www.thefader.com/2026/12/07/the-50-best-songs-2026) | `FADER` | 50 | 0.70 | Tastemakers | 27 (54%) | 2.3% |
-| [The Guardian](https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026) | `Guardian` | 27 *(20 ranked + 7 bundled @ `15.5`)* | 0.90 | Critical Authority | 2 (7%) | 8.8% |
-| [The Quietus](https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/) | `Quietus` | 100 | 0.60 | Specialists | 71 (71%) | 2.6% |
-| [Time Out](https://www.timeout.com/music/best-songs-of-2026) | `Time Out` | 21 | 0.60 | Mainstream | 7 (33%) | 1.6% |
-| [Treble](https://www.treblezine.com/the-100-best-songs-of-2026/) | `Treble` | 100 | 0.50 | Tastemakers | 65 (65%) | 1.8% |
-| [Vulture](https://www.vulture.com/article/the-best-songs-of-2026.html) | `Vulture` | 10 | 0.90 | Critical Authority | 2 (20%) | 1.5% |
+| Publication | Key | Songs | Default Weight | Category | 1-List Exclusive Songs | All-Songs Point Share | Top-50 Point Share |
+| :--- | :--- | ---: | ---: | :--- | ---: | ---: | ---: |
+| [Billboard (Staff Picks)](https://www.billboard.com/lists/best-songs-2026/) | `Billboard Staff` | 100 | 0.70 | Mainstream | 32 (32%) | 4.7% | 5.7% |
+| [Buzzfeed](https://www.buzzfeed.com/mjs538/the-50-best-songs-of-2026) | `Buzzfeed` | 50 | 0.50 | Mainstream | 29 (58%) | 2.3% | 1.1% |
+| [Complex](https://www.complex.com/music/a/dimassanfiorenzo/best-songs-2026) | `Complex` | 50 | 0.65 | Tastemakers | 14 (28%) | 3.0% | 4.0% |
+| [Consequence](https://consequence.net/list/200-best-songs-of-2026-annual-report/) | `Consequence` | 200 | 0.70 | Tastemakers | 131 (66%) | 6.3% | 4.2% |
+| [Crack Magazine](https://crackmagazine.net/article/list-article/best-tracks-2026/) | `Crack` | 25 | 0.60 | Specialists | 14 (56%) | 1.8% | 1.2% |
+| [Dazed](https://www.dazeddigital.com/music/article/71422/1/the-20-best-tracks-of-2026-ranked-tinashe-melatonin-fakemink-adela-madonna) | `Dazed` | 20 | 0.50 | Tastemakers | 7 (35%) | 1.3% | 2.0% |
+| [Entertainment Weekly](https://ew.com/the-10-best-songs-of-2026-12290936) | `EW` | 10 | 0.50 | Mainstream | 1 (10%) | 0.7% | 1.7% |
+| [Exclaim!](https://exclaim.ca/music/article/exclaim-s-20-best-songs-of-2026) | `Exclaim!` | 20 | 0.55 | Tastemakers | 2 (10%) | 1.4% | 2.9% |
+| [Gorilla vs. Bear](https://www.gorillavsbear.net/gorilla-vs-bears-songs-of-2026/) | `GvsB` | 40 | 0.70 | Tastemakers | 25 (62%) | 2.9% | 1.2% |
+| [Holler](https://holler.country/lists/essentials/the-best-country-songs-of-2026/) | `Holler` | 25 | 0.70 | Specialists | 21 (84%) | 2.1% | 0.4% |
+| [HotNewHipHop](https://www.hotnewhiphop.com/1017919-top-40-best-rap-songs-2026) | `HNHH` | 40 | 0.70 | Specialists | 19 (48%) | 2.9% | 2.4% |
+| [LA Times](https://www.latimes.com/entertainment-arts/music/list/best-songs-of-2026) | `LA Times` | 20 | 0.90 | Critical Authority | 11 (55%) | 2.3% | 2.6% |
+| [New York Times (Jon Caramanica)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Caramanica)` | 10 | 1.00 | Critical Authority | 4 (40%) | 1.5% | 1.7% |
+| [New York Times (Lindsay Zoladz)](https://www.nytimes.com/2026/12/14/arts/music/best-pop-songs.html) | `NYT (Zoladz)` | 10 | 1.00 | Critical Authority | 3 (30%) | 1.5% | 2.0% |
+| [NME](https://www.nme.com/lists/end-of-year/best-songs-2026-3978405) | `NME` | 50 | 0.65 | Tastemakers | 20 (40%) | 3.0% | 4.6% |
+| [NPR](https://www.npr.org/2026/12/08/nx-s1-6060298/npr-music-50-best-songs-2026) | `NPR` | 50 | 1.00 | Critical Authority | 27 (54%) | 4.7% | 2.5% |
+| [Paste](https://www.pastemagazine.com/music/soty/the-50-best-songs-of-2026) | `Paste` | 50 | 0.55 | Tastemakers | 16 (32%) | 2.6% | 3.2% |
+| [Pitchfork](https://pitchfork.com/story/best-songs-2026/) | `Pitchfork` | 100 | 1.00 | Tastemakers | 38 (38%) | 6.7% | 9.4% |
+| [POW Magazine](https://www.powmag.net/p/the-50-best-rap-singles-of-2026) | `POW` | 50 | 0.70 | Specialists | 37 (74%) | 3.3% | 1.6% |
+| [Resident Advisor](https://ra.co/features/4533) | `RA` | 50 | 0.70 | Specialists | 42 (84%) | 3.3% | 1.4% |
+| [Rolling Stone](https://www.rollingstone.com/music/music-lists/best-songs-of-2026-1235657548/) | `Rolling Stone` | 100 | 1.00 | Critical Authority | 45 (45%) | 6.7% | 6.7% |
+| [Slant](https://www.slantmagazine.com/music/the-50-best-songs-of-2026/) | `Slant` | 50 | 0.55 | Tastemakers | 17 (34%) | 2.6% | 4.1% |
+| [Spotify (Editors' Picks)](https://newsroom.spotify.com/2026-12-09/best-songs-of-the-year/) | `Spotify Editors` | 100 | 0.70 | Mainstream | 55 (55%) | 4.7% | 3.4% |
+| [Stereogum](https://stereogum.com/2523504/the-50-best-songs-of-2026/lists/year-in-review/2026-in-review) | `Stereogum` | 50 | 0.65 | Tastemakers | 21 (42%) | 3.0% | 4.7% |
+| [The FADER](https://www.thefader.com/2026/12/07/the-50-best-songs-2026) | `FADER` | 50 | 0.70 | Tastemakers | 27 (54%) | 3.3% | 2.3% |
+| [The Guardian](https://www.theguardian.com/music/ng-interactive/2026/dec/02/the-20-best-songs-of-2026) | `Guardian` | 27 *(20 ranked + 7 bundled @ `15.5`)* | 0.90 | Critical Authority | 2 (7%) | 3.0% | 8.8% |
+| [The Quietus](https://thequietus.com/tq-charts/tracks-of-the-year/the-quietus-tracks-of-the-year-2026/) | `Quietus` | 100 | 0.60 | Specialists | 71 (71%) | 4.0% | 2.6% |
+| [Time Out](https://www.timeout.com/music/best-songs-of-2026) | `Time Out` | 21 | 0.60 | Mainstream | 7 (33%) | 1.6% | 1.6% |
+| [Treble](https://www.treblezine.com/the-100-best-songs-of-2026/) | `Treble` | 100 | 0.50 | Tastemakers | 65 (65%) | 3.3% | 1.8% |
+| [Vulture](https://www.vulture.com/article/the-best-songs-of-2026.html) | `Vulture` | 10 | 0.90 | Critical Authority | 2 (20%) | 1.3% | 1.5% |
 
 ### Unranked Sources (5)
 
-| Publication | Key | Songs | Default Weight | Midpoint Shadow Rank | Category | 1-List Exclusive Songs | Top-50 Point Share |
-| :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: |
-| [Associated Press](https://apnews.com/article/best-songs-2026-621e07e5eec5f7a1ffa6299521e35e62) | `AP` | 10 | 0.60 | 5.5 | Mainstream | 2 (20%) | 1.3% |
-| [ELLE](https://www.elle.com/culture/music/a74479976/best-new-songs-2026/) | `ELLE` | 50 | 0.50 | 25.5 | Mainstream | 18 (36%) | 1.7% |
-| [Rough Trade](https://blog.roughtrade.com/the-best-songs-of-2026/) | `Rough Trade` | 60 | 0.50 | 30.5 | Specialists | 37 (62%) | 1.0% |
-| [The Independent](https://www.the-independent.com/arts-entertainment/music/features/songs-of-the-year-2026-slayyyter-tinashe-b3103063.html) | `Independent` | 10 | 0.60 | 5.5 | Mainstream | 4 (40%) | 1.0% |
-| [Variety](https://variety.com/lists/best-songs-of-2026/) | `Variety` | 72 | 0.50 | 36.5 | Mainstream | 39 (54%) | 1.6% |
+| Publication | Key | Songs | Default Weight | Midpoint Shadow Rank | Category | 1-List Exclusive Songs | All-Songs Point Share | Top-50 Point Share |
+| :--- | :--- | ---: | ---: | ---: | :--- | ---: | ---: | ---: |
+| [Associated Press](https://apnews.com/article/best-songs-2026-621e07e5eec5f7a1ffa6299521e35e62) | `AP` | 10 | 0.60 | 5.5 | Mainstream | 2 (20%) | 0.9% | 1.3% |
+| [ELLE](https://www.elle.com/culture/music/a74479976/best-new-songs-2026/) | `ELLE` | 50 | 0.50 | 25.5 | Mainstream | 18 (36%) | 2.1% | 1.7% |
+| [Rough Trade](https://blog.roughtrade.com/the-best-songs-of-2026/) | `Rough Trade` | 60 | 0.50 | 30.5 | Specialists | 37 (62%) | 2.2% | 1.0% |
+| [The Independent](https://www.the-independent.com/arts-entertainment/music/features/songs-of-the-year-2026-slayyyter-tinashe-b3103063.html) | `Independent` | 10 | 0.60 | 5.5 | Mainstream | 4 (40%) | 0.9% | 1.0% |
+| [Variety](https://variety.com/lists/best-songs-of-2026/) | `Variety` | 72 | 0.50 | 36.5 | Mainstream | 39 (54%) | 2.4% | 1.6% |
 
 > **Note on *The Guardian*'s hybrid multi-song slots:** When multiple songs by the same artist made *The Guardian*'s Top 20 poll, editors bundled runner-up tracks under the artist's highest-ranked numbered slot (`7` bundled tracks total). Lead tracks use their published integer rank `1..20`, while bundled tracks receive a configurable back-half Top-20 shadow rank (`15.5`).

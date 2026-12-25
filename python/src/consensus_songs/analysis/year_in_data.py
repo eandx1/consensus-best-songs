@@ -14,6 +14,7 @@ from typing import Any
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-consensus-songs")
 
+from adjustText import adjust_text
 import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
@@ -201,6 +202,199 @@ def load_or_build_song_metadata_df(
     summary_csv_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(summary_csv_path, index=False)
     return df
+
+
+def _short_song_title(title: str, max_len: int = 18) -> str:
+    """Strip parenthetical featuring suffixes and truncate cleanly for scatter labels."""
+    base = re.split(r"\s*(?:\((?:feat\.|with)|-\s*Live\b)", str(title), flags=re.IGNORECASE)[0].strip()
+    return _truncate(base or str(title), max_len)
+
+
+def plot_consensus_vs_conviction_scatter_standalone(
+    comparison_df: pd.DataFrame,
+    output_path: Path,
+    *,
+    year: int = 2026,
+) -> Path:
+    """05a: Standalone spacious Consensus (C=25) vs Conviction (C=75) scatter with truncated song-only labels."""
+    _apply_clean_rc()
+    fig, ax = plt.subplots(figsize=(9.6, 8.2))
+
+    sub = comparison_df[
+        (comparison_df["rank_consensus"] <= 60) | (comparison_df["rank_conviction"] <= 60)
+    ].copy()
+
+    archetype_colors: dict[str, str] = {
+        "Dual Top-25 Leader": "#2563eb",
+        "Conviction Passion Riser": "#ea580c",
+        "Broad Consensus Pillar": "#0d9488",
+        "Steady": "#94a3b8",
+    }
+
+    max_r = 140
+    sub_clipped = sub[
+        (sub["rank_consensus"] <= max_r) & (sub["rank_conviction"] <= max_r)
+    ].copy()
+    ax.plot([1, max_r], [1, max_r], color="#cbd5e1", linestyle="--", linewidth=1.2, zorder=1)
+
+    pts_x = sub_clipped["rank_consensus"].to_numpy(dtype=np.float64)
+    pts_y = sub_clipped["rank_conviction"].to_numpy(dtype=np.float64)
+
+    for arch in ("Steady", "Broad Consensus Pillar", "Conviction Passion Riser", "Dual Top-25 Leader"):
+        grp = sub_clipped[sub_clipped["archetype"] == arch]
+        if grp.empty:
+            continue
+        ax.scatter(
+            grp["rank_consensus"],
+            grp["rank_conviction"],
+            s=32.0 + grp["list_count"].to_numpy(dtype=np.float64) * 6.0,
+            c=archetype_colors[arch],
+            alpha=0.86,
+            edgecolors="#ffffff",
+            linewidths=0.9,
+            label=arch,
+            zorder=3,
+        )
+
+    ax.set_xlim(max_r + 4, -15)
+    ax.set_ylim(max_r + 4, -6)
+
+    # Select well-spaced standout points and label with truncated song title only
+    texts = []
+    labeled_coords: list[tuple[float, float]] = []
+    candidates = sorted(
+        sub_clipped.to_dict(orient="records"),
+        key=lambda r: (
+            0 if int(r["rank_consensus"]) <= 8 or int(r["rank_conviction"]) <= 8 else 1,
+            -abs(int(r["rank_consensus"]) - int(r["rank_conviction"])),
+            min(int(r["rank_consensus"]), int(r["rank_conviction"])),
+        ),
+    )
+    for row in candidates:
+        rc = int(row["rank_consensus"])
+        rv = int(row["rank_conviction"])
+        is_notable = (
+            rc <= 7
+            or rv <= 6
+            or (min(rc, rv) <= 22 and abs(rc - rv) >= 22)
+        )
+        if not is_notable:
+            continue
+        # Skip overly crowded near-identical coordinates so labels stay legible
+        if any(math.hypot(rc - lx, rv - ly) < 5.5 for lx, ly in labeled_coords) and rc > 4 and rv > 4:
+            continue
+        labeled_coords.append((float(rc), float(rv)))
+        lbl = _short_song_title(str(row["name"]), 18)
+        t = ax.text(
+            rc,
+            rv,
+            lbl,
+            fontsize=8.1,
+            fontweight="bold" if (rc <= 5 or rv <= 5) else "normal",
+            color="#0f172a",
+            zorder=5,
+        )
+        texts.append(t)
+        if len(texts) >= 18:
+            break
+
+    if len(texts) > 1:
+        adjust_text(
+            texts,
+            x=pts_x,
+            y=pts_y,
+            ax=ax,
+            expand=(1.25, 1.45),
+            force_text=(0.75, 1.0),
+            force_points=(0.35, 0.5),
+            arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.7},
+        )
+
+    ax.set_xlabel("Consensus Rank (C = 25 · Top-Right Is #1)", fontsize=10.0)
+    ax.set_ylabel("Conviction Rank (C = 75 · Top-Right Is #1)", fontsize=10.0)
+    ax.set_title(
+        f"{year} Consensus (C = 25) vs. Conviction (C = 75) Rank Comparison",
+        fontsize=12.6,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.grid(True, color="#f1f5f9", linewidth=0.8)
+    ax.legend(loc="lower left", fontsize=8.6, frameon=True, facecolor="#ffffff")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
+
+
+def plot_consensus_vs_conviction_dumbbell_standalone(
+    comparison_df: pd.DataFrame,
+    output_path: Path,
+    *,
+    year: int = 2026,
+) -> Path:
+    """05b: Standalone spacious Rank-Shift Dumbbell (Passion #1 Risers vs. Broad Consensus Pillars)."""
+    _apply_clean_rc()
+    fig, ax = plt.subplots(figsize=(11.0, 7.0))
+
+    pool = comparison_df[
+        (comparison_df["rank_consensus"] <= 45) | (comparison_df["rank_conviction"] <= 45)
+    ].copy()
+    risers = pool.sort_values(by="rank_delta_to_conviction", ascending=False).head(8)
+    pillars = pool.sort_values(by="rank_delta_to_conviction", ascending=True).head(8)
+    movers = pd.concat([risers, pillars], ignore_index=True).drop_duplicates(subset=["id"])
+    movers = movers.sort_values(by="rank_delta_to_conviction", ascending=True).reset_index(drop=True)
+
+    ym = np.arange(len(movers))
+    for idx, row in movers.iterrows():
+        rc = int(row["rank_consensus"])
+        rv = int(row["rank_conviction"])
+        delta = int(row["rank_delta_to_conviction"])
+        line_color = "#ea580c" if delta > 0 else "#0d9488"
+        ax.plot([rc, rv], [idx, idx], color=line_color, linewidth=2.5, alpha=0.85, zorder=2)
+
+    ax.scatter(
+        movers["rank_consensus"],
+        ym,
+        color="#2563eb",
+        s=62,
+        zorder=4,
+        label="Consensus Rank (C = 25)",
+    )
+    ax.scatter(
+        movers["rank_conviction"],
+        ym,
+        color="#ea580c",
+        s=62,
+        marker="D",
+        zorder=4,
+        label="Conviction Rank (C = 75)",
+    )
+
+    mover_labels = []
+    for row in movers.to_dict(orient="records"):
+        delta = int(row["rank_delta_to_conviction"])
+        sign = f"+{delta}" if delta > 0 else f"{delta}"
+        title = _short_song_title(str(row["name"]), 24)
+        mover_labels.append(f"{row['artist']} – {title} ({int(row['list_count'])} lists, {sign})")
+
+    ax.set_yticks(ym)
+    ax.set_yticklabels(mover_labels, fontsize=8.8, fontweight="bold")
+    ax.invert_xaxis()
+    ax.set_xlabel("Leaderboard Rank (#1 on Right  <---  Lower Ranks on Left)", fontsize=10.0)
+    ax.set_title(
+        f"Biggest {year} Curve Movers: Passion #1 Risers vs. Broad Consensus Pillars",
+        fontsize=12.4,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.grid(True, color="#f1f5f9", linewidth=0.8)
+    ax.legend(loc="lower left", fontsize=8.8, frameon=True, facecolor="#ffffff")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
 
 
 def plot_citation_distribution_and_step_ladder(
@@ -1432,6 +1626,16 @@ def build_all_2026_year_in_data_assets(repo_root: Path) -> dict[str, Path]:
 
     outputs: dict[str, Path] = {
         **stage5_plots,
+        "05a_scatter": plot_consensus_vs_conviction_scatter_standalone(
+            comparison_df,
+            analysis_dir / "05a_consensus_vs_conviction_scatter.svg",
+            year=p26.year,
+        ),
+        "05b_dumbbell": plot_consensus_vs_conviction_dumbbell_standalone(
+            comparison_df,
+            analysis_dir / "05b_consensus_vs_conviction_dumbbell.svg",
+            year=p26.year,
+        ),
         "06_3d_svg": svg_3d_path,
         "meta_csv": meta_csv,
         "html_repo": html_repo_path,
