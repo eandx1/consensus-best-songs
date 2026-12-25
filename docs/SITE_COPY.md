@@ -538,8 +538,13 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 ---
 
-## 9. Modal: Year in data (`#modal-year-data`)
-*Sources: `site/index.html`, `site/app.js`*
+## 9. Modal & Crawlable Subpage: Year in data (`#modal-year-data`, `/<year>/year-in-data/`)
+*Sources: `site/index.html`, `site/app.js`, `python/src/consensus_songs/site_shells.py`*
+
+- **Canonical Subpage Title (`/<year>/year-in-data/`):**
+  > The Stereo Record · {year} Year in Data
+- **Canonical Subpage Description (`/<year>/year-in-data/`):**
+  > Explore {total_songs} cited songs across {total_sources} critic lists, top {year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.
 
 ### Modal Header
 - **Title:**
@@ -561,6 +566,16 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Action Button (off / on):**
   > Try acclaim boost
   > Acclaim boost: On
+
+### Section 1b (when prior year exists in manifest): Songs split across {prior_year} & {year}
+- **Heading & Subtitle:**
+  > Songs split across {prior_year} & {year}
+  > Late-{prior_year} releases and {year} breakouts divided across both editions · Click any song to jump to its card
+- **Legend:**
+  > {year} points
+  > +{prior_year} points (non-overlapping lists)
+- **Row Badge:**
+  > #{current_rank} → #{combined_rank} combined
 
 ### Section 2: Deep-cut lists vs. consensus lists
 - **Heading & Subtitle:**

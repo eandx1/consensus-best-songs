@@ -91,6 +91,8 @@ const STATE = {
   download: { count: 100, downloaded: false },
   yearDataAllLists: false,
   yearDataCache: null,
+  crossYearSidecar: undefined,
+  crossYearFetchPromise: null,
   liveBarOpen: false,
   player: {
     open: false,
@@ -1000,7 +1002,73 @@ function initThemeMode() {
   applyThemeMode(initialMode, { persist: false });
 }
 
-function updateURL(config = STATE.config) {
+let suppressYearDataCloseUrlSync = false;
+
+function isYearInDataPath(pathname = window.location.pathname) {
+  return /\/year-in-data\/?$/.test(pathname || "");
+}
+
+function getRankingPathname(pathname = window.location.pathname) {
+  const stripped = String(pathname || "/").replace(/year-in-data\/?$/, "");
+  if (!stripped) return "/";
+  return stripped.endsWith("/") ? stripped : `${stripped}/`;
+}
+
+function getYearInDataPathname(year = APP_DATA?.year) {
+  const pathMatch = window.location.pathname.match(/^\/(\d{4})(?:\/|$)/);
+  const activeYear = pathMatch ? pathMatch[1] : String(year || 2026);
+  return `/${encodeURIComponent(activeYear)}/year-in-data/`;
+}
+
+function syncDocumentMeta(isYearDataOpen = Boolean(UI.yearDataModal?.open)) {
+  const year = APP_DATA?.year || 2026;
+  const pageTitle = isYearDataOpen
+    ? `The Stereo Record · ${year} Year in Data`
+    : `The Stereo Record · Best Songs ${year}`;
+  const songCount = APP_DATA?.songs?.length || 0;
+  const sourceCount = Object.keys(APP_DATA?.config?.sources || {}).length;
+  const pageDescription = isYearDataOpen
+    ? `Explore ${songCount.toLocaleString()} cited songs across ${sourceCount} critic lists, top ${year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.`
+    : `Explore the top songs of ${year} aggregated across music publications and tune the ranking curve and source weights yourself.`;
+  const canonicalHref = isYearDataOpen
+    ? `https://www.thestereorecord.com/${encodeURIComponent(year)}/year-in-data/`
+    : `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
+
+  document.title = pageTitle;
+  document
+    .querySelector('link[rel="canonical"]')
+    ?.setAttribute("href", canonicalHref);
+  document
+    .querySelector('meta[name="description"]')
+    ?.setAttribute("content", pageDescription);
+  document
+    .querySelector('meta[property="og:url"]')
+    ?.setAttribute("content", canonicalHref);
+  document
+    .querySelector('meta[property="og:title"]')
+    ?.setAttribute("content", pageTitle);
+  document
+    .querySelector('meta[property="og:description"]')
+    ?.setAttribute("content", pageDescription);
+  document
+    .querySelector('meta[name="twitter:url"]')
+    ?.setAttribute("content", canonicalHref);
+  document
+    .querySelector('meta[name="twitter:title"]')
+    ?.setAttribute("content", pageTitle);
+  document
+    .querySelector('meta[name="twitter:description"]')
+    ?.setAttribute("content", pageDescription);
+}
+
+function updateURL(
+  config = STATE.config,
+  {
+    historyMethod = "replaceState",
+    forceRankingPath = false,
+    forceYearDataPath = false,
+  } = {},
+) {
   if (!APP_DATA || !config) return;
   const defaults = APP_DATA.config;
   const params = new URLSearchParams();
@@ -1070,11 +1138,19 @@ function updateURL(config = STATE.config) {
     }
   }
 
+  const useYearDataPath =
+    forceYearDataPath ||
+    (!forceRankingPath && Boolean(UI.yearDataModal?.open));
+  const targetPathname = useYearDataPath
+    ? getYearInDataPathname()
+    : getRankingPathname();
   const qs = params.toString();
-  const newUrl = qs
-    ? `${window.location.pathname}?${qs}`
-    : window.location.pathname;
-  window.history.replaceState({}, "", newUrl);
+  const newUrl = qs ? `${targetPathname}?${qs}` : targetPathname;
+  try {
+    window.history[historyMethod]({}, "", newUrl);
+  } catch {
+    // Ignore history errors when opened from local file:// URLs.
+  }
 }
 
 const debouncedUpdateURL = debounce(() => updateURL(STATE.config), 140);
@@ -4084,6 +4160,113 @@ function pickPrimaryArtistDisplayName(groupSongs) {
   return best;
 }
 
+function ensureCrossYearSidecar() {
+  if (!APP_DATA) return Promise.resolve(null);
+  const year = Number(APP_DATA.year);
+  if (STATE.crossYearSidecar !== undefined) {
+    return Promise.resolve(STATE.crossYearSidecar);
+  }
+  if (STATE.crossYearFetchPromise) {
+    return STATE.crossYearFetchPromise;
+  }
+
+  const hasPriorYear = (STATE.availableYears || []).some(
+    (entry) => Number(entry.year) === year - 1,
+  );
+  if (!hasPriorYear) {
+    STATE.crossYearSidecar = null;
+    return Promise.resolve(null);
+  }
+
+  STATE.crossYearFetchPromise = fetch(
+    `/data/${encodeURIComponent(year)}/cross_year.json`,
+  )
+    .then((resp) => (resp.ok ? resp.json() : null))
+    .catch(() => null)
+    .then((payload) => {
+      STATE.crossYearFetchPromise = null;
+      STATE.crossYearSidecar =
+        payload && Number(payload.year) === year ? payload : null;
+      STATE.yearDataCache = null;
+      if (UI.yearDataModal?.open) {
+        renderYearInDataModal();
+      }
+      return STATE.crossYearSidecar;
+    });
+
+  return STATE.crossYearFetchPromise;
+}
+
+function computeCrossYearSplits(rankedCons, consMap) {
+  const sidecar = STATE.crossYearSidecar;
+  if (
+    !sidecar ||
+    !Array.isArray(sidecar.songs) ||
+    Number(sidecar.year) !== Number(APP_DATA?.year)
+  ) {
+    return null;
+  }
+
+  const rows = [];
+  for (const item of sidecar.songs) {
+    const currSong = consMap.get(item.song_id);
+    if (!currSong || !Array.isArray(item.prior_citations)) continue;
+    let priorScore = 0;
+    const priorBadges = [];
+    for (const cit of item.prior_citations) {
+      const effRank = Number(cit.effective_rank);
+      const weight = Number(cit.weight);
+      if (!Number.isFinite(effRank) || effRank < 1 || !Number.isFinite(weight) || weight <= 0) {
+        continue;
+      }
+      priorScore += weight * RankingEngine.curveWeight(effRank, CONSENSUS_SNAP);
+      if (cit.badge) priorBadges.push(String(cit.badge));
+    }
+    if (priorScore <= 0 || priorBadges.length === 0) continue;
+
+    const currScore = currSong.rawScore;
+    const combinedScore = currScore + priorScore;
+    let higherCount = 0;
+    for (const other of rankedCons) {
+      if (other.id !== currSong.id && other.rawScore > combinedScore) {
+        higherCount += 1;
+      }
+    }
+    const combinedRank = 1 + higherCount;
+
+    rows.push({
+      id: currSong.id,
+      name: currSong.name,
+      artist: currSong.artist,
+      currCount: currSong.totalListCount || currSong.list_count || 0,
+      priorCount: priorBadges.length,
+      currScore,
+      priorScore,
+      combinedScore,
+      currRank: currSong.rank,
+      combinedRank,
+      priorBadges,
+    });
+  }
+
+  if (rows.length === 0) return null;
+  rows.sort(
+    (a, b) =>
+      a.combinedRank - b.combinedRank ||
+      b.combinedScore - a.combinedScore ||
+      codepointCmp(a.name, b.name),
+  );
+  const maxCombinedScore = Math.max(
+    1e-6,
+    ...rows.map((r) => r.combinedScore),
+  );
+  return {
+    priorYear: Number(sidecar.prior_year),
+    maxCombinedScore,
+    rows,
+  };
+}
+
 function computeYearInDataSummary() {
   if (!APP_DATA) return null;
   if (STATE.yearDataCache && STATE.yearDataCache.year === APP_DATA.year) {
@@ -4309,6 +4492,8 @@ function computeYearInDataSummary() {
     ...topGenres.map((g) => Math.max(g.allPct, g.top50Pct)),
   );
 
+  const crossYearSplits = computeCrossYearSplits(rankedCons, consMap);
+
   const summary = {
     year: APP_DATA.year,
     totalSongs,
@@ -4323,6 +4508,7 @@ function computeYearInDataSummary() {
     distinctGenreCount: genreAllCounts.size,
     topArtists,
     maxArtistRaw,
+    crossYearSplits,
     pubsByExclDesc,
     pubsBySharedDesc,
     passionRisers: passionRisers.slice(0, 6),
@@ -4402,6 +4588,66 @@ function renderYearInDataModal() {
       `;
     })
     .join("");
+
+  let crossYearHtml = "";
+  if (data.crossYearSplits && data.crossYearSplits.rows.length > 0) {
+    const priorYear = data.crossYearSplits.priorYear;
+    const shortCurr = String(data.year).slice(-2);
+    const shortPrior = String(priorYear).slice(-2);
+    const splitRowsHtml = data.crossYearSplits.rows
+      .map((s) => {
+        const wCurr =
+          (100 * s.currScore) / data.crossYearSplits.maxCombinedScore;
+        const wPrior =
+          (100 * s.priorScore) / data.crossYearSplits.maxCombinedScore;
+        return `
+          <button
+            type="button"
+            class="yd-click-row yd-split-row"
+            data-action="yd-jump-song"
+            data-song-id="${escapeHtml(s.id)}"
+            title="Jump to ${escapeHtml(s.name)} by ${escapeHtml(s.artist)}"
+          >
+            <div class="yd-row-top">
+              <span class="yd-row-label">
+                <strong>${escapeHtml(s.name)}</strong>
+                <span class="yd-row-dim">${escapeHtml(s.artist)}</span>
+              </span>
+              <span class="yd-split-right">
+                <span class="yd-row-meta">${s.currCount} in &rsquo;${escapeHtml(shortCurr)} + ${s.priorCount} in &rsquo;${escapeHtml(shortPrior)}</span>
+                <span class="yd-inline-pill">#${s.currRank} &rarr; #${s.combinedRank} combined</span>
+              </span>
+            </div>
+            <div class="yd-stack-track yd-artist-track" aria-hidden="true">
+              <span class="yd-seg-lead" style="width: ${wCurr.toFixed(2)}%"></span>
+              <span class="yd-seg-prior" style="width: ${wPrior.toFixed(2)}%"></span>
+            </div>
+            <div class="yd-prior-cites">
+              <span class="yd-prior-year-tag">${priorYear}:</span> ${s.priorBadges.map(escapeHtml).join(" · ")}
+            </div>
+          </button>
+        `;
+      })
+      .join("");
+
+    crossYearHtml = `
+      <hr />
+
+      <section class="yd-section" id="yd-cross-year-section">
+        <div class="yd-section-head">
+          <hgroup>
+            <h4>Songs split across ${priorYear} &amp; ${data.year}</h4>
+            <p>Late-${priorYear} releases and ${data.year} breakouts divided across both editions · Click any song to jump to its card</p>
+          </hgroup>
+        </div>
+        <div class="yd-legend-inline" aria-hidden="true">
+          <span><i class="yd-swatch yd-seg-lead"></i>${data.year} points</span>
+          <span><i class="yd-swatch yd-seg-prior"></i>+${priorYear} points (non-overlapping lists)</span>
+        </div>
+        <div class="yd-list-stack">${splitRowsHtml}</div>
+      </section>
+    `;
+  }
 
   const pubSectionBody = STATE.yearDataAllLists
     ? `<div class="yd-list-stack">${data.pubsByExclDesc.map(renderYearDataPubRow).join("")}</div>`
@@ -4571,6 +4817,7 @@ function renderYearInDataModal() {
       </div>
       <div class="yd-list-stack">${artistsHtml}</div>
     </section>
+    ${crossYearHtml}
 
     <hr />
 
@@ -4652,6 +4899,32 @@ function renderYearInDataModal() {
   `;
 }
 
+function promoteYearDataDialogModal() {
+  if (!UI.yearDataModal) return;
+  const isAlreadyModal =
+    typeof UI.yearDataModal.matches === "function" &&
+    UI.yearDataModal.matches(":modal");
+  if (!isAlreadyModal && UI.yearDataModal.hasAttribute("open")) {
+    UI.yearDataModal.removeAttribute("open");
+  }
+  if (!UI.yearDataModal.open) {
+    UI.yearDataModal.showModal();
+  }
+}
+
+function openYearInDataModal({ pushHistory = false } = {}) {
+  renderYearInDataModal();
+  promoteYearDataDialogModal();
+  syncDocumentMeta(true);
+  if (pushHistory && !isYearInDataPath()) {
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceYearDataPath: true,
+    });
+  }
+  ensureCrossYearSidecar();
+}
+
 function handleYearDataModalAction(actionEl) {
   const action = actionEl.dataset.action;
   if (!action) return;
@@ -4664,8 +4937,8 @@ function handleYearDataModalAction(actionEl) {
 
   if (action === "yd-toggle-acclaim") {
     const nextVal = !Boolean(STATE.config?.ranking?.artist_boost);
-    updateSetting("ranking", "artist_boost", nextVal);
     UI.yearDataModal?.close();
+    updateSetting("ranking", "artist_boost", nextVal);
     window.scrollTo({ top: 0, behavior: "auto" });
     return;
   }
@@ -4673,8 +4946,8 @@ function handleYearDataModalAction(actionEl) {
   if (action === "yd-set-curve") {
     const targetCurve = Number(actionEl.dataset.curve);
     if (Number.isFinite(targetCurve)) {
-      updateSetting("ranking", "curve_position", targetCurve);
       UI.yearDataModal?.close();
+      updateSetting("ranking", "curve_position", targetCurve);
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     return;
@@ -4690,8 +4963,8 @@ function handleYearDataModalAction(actionEl) {
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
     render();
-    updateURL(STATE.config);
     UI.yearDataModal?.close();
+    updateURL(STATE.config, { forceRankingPath: true });
     window.scrollTo({ top: 0, behavior: "auto" });
     return;
   }
@@ -4706,8 +4979,8 @@ function handleYearDataModalAction(actionEl) {
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
     render();
-    updateURL(STATE.config);
     UI.yearDataModal?.close();
+    updateURL(STATE.config, { forceRankingPath: true });
     window.scrollTo({ top: 0, behavior: "auto" });
     return;
   }
@@ -4722,8 +4995,8 @@ function handleYearDataModalAction(actionEl) {
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
     render();
-    updateURL(STATE.config);
     UI.yearDataModal?.close();
+    updateURL(STATE.config, { forceRankingPath: true });
     window.scrollTo({ top: 0, behavior: "auto" });
     return;
   }
@@ -4751,8 +5024,8 @@ function handleYearDataModalAction(actionEl) {
       );
       render();
     }
-    updateURL(STATE.config);
     UI.yearDataModal?.close();
+    updateURL(STATE.config, { forceRankingPath: true });
     const cardEl = UI.songList?.querySelector(
       `article.song-card[data-song-id="${CSS.escape(songId)}"]`,
     );
@@ -5517,10 +5790,18 @@ function wireEvents() {
   document
     .getElementById("open-year-data-menu")
     ?.addEventListener("click", (e) => {
+      if (
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
       e.preventDefault();
       closeHamburgerMenu();
-      renderYearInDataModal();
-      UI.yearDataModal?.showModal();
+      openYearInDataModal({ pushHistory: true });
     });
 
   UI.yearDataModal?.addEventListener("click", (e) => {
@@ -5528,6 +5809,48 @@ function wireEvents() {
     if (actionEl) {
       e.preventDefault();
       handleYearDataModalAction(actionEl);
+    }
+  });
+
+  UI.yearDataModal?.addEventListener("close", () => {
+    if (suppressYearDataCloseUrlSync) return;
+    syncDocumentMeta(false);
+    if (isYearInDataPath()) {
+      if (APP_DATA && STATE.config) {
+        updateURL(STATE.config, {
+          historyMethod: "replaceState",
+          forceRankingPath: true,
+        });
+      } else {
+        try {
+          window.history.replaceState(
+            {},
+            "",
+            `${getRankingPathname()}${window.location.search}`,
+          );
+        } catch {
+          // Ignore history errors on local file:// URLs.
+        }
+      }
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    if (!APP_DATA) return;
+    STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
+    render();
+    if (isYearInDataPath()) {
+      if (!UI.yearDataModal?.open) {
+        openYearInDataModal({ pushHistory: false });
+      } else {
+        renderYearInDataModal();
+        syncDocumentMeta(true);
+      }
+    } else if (UI.yearDataModal?.open) {
+      suppressYearDataCloseUrlSync = true;
+      UI.yearDataModal.close();
+      suppressYearDataCloseUrlSync = false;
+      syncDocumentMeta(false);
     }
   });
 
@@ -5614,6 +5937,9 @@ async function init() {
   initThemeMode();
   const payloadPromise = fetchYearPayload();
   wireEvents();
+  if (isYearInDataPath()) {
+    promoteYearDataDialogModal();
+  }
 
   try {
     APP_DATA = await payloadPromise;
@@ -5627,31 +5953,10 @@ async function init() {
   }
 
   const year = APP_DATA.year || 2026;
-  const pageTitle = `The Stereo Record · Best Songs ${year}`;
-  const pageDescription = `Explore the top songs of ${year} aggregated across music publications and tune the ranking curve and source weights yourself.`;
-  document.title = pageTitle;
-  const canonicalHref = `https://www.thestereorecord.com/${encodeURIComponent(year)}/`;
   document
-    .querySelector('link[rel="canonical"]')
-    ?.setAttribute("href", canonicalHref);
-  document
-    .querySelector('meta[property="og:url"]')
-    ?.setAttribute("content", canonicalHref);
-  document
-    .querySelector('meta[property="og:title"]')
-    ?.setAttribute("content", pageTitle);
-  document
-    .querySelector('meta[property="og:description"]')
-    ?.setAttribute("content", pageDescription);
-  document
-    .querySelector('meta[name="twitter:url"]')
-    ?.setAttribute("content", canonicalHref);
-  document
-    .querySelector('meta[name="twitter:title"]')
-    ?.setAttribute("content", pageTitle);
-  document
-    .querySelector('meta[name="twitter:description"]')
-    ?.setAttribute("content", pageDescription);
+    .getElementById("open-year-data-menu")
+    ?.setAttribute("href", `/${encodeURIComponent(year)}/year-in-data/`);
+  syncDocumentMeta(isYearInDataPath());
   if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
   document.querySelectorAll(".js-year-text").forEach((el) => {
     el.textContent = String(year);
@@ -5749,6 +6054,13 @@ async function init() {
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();
   render();
+
+  if (isYearInDataPath() && UI.yearDataModal?.open) {
+    await ensureCrossYearSidecar();
+    if (isYearInDataPath() && UI.yearDataModal?.open) {
+      openYearInDataModal({ pushHistory: false });
+    }
+  }
 }
 
 init();

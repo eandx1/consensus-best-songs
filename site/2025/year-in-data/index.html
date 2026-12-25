@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en" data-skin="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://www.thestereorecord.com/2025/year-in-data/" />
+    <title>The Stereo Record · 2025 Year in Data</title>
+    <meta name="description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
+    <meta name="theme-color" content="#0a0f17" />
+    <script>
+      (function () {
+        var mode = "auto";
+        try {
+          var stored = window.localStorage.getItem("stereo-record-theme");
+          if (stored === "light" || stored === "dark") mode = stored;
+        } catch {
+          // Ignore storage access errors in strict privacy modes.
+        }
+        var skin =
+          mode === "light" || mode === "dark"
+            ? mode
+            : window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.setAttribute("data-skin", skin);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", skin === "light" ? "#f3f2ed" : "#0a0f17");
+        }
+      })();
+    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.thestereorecord.com/2025/year-in-data/" />
+    <meta property="og:title" content="The Stereo Record · 2025 Year in Data" />
+    <meta property="og:image" content="https://www.thestereorecord.com/og-image.png" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://www.thestereorecord.com/2025/year-in-data/" />
+    <meta name="twitter:title" content="The Stereo Record · 2025 Year in Data" />
+    <meta name="twitter:description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
+    <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png" />
+
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Stereo Record" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <link
+      rel="preload"
+      href="/data/2025/data.json"
+      as="fetch"
+      type="application/json"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/data/years.json"
+      as="fetch"
+      type="application/json"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/Sora-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/JetBrainsMono-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <link rel="preconnect" href="https://i.ytimg.com" />
+    <link rel="stylesheet" href="/styles/main.css" />
+    <link rel="stylesheet" href="/styles/skins/dark.css" />
+    <link rel="stylesheet" href="/styles/skins/light.css" />
+
+    <script src="/app.js" defer></script>
+    <script>
+      (function () {
+        window.va =
+          window.va ||
+          function () {
+            (window.vaq = window.vaq || []).push(arguments);
+          };
+        const host = window.location.hostname;
+        const isProd =
+          host === "thestereorecord.com" || host.endsWith(".thestereorecord.com");
+        let isOptedOut = false;
+        try {
+          isOptedOut = window.localStorage.getItem("va-disable") === "true";
+        } catch {
+          // Ignore storage access errors in strict privacy modes.
+        }
+        if (isProd && !isOptedOut) {
+          const script = document.createElement("script");
+          script.src = "/_vercel/insights/script.js";
+          script.defer = true;
+          document.head.appendChild(script);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+      <symbol id="icon-spotify" viewBox="0 0 24 24">
+        <path
+          d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"
+        />
+      </symbol>
+
+      <symbol id="icon-youtube" viewBox="0 0 24 24">
+        <path
+          d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
+        />
+      </symbol>
+
+      <symbol id="icon-ytmusic" viewBox="0 0 24 24">
+        <path
+          d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"
+        />
+      </symbol>
+
+      <symbol id="icon-apple" viewBox="0 0 24 24">
+        <path
+          d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"
+        />
+      </symbol>
+
+      <symbol id="icon-bandcamp" viewBox="0 0 24 24">
+        <path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z" />
+      </symbol>
+
+      <symbol id="icon-soundcloud" viewBox="0 0 24 24">
+        <path
+          d="M11.56 8.87V17h8.76c1.85 0 3.35-1.48 3.35-3.3 0-1.66-1.24-3.03-2.85-3.26.1-.35.15-.72.15-1.1 0-2.34-1.93-4.24-4.3-4.24-1.85 0-3.43 1.15-4.04 2.77-.34-.12-.7-.18-1.07-.18v1.18zm-1.64-.35v8.48h.92V8.3c-.32.04-.63.11-.92.22zm-1.62.98v7.5h.92V9.32c-.32.04-.63.1-.92.18zm-1.62 1.3v6.2h.92v-6.42c-.32.05-.63.12-.92.22zm-1.62-.38v6.58h.92v-6.5c-.3-.06-.61-.09-.92-.08zm-1.62 1.15v5.43h.92v-5.65c-.33.05-.64.13-.92.22zm-1.62 1.25v4.18h.92V12.5c-.34.08-.65.19-.92.32zM.33 14.3c-.2.38-.33.81-.33 1.27 0 .64.23 1.22.6 1.43h.52v-3.1c-.31.1-.59.24-.79.4z"
+        />
+      </symbol>
+
+      <symbol
+        id="icon-external"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </symbol>
+
+      <symbol
+        id="icon-disc"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M6 12c0-1.7.7-3.2 1.8-4.2" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M18 12c0 1.7-.7 3.2-1.8 4.2" />
+      </symbol>
+
+      <symbol
+        id="icon-info"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </symbol>
+
+      <symbol
+        id="icon-top"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 3h14" />
+        <path d="m18 13-6-6-6 6" />
+        <path d="M12 7v14" />
+      </symbol>
+
+      <symbol
+        id="icon-menu"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 5h16" />
+        <path d="M4 12h16" />
+        <path d="M4 19h16" />
+      </symbol>
+
+      <symbol
+        id="icon-sliders"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M3 7h2.5" />
+        <path d="M9.5 7H21" />
+        <rect x="5.5" y="3.5" width="4" height="7" rx="1" />
+        <path d="M3 17h11.5" />
+        <path d="M18.5 17H21" />
+        <rect x="14.5" y="13.5" width="4" height="7" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-search"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m21 21-4.34-4.34" />
+        <circle cx="11" cy="11" r="8" />
+      </symbol>
+
+      <symbol
+        id="icon-chevron-down"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </symbol>
+
+      <symbol
+        id="icon-check"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5" />
+      </symbol>
+
+      <symbol
+        id="icon-minimize"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M4 14h6v6" />
+        <path d="M20 10h-6V4" />
+        <path d="m14 10 7-7" />
+        <path d="m3 21 7-7" />
+      </symbol>
+
+      <symbol
+        id="icon-expand"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15 3h6v6" />
+        <path d="M9 21H3v-6" />
+        <path d="m21 3-7 7" />
+        <path d="m3 21 7-7" />
+      </symbol>
+
+      <symbol
+        id="icon-close"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </symbol>
+
+      <symbol
+        id="icon-play"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M7 5.25v13.5L18.5 12 7 5.25z" />
+      </symbol>
+
+      <symbol
+        id="icon-pause"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="6.5" y="5.5" width="3.8" height="13" rx="1" />
+        <rect x="13.7" y="5.5" width="3.8" height="13" rx="1" />
+      </symbol>
+
+      <symbol
+        id="icon-prev"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <rect x="5.5" y="6" width="2.3" height="12" rx="0.8" />
+        <path d="M18.2 6.2v11.6L9.2 12l9-5.8z" />
+      </symbol>
+
+      <symbol
+        id="icon-next"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        <path d="M5.8 6.2v11.6l9-5.8-9-5.8z" />
+        <rect x="16.2" y="6" width="2.3" height="12" rx="0.8" />
+      </symbol>
+
+      <symbol
+        id="icon-locate"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2.2" />
+        <path d="M12 2v3" />
+        <path d="M12 19v3" />
+        <path d="M2 12h3" />
+        <path d="M19 12h3" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-authority"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polygon fill="var(--cat-authority-fill-top)" stroke="none" points="12 2 20 7 4 7" />
+        <rect fill="var(--cat-authority-fill-bay)" stroke="none" x="5" y="7" width="14" height="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="6" x2="6" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="10" x2="10" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="14" x2="14" y1="18" y2="11" />
+        <line stroke="var(--cat-authority-secondary)" x1="18" x2="18" y1="18" y2="11" />
+        <polygon stroke="var(--cat-authority-primary)" fill="none" points="12 2 20 7 4 7" />
+        <line stroke="var(--cat-authority-primary)" x1="4" x2="20" y1="18" y2="18" />
+        <line stroke="var(--cat-authority-primary)" x1="3" x2="21" y1="22" y2="22" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-tastemakers"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-tastemaker-fill)" stroke="var(--cat-tastemaker-primary)" d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-mainstream"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9" />
+        <path stroke="var(--cat-mainstream-wave-outer)" fill="none" d="M19.1 1.9c3.9 3.9 3.9 10.3 0 14.2" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5" />
+        <path stroke="var(--cat-mainstream-wave-inner)" fill="none" d="M16.2 4.7a6.14 6.14 0 0 1 .8 7.5" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="m8.5 22 3.5-11 3.5 11" />
+        <path stroke="var(--cat-mainstream-tower)" fill="none" d="M9.5 19h5" />
+        <circle fill="var(--cat-mainstream-tower-fill)" stroke="var(--cat-mainstream-tower)" cx="12" cy="9" r="2" />
+      </symbol>
+
+      <symbol
+        id="icon-cat-specialists"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-specialist-fluid-fill)" stroke="none" d="M7 16h10l2.28 4.55a1 1 0 0 1-.9 1.45H5.62a1 1 0 0 1-.9-1.45Z" />
+        <path stroke="var(--cat-specialist-fluid)" fill="none" d="M7 16h10" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" />
+        <path stroke="var(--cat-specialist-glass)" fill="none" d="M8.5 2h7" />
+      </symbol>
+
+      <symbol
+        id="icon-ghost"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path fill="var(--cat-ghost-fill)" stroke="var(--cat-ghost-primary)" d="M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M9 10h.01" />
+        <path stroke="var(--cat-ghost-eyes)" stroke-width="2.6" d="M15 10h.01" />
+      </symbol>
+
+      <symbol
+        id="logo-w10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      >
+        <path d="M2 9.3v5.4" stroke="var(--mark-l)" />
+        <path d="M6 3v18" stroke="var(--mark-l)" />
+        <path d="M10 6.6v10.8" stroke="var(--mark-l)" />
+        <path d="M14 8.7v6.6" stroke="var(--mark-r)" />
+        <path d="M18 4.3v15.4" stroke="var(--mark-r)" />
+        <path d="M22 9.1v5.8" stroke="var(--mark-r)" />
+      </symbol>
+    </svg>
+
+    <header class="site-header">
+      <nav class="container" aria-label="Primary">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <use href="#logo-w10"></use>
+          </svg>
+          <div class="brand-text">
+            <h1 id="site-title" class="brand-title">The Stereo Record</h1>
+            <div class="brand-subtitle">
+              <span>Best Songs</span>
+              <div class="year-picker">
+                <button
+                  id="site-year-pill"
+                  type="button"
+                  class="year-pill js-year-text"
+                  aria-expanded="false"
+                  aria-controls="header-year-menu"
+                  title="Switch year"
+                >2025</button>
+                <div
+                  id="header-year-menu"
+                  class="header-year-menu"
+                  role="group"
+                  aria-label="Select year"
+                  hidden
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="nav-actions">
+          <li>
+            <button
+              id="toggle-search"
+              type="button"
+              class="outline secondary"
+              aria-label="Search and filter songs"
+              aria-expanded="false"
+              aria-controls="filter-deck"
+              title="Search and filter songs"
+            >
+              <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+            </button>
+          </li>
+          <li>
+            <button
+              id="open-tune"
+              type="button"
+              class="outline secondary"
+              title="Tune ranking"
+            >
+              <svg class="tune-icon" aria-hidden="true">
+                <use href="#icon-sliders"></use>
+              </svg>
+              <span id="open-tune-label">Tune</span>
+            </button>
+          </li>
+          <li>
+            <button
+              id="hamburger-btn"
+              type="button"
+              class="outline secondary"
+              aria-label="Menu"
+              aria-expanded="false"
+              aria-controls="hamburger-menu"
+            >
+              <svg aria-hidden="true"><use href="#icon-menu"></use></svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <aside id="hamburger-menu" class="hamburger-menu" hidden>
+        <nav aria-label="Tools and information">
+          <div id="menu-year-switcher" class="menu-year-switcher" hidden>
+            <span class="menu-section-label">Year</span>
+            <div id="menu-year-list" class="menu-year-pills" role="group" aria-label="Select year"></div>
+          </div>
+          <div id="menu-theme-switcher" class="menu-theme-switcher">
+            <span class="menu-section-label">Theme</span>
+            <div class="menu-theme-pills" role="radiogroup" aria-label="Theme">
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                class="menu-theme-pill is-active"
+                data-action="set-theme"
+                data-theme="auto"
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="light"
+              >
+                Light
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                class="menu-theme-pill"
+                data-action="set-theme"
+                data-theme="dark"
+              >
+                Dark
+              </button>
+            </div>
+          </div>
+          <ul>
+            <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
+            <li><a href="#" id="open-download-menu">Download playlist</a></li>
+            <li><a href="/2025/year-in-data/" id="open-year-data-menu">Year in data</a></li>
+            <li><a href="#" id="open-about-menu">About</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </header>
+
+    <aside
+      id="mini-player"
+      class="mini-player"
+      data-mode="card"
+      aria-label="Continuous song player"
+      hidden
+    >
+      <div class="mini-player-inner">
+        <div class="mini-player-stage">
+          <div id="mini-player-frame-wrap" class="mini-player-frame-wrap"></div>
+          <button
+            type="button"
+            id="mini-player-stage-jump"
+            class="mini-player-stage-jump"
+            aria-label="Scroll to current song card"
+            title="Scroll to current song card"
+            hidden
+          ></button>
+        </div>
+        <div class="mini-player-body">
+          <div id="mini-player-meta" class="mini-player-meta">
+            <div class="mini-player-eyebrow">
+              <span id="mini-player-rank" class="mini-player-rank">#1</span>
+              <div class="mini-player-top-actions">
+                <button
+                  type="button"
+                  id="mini-player-collapse"
+                  class="icon-chrome-btn mini-player-collapse"
+                  aria-label="Minimize player"
+                  title="Minimize player"
+                >
+                  <svg aria-hidden="true"><use href="#icon-minimize"></use></svg>
+                </button>
+                <button
+                  type="button"
+                  id="mini-player-close"
+                  class="icon-close-btn mini-player-close"
+                  aria-label="Stop and close player"
+                  title="Stop and close player"
+                >
+                  <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+                </button>
+              </div>
+            </div>
+            <p id="mini-player-title" class="mini-player-title"></p>
+            <p id="mini-player-artist" class="mini-player-artist"></p>
+            <p
+              id="mini-player-status"
+              class="mini-player-status"
+              aria-live="polite"
+              hidden
+            ></p>
+          </div>
+          <div class="mini-player-controls">
+            <div
+              class="mini-player-transport"
+              role="group"
+              aria-label="Playback controls"
+            >
+              <button
+                type="button"
+                id="mini-player-prev"
+                class="secondary mini-ctrl-btn"
+                aria-label="Previous song"
+                title="Previous song"
+              >
+                <svg aria-hidden="true"><use href="#icon-prev"></use></svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-playpause"
+                class="mini-ctrl-btn mini-ctrl-primary"
+                aria-label="Pause"
+                title="Pause"
+              >
+                <svg aria-hidden="true">
+                  <use id="mini-player-playpause-icon" href="#icon-pause"></use>
+                </svg>
+              </button>
+              <button
+                type="button"
+                id="mini-player-next"
+                class="secondary mini-ctrl-btn"
+                aria-label="Next song"
+                title="Next song"
+              >
+                <svg aria-hidden="true"><use href="#icon-next"></use></svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              id="mini-player-locate"
+              class="outline secondary mini-ctrl-btn"
+              aria-label="Scroll to current song card"
+              title="Scroll to current song card"
+            >
+              <svg aria-hidden="true"><use href="#icon-locate"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="container" id="app">
+      <section
+        id="filter-deck"
+        class="filter-deck"
+        aria-label="Search and filter songs"
+        hidden
+      >
+        <div class="filter-controls-row">
+          <div id="search-box" class="search-box">
+            <svg class="search-icon" aria-hidden="true">
+              <use href="#icon-search"></use>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search songs or artists…"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search songs or artists"
+            />
+            <span class="search-kbd-hint" aria-hidden="true">/</span>
+            <button
+              type="button"
+              id="search-clear-btn"
+              class="search-clear-btn"
+              aria-label="Clear search"
+              title="Clear search"
+              hidden
+            >
+              <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="filter-picker-wrap" id="genre-picker-wrap">
+            <button
+              type="button"
+              id="genre-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="genre-popover"
+            >
+              <span>Genre</span>
+              <span id="genre-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="genre-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by genre"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="genre-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find genre…"
+                  aria-label="Find genre"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="genre-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="genre-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+
+          <div class="filter-picker-wrap" id="list-picker-wrap">
+            <button
+              type="button"
+              id="list-trigger"
+              class="outline secondary filter-trigger"
+              aria-expanded="false"
+              aria-controls="list-popover"
+            >
+              <span>List</span>
+              <span id="list-badge" class="filter-trigger-badge" hidden>0</span>
+              <svg class="filter-chevron" aria-hidden="true">
+                <use href="#icon-chevron-down"></use>
+              </svg>
+            </button>
+            <div
+              id="list-popover"
+              class="filter-popover"
+              role="region"
+              aria-label="Filter by publication list"
+              hidden
+            >
+              <div class="popover-search-head">
+                <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+                <input
+                  type="search"
+                  id="list-filter-input"
+                  class="popover-filter-input"
+                  placeholder="Find publication…"
+                  aria-label="Find publication"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="list-clear-btn"
+                  class="popover-clear-btn"
+                  hidden
+                >
+                  Clear
+                </button>
+              </div>
+              <div id="list-options-list" class="popover-scroll-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="active-filters-row" class="active-filters-row" hidden>
+          <span id="filter-result-count" class="filter-result-count"></span>
+          <div id="active-chips-wrap" class="active-chips-wrap"></div>
+          <button
+            type="button"
+            id="clear-all-filters-btn"
+            class="outline secondary clear-all-filters-btn"
+          >
+            Clear all
+          </button>
+        </div>
+      </section>
+
+      <div id="song-list"></div>
+
+      <section class="page-controls">
+        <button id="load-more" type="button" class="outline secondary" hidden>
+          Show More
+        </button>
+      </section>
+    </main>
+
+    <aside
+      id="live-tune-bar"
+      class="live-tune-bar"
+      aria-label="Live ranking curve"
+      hidden
+    >
+      <div class="live-tune-inner">
+        <div class="live-tune-slider-wrap">
+          <span class="live-curve-symbol" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#icon-sliders"></use></svg>
+          </span>
+          <input
+            type="range"
+            id="live-curve-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="25"
+            aria-label="Consensus vs. Conviction"
+          />
+        </div>
+        <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
+          <kbd id="live-curve-val">25</kbd>
+          <span id="live-curve-summary" class="live-curve-summary"></span>
+        </div>
+        <div class="live-tune-actions">
+          <button
+            type="button"
+            id="live-tune-reset"
+            class="secondary is-reset-hidden"
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            id="live-tune-expand"
+            class="icon-chrome-btn"
+            aria-label="Expand Tune Ranking modal"
+            title="Expand Tune Ranking modal"
+          >
+            <svg width="15" height="15" aria-hidden="true">
+              <use href="#icon-expand"></use>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="live-tune-close"
+            class="icon-close-btn"
+            aria-label="Close live tuning bar"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <dialog id="modal-tune" aria-labelledby="tune-modal-heading">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="tune-modal-heading">
+              <svg id="tune-modal-icon" class="tune-title-icon" aria-hidden="true">
+                <use href="#icon-sliders"></use>
+              </svg>
+              <span id="tune-modal-title-text">Tune Ranking</span>
+            </h3>
+            <p>Adjust the ranking curve, publication weights, and more</p>
+          </hgroup>
+          <div class="modal-header-actions">
+            <button
+              type="button"
+              class="icon-chrome-btn"
+              data-action="minimize-tune"
+              aria-label="Minimize to live tuning bar"
+              title="Dock compact curve slider at bottom of screen"
+            >
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="#icon-minimize"></use>
+              </svg>
+            </button>
+            <button
+              type="button"
+              aria-label="Close"
+              class="icon-close-btn close-modal"
+            >
+              <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+        </header>
+        <div id="tune-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="outline secondary" data-action="minimize-tune">
+            Minimize
+          </button>
+          <button type="button" id="reset-defaults">Reset</button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-stats" aria-labelledby="stats-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="stats-title">Ranking Details</h3>
+            <p id="stats-song-subtitle"></p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="stats-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-reviews" aria-labelledby="reviews-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="reviews-title">Reviews</h3>
+            <p id="reviews-song-subtitle"></p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="reviews-content" class="modal-body"></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-youtube" aria-labelledby="youtube-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="youtube-title">Listen on YouTube</h3>
+            <p id="youtube-subtitle">
+              Play the top songs as an unnamed playlist on YouTube
+            </p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="youtube-content" class="modal-body"></div>
+        <footer id="youtube-footer" class="modal-controls"></footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-download" aria-labelledby="download-title">
+      <article>
+        <header>
+          <hgroup>
+            <h3 id="download-title">Download playlist</h3>
+            <p id="download-subtitle">
+              Download as CSV and import to the streaming service of your choice
+            </p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="download-content" class="modal-body"></div>
+        <footer id="download-footer" class="modal-controls"></footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-about" aria-labelledby="about-title">
+      <article>
+        <header>
+          <h3 id="about-title">About</h3>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div class="modal-body">
+          <section id="about-general" class="about-section">
+            <hgroup>
+              <h4>Behind the project</h4>
+              <p>Music discovery through customizable critic aggregation</p>
+            </hgroup>
+            <p>
+              Each December I read through dozens of
+              <strong>"Best Songs of the Year"</strong> lists to find great songs
+              I missed. This site combines those rankings to prioritize what I
+              listen to first. You can adjust the ranking curve and each
+              publication's weight. For <span class="js-year-text">2025</span>,
+              there are <kbd id="total-songs-count">...</kbd> unique songs cited
+              across <kbd id="total-sources-count">...</kbd> lists.
+            </p>
+            <p id="about-edition-note" class="about-edition-note" hidden></p>
+            <p>
+              <a
+                href="https://github.com/eandx1/consensus-best-songs"
+                target="_blank"
+                rel="noopener noreferrer"
+                >GitHub</a
+              >
+              ·
+              <a
+                href="https://www.linkedin.com/in/everett-anderson-swe/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Contact me on LinkedIn</a
+              >
+            </p>
+          </section>
+
+          <hr />
+
+          <section id="about-methodology" class="about-section">
+            <hgroup>
+              <h4>How it works</h4>
+              <p>Ranking across Best Songs of the Year lists</p>
+            </hgroup>
+            <p>
+              Every song's <strong>raw score</strong> is the sum across its
+              citing lists (<span class="about-inline-math"><var>s</var></span>)
+              of each publication's <strong>weight</strong>
+              (<span class="about-inline-math"><var>w</var><sub><var>s</var></sub></span>)
+              multiplied by the <strong>rank-decay curve</strong> at its rank
+              (<span class="about-inline-math"><var>r</var><sub><var>s</var></sub></span>),
+              normalized by the top song's score so #1 equals <kbd>1.0000</kbd>.
+            </p>
+            <div class="about-formula-card">
+              <div class="formula-main-wrap">
+                <div class="formula-eq formula-eq-main">
+                  <span class="math-fn">Raw Score</span>
+                  <span class="math-op">=</span>
+                  <span class="math-sum">
+                    <span class="math-sigma">&sum;</span>
+                    <span class="math-sum-sub"><var>s</var></span>
+                  </span>
+                  <span class="math-term"><var>w</var><sub><var>s</var></sub></span>
+                  <span class="math-op">&middot;</span>
+                  <span class="math-pow-group">
+                    <span class="math-paren" aria-hidden="true">(</span>
+                    <span class="math-frac">
+                      <span class="math-num">1 + <var>K</var></span>
+                      <span class="sr-only"> / </span>
+                      <span class="math-den"><var>r</var><sub><var>s</var></sub> + <var>K</var></span>
+                    </span>
+                    <span class="math-paren" aria-hidden="true">)</span>
+                    <sup class="math-exp"><var>P</var></sup>
+                  </span>
+                </div>
+              </div>
+              <div class="formula-params-grid">
+                <div class="formula-param-item">
+                  <var>K</var> = 64(1 &minus; <var class="math-c">C</var> / 100)<sup>4</sup>
+                </div>
+                <div class="formula-param-item">
+                  <var>P</var> = 1 + 2(<var class="math-c">C</var> / 100)<sup>6</sup>
+                </div>
+              </div>
+            </div>
+            <p>
+              The decay term extends <strong>Reciprocal Rank Fusion</strong>
+              (<span class="about-inline-math"><var>P</var> = 1</span>) with an
+              exponent <span class="about-inline-math"><var>P</var></span> so
+              one formula spans both gentle reciprocal-rank decay and steep
+              power-law decay
+              (<span class="about-inline-math">1/<var>r</var><sup><var>P</var></sup></span>).
+              Mapping <span class="about-inline-math"><var>K</var></span> and
+              <span class="about-inline-math"><var>P</var></span> to the
+              0&ndash;100 curve slider
+              (<span class="about-inline-math"><var class="math-c">C</var></span>)
+              keeps tuning gradual through the middle while giving accelerating
+              overdrive toward both extremes.
+            </p>
+            <div class="about-methodology-grid">
+              <div class="about-methodology-box is-consensus">
+                <h5>Consensus Mode (0–25)</h5>
+                <p>
+                  Rewards tracks cited across more publications with less
+                  emphasis on their ranks. At the default (<strong>25</strong>),
+                  rank #2 is worth 96% of #1 and #10 is worth 70%, broadening
+                  further toward <strong>0</strong>.
+                </p>
+              </div>
+              <div class="about-methodology-box is-conviction">
+                <h5>Conviction Mode (75–100)</h5>
+                <p>
+                  Favors top-ranked picks over broad middle-of-the-pack
+                  agreement. At <strong>75</strong>, rank #2 is only worth 45%
+                  of #1 and drops to 12.5% by <strong>100</strong>.
+                </p>
+              </div>
+            </div>
+            <h5 class="about-subheading">Other tuning options</h5>
+            <ul>
+              <li>
+                <strong>Artist acclaim boost:</strong> Boost the top-ranked song
+                by an artist based on the scores of their other tracks, helping
+                artists whose acclaim was split across multiple songs.
+              </li>
+              <li>
+                <strong>One song per artist:</strong> Filter the list to each
+                artist's highest-scoring song.
+              </li>
+              <li>
+                <strong>Source weights:</strong> Boost individual publications
+                or set to 0 to exclude completely.
+              </li>
+              <li>
+                <strong>Shadow ranks:</strong> Unranked lists receive their list
+                midpoint rank by default (for example, 5.5 for an unranked Top 10
+                and 25.5 for an unranked Top 50). Hybrid lists that bundle extra
+                unnumbered tracks by repeat artists into a numbered slot (such as
+                <em>The Guardian</em>) apply a shadow rank only to those bundled
+                tracks.
+              </li>
+              <li>
+                <strong>Minimum source count:</strong> Require at least 2–10
+                citing lists to focus purely on multi-list overlap.
+              </li>
+            </ul>
+            <p class="about-url-note">
+              Every custom slider or toggle change is saved in the URL so you
+              can bookmark or share your exact ranking.
+            </p>
+          </section>
+
+          <hr />
+
+          <section id="about-sources" class="about-section">
+            <hgroup>
+              <h4>Sources</h4>
+              <p>Publications included in the <span class="js-year-text">2025</span> aggregate</p>
+            </hgroup>
+
+            <h5 class="about-sources-heading">Ranked Lists</h5>
+            <table id="ranked-sources-table" class="striped">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th class="num-cell">Songs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="2">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h5 class="about-sources-heading">Unranked Lists</h5>
+            <table id="unranked-sources-table" class="striped">
+              <thead>
+                <tr>
+                  <th>Source</th>
+                  <th class="num-cell">Songs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="2">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <dialog id="modal-year-data" aria-labelledby="year-data-title" open>
+      <article class="modal-card modal-year-data-card">
+        <header class="modal-header">
+          <hgroup>
+            <h3 id="year-data-title"><span class="js-year-text">2025</span> year in data</h3>
+            <p id="year-data-subtitle">
+              Artists, critic overlap, curve movers, and genres
+            </p>
+          </hgroup>
+          <button
+            type="button"
+            aria-label="Close"
+            class="icon-close-btn close-modal"
+          >
+            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
+          </button>
+        </header>
+        <div id="year-data-content" class="modal-body"><div class="yd-kpi-grid" role="list" aria-label="2025 dataset summary"><div class="yd-kpi-card" role="listitem"><span class="yd-kpi-val">882</span><span class="yd-kpi-label">Unique songs</span><span class="yd-kpi-sub">1,438 total citations</span></div><div class="yd-kpi-card" role="listitem"><span class="yd-kpi-val">75.1%</span><span class="yd-kpi-label">1-list songs</span><span class="yd-kpi-sub">662 single-list picks</span></div><div class="yd-kpi-card" role="listitem"><span class="yd-kpi-val">628</span><span class="yd-kpi-label">Primary artists</span><span class="yd-kpi-sub">66.1% cited on 1 list</span></div><div class="yd-kpi-card" role="listitem"><span class="yd-kpi-val">253</span><span class="yd-kpi-label">Distinct genres</span><span class="yd-kpi-sub">across 29 critic lists</span></div></div><section class="yd-section"><div class="yd-section-head"><hgroup><h4>Artists of the year &amp; vote-splitting</h4><p>Cumulative acclaim across all cited songs · Click any artist to filter</p></hgroup><button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-acclaim">Try acclaim boost</button></div><div class="yd-legend-inline" aria-hidden="true"><span><i class="yd-swatch yd-seg-lead"></i>Lead song</span><span><i class="yd-swatch yd-seg-second"></i>2nd song</span><span><i class="yd-swatch yd-seg-rest"></i>3rd+ songs</span></div><div class="yd-list-stack"><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Bad Bunny" title="Filter songs to Bad Bunny"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">1.</span> <strong>Bad Bunny</strong> <span class="yd-inline-pill">+3 w/ +Acclaim</span></span><span class="yd-row-meta">18 lists · 4 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 45.59%"></span><span class="yd-seg-second" style="width: 27.36%"></span><span class="yd-seg-rest" style="width: 27.05%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="PinkPantheress" title="Filter songs to PinkPantheress"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">2.</span> <strong>PinkPantheress</strong> </span><span class="yd-row-meta">19 lists · 5 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 72.77%"></span><span class="yd-seg-second" style="width: 8.40%"></span><span class="yd-seg-rest" style="width: 15.26%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Chappell Roan" title="Filter songs to Chappell Roan"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">3.</span> <strong>Chappell Roan</strong> </span><span class="yd-row-meta">18 lists · 2 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 74.17%"></span><span class="yd-seg-second" style="width: 10.79%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="ROSALÍA" title="Filter songs to ROSALÍA"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">4.</span> <strong>ROSALÍA</strong> <span class="yd-inline-pill">+3 w/ +Acclaim</span></span><span class="yd-row-meta">15 lists · 6 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 43.03%"></span><span class="yd-seg-second" style="width: 16.12%"></span><span class="yd-seg-rest" style="width: 23.83%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Addison Rae" title="Filter songs to Addison Rae"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">5.</span> <strong>Addison Rae</strong> <span class="yd-inline-pill">+3 w/ +Acclaim</span></span><span class="yd-row-meta">17 lists · 5 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 41.22%"></span><span class="yd-seg-second" style="width: 22.18%"></span><span class="yd-seg-rest" style="width: 15.48%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Lady Gaga" title="Filter songs to Lady Gaga"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">6.</span> <strong>Lady Gaga</strong> </span><span class="yd-row-meta">15 lists · 3 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 66.98%"></span><span class="yd-seg-second" style="width: 4.28%"></span><span class="yd-seg-rest" style="width: 1.82%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Wednesday" title="Filter songs to Wednesday"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">7.</span> <strong>Wednesday</strong> <span class="yd-inline-pill">+5 w/ +Acclaim</span></span><span class="yd-row-meta">13 lists · 5 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 31.10%"></span><span class="yd-seg-second" style="width: 24.33%"></span><span class="yd-seg-rest" style="width: 9.73%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Jim Legxacy" title="Filter songs to Jim Legxacy"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">8.</span> <strong>Jim Legxacy</strong> <span class="yd-inline-pill">+11 w/ +Acclaim</span></span><span class="yd-row-meta">15 lists · 3 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 23.78%"></span><span class="yd-seg-second" style="width: 20.46%"></span><span class="yd-seg-rest" style="width: 17.17%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Oklou" title="Filter songs to Oklou"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">9.</span> <strong>Oklou</strong> </span><span class="yd-row-meta">13 lists · 5 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 44.74%"></span><span class="yd-seg-second" style="width: 7.07%"></span><span class="yd-seg-rest" style="width: 9.05%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Olivia Dean" title="Filter songs to Olivia Dean"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">10.</span> <strong>Olivia Dean</strong> </span><span class="yd-row-meta">14 lists · 2 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 53.01%"></span><span class="yd-seg-second" style="width: 7.77%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Geese" title="Filter songs to Geese"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">11.</span> <strong>Geese</strong> </span><span class="yd-row-meta">11 lists · 6 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 32.70%"></span><span class="yd-seg-second" style="width: 9.17%"></span><span class="yd-seg-rest" style="width: 16.30%"></span></div></button><button type="button" class="yd-click-row yd-artist-row" data-action="yd-filter-artist" data-artist="Sabrina Carpenter" title="Filter songs to Sabrina Carpenter"><div class="yd-row-top"><span class="yd-row-label"><span class="yd-rank-num">12.</span> <strong>Sabrina Carpenter</strong> </span><span class="yd-row-meta">14 lists · 4 songs</span></div><div class="yd-stack-track yd-artist-track" aria-hidden="true"><span class="yd-seg-lead" style="width: 42.82%"></span><span class="yd-seg-second" style="width: 8.43%"></span><span class="yd-seg-rest" style="width: 6.38%"></span></div></button></div></section><hr /><section class="yd-section"><div class="yd-section-head"><hgroup><h4>Deep-cut lists vs. consensus lists</h4><p>Shared multi-list songs vs. 1-list exclusives · Click any list to filter</p></hgroup><button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-all-pubs">Show all 29</button></div><div class="yd-legend-inline" aria-hidden="true"><span><i class="yd-swatch yd-stack-shared"></i>Shared (2+ lists)</span><span><i class="yd-swatch yd-stack-excl"></i>1-list exclusive</span></div><div class="yd-two-col"><div class="yd-subcard"><h5>Most deep cuts (1-list picks)</h5><div class="yd-list-stack"><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="GvsB" title="Filter leaderboard to Gorilla vs. Bear"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-tastemakers"></use></svg><span class="yd-pub-title">GvsB</span><span class="yd-row-dim">(33)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 24.2%"></span><span class="yd-stack-excl" style="width: 75.8%"></span></span><span class="yd-pub-pct">76% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="Buzzfeed" title="Filter leaderboard to Buzzfeed"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-mainstream"></use></svg><span class="yd-pub-title">Buzzfeed</span><span class="yd-row-dim">(25)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 28.0%"></span><span class="yd-stack-excl" style="width: 72.0%"></span></span><span class="yd-pub-pct">72% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="Consequence" title="Filter leaderboard to Consequence"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-tastemakers"></use></svg><span class="yd-pub-title">Consequence</span><span class="yd-row-dim">(200)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 32.0%"></span><span class="yd-stack-excl" style="width: 68.0%"></span></span><span class="yd-pub-pct">68% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="NPR Top 125" title="Filter leaderboard to NPR Top 125"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-authority"></use></svg><span class="yd-pub-title">NPR Top 125</span><span class="yd-row-dim">(100)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 41.0%"></span><span class="yd-stack-excl" style="width: 59.0%"></span></span><span class="yd-pub-pct">59% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="Rough Trade" title="Filter leaderboard to Rough Trade"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-specialists"></use></svg><span class="yd-pub-title">Rough Trade</span><span class="yd-row-dim">(63)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 41.3%"></span><span class="yd-stack-excl" style="width: 58.7%"></span></span><span class="yd-pub-pct">59% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="Quietus" title="Filter leaderboard to The Quietus"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-specialists"></use></svg><span class="yd-pub-title">Quietus</span><span class="yd-row-dim">(50)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 44.0%"></span><span class="yd-stack-excl" style="width: 56.0%"></span></span><span class="yd-pub-pct">56% excl</span></button></div></div><div class="yd-subcard"><h5>Most shared picks</h5><div class="yd-list-stack"><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="EW" title="Filter leaderboard to Entertainment Weekly"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-mainstream"></use></svg><span class="yd-pub-title">EW</span><span class="yd-row-dim">(10)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 100.0%"></span><span class="yd-stack-excl" style="width: 0.0%"></span></span><span class="yd-pub-pct">0% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="Guardian" title="Filter leaderboard to The Guardian"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-authority"></use></svg><span class="yd-pub-title">Guardian</span><span class="yd-row-dim">(22)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 95.5%"></span><span class="yd-stack-excl" style="width: 4.5%"></span></span><span class="yd-pub-pct">5% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="NYT (Zoladz)" title="Filter leaderboard to New York Times (Lindsay Zoladz)"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-authority"></use></svg><span class="yd-pub-title">NYT (Zoladz)</span><span class="yd-row-dim">(20)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 90.0%"></span><span class="yd-stack-excl" style="width: 10.0%"></span></span><span class="yd-pub-pct">10% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="AP" title="Filter leaderboard to Associated Press"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-mainstream"></use></svg><span class="yd-pub-title">AP</span><span class="yd-row-dim">(10)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 90.0%"></span><span class="yd-stack-excl" style="width: 10.0%"></span></span><span class="yd-pub-pct">10% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="LA Times" title="Filter leaderboard to LA Times"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-authority"></use></svg><span class="yd-pub-title">LA Times</span><span class="yd-row-dim">(25)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 84.0%"></span><span class="yd-stack-excl" style="width: 16.0%"></span></span><span class="yd-pub-pct">16% excl</span></button><button type="button" class="yd-click-row yd-pub-row" data-action="yd-filter-list" data-list="NME" title="Filter leaderboard to NME"><span class="yd-pub-name"><svg class="cat-icon" aria-hidden="true"><use href="#icon-cat-tastemakers"></use></svg><span class="yd-pub-title">NME</span><span class="yd-row-dim">(50)</span></span><span class="yd-stack-track" aria-hidden="true"><span class="yd-stack-shared" style="width: 80.0%"></span><span class="yd-stack-excl" style="width: 20.0%"></span></span><span class="yd-pub-pct">20% excl</span></button></div></div></div></section><hr /><section class="yd-section"><div class="yd-section-head"><hgroup><h4>Conviction risers &amp; boldest #1 lone wolves</h4><p>Songs powered by #1 passion · Click any song to jump to its card</p></hgroup><button type="button" class="outline secondary yd-head-btn" data-action="yd-set-curve" data-curve="75">Try Conviction (75)</button></div><div class="yd-two-col"><div class="yd-subcard"><h5>Multi-list Conviction risers (C = 75)</h5><div class="yd-list-stack"><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USBQU2500083" title="Jump to Au Pays du Cocaine by Geese"><div class="yd-song-main"><strong>Au Pays du Cocaine</strong><span class="yd-song-artist">Geese</span></div><div class="yd-song-badges"><span class="yd-cite-tag">Consequence #1</span><span class="yd-shift-tag is-conviction">#101 &rarr; #19</span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USRC12500017" title="Jump to Caramel by Sleep Token"><div class="yd-song-main"><strong>Caramel</strong><span class="yd-song-artist">Sleep Token</span></div><div class="yd-song-badges"><span class="yd-cite-tag">NYT (Caramanica) #1</span><span class="yd-shift-tag is-conviction">#76 &rarr; #12</span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="GBBKS2500053" title="Jump to Max Potential by Nourished by Time"><div class="yd-song-main"><strong>Max Potential</strong><span class="yd-song-artist">Nourished by Time</span></div><div class="yd-song-badges"><span class="yd-cite-tag">GvsB #1</span><span class="yd-shift-tag is-conviction">#49 &rarr; #13</span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USSM12502221" title="Jump to Midnight Sun by Zara Larsson"><div class="yd-song-main"><strong>Midnight Sun</strong><span class="yd-song-artist">Zara Larsson</span></div><div class="yd-song-badges"><span class="yd-cite-tag">Buzzfeed #1</span><span class="yd-shift-tag is-conviction">#50 &rarr; #24</span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USBQU2400171" title="Jump to Love Takes Miles by Cameron Winter"><div class="yd-song-main"><strong>Love Takes Miles</strong><span class="yd-song-artist">Cameron Winter</span></div><div class="yd-song-badges"><span class="yd-cite-tag">Pitchfork #1</span><span class="yd-shift-tag is-conviction">#30 &rarr; #9</span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USUM72503410" title="Jump to Gnarly by KATSEYE"><div class="yd-song-main"><strong>Gnarly</strong><span class="yd-song-artist">KATSEYE</span></div><div class="yd-song-badges"><span class="yd-cite-tag">NYT (Caramanica) #2</span><span class="yd-shift-tag is-conviction">#41 &rarr; #22</span></div></button></div></div><div class="yd-subcard"><h5>Single-list #1 / #2 lone wolves</h5><div class="yd-list-stack"><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="GBAYE2500032" title="Jump to Tonight by PinkPantheress"><div class="yd-song-main"><strong>Tonight</strong><span class="yd-song-artist">PinkPantheress</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">Slant <b>#1</b></span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="OTHER:https://losthuthanaka.bandcamp.com/track/kullawada-awila" title="Jump to Awila by Los Thuthanaka"><div class="yd-song-main"><strong>Awila</strong><span class="yd-song-artist">Los Thuthanaka</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">Paste <b>#1</b></span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USUG12502630" title="Jump to Ivonny Bonita by KAROL G"><div class="yd-song-main"><strong>Ivonny Bonita</strong><span class="yd-song-artist">KAROL G</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">LA Times <b>#2</b></span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USRE12500231" title="Jump to ecdysis by Deftones"><div class="yd-song-main"><strong>ecdysis</strong><span class="yd-song-artist">Deftones</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">Vulture <b>#2</b></span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USUM72508238" title="Jump to COMË N GO by Yeat"><div class="yd-song-main"><strong>COMË N GO</strong><span class="yd-song-artist">Yeat</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">Complex <b>#2</b></span></div></button><button type="button" class="yd-click-row yd-song-row" data-action="yd-jump-song" data-song-id="USUM72504847" title="Jump to Shy by Reneé Rapp"><div class="yd-song-main"><strong>Shy</strong><span class="yd-song-artist">Reneé Rapp</span></div><div class="yd-song-badges"><span class="yd-cite-tag is-lone">Buzzfeed <b>#2</b></span></div></button></div></div></div></section><hr /><section class="yd-section"><div class="yd-section-head"><hgroup><h4>Genre mix: Top 50 vs. full catalog</h4><p>Genres punching above their catalog share · Click any genre to filter</p></hgroup></div><div class="yd-legend-inline" aria-hidden="true"><span><i class="yd-swatch yd-bar-top50"></i>Consensus Top 50 (%)</span><span><i class="yd-swatch yd-bar-all"></i>All 882 songs (%)</span></div><div class="yd-list-stack"><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Alternative" title="Filter songs to Alternative"><div class="yd-row-top"><span class="yd-row-label"><strong>Alternative</strong> </span><span class="yd-row-meta">Top 50: 8% · All: 15.3% (135)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 28.6%"></span><span class="yd-bar-all" style="width: 54.7%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Pop" title="Filter songs to Pop"><div class="yd-row-top"><span class="yd-row-label"><strong>Pop</strong> <span class="yd-inline-pill">2.4&times; Top 50</span></span><span class="yd-row-meta">Top 50: 28% · All: 11.5% (101)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 100.0%"></span><span class="yd-bar-all" style="width: 40.9%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Hip-Hop" title="Filter songs to Hip-Hop"><div class="yd-row-top"><span class="yd-row-label"><strong>Hip-Hop</strong> <span class="yd-inline-pill">1.6&times; Top 50</span></span><span class="yd-row-meta">Top 50: 14% · All: 8.8% (78)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 50.0%"></span><span class="yd-bar-all" style="width: 31.6%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Rap" title="Filter songs to Rap"><div class="yd-row-top"><span class="yd-row-label"><strong>Rap</strong> <span class="yd-inline-pill">2.0&times; Top 50</span></span><span class="yd-row-meta">Top 50: 14% · All: 7.0% (62)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 50.0%"></span><span class="yd-bar-all" style="width: 25.1%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Art Pop" title="Filter songs to Art Pop"><div class="yd-row-top"><span class="yd-row-label"><strong>Art Pop</strong> </span><span class="yd-row-meta">Top 50: 6% · All: 4.6% (41)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 21.4%"></span><span class="yd-bar-all" style="width: 16.6%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Electronic" title="Filter songs to Electronic"><div class="yd-row-top"><span class="yd-row-label"><strong>Electronic</strong> </span><span class="yd-row-meta">Top 50: 4% · All: 4.5% (40)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 14.3%"></span><span class="yd-bar-all" style="width: 16.2%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Alt Country" title="Filter songs to Alt Country"><div class="yd-row-top"><span class="yd-row-label"><strong>Alt Country</strong> </span><span class="yd-row-meta">Top 50: 6% · All: 4.3% (38)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 21.4%"></span><span class="yd-bar-all" style="width: 15.4%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Alternative R&amp;B" title="Filter songs to Alternative R&amp;B"><div class="yd-row-top"><span class="yd-row-label"><strong>Alternative R&amp;B</strong> <span class="yd-row-dim">0 in Top 50</span></span><span class="yd-row-meta">Top 50: 0% · All: 3.5% (31)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 0.0%"></span><span class="yd-bar-all" style="width: 12.6%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="R&amp;B" title="Filter songs to R&amp;B"><div class="yd-row-top"><span class="yd-row-label"><strong>R&amp;B</strong> <span class="yd-inline-pill">2.4&times; Top 50</span></span><span class="yd-row-meta">Top 50: 8% · All: 3.4% (30)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 28.6%"></span><span class="yd-bar-all" style="width: 12.1%"></span></div></button><button type="button" class="yd-click-row yd-genre-row" data-action="yd-filter-genre" data-genre="Americana" title="Filter songs to Americana"><div class="yd-row-top"><span class="yd-row-label"><strong>Americana</strong> <span class="yd-row-dim">0 in Top 50</span></span><span class="yd-row-meta">Top 50: 0% · All: 3.3% (29)</span></div><div class="yd-dual-bars" aria-hidden="true"><span class="yd-bar-top50" style="width: 0.0%"></span><span class="yd-bar-all" style="width: 11.7%"></span></div></button></div></section><div class="yd-callout-row yd-github-callout"><div><strong>Full empirical essay &amp; charts on GitHub</strong><p>Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub.</p></div><a href="https://github.com/eandx1/consensus-best-songs-2025#analysis" target="_blank" rel="noopener noreferrer" class="yd-link-btn">Read report <svg aria-hidden="true"><use href="#icon-external"></use></svg></a></div></div>
+        <footer class="modal-controls">
+          <button type="button" class="secondary outline btt-trigger">
+            Back to top
+          </button>
+          <button type="button" class="secondary close-modal">Close</button>
+        </footer>
+      </article>
+    </dialog>
+
+    <button
+      id="fixed-btt"
+      type="button"
+      class="secondary btt-trigger"
+      aria-label="Back to top"
+    >
+      <svg aria-hidden="true">
+        <use href="#icon-top"></use>
+      </svg>
+    </button>
+  </body>
+</html>

@@ -3237,6 +3237,7 @@
   button.yd-click-row {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 0.34rem;
     width: 100%;
     min-width: 0;
@@ -3335,6 +3336,29 @@
 
   .yd-seg-rest {
     background-color: #a855f7;
+  }
+
+  .yd-seg-prior {
+    background-color: #f59e0b;
+  }
+
+  .yd-split-right {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+  }
+
+  .yd-prior-cites {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+  }
+
+  .yd-prior-year-tag {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--text-secondary);
   }
 
   .yd-stack-excl,

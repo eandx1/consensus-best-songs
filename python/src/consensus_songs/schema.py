@@ -313,6 +313,72 @@ class YearManifestEntry(BaseModel):
         return cleaned
 
 
+class CrossYearCitation(BaseModel):
+    """Non-overlapping prior-year citation stub for a cross-year split song."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_key: str
+    effective_rank: float = Field(ge=1.0)
+    weight: float = Field(ge=0.0, le=1.5)
+    badge: str
+
+    @field_validator("source_key", "badge")
+    @classmethod
+    def _validate_non_empty_str(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("Field must not be empty")
+        return cleaned
+
+
+class CrossYearSongSplit(BaseModel):
+    """Prior-year citation stubs for a current-year song split across year - 1 and year."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    song_id: str
+    prior_citations: list[CrossYearCitation] = Field(min_length=1)
+
+    @field_validator("song_id")
+    @classmethod
+    def _validate_song_id(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("song_id must not be empty")
+        return cleaned
+
+
+class CrossYearJson(BaseModel):
+    """Optional sidecar site/data/<year>/cross_year.json looking back one year (year - 1)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    year: int = Field(ge=2001, le=2100)
+    prior_year: int = Field(ge=2000, le=2099)
+    songs: list[CrossYearSongSplit]
+
+    @model_validator(mode="after")
+    def _check_prior_year_and_uniqueness(self) -> CrossYearJson:
+        if self.prior_year != self.year - 1:
+            raise ValueError(
+                f"CrossYearJson prior_year ({self.prior_year}) must equal year - 1 ({self.year - 1})"
+            )
+        seen_ids: set[str] = set()
+        for item in self.songs:
+            if item.song_id in seen_ids:
+                raise ValueError(f"Duplicate song_id {item.song_id!r} in CrossYearJson")
+            seen_ids.add(item.song_id)
+            seen_srcs: set[str] = set()
+            for cit in item.prior_citations:
+                if cit.source_key in seen_srcs:
+                    raise ValueError(
+                        f"Duplicate prior source_key {cit.source_key!r} on song {item.song_id!r}"
+                    )
+                seen_srcs.add(cit.source_key)
+        return self
+
+
 _YEARS_MANIFEST_ADAPTER = TypeAdapter(list[YearManifestEntry])
 
 
@@ -380,6 +446,35 @@ def validate_site_data_dir(site_dir: Path) -> dict[int, DataJson]:
     if unindexed:
         names = ", ".join(str(p.relative_to(site_dir)) for p in sorted(unindexed))
         raise ValueError(f"Found data.json file(s) not indexed in years.json: {names}")
+
+    # Validate any optional site/data/<year>/cross_year.json sidecars
+    for cross_path in sorted(data_dir.glob("*/cross_year.json")):
+        json.loads(
+            cross_path.read_text(encoding="utf-8"),
+            parse_constant=lambda c: (_ for _ in ()).throw(
+                ValueError(f"Invalid JSON constant {c!r} in {cross_path}")
+            ),
+        )
+        cross = CrossYearJson.model_validate_json(cross_path.read_bytes())
+        if cross.year not in validated:
+            raise ValueError(f"{cross_path} declares year={cross.year} not present in years.json")
+        if cross.prior_year not in validated:
+            raise ValueError(
+                f"{cross_path} declares prior_year={cross.prior_year} not present in years.json"
+            )
+        curr_songs_by_id = {s.id: s for s in validated[cross.year].songs}
+        for item in cross.songs:
+            curr_song = curr_songs_by_id.get(item.song_id)
+            if curr_song is None:
+                raise ValueError(
+                    f"{cross_path} references unknown song_id {item.song_id!r} for year {cross.year}"
+                )
+            curr_sources = {c.name for c in curr_song.sources}
+            overlap = curr_sources & {c.source_key for c in item.prior_citations}
+            if overlap:
+                raise ValueError(
+                    f"{cross_path} song {item.song_id!r} has non-deduplicated source(s) {sorted(overlap)}"
+                )
 
     return validated
 
