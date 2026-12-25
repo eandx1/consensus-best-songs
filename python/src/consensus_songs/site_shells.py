@@ -677,6 +677,10 @@ def render_year_html(template_html: str, year: int) -> str:
             f"{CANONICAL_ORIGIN}/{target_year}/",
         ),
         (
+            f'href="/{_TEMPLATE_YEAR}/"\n              id="view-ranking-btn"',
+            f'href="/{target_year}/"\n              id="view-ranking-btn"',
+        ),
+        (
             f"/{_TEMPLATE_YEAR}/year-in-data/",
             f"/{target_year}/year-in-data/",
         ),
@@ -768,16 +772,31 @@ def render_year_in_data_html(
         count=1,
     )
 
+    rendered = rendered.replace("<body>", '<body class="view-year-data">', 1)
     rendered = rendered.replace(
-        '<dialog id="modal-year-data" aria-labelledby="year-data-title">',
-        '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>',
+        '<li class="nav-item-ranking-only">',
+        '<li class="nav-item-ranking-only" hidden>',
+    )
+    rendered = rendered.replace(
+        '<li class="nav-item-year-data-only" hidden>',
+        '<li class="nav-item-year-data-only">',
+        1,
+    )
+    rendered = rendered.replace(
+        '<div id="ranking-view">',
+        '<div id="ranking-view" hidden>',
+        1,
+    )
+    rendered = rendered.replace(
+        '<section\n        id="year-data-view"\n        class="year-data-view"\n        aria-labelledby="year-data-title"\n        hidden\n      >',
+        '<section\n        id="year-data-view"\n        class="year-data-view"\n        aria-labelledby="year-data-title"\n      >',
         1,
     )
     if data_json is not None:
         body_html = render_year_in_data_body_html(data_json, cross_year)
         rendered = rendered.replace(
-            '<div id="year-data-content" class="modal-body"></div>',
-            f'<div id="year-data-content" class="modal-body">{body_html}</div>',
+            '<div id="year-data-content" class="year-data-page-body"></div>',
+            f'<div id="year-data-content" class="year-data-page-body">{body_html}</div>',
             1,
         )
 

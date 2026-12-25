@@ -90,6 +90,9 @@ const STATE = {
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
   yearDataAllLists: false,
+  activeView: "ranking",
+  lastRankingScrollY: 0,
+  lastRankingDisplayLimit: INITIAL_DISPLAY_LIMIT,
   yearDataCache: null,
   crossYearSidecar: undefined,
   crossYearFetchPromise: null,
@@ -114,8 +117,10 @@ const STATE = {
 
 const UI = {
   siteTitle: document.getElementById("site-title"),
+  brandMark: document.querySelector(".brand-mark"),
   yearPillBtn: document.getElementById("site-year-pill"),
   headerYearMenu: document.getElementById("header-year-menu"),
+  rankingView: document.getElementById("ranking-view"),
   songList: document.getElementById("song-list"),
   loadMoreBtn: document.getElementById("load-more"),
   toggleSearchBtn: document.getElementById("toggle-search"),
@@ -143,6 +148,7 @@ const UI = {
   clearAllFiltersBtn: document.getElementById("clear-all-filters-btn"),
   openTuneBtn: document.getElementById("open-tune"),
   openTuneLabel: document.getElementById("open-tune-label"),
+  viewRankingBtn: document.getElementById("view-ranking-btn"),
   hamburgerBtn: document.getElementById("hamburger-btn"),
   hamburgerMenu: document.getElementById("hamburger-menu"),
   miniPlayer: document.getElementById("mini-player"),
@@ -178,7 +184,7 @@ const UI = {
   downloadSubtitle: document.getElementById("download-subtitle"),
   downloadContent: document.getElementById("download-content"),
   downloadFooter: document.getElementById("download-footer"),
-  yearDataModal: document.getElementById("modal-year-data"),
+  yearDataView: document.getElementById("year-data-view"),
   yearDataContent: document.getElementById("year-data-content"),
   aboutModal: document.getElementById("modal-about"),
   liveBar: document.getElementById("live-tune-bar"),
@@ -1002,7 +1008,21 @@ function initThemeMode() {
   applyThemeMode(initialMode, { persist: false });
 }
 
-let suppressYearDataCloseUrlSync = false;
+function saveHistoryScrollPosition() {
+  try {
+    const curState =
+      window.history.state && typeof window.history.state === "object"
+        ? window.history.state
+        : {};
+    window.history.replaceState(
+      { ...curState, scrollY: window.scrollY },
+      "",
+      `${window.location.pathname}${window.location.search}`,
+    );
+  } catch {
+    // Ignore history errors on local file:// URLs.
+  }
+}
 
 function isYearInDataPath(pathname = window.location.pathname) {
   return /\/year-in-data\/?$/.test(pathname || "");
@@ -1020,7 +1040,7 @@ function getYearInDataPathname(year = APP_DATA?.year) {
   return `/${encodeURIComponent(activeYear)}/year-in-data/`;
 }
 
-function syncDocumentMeta(isYearDataOpen = Boolean(UI.yearDataModal?.open)) {
+function syncDocumentMeta(isYearDataOpen = STATE.activeView === "year-data") {
   const year = APP_DATA?.year || 2026;
   const pageTitle = isYearDataOpen
     ? `The Stereo Record · ${year} Year in Data`
@@ -1067,6 +1087,7 @@ function updateURL(
     historyMethod = "replaceState",
     forceRankingPath = false,
     forceYearDataPath = false,
+    state = null,
   } = {},
 ) {
   if (!APP_DATA || !config) return;
@@ -1140,14 +1161,22 @@ function updateURL(
 
   const useYearDataPath =
     forceYearDataPath ||
-    (!forceRankingPath && Boolean(UI.yearDataModal?.open));
+    (!forceRankingPath && STATE.activeView === "year-data");
   const targetPathname = useYearDataPath
     ? getYearInDataPathname()
     : getRankingPathname();
   const qs = params.toString();
   const newUrl = qs ? `${targetPathname}?${qs}` : targetPathname;
+  const nextState =
+    state !== null
+      ? state
+      : historyMethod === "replaceState" &&
+          window.history.state &&
+          typeof window.history.state === "object"
+        ? window.history.state
+        : { scrollY: window.scrollY };
   try {
-    window.history[historyMethod]({}, "", newUrl);
+    window.history[historyMethod](nextState, "", newUrl);
   } catch {
     // Ignore history errors when opened from local file:// URLs.
   }
@@ -2748,6 +2777,11 @@ function scrollToMiniPlayerCard() {
   if (!STATE.player.open || !STATE.player.songId) return;
   const songIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
   if (songIdx === -1) return;
+  const switchedFromYearData = STATE.activeView === "year-data";
+  if (switchedFromYearData) {
+    saveHistoryScrollPosition();
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
+  }
   if (STATE.player.mode === "landscape") {
     STATE.player.landscapeDismissed = true;
   }
@@ -2761,9 +2795,16 @@ function scrollToMiniPlayerCard() {
     "(prefers-reduced-motion: reduce)",
   )?.matches;
   card.scrollIntoView({
-    behavior: prefersReduced ? "auto" : "smooth",
+    behavior: switchedFromYearData || prefersReduced ? "auto" : "smooth",
     block: "start",
   });
+  if (switchedFromYearData) {
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: window.scrollY },
+    });
+  }
 }
 
 function handleExcludedPlayingSongSettled() {
@@ -4188,7 +4229,7 @@ function ensureCrossYearSidecar() {
       STATE.crossYearSidecar =
         payload && Number(payload.year) === year ? payload : null;
       STATE.yearDataCache = null;
-      if (UI.yearDataModal?.open) {
+      if (STATE.activeView === "year-data") {
         renderYearInDataModal();
       }
       return STATE.crossYearSidecar;
@@ -4899,30 +4940,81 @@ function renderYearInDataModal() {
   `;
 }
 
-function promoteYearDataDialogModal() {
-  if (!UI.yearDataModal) return;
-  const isAlreadyModal =
-    typeof UI.yearDataModal.matches === "function" &&
-    UI.yearDataModal.matches(":modal");
-  if (!isAlreadyModal && UI.yearDataModal.hasAttribute("open")) {
-    UI.yearDataModal.removeAttribute("open");
-  }
-  if (!UI.yearDataModal.open) {
-    UI.yearDataModal.showModal();
-  }
+function syncYearSwitcherHrefs(isYearData = STATE.activeView === "year-data") {
+  const suffix = isYearData ? "year-in-data/" : "";
+  document
+    .querySelectorAll("#menu-year-list a.menu-year-pill, #header-year-menu a.header-year-option")
+    .forEach((linkEl) => {
+      const m = linkEl.getAttribute("href")?.match(/^\/(\d{4})\//);
+      if (m) {
+        linkEl.setAttribute("href", `/${m[1]}/${suffix}`);
+      }
+    });
 }
 
-function openYearInDataModal({ pushHistory = false } = {}) {
-  renderYearInDataModal();
-  promoteYearDataDialogModal();
-  syncDocumentMeta(true);
-  if (pushHistory && !isYearInDataPath()) {
+function setViewMode(
+  view,
+  { pushHistory = false, scrollY = 0, scrollToTarget = true } = {},
+) {
+  const isYearData = view === "year-data";
+  if (isYearData && STATE.activeView === "ranking") {
+    STATE.lastRankingScrollY = window.scrollY;
+    STATE.lastRankingDisplayLimit = STATE.displayLimit;
+  }
+  STATE.activeView = isYearData ? "year-data" : "ranking";
+
+  if (UI.rankingView) {
+    UI.rankingView.hidden = isYearData;
+  }
+  if (UI.yearDataView) {
+    UI.yearDataView.hidden = !isYearData;
+  }
+  document.body.classList.toggle("view-year-data", isYearData);
+  document.querySelectorAll(".nav-item-ranking-only").forEach((li) => {
+    li.hidden = isYearData;
+  });
+  document.querySelectorAll(".nav-item-year-data-only").forEach((li) => {
+    li.hidden = !isYearData;
+  });
+  syncYearSwitcherHrefs(isYearData);
+
+  const menuLink = document.getElementById("open-year-data-menu");
+  if (menuLink) {
+    if (isYearData) {
+      menuLink.setAttribute("aria-current", "page");
+    } else {
+      menuLink.removeAttribute("aria-current");
+    }
+  }
+
+  if (isYearData && APP_DATA) {
+    closeFilterPopover();
+    renderYearInDataModal();
+    ensureCrossYearSidecar();
+  }
+
+  syncDocumentMeta(isYearData);
+
+  if (STATE.player.open) {
+    syncPlayerDisplayMode();
+  }
+
+  if (pushHistory) {
     updateURL(STATE.config, {
       historyMethod: "pushState",
-      forceYearDataPath: true,
+      forceYearDataPath: isYearData,
+      forceRankingPath: !isYearData,
+      state: { scrollY },
     });
   }
-  ensureCrossYearSidecar();
+
+  if (scrollToTarget) {
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+  }
+  if (!isYearData) {
+    STATE.lastRankingScrollY = window.scrollY;
+    STATE.lastRankingDisplayLimit = STATE.displayLimit;
+  }
 }
 
 function handleYearDataModalAction(actionEl) {
@@ -4936,19 +5028,31 @@ function handleYearDataModalAction(actionEl) {
   }
 
   if (action === "yd-toggle-acclaim") {
+    saveHistoryScrollPosition();
     const nextVal = !Boolean(STATE.config?.ranking?.artist_boost);
-    UI.yearDataModal?.close();
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     updateSetting("ranking", "artist_boost", nextVal);
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: 0 },
+    });
     return;
   }
 
   if (action === "yd-set-curve") {
     const targetCurve = Number(actionEl.dataset.curve);
     if (Number.isFinite(targetCurve)) {
-      UI.yearDataModal?.close();
+      saveHistoryScrollPosition();
+      setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
       updateSetting("ranking", "curve_position", targetCurve);
       window.scrollTo({ top: 0, behavior: "auto" });
+      updateURL(STATE.config, {
+        historyMethod: "pushState",
+        forceRankingPath: true,
+        state: { scrollY: 0 },
+      });
     }
     return;
   }
@@ -4956,57 +5060,72 @@ function handleYearDataModalAction(actionEl) {
   if (action === "yd-filter-artist") {
     const artist = actionEl.dataset.artist || "";
     if (!artist) return;
+    saveHistoryScrollPosition();
     STATE.filters.query = artist;
     STATE.filters.genres.clear();
     STATE.filters.lists.clear();
     if (UI.searchInput) UI.searchInput.value = artist;
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     render();
-    UI.yearDataModal?.close();
-    updateURL(STATE.config, { forceRankingPath: true });
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: 0 },
+    });
     return;
   }
 
   if (action === "yd-filter-list") {
     const listKey = actionEl.dataset.list || "";
     if (!listKey) return;
+    saveHistoryScrollPosition();
     STATE.filters.query = "";
     if (UI.searchInput) UI.searchInput.value = "";
     STATE.filters.genres.clear();
     STATE.filters.lists = new Set([listKey]);
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     render();
-    UI.yearDataModal?.close();
-    updateURL(STATE.config, { forceRankingPath: true });
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: 0 },
+    });
     return;
   }
 
   if (action === "yd-filter-genre") {
     const genre = actionEl.dataset.genre || "";
     if (!genre) return;
+    saveHistoryScrollPosition();
     STATE.filters.query = "";
     if (UI.searchInput) UI.searchInput.value = "";
     STATE.filters.lists.clear();
     STATE.filters.genres = new Set([genre]);
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     render();
-    UI.yearDataModal?.close();
-    updateURL(STATE.config, { forceRankingPath: true });
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: 0 },
+    });
     return;
   }
 
   if (action === "yd-jump-song") {
     const songId = actionEl.dataset.songId || "";
     if (!songId) return;
+    saveHistoryScrollPosition();
     let idx = STATE.songs.findIndex((s) => s.id === songId);
     if (idx === -1) {
-      // Clear view filters (and lower min_sources if needed) so target song is visible
       STATE.filters.query = "";
       if (UI.searchInput) UI.searchInput.value = "";
       STATE.filters.genres.clear();
@@ -5024,19 +5143,23 @@ function handleYearDataModalAction(actionEl) {
       );
       render();
     }
-    UI.yearDataModal?.close();
-    updateURL(STATE.config, { forceRankingPath: true });
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     const cardEl = UI.songList?.querySelector(
       `article.song-card[data-song-id="${CSS.escape(songId)}"]`,
     );
     if (cardEl) {
-      const prefersReduced =
-        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
       cardEl.scrollIntoView({
-        behavior: prefersReduced ? "auto" : "smooth",
+        behavior: "instant",
         block: "center",
       });
     }
+    STATE.lastRankingScrollY = window.scrollY;
+    STATE.lastRankingDisplayLimit = STATE.displayLimit;
+    updateURL(STATE.config, {
+      historyMethod: "pushState",
+      forceRankingPath: true,
+      state: { scrollY: window.scrollY },
+    });
   }
 }
 
@@ -5056,9 +5179,15 @@ function wireEvents() {
     UI.toggleSearchBtn.addEventListener("click", () => {
       closeHamburgerMenu();
       closeHeaderYearMenu();
-      STATE.filterPanelOpen = !STATE.filterPanelOpen;
-      if (!STATE.filterPanelOpen) {
-        closeFilterPopover();
+      if (STATE.activeView === "year-data") {
+        saveHistoryScrollPosition();
+        STATE.filterPanelOpen = true;
+        setViewMode("ranking", { pushHistory: true, scrollY: 0 });
+      } else {
+        STATE.filterPanelOpen = !STATE.filterPanelOpen;
+        if (!STATE.filterPanelOpen) {
+          closeFilterPopover();
+        }
       }
       renderFilterBarUI();
       if (
@@ -5801,10 +5930,44 @@ function wireEvents() {
       }
       e.preventDefault();
       closeHamburgerMenu();
-      openYearInDataModal({ pushHistory: true });
+      if (STATE.activeView === "year-data") {
+        window.scrollTo({ top: 0, behavior: "auto" });
+        return;
+      }
+      saveHistoryScrollPosition();
+      setViewMode("year-data", { pushHistory: true, scrollY: 0 });
     });
 
-  UI.yearDataModal?.addEventListener("click", (e) => {
+  const handleBackToRanking = (e) => {
+    if (STATE.activeView !== "year-data") return;
+    if (
+      e.type === "click" &&
+      (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+    ) {
+      return;
+    }
+    e.preventDefault();
+    closeHamburgerMenu();
+    closeHeaderYearMenu();
+    saveHistoryScrollPosition();
+    if (
+      STATE.lastRankingDisplayLimit > STATE.displayLimit &&
+      APP_DATA
+    ) {
+      STATE.displayLimit = STATE.lastRankingDisplayLimit;
+      render();
+    }
+    setViewMode("ranking", {
+      pushHistory: true,
+      scrollY: STATE.lastRankingScrollY || 0,
+    });
+  };
+
+  UI.viewRankingBtn?.addEventListener("click", handleBackToRanking);
+  UI.siteTitle?.addEventListener("click", handleBackToRanking);
+  UI.brandMark?.addEventListener("click", handleBackToRanking);
+
+  UI.yearDataView?.addEventListener("click", (e) => {
     const actionEl = e.target.closest("[data-action]");
     if (actionEl) {
       e.preventDefault();
@@ -5812,45 +5975,29 @@ function wireEvents() {
     }
   });
 
-  UI.yearDataModal?.addEventListener("close", () => {
-    if (suppressYearDataCloseUrlSync) return;
-    syncDocumentMeta(false);
-    if (isYearInDataPath()) {
-      if (APP_DATA && STATE.config) {
-        updateURL(STATE.config, {
-          historyMethod: "replaceState",
-          forceRankingPath: true,
-        });
-      } else {
-        try {
-          window.history.replaceState(
-            {},
-            "",
-            `${getRankingPathname()}${window.location.search}`,
-          );
-        } catch {
-          // Ignore history errors on local file:// URLs.
-        }
-      }
-    }
-  });
-
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (e) => {
     if (!APP_DATA) return;
+    const wasRanking = STATE.activeView === "ranking";
+    const prevRankingScrollY = window.scrollY;
+    const prevRankingDisplayLimit = STATE.displayLimit;
     STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
     render();
+    const restoredScrollY =
+      typeof e.state?.scrollY === "number" ? e.state.scrollY : 0;
     if (isYearInDataPath()) {
-      if (!UI.yearDataModal?.open) {
-        openYearInDataModal({ pushHistory: false });
-      } else {
-        renderYearInDataModal();
-        syncDocumentMeta(true);
+      setViewMode("year-data", {
+        pushHistory: false,
+        scrollY: restoredScrollY,
+      });
+      if (wasRanking) {
+        STATE.lastRankingScrollY = prevRankingScrollY;
+        STATE.lastRankingDisplayLimit = prevRankingDisplayLimit;
       }
-    } else if (UI.yearDataModal?.open) {
-      suppressYearDataCloseUrlSync = true;
-      UI.yearDataModal.close();
-      suppressYearDataCloseUrlSync = false;
-      syncDocumentMeta(false);
+    } else {
+      setViewMode("ranking", {
+        pushHistory: false,
+        scrollY: restoredScrollY,
+      });
     }
   });
 
@@ -5924,7 +6071,12 @@ document.addEventListener("keydown", (e) => {
       closeHamburgerMenu();
       closeHeaderYearMenu();
       closeFilterPopover();
-      if (!STATE.filterPanelOpen) {
+      if (STATE.activeView === "year-data") {
+        saveHistoryScrollPosition();
+        STATE.filterPanelOpen = true;
+        setViewMode("ranking", { pushHistory: true, scrollY: 0 });
+        renderFilterBarUI();
+      } else if (!STATE.filterPanelOpen) {
         STATE.filterPanelOpen = true;
         renderFilterBarUI();
       }
@@ -5935,11 +6087,25 @@ document.addEventListener("keydown", (e) => {
 
 async function init() {
   initThemeMode();
+  if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+  }
+  const initialIsYearData = isYearInDataPath();
+  if (initialIsYearData) {
+    STATE.activeView = "year-data";
+    if (UI.rankingView) UI.rankingView.hidden = true;
+    if (UI.yearDataView) UI.yearDataView.hidden = false;
+    document.body.classList.add("view-year-data");
+    document.querySelectorAll(".nav-item-ranking-only").forEach((li) => {
+      li.hidden = true;
+    });
+    document.querySelectorAll(".nav-item-year-data-only").forEach((li) => {
+      li.hidden = false;
+    });
+  }
+
   const payloadPromise = fetchYearPayload();
   wireEvents();
-  if (isYearInDataPath()) {
-    promoteYearDataDialogModal();
-  }
 
   try {
     APP_DATA = await payloadPromise;
@@ -5956,7 +6122,8 @@ async function init() {
   document
     .getElementById("open-year-data-menu")
     ?.setAttribute("href", `/${encodeURIComponent(year)}/year-in-data/`);
-  syncDocumentMeta(isYearInDataPath());
+  UI.viewRankingBtn?.setAttribute("href", `/${encodeURIComponent(year)}/`);
+  syncDocumentMeta(STATE.activeView === "year-data");
   if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
   document.querySelectorAll(".js-year-text").forEach((el) => {
     el.textContent = String(year);
@@ -6054,11 +6221,15 @@ async function init() {
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();
   render();
+  syncYearSwitcherHrefs(STATE.activeView === "year-data");
 
-  if (isYearInDataPath() && UI.yearDataModal?.open) {
+  if (isYearInDataPath()) {
     await ensureCrossYearSidecar();
-    if (isYearInDataPath() && UI.yearDataModal?.open) {
-      openYearInDataModal({ pushHistory: false });
+    if (isYearInDataPath()) {
+      setViewMode("year-data", {
+        pushHistory: false,
+        scrollToTarget: false,
+      });
     }
   }
 }
