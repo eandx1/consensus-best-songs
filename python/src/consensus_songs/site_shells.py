@@ -1,13 +1,31 @@
-"""Generate and verify thin per-year static HTML shells and ``sitemap.xml``."""
+"""Generate and verify thin per-year static HTML shells, Year in Data subpages, and ``sitemap.xml``."""
 
 from __future__ import annotations
 
 import argparse
+import html
 import json
 from pathlib import Path
+import re
+
+from .ranking import (
+    CONVICTION_CURVE_POSITION as _CONVICTION_CURVE_POSITION,
+    DEFAULT_CURVE_POSITION as CONSENSUS_CURVE_POSITION,
+    curve_weight,
+    rank_songs,
+)
+from .schema import CrossYearJson, DataJson, Song
 
 _TEMPLATE_YEAR = 2026
 CANONICAL_ORIGIN = "https://www.thestereorecord.com"
+_COLLAB_RE = re.compile(r"\s+(?:&|feat\.|featuring|with|\+|and|,)\s+", re.IGNORECASE)
+
+_CLUSTER_ICON_IDS: dict[str, str] = {
+    "Critical Authority": "icon-cat-authority",
+    "Tastemakers": "icon-cat-tastemakers",
+    "Mainstream": "icon-cat-mainstream",
+    "Specialists": "icon-cat-specialists",
+}
 
 
 def _validate_year(year: int) -> int:
@@ -16,6 +34,635 @@ def _validate_year(year: int) -> int:
     if not (2000 <= year <= 2100):
         raise ValueError(f"year must be between 2000 and 2100, got {year!r}")
     return year
+
+
+def _esc(value: object) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def _format_rank_value(val: int | float | None) -> str:
+    if val is None:
+        return ""
+    num = float(val)
+    if num.is_integer():
+        return str(int(num))
+    return f"{num:.4f}".rstrip("0").rstrip(".")
+
+
+def _render_cluster_icon(cluster_key: str) -> str:
+    icon_id = _CLUSTER_ICON_IDS.get(cluster_key, "")
+    if not icon_id:
+        return ""
+    return f'<svg class="cat-icon" aria-hidden="true"><use href="#{icon_id}"></use></svg>'
+
+
+def _artist_group_key(song: Song) -> str:
+    aid = (song.artist_id or "").strip()
+    if aid:
+        return f"id:{aid}"
+    return f"name:{song.artist.strip().lower()}"
+
+
+def _pick_primary_artist_display_name(group_songs: list[Song]) -> str:
+    counts: dict[str, int] = {}
+    solo_counts: dict[str, int] = {}
+    for song in group_songs:
+        name = song.artist.strip()
+        if not name:
+            continue
+        counts[name] = counts.get(name, 0) + 1
+        if not _COLLAB_RE.search(name):
+            solo_counts[name] = solo_counts.get(name, 0) + 1
+    pool = solo_counts if solo_counts else counts
+    best = group_songs[0].artist if group_songs else ""
+    best_cnt = -1
+    for name, cnt in pool.items():
+        if cnt > best_cnt:
+            best = name
+            best_cnt = cnt
+    return best
+
+
+def _split_song_genres(genres_str: str | None) -> list[str]:
+    if not genres_str:
+        return []
+    return [g.strip() for g in genres_str.split(" · ") if g.strip()]
+
+
+def render_year_in_data_body_html(
+    data_json: DataJson,
+    cross_year: CrossYearJson | None = None,
+) -> str:
+    """Pre-render static ``#year-data-content`` HTML matching ``renderYearInDataModal()`` in ``site/app.js``."""
+    year = data_json.year
+    songs = data_json.songs
+    sources_cfg = data_json.config.sources
+    source_keys = list(sources_cfg.keys())
+    total_songs = len(songs)
+    total_sources = len(source_keys)
+
+    total_citations = 0
+    exclusive_song_count = 0
+    artist_groups: dict[str, list[Song]] = {}
+    artist_pub_sets: dict[str, set[str]] = {}
+    genre_all_counts: dict[str, int] = {}
+
+    for song in songs:
+        lc = int(song.list_count or len(song.sources))
+        total_citations += lc
+        if lc == 1:
+            exclusive_song_count += 1
+
+        akey = _artist_group_key(song)
+        artist_groups.setdefault(akey, []).append(song)
+        pub_set = artist_pub_sets.setdefault(akey, set())
+        for cit in song.sources:
+            pub_set.add(cit.name)
+
+        for genre in _split_song_genres(song.genres):
+            genre_all_counts[genre] = genre_all_counts.get(genre, 0) + 1
+
+    total_artists = len(artist_groups)
+    exclusive_artist_count = sum(1 for pubs in artist_pub_sets.values() if len(pubs) <= 1)
+    exclusive_song_pct = (100.0 * exclusive_song_count) / max(1, total_songs)
+    exclusive_artist_pct = (100.0 * exclusive_artist_count) / max(1, total_artists)
+    distinct_genre_count = len(genre_all_counts)
+
+    cons_cfg = data_json.config.model_copy(deep=True)
+    cons_cfg.ranking.curve_position = CONSENSUS_CURVE_POSITION
+    cons_cfg.ranking.min_sources = 1
+    cons_cfg.ranking.artist_boost = False
+    cons_cfg.ranking.one_per_artist = False
+
+    boost_cfg = cons_cfg.model_copy(deep=True)
+    boost_cfg.ranking.artist_boost = True
+
+    conv_cfg = cons_cfg.model_copy(deep=True)
+    conv_cfg.ranking.curve_position = _CONVICTION_CURVE_POSITION
+
+    ranked_cons = rank_songs(DataJson.model_construct(year=year, config=cons_cfg, songs=songs))
+    ranked_boost = rank_songs(DataJson.model_construct(year=year, config=boost_cfg, songs=songs))
+    ranked_conv = rank_songs(DataJson.model_construct(year=year, config=conv_cfg, songs=songs))
+
+    cons_map = {r.song.id: r for r in ranked_cons}
+    boost_map = {r.song.id: r for r in ranked_boost}
+
+    # 1. Top 12 artists by cumulative raw score
+    artist_rows: list[dict[str, object]] = []
+    for akey, grp in artist_groups.items():
+        sorted_tracks = sorted(
+            grp,
+            key=lambda t: cons_map[t.id].rank if t.id in cons_map else 9999,
+        )
+        scores = [cons_map[t.id].raw_score if t.id in cons_map else 0.0 for t in sorted_tracks]
+        total_raw = sum(scores)
+        lead_track = sorted_tracks[0]
+        cons_rank = cons_map[lead_track.id].rank if lead_track.id in cons_map else 9999
+        boost_rank = boost_map[lead_track.id].rank if lead_track.id in boost_map else cons_rank
+        artist_rows.append(
+            {
+                "name": _pick_primary_artist_display_name(grp),
+                "song_count": len(grp),
+                "pub_count": len(artist_pub_sets.get(akey, set())),
+                "total_raw": total_raw,
+                "lead_score": scores[0] if scores else 0.0,
+                "second_score": scores[1] if len(scores) > 1 else 0.0,
+                "rest_score": sum(scores[2:]),
+                "boost_gain": cons_rank - boost_rank,
+            }
+        )
+    artist_rows.sort(
+        key=lambda a: (
+            -float(a["total_raw"]),  # type: ignore[arg-type]
+            -int(a["pub_count"]),  # type: ignore[arg-type]
+            str(a["name"]),
+        )
+    )
+    top_artists = artist_rows[:12]
+    max_artist_raw = float(top_artists[0]["total_raw"]) if top_artists else 1.0
+    if max_artist_raw <= 0:
+        max_artist_raw = 1.0
+
+    artists_parts: list[str] = []
+    for idx, a in enumerate(top_artists):
+        name = str(a["name"])
+        song_count = int(a["song_count"])  # type: ignore[arg-type]
+        pub_count = int(a["pub_count"])  # type: ignore[arg-type]
+        boost_gain = int(a["boost_gain"])  # type: ignore[arg-type]
+        w_lead = (100.0 * float(a["lead_score"])) / max_artist_raw  # type: ignore[arg-type]
+        w_sec = (100.0 * float(a["second_score"])) / max_artist_raw  # type: ignore[arg-type]
+        w_rest = (100.0 * float(a["rest_score"])) / max_artist_raw  # type: ignore[arg-type]
+        boost_note = (
+            f'<span class="yd-inline-pill">+{boost_gain} w/ +Acclaim</span>'
+            if boost_gain >= 3
+            else ""
+        )
+        songs_word = "song" if song_count == 1 else "songs"
+        sec_span = (
+            f'<span class="yd-seg-second" style="width: {w_sec:.2f}%"></span>'
+            if w_sec > 0
+            else ""
+        )
+        rest_span = (
+            f'<span class="yd-seg-rest" style="width: {w_rest:.2f}%"></span>'
+            if w_rest > 0
+            else ""
+        )
+        artists_parts.append(
+            f'<button type="button" class="yd-click-row yd-artist-row" '
+            f'data-action="yd-filter-artist" data-artist="{_esc(name)}" '
+            f'title="Filter songs to {_esc(name)}">'
+            f'<div class="yd-row-top">'
+            f'<span class="yd-row-label">'
+            f'<span class="yd-rank-num">{idx + 1}.</span> '
+            f"<strong>{_esc(name)}</strong> {boost_note}"
+            f"</span>"
+            f'<span class="yd-row-meta">{pub_count} lists · {song_count} {songs_word}</span>'
+            f"</div>"
+            f'<div class="yd-stack-track yd-artist-track" aria-hidden="true">'
+            f'<span class="yd-seg-lead" style="width: {w_lead:.2f}%"></span>'
+            f"{sec_span}{rest_span}"
+            f"</div>"
+            f"</button>"
+        )
+    artists_html = "".join(artists_parts)
+
+    # 2. Cross-year split songs (e.g. 2025 & 2026)
+    cross_year_html = ""
+    if cross_year is not None and cross_year.year == year and cross_year.songs:
+        split_rows: list[dict[str, object]] = []
+        for item in cross_year.songs:
+            curr_ranked = cons_map.get(item.song_id)
+            if curr_ranked is None:
+                continue
+            prior_score = 0.0
+            prior_badges: list[str] = []
+            for cit in item.prior_citations:
+                prior_score += cit.weight * curve_weight(
+                    cit.effective_rank, CONSENSUS_CURVE_POSITION
+                )
+                if cit.badge:
+                    prior_badges.append(cit.badge)
+            if prior_score <= 0 or not prior_badges:
+                continue
+            curr_score = curr_ranked.raw_score
+            combined_score = curr_score + prior_score
+            combined_rank = 1 + sum(
+                1
+                for other in ranked_cons
+                if other.song.id != curr_ranked.song.id and other.raw_score > combined_score
+            )
+            split_rows.append(
+                {
+                    "id": curr_ranked.song.id,
+                    "name": curr_ranked.song.name,
+                    "artist": curr_ranked.song.artist,
+                    "curr_count": curr_ranked.total_list_count,
+                    "prior_count": len(prior_badges),
+                    "curr_score": curr_score,
+                    "prior_score": prior_score,
+                    "combined_score": combined_score,
+                    "curr_rank": curr_ranked.rank,
+                    "combined_rank": combined_rank,
+                    "prior_badges": prior_badges,
+                }
+            )
+
+        if split_rows:
+            split_rows.sort(
+                key=lambda r: (
+                    int(r["combined_rank"]),  # type: ignore[arg-type]
+                    -float(r["combined_score"]),  # type: ignore[arg-type]
+                    str(r["name"]),
+                )
+            )
+            max_combined = max(
+                1e-6, max(float(r["combined_score"]) for r in split_rows)  # type: ignore[arg-type]
+            )
+            prior_year = cross_year.prior_year
+            short_curr = str(year)[-2:]
+            short_prior = str(prior_year)[-2:]
+            split_parts: list[str] = []
+            for s in split_rows:
+                w_curr = (100.0 * float(s["curr_score"])) / max_combined  # type: ignore[arg-type]
+                w_prior = (100.0 * float(s["prior_score"])) / max_combined  # type: ignore[arg-type]
+                badges_joined = " · ".join(_esc(b) for b in s["prior_badges"])  # type: ignore[union-attr]
+                split_parts.append(
+                    f'<button type="button" class="yd-click-row yd-split-row" '
+                    f'data-action="yd-jump-song" data-song-id="{_esc(s["id"])}" '
+                    f'title="Jump to {_esc(s["name"])} by {_esc(s["artist"])}">'
+                    f'<div class="yd-row-top">'
+                    f'<span class="yd-row-label">'
+                    f'<strong>{_esc(s["name"])}</strong> '
+                    f'<span class="yd-row-dim">{_esc(s["artist"])}</span>'
+                    f"</span>"
+                    f'<span class="yd-split-right">'
+                    f'<span class="yd-row-meta">{s["curr_count"]} in &rsquo;{_esc(short_curr)} + {s["prior_count"]} in &rsquo;{_esc(short_prior)}</span>'
+                    f'<span class="yd-inline-pill">#{s["curr_rank"]} &rarr; #{s["combined_rank"]} combined</span>'
+                    f"</span>"
+                    f"</div>"
+                    f'<div class="yd-stack-track yd-artist-track" aria-hidden="true">'
+                    f'<span class="yd-seg-lead" style="width: {w_curr:.2f}%"></span>'
+                    f'<span class="yd-seg-prior" style="width: {w_prior:.2f}%"></span>'
+                    f"</div>"
+                    f'<div class="yd-prior-cites">'
+                    f'<span class="yd-prior-year-tag">{prior_year}:</span> {badges_joined}'
+                    f"</div>"
+                    f"</button>"
+                )
+            cross_year_html = (
+                "<hr />"
+                '<section class="yd-section" id="yd-cross-year-section">'
+                '<div class="yd-section-head"><hgroup>'
+                f"<h4>Songs split across {prior_year} &amp; {year}</h4>"
+                f"<p>Late-{prior_year} releases and {year} breakouts divided across both editions · Click any song to jump to its card</p>"
+                "</hgroup></div>"
+                '<div class="yd-legend-inline" aria-hidden="true">'
+                f'<span><i class="yd-swatch yd-seg-lead"></i>{year} points</span>'
+                f'<span><i class="yd-swatch yd-seg-prior"></i>+{prior_year} points (non-overlapping lists)</span>'
+                "</div>"
+                f'<div class="yd-list-stack">{"".join(split_parts)}</div>'
+                "</section>"
+            )
+
+    # 3. Publication exclusivity vs shared consensus
+    pub_excl_counts = {k: 0 for k in source_keys}
+    for song in songs:
+        if song.list_count == 1 and song.sources:
+            sk = song.sources[0].name
+            if sk in pub_excl_counts:
+                pub_excl_counts[sk] += 1
+
+    pub_rows: list[dict[str, object]] = []
+    for sk in source_keys:
+        cfg = sources_cfg[sk]
+        count = max(1, int(cfg.song_count or 1))
+        excl = pub_excl_counts[sk]
+        excl_pct = (100.0 * excl) / count
+        pub_rows.append(
+            {
+                "key": sk,
+                "full_name": cfg.full_name or sk,
+                "cluster": cfg.cluster or "Other",
+                "song_count": count,
+                "excl_pct": excl_pct,
+                "shared_pct": max(0.0, 100.0 - excl_pct),
+            }
+        )
+
+    pubs_by_excl_desc = sorted(
+        pub_rows,
+        key=lambda p: (-float(p["excl_pct"]), -int(p["song_count"]), str(p["key"])),  # type: ignore[arg-type]
+    )
+    pubs_by_shared_desc = sorted(
+        pub_rows,
+        key=lambda p: (float(p["excl_pct"]), -int(p["song_count"]), str(p["key"])),  # type: ignore[arg-type]
+    )
+
+    def _render_pub_row(pub: dict[str, object]) -> str:
+        key = str(pub["key"])
+        full_name = str(pub["full_name"])
+        cluster = str(pub["cluster"])
+        song_count = int(pub["song_count"])  # type: ignore[arg-type]
+        excl_pct = float(pub["excl_pct"])  # type: ignore[arg-type]
+        shared_pct = float(pub["shared_pct"])  # type: ignore[arg-type]
+        return (
+            f'<button type="button" class="yd-click-row yd-pub-row" '
+            f'data-action="yd-filter-list" data-list="{_esc(key)}" '
+            f'title="Filter leaderboard to {_esc(full_name)}">'
+            f'<span class="yd-pub-name">'
+            f"{_render_cluster_icon(cluster)}"
+            f'<span class="yd-pub-title">{_esc(key)}</span>'
+            f'<span class="yd-row-dim">({song_count})</span>'
+            f"</span>"
+            f'<span class="yd-stack-track" aria-hidden="true">'
+            f'<span class="yd-stack-shared" style="width: {shared_pct:.1f}%"></span>'
+            f'<span class="yd-stack-excl" style="width: {excl_pct:.1f}%"></span>'
+            f"</span>"
+            f'<span class="yd-pub-pct">{int(excl_pct + 0.5)}% excl</span>'
+            f"</button>"
+        )
+
+    taste_3d_callout = (
+        '<div class="yd-callout-row">'
+        "<div>"
+        "<strong>Interactive 3D publication taste &amp; contrast space</strong>"
+        "<p>Rotate all 35 publications in 3D and compare any two lists head-to-head.</p>"
+        "</div>"
+        '<a href="/analysis/2026/taste-space-3d.html" target="_blank" rel="noopener noreferrer" class="yd-link-btn">'
+        'Open 3D map <svg aria-hidden="true"><use href="#icon-external"></use></svg></a>'
+        "</div>"
+        if year == 2026
+        else ""
+    )
+
+    # 4. Conviction risers & single-list #1 / #2 lone wolves
+    passion_risers: list[dict[str, object]] = []
+    for conv_song in ranked_conv[:25]:
+        if conv_song.total_list_count < 2:
+            continue
+        cons_rank = cons_map[conv_song.song.id].rank if conv_song.song.id in cons_map else conv_song.rank
+        gain = cons_rank - conv_song.rank
+        if gain < 3:
+            continue
+        top_cit = conv_song.source_details[0] if conv_song.source_details else None
+        top_badge = ""
+        if top_cit is not None:
+            if top_cit.uses_shadow_rank:
+                top_badge = f"{top_cit.name} Top {sources_cfg[top_cit.name].song_count}"
+            else:
+                top_badge = f"{top_cit.name} #{_format_rank_value(top_cit.rank)}"
+        passion_risers.append(
+            {
+                "id": conv_song.song.id,
+                "artist": conv_song.song.artist,
+                "name": conv_song.song.name,
+                "cons_rank": cons_rank,
+                "conv_rank": conv_song.rank,
+                "gain": gain,
+                "top_badge": top_badge,
+            }
+        )
+    passion_risers.sort(key=lambda r: (-int(r["gain"]), int(r["conv_rank"])))  # type: ignore[arg-type]
+
+    lone_wolves: list[dict[str, object]] = []
+    for song in songs:
+        if song.list_count != 1 or not song.sources:
+            continue
+        cit = song.sources[0]
+        if cit.uses_shadow_rank or cit.rank is None or cit.rank > 2:
+            continue
+        src_cfg = sources_cfg.get(cit.name)
+        if src_cfg is None:
+            continue
+        lone_wolves.append(
+            {
+                "id": song.id,
+                "artist": song.artist,
+                "name": song.name,
+                "source": cit.name,
+                "rank": cit.rank,
+                "weight": float(src_cfg.weight),
+            }
+        )
+    lone_wolves.sort(
+        key=lambda w: (int(w["rank"]), -float(w["weight"]), str(w["source"]))  # type: ignore[arg-type]
+    )
+
+    risers_html = "".join(
+        f'<button type="button" class="yd-click-row yd-song-row" '
+        f'data-action="yd-jump-song" data-song-id="{_esc(s["id"])}" '
+        f'title="Jump to {_esc(s["name"])} by {_esc(s["artist"])}">'
+        f'<div class="yd-song-main">'
+        f'<strong>{_esc(s["name"])}</strong>'
+        f'<span class="yd-song-artist">{_esc(s["artist"])}</span>'
+        f"</div>"
+        f'<div class="yd-song-badges">'
+        + (f'<span class="yd-cite-tag">{_esc(s["top_badge"])}</span>' if s["top_badge"] else "")
+        + f'<span class="yd-shift-tag is-conviction">#{s["cons_rank"]} &rarr; #{s["conv_rank"]}</span>'
+        f"</div>"
+        f"</button>"
+        for s in passion_risers[:6]
+    )
+
+    lone_wolves_html = "".join(
+        f'<button type="button" class="yd-click-row yd-song-row" '
+        f'data-action="yd-jump-song" data-song-id="{_esc(s["id"])}" '
+        f'title="Jump to {_esc(s["name"])} by {_esc(s["artist"])}">'
+        f'<div class="yd-song-main">'
+        f'<strong>{_esc(s["name"])}</strong>'
+        f'<span class="yd-song-artist">{_esc(s["artist"])}</span>'
+        f"</div>"
+        f'<div class="yd-song-badges">'
+        f'<span class="yd-cite-tag is-lone">{_esc(s["source"])} <b>#{s["rank"]}</b></span>'
+        f"</div>"
+        f"</button>"
+        for s in lone_wolves[:6]
+    )
+
+    # 5. Genre mix: Top 50 vs full catalog
+    top50_songs = ranked_cons[:50]
+    top50_denom = max(1, len(top50_songs))
+    genre_top50_counts: dict[str, int] = {}
+    for ranked in top50_songs:
+        for genre in _split_song_genres(ranked.song.genres):
+            genre_top50_counts[genre] = genre_top50_counts.get(genre, 0) + 1
+
+    all_genres_sorted = sorted(
+        (
+            {
+                "genre": genre,
+                "count": count,
+                "top50_count": genre_top50_counts.get(genre, 0),
+                "all_pct": (100.0 * count) / max(1, total_songs),
+                "top50_pct": (100.0 * genre_top50_counts.get(genre, 0)) / top50_denom,
+                "punch": ((100.0 * genre_top50_counts.get(genre, 0)) / top50_denom)
+                / ((100.0 * count) / max(1, total_songs))
+                if count > 0
+                else 0.0,
+            }
+            for genre, count in genre_all_counts.items()
+        ),
+        key=lambda g: (-int(g["count"]), str(g["genre"])),  # type: ignore[arg-type]
+    )
+    top_genres = all_genres_sorted[:10]
+    max_genre_pct = max(
+        [1.0, *[max(float(g["all_pct"]), float(g["top50_pct"])) for g in top_genres]]  # type: ignore[arg-type]
+    )
+
+    genres_parts: list[str] = []
+    for g in top_genres:
+        genre = str(g["genre"])
+        count = int(g["count"])  # type: ignore[arg-type]
+        top50_count = int(g["top50_count"])  # type: ignore[arg-type]
+        all_pct = float(g["all_pct"])  # type: ignore[arg-type]
+        top50_pct = float(g["top50_pct"])  # type: ignore[arg-type]
+        punch = float(g["punch"])  # type: ignore[arg-type]
+        w_top50 = (100.0 * top50_pct) / max_genre_pct
+        w_all = (100.0 * all_pct) / max_genre_pct
+        if punch >= 1.45:
+            punch_badge = f'<span class="yd-inline-pill">{punch:.1f}&times; Top 50</span>'
+        elif top50_count == 0:
+            punch_badge = '<span class="yd-row-dim">0 in Top 50</span>'
+        else:
+            punch_badge = ""
+        genres_parts.append(
+            f'<button type="button" class="yd-click-row yd-genre-row" '
+            f'data-action="yd-filter-genre" data-genre="{_esc(genre)}" '
+            f'title="Filter songs to {_esc(genre)}">'
+            f'<div class="yd-row-top">'
+            f'<span class="yd-row-label"><strong>{_esc(genre)}</strong> {punch_badge}</span>'
+            f'<span class="yd-row-meta">Top 50: {top50_pct:.0f}% · All: {all_pct:.1f}% ({count})</span>'
+            f"</div>"
+            f'<div class="yd-dual-bars" aria-hidden="true">'
+            f'<span class="yd-bar-top50" style="width: {w_top50:.1f}%"></span>'
+            f'<span class="yd-bar-all" style="width: {w_all:.1f}%"></span>'
+            f"</div>"
+            f"</button>"
+        )
+    genres_html = "".join(genres_parts)
+
+    deep_dive_href = (
+        "https://github.com/eandx1/consensus-best-songs/blob/main/years/2026/YEAR_IN_DATA.md"
+        if year == 2026
+        else "https://github.com/eandx1/consensus-best-songs-2025#analysis"
+    )
+    deep_dive_desc = (
+        "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
+        if year == 2026
+        else "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub."
+    )
+
+    pub_excl_top6 = "".join(_render_pub_row(p) for p in pubs_by_excl_desc[:6])
+    pub_shared_top6 = "".join(_render_pub_row(p) for p in pubs_by_shared_desc[:6])
+
+    return (
+        f'<div class="yd-kpi-grid" role="list" aria-label="{year} dataset summary">'
+        '<div class="yd-kpi-card" role="listitem">'
+        f'<span class="yd-kpi-val">{total_songs:,}</span>'
+        '<span class="yd-kpi-label">Unique songs</span>'
+        f'<span class="yd-kpi-sub">{total_citations:,} total citations</span>'
+        "</div>"
+        '<div class="yd-kpi-card" role="listitem">'
+        f'<span class="yd-kpi-val">{exclusive_song_pct:.1f}%</span>'
+        '<span class="yd-kpi-label">1-list songs</span>'
+        f'<span class="yd-kpi-sub">{exclusive_song_count:,} single-list picks</span>'
+        "</div>"
+        '<div class="yd-kpi-card" role="listitem">'
+        f'<span class="yd-kpi-val">{total_artists:,}</span>'
+        '<span class="yd-kpi-label">Primary artists</span>'
+        f'<span class="yd-kpi-sub">{exclusive_artist_pct:.1f}% cited on 1 list</span>'
+        "</div>"
+        '<div class="yd-kpi-card" role="listitem">'
+        f'<span class="yd-kpi-val">{distinct_genre_count:,}</span>'
+        '<span class="yd-kpi-label">Distinct genres</span>'
+        f'<span class="yd-kpi-sub">across {total_sources} critic lists</span>'
+        "</div>"
+        "</div>"
+        '<section class="yd-section">'
+        '<div class="yd-section-head">'
+        "<hgroup>"
+        "<h4>Artists of the year &amp; vote-splitting</h4>"
+        "<p>Cumulative acclaim across all cited songs · Click any artist to filter</p>"
+        "</hgroup>"
+        '<button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-acclaim">'
+        "Try acclaim boost</button>"
+        "</div>"
+        '<div class="yd-legend-inline" aria-hidden="true">'
+        '<span><i class="yd-swatch yd-seg-lead"></i>Lead song</span>'
+        '<span><i class="yd-swatch yd-seg-second"></i>2nd song</span>'
+        '<span><i class="yd-swatch yd-seg-rest"></i>3rd+ songs</span>'
+        "</div>"
+        f'<div class="yd-list-stack">{artists_html}</div>'
+        "</section>"
+        f"{cross_year_html}"
+        "<hr />"
+        '<section class="yd-section">'
+        '<div class="yd-section-head">'
+        "<hgroup>"
+        "<h4>Deep-cut lists vs. consensus lists</h4>"
+        "<p>Shared multi-list songs vs. 1-list exclusives · Click any list to filter</p>"
+        "</hgroup>"
+        f'<button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-all-pubs">Show all {total_sources}</button>'
+        "</div>"
+        '<div class="yd-legend-inline" aria-hidden="true">'
+        '<span><i class="yd-swatch yd-stack-shared"></i>Shared (2+ lists)</span>'
+        '<span><i class="yd-swatch yd-stack-excl"></i>1-list exclusive</span>'
+        "</div>"
+        '<div class="yd-two-col">'
+        '<div class="yd-subcard">'
+        "<h5>Most deep cuts (1-list picks)</h5>"
+        f'<div class="yd-list-stack">{pub_excl_top6}</div>'
+        "</div>"
+        '<div class="yd-subcard">'
+        "<h5>Most shared picks</h5>"
+        f'<div class="yd-list-stack">{pub_shared_top6}</div>'
+        "</div>"
+        "</div>"
+        f"{taste_3d_callout}"
+        "</section>"
+        "<hr />"
+        '<section class="yd-section">'
+        '<div class="yd-section-head">'
+        "<hgroup>"
+        "<h4>Conviction risers &amp; boldest #1 lone wolves</h4>"
+        "<p>Songs powered by #1 passion · Click any song to jump to its card</p>"
+        "</hgroup>"
+        f'<button type="button" class="outline secondary yd-head-btn" data-action="yd-set-curve" data-curve="{int(_CONVICTION_CURVE_POSITION)}">'
+        f"Try Conviction ({int(_CONVICTION_CURVE_POSITION)})</button>"
+        "</div>"
+        '<div class="yd-two-col">'
+        '<div class="yd-subcard">'
+        "<h5>Multi-list Conviction risers (C = 75)</h5>"
+        f'<div class="yd-list-stack">{risers_html}</div>'
+        "</div>"
+        '<div class="yd-subcard">'
+        "<h5>Single-list #1 / #2 lone wolves</h5>"
+        f'<div class="yd-list-stack">{lone_wolves_html}</div>'
+        "</div>"
+        "</div>"
+        "</section>"
+        "<hr />"
+        '<section class="yd-section">'
+        '<div class="yd-section-head"><hgroup>'
+        "<h4>Genre mix: Top 50 vs. full catalog</h4>"
+        "<p>Genres punching above their catalog share · Click any genre to filter</p>"
+        "</hgroup></div>"
+        '<div class="yd-legend-inline" aria-hidden="true">'
+        '<span><i class="yd-swatch yd-bar-top50"></i>Consensus Top 50 (%)</span>'
+        f'<span><i class="yd-swatch yd-bar-all"></i>All {total_songs:,} songs (%)</span>'
+        "</div>"
+        f'<div class="yd-list-stack">{genres_html}</div>'
+        "</section>"
+        '<div class="yd-callout-row yd-github-callout">'
+        "<div>"
+        "<strong>Full empirical essay &amp; charts on GitHub</strong>"
+        f"<p>{_esc(deep_dive_desc)}</p>"
+        "</div>"
+        f'<a href="{_esc(deep_dive_href)}" target="_blank" rel="noopener noreferrer" class="yd-link-btn">'
+        'Read report <svg aria-hidden="true"><use href="#icon-external"></use></svg></a>'
+        "</div>"
+    )
 
 
 def render_year_html(template_html: str, year: int) -> str:
@@ -28,6 +675,10 @@ def render_year_html(template_html: str, year: int) -> str:
         (
             f"{CANONICAL_ORIGIN}/{_TEMPLATE_YEAR}/",
             f"{CANONICAL_ORIGIN}/{target_year}/",
+        ),
+        (
+            f"/{_TEMPLATE_YEAR}/year-in-data/",
+            f"/{target_year}/year-in-data/",
         ),
         (
             f"/data/{_TEMPLATE_YEAR}/data.json",
@@ -55,8 +706,86 @@ def render_year_html(template_html: str, year: int) -> str:
     return rendered
 
 
+def render_year_in_data_html(
+    template_html: str,
+    year: int,
+    site_dir: Path | None = None,
+) -> str:
+    """Render a crawlable ``site/<year>/year-in-data/index.html`` page with pre-rendered stats."""
+    target_year = _validate_year(year)
+    rendered = render_year_html(template_html, target_year)
+
+    data_json: DataJson | None = None
+    cross_year: CrossYearJson | None = None
+    if site_dir is not None:
+        data_path = Path(site_dir) / "data" / str(target_year) / "data.json"
+        if data_path.is_file():
+            data_json = DataJson.model_validate_json(data_path.read_text(encoding="utf-8"))
+            cross_path = Path(site_dir) / "data" / str(target_year) / "cross_year.json"
+            if cross_path.is_file():
+                cross_year = CrossYearJson.model_validate_json(
+                    cross_path.read_text(encoding="utf-8")
+                )
+
+    page_title = f"The Stereo Record · {target_year} Year in Data"
+    canonical_url = f"{CANONICAL_ORIGIN}/{target_year}/year-in-data/"
+    if data_json is not None:
+        description = (
+            f"Explore {len(data_json.songs):,} cited songs across {len(data_json.config.sources)} "
+            f"critic lists, top {target_year} artists, publication overlap, curve risers, and "
+            f"genre trends on The Stereo Record."
+        )
+    else:
+        description = (
+            f"Explore {target_year} Best Songs of the Year artist rankings, critic list overlap, "
+            f"curve risers, and genre trends on The Stereo Record."
+        )
+
+    rendered = rendered.replace(
+        f"{CANONICAL_ORIGIN}/{target_year}/",
+        canonical_url,
+    )
+    rendered = rendered.replace(
+        f"The Stereo Record · Best Songs {target_year}",
+        page_title,
+    )
+    rendered = re.sub(
+        r'<meta\s+name="description"\s+content="[^"]*"\s*/>',
+        f'<meta name="description" content="{_esc(description)}" />',
+        rendered,
+        count=1,
+    )
+    rendered = re.sub(
+        r'<meta\s+property="og:description"\s+content="[^"]*"\s*/>',
+        f'<meta property="og:description" content="{_esc(description)}" />',
+        rendered,
+        count=1,
+    )
+    rendered = re.sub(
+        r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/>',
+        f'<meta name="twitter:description" content="{_esc(description)}" />',
+        rendered,
+        count=1,
+    )
+
+    rendered = rendered.replace(
+        '<dialog id="modal-year-data" aria-labelledby="year-data-title">',
+        '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>',
+        1,
+    )
+    if data_json is not None:
+        body_html = render_year_in_data_body_html(data_json, cross_year)
+        rendered = rendered.replace(
+            '<div id="year-data-content" class="modal-body"></div>',
+            f'<div id="year-data-content" class="modal-body">{body_html}</div>',
+            1,
+        )
+
+    return rendered
+
+
 def render_sitemap_xml(years: list[int]) -> str:
-    """Render a deterministic ``sitemap.xml`` listing canonical per-year URLs."""
+    """Render a deterministic ``sitemap.xml`` listing canonical per-year and Year in Data URLs."""
     if not years:
         raise ValueError("years must be non-empty")
     validated = [_validate_year(year) for year in years]
@@ -67,6 +796,9 @@ def render_sitemap_xml(years: list[int]) -> str:
     for year in validated:
         lines.append("  <url>")
         lines.append(f"    <loc>{CANONICAL_ORIGIN}/{year}/</loc>")
+        lines.append("  </url>")
+        lines.append("  <url>")
+        lines.append(f"    <loc>{CANONICAL_ORIGIN}/{year}/year-in-data/</loc>")
         lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
@@ -87,7 +819,7 @@ def _load_manifest_years(manifest_path: Path) -> list[int]:
 
 
 def sync_year_html_shells(site_dir: Path) -> list[Path]:
-    """Write ``site/<year>/index.html`` and ``site/sitemap.xml`` from ``site/data/years.json``."""
+    """Write ``site/<year>/index.html``, ``site/<year>/year-in-data/index.html``, and ``site/sitemap.xml``."""
     site_path = Path(site_dir)
     template_path = site_path / "index.html"
     if not template_path.is_file():
@@ -104,6 +836,15 @@ def sync_year_html_shells(site_dir: Path) -> list[Path]:
         out_path.write_text(render_year_html(template_html, year), encoding="utf-8")
         written.append(out_path)
 
+        yd_dir = out_dir / "year-in-data"
+        yd_dir.mkdir(parents=True, exist_ok=True)
+        yd_path = yd_dir / "index.html"
+        yd_path.write_text(
+            render_year_in_data_html(template_html, year, site_path),
+            encoding="utf-8",
+        )
+        written.append(yd_path)
+
     sitemap_path = site_path / "sitemap.xml"
     sitemap_path.write_text(render_sitemap_xml(years), encoding="utf-8")
     written.append(sitemap_path)
@@ -111,7 +852,7 @@ def sync_year_html_shells(site_dir: Path) -> list[Path]:
 
 
 def check_year_html_shells(site_dir: Path) -> list[Path]:
-    """Return any per-year shell paths or ``sitemap.xml`` missing or out of sync."""
+    """Return any per-year shell paths, Year in Data shells, or ``sitemap.xml`` missing or out of sync."""
     site_path = Path(site_dir)
     template_path = site_path / "index.html"
     if not template_path.is_file():
@@ -126,6 +867,11 @@ def check_year_html_shells(site_dir: Path) -> list[Path]:
         expected = render_year_html(template_html, year)
         if not shell_path.is_file() or shell_path.read_text(encoding="utf-8") != expected:
             mismatched.append(shell_path)
+
+        yd_path = site_path / str(year) / "year-in-data" / "index.html"
+        expected_yd = render_year_in_data_html(template_html, year, site_path)
+        if not yd_path.is_file() or yd_path.read_text(encoding="utf-8") != expected_yd:
+            mismatched.append(yd_path)
 
     sitemap_path = site_path / "sitemap.xml"
     expected_sitemap = render_sitemap_xml(years)

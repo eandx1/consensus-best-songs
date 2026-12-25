@@ -8,6 +8,7 @@ import re
 import pandas as pd
 
 from consensus_songs.analysis import (
+    build_cross_year_sidecar,
     compute_overlap_matrices,
     compute_publication_taste_coords_nd,
     write_artists_markdown,
@@ -18,7 +19,7 @@ from consensus_songs.analysis.year_in_data import (
     plot_citation_distribution_and_step_ladder,
     plot_song_vs_artist_exclusivity_by_source,
 )
-from consensus_songs.schema import DataJson
+from consensus_songs.schema import CrossYearJson, DataJson
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -94,3 +95,24 @@ def test_year_in_data_markdown_and_svg_generators(tmp_path: Path) -> None:
     )
     assert isinstance(coords_nd, pd.DataFrame)
     assert html_out.stat().st_size > 50_000
+
+
+def test_2026_cross_year_sidecar_matches_generator_and_omits_2025() -> None:
+    """site/data/2026/cross_year.json stays in exact sync with 2025+2026 payloads and 2025 has none."""
+    p25 = DataJson.model_validate_json((REPO_ROOT / "site/data/2025/data.json").read_text(encoding="utf-8"))
+    p26 = DataJson.model_validate_json((REPO_ROOT / "site/data/2026/data.json").read_text(encoding="utf-8"))
+
+    assert not (REPO_ROOT / "site/data/2025/cross_year.json").exists()
+    on_disk_path = REPO_ROOT / "site/data/2026/cross_year.json"
+    assert on_disk_path.exists()
+    sidecar = CrossYearJson.model_validate_json(on_disk_path.read_bytes())
+    assert sidecar.year == 2026
+    assert sidecar.prior_year == 2025
+    assert len(sidecar.songs) == 7
+    assert sidecar.songs[0].song_id == "USSM12504190"  # Choosin' Texas
+
+    # Verify deterministic generator matches checked-in sidecar byte-for-byte
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        regen_path = build_cross_year_sidecar(p25, p26, Path(td) / "cross_year.json")
+        assert regen_path.read_text(encoding="utf-8") == on_disk_path.read_text(encoding="utf-8")

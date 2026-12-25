@@ -42,12 +42,28 @@
       "destination": "/2025/index.html"
     },
     {
+      "source": "/2025/year-in-data",
+      "destination": "/2025/year-in-data/index.html"
+    },
+    {
+      "source": "/2025/year-in-data/",
+      "destination": "/2025/year-in-data/index.html"
+    },
+    {
       "source": "/2026",
       "destination": "/2026/index.html"
     },
     {
       "source": "/2026/",
       "destination": "/2026/index.html"
+    },
+    {
+      "source": "/2026/year-in-data",
+      "destination": "/2026/year-in-data/index.html"
+    },
+    {
+      "source": "/2026/year-in-data/",
+      "destination": "/2026/year-in-data/index.html"
     }
   ],
   "headers": [
