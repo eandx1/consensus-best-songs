@@ -69,9 +69,50 @@ def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
     page.goto(personal_server_url)
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
 
+    # Default Consensus curve initializes to 25 (matching data.json), not stale 30
+    expect(page.locator("#inbox-curve-val")).to_have_text("25")
+    expect(page.locator("#inbox-curve-slider")).to_have_value("25")
+    expect(page.locator("#inbox-queue-list .queue-row").nth(4)).to_contain_text(
+        "Bundled Echoes"
+    )
+
+    # Citations format ranked and unranked badges identically to main site cards
+    expect(page.locator("#inbox-spotlight")).to_contain_text("Pitchfork #4")
+    expect(page.locator("#inbox-spotlight")).to_contain_text("Rough Trade Top 60")
+
+    # Setting Priority Curve slider to 0 actually requests curve=0 (fixing `0 || 30` falsy bug)
+    curve_slider = page.locator("#inbox-curve-slider")
+    curve_slider.fill("0")
+    curve_slider.dispatch_event("change")
+    expect(page.locator("#inbox-curve-val")).to_have_text("0")
+    expect(page.locator("#inbox-queue-list .queue-row").nth(2)).to_contain_text(
+        "Bundled Echoes"
+    )
+
+    # Restore curve to 25
+    curve_slider.fill("25")
+    curve_slider.dispatch_event("change")
+    expect(page.locator("#inbox-curve-val")).to_have_text("25")
+    expect(page.locator("#inbox-queue-list .queue-row").nth(2)).to_contain_text(
+        "Autosmile"
+    )
+
     # Default playback starts at 0:00 (no `&start=` parameter on unbookmarked track)
     iframe_src = page.locator("#yt-inbox").get_attribute("src") or ""
     assert "&start=" not in iframe_src
+
+    # Save an accented note on #1 so we can also verify diacritic-folding + multi-token search
+    page.locator("#inbox-notes-input").fill("Rosalía café euphoria")
+    page.locator("[data-action='save-inbox-notes']").click()
+    expect(page.locator("#toast")).to_have_text("Saved note")
+
+    search_box = page.locator("#inbox-search")
+    search_box.fill("rosalia electronic velvet")
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(1)
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+    search_box.fill("")
+    search_box.evaluate("el => el.blur()")
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(30)
 
     _assert_zero_serious_axe(page, "Personal Listening Inbox")
 
