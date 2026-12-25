@@ -538,16 +538,18 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 ---
 
-## 9. Modal & Crawlable Subpage: Year in data (`#modal-year-data`, `/<year>/year-in-data/`)
+## 9. View & Crawlable Subpage: Year in data (`#year-data-view`, `/<year>/year-in-data/`)
 *Sources: `site/index.html`, `site/app.js`, `python/src/consensus_songs/site_shells.py`*
 
 - **Canonical Subpage Title (`/<year>/year-in-data/`):**
   > The Stereo Record · {year} Year in Data
 - **Canonical Subpage Description (`/<year>/year-in-data/`):**
   > Explore {total_songs} cited songs across {total_sources} critic lists, top {year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.
+- **Top-Right Header Action Button (replaces `Search` and `Tune` on `/<year>/year-in-data/`):**
+  > View ranking
 
-### Modal Header
-- **Title:**
+### Page Header
+- **Title (`<h2>`):**
   > {year} year in data
 - **Subtitle:**
   > Artists, critic overlap, curve movers, and genres

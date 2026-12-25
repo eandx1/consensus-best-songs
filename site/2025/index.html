@@ -502,7 +502,7 @@
           </div>
         </div>
         <ul class="nav-actions">
-          <li>
+          <li class="nav-item-ranking-only">
             <button
               id="toggle-search"
               type="button"
@@ -515,7 +515,7 @@
               <svg aria-hidden="true"><use href="#icon-search"></use></svg>
             </button>
           </li>
-          <li>
+          <li class="nav-item-ranking-only">
             <button
               id="open-tune"
               type="button"
@@ -527,6 +527,14 @@
               </svg>
               <span id="open-tune-label">Tune</span>
             </button>
+          </li>
+          <li class="nav-item-year-data-only" hidden>
+            <a
+              href="/2025/"
+              id="view-ranking-btn"
+              role="button"
+              class="outline secondary"
+            >View ranking</a>
           </li>
           <li>
             <button
@@ -701,6 +709,7 @@
     </aside>
 
     <main class="container" id="app">
+      <div id="ranking-view">
       <section
         id="filter-deck"
         class="filter-deck"
@@ -844,6 +853,24 @@
         <button id="load-more" type="button" class="outline secondary" hidden>
           Show More
         </button>
+      </section>
+      </div>
+
+      <section
+        id="year-data-view"
+        class="year-data-view"
+        aria-labelledby="year-data-title"
+        hidden
+      >
+        <header class="year-data-page-header">
+          <hgroup>
+            <h2 id="year-data-title"><span class="js-year-text">2025</span> year in data</h2>
+            <p id="year-data-subtitle">
+              Artists, critic overlap, curve movers, and genres
+            </p>
+          </hgroup>
+        </header>
+        <div id="year-data-content" class="year-data-page-body"></div>
       </section>
     </main>
 
@@ -1243,33 +1270,6 @@
             </table>
           </section>
         </div>
-        <footer class="modal-controls">
-          <button type="button" class="secondary outline btt-trigger">
-            Back to top
-          </button>
-          <button type="button" class="secondary close-modal">Close</button>
-        </footer>
-      </article>
-    </dialog>
-
-    <dialog id="modal-year-data" aria-labelledby="year-data-title">
-      <article class="modal-card modal-year-data-card">
-        <header class="modal-header">
-          <hgroup>
-            <h3 id="year-data-title"><span class="js-year-text">2025</span> year in data</h3>
-            <p id="year-data-subtitle">
-              Artists, critic overlap, curve movers, and genres
-            </p>
-          </hgroup>
-          <button
-            type="button"
-            aria-label="Close"
-            class="icon-close-btn close-modal"
-          >
-            <svg aria-hidden="true"><use href="#icon-close"></use></svg>
-          </button>
-        </header>
-        <div id="year-data-content" class="modal-body"></div>
         <footer class="modal-controls">
           <button type="button" class="secondary outline btt-trigger">
             Back to top

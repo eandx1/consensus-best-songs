@@ -142,7 +142,9 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
     yd_2026 = (SITE_DIR / "2026" / "year-in-data" / "index.html").read_text(encoding="utf-8")
     assert "<title>The Stereo Record · 2026 Year in Data</title>" in yd_2026
     assert 'href="https://www.thestereorecord.com/2026/year-in-data/"' in yd_2026
-    assert '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>' in yd_2026
+    assert '<body class="view-year-data">' in yd_2026
+    assert '<div id="ranking-view" hidden>' in yd_2026
+    assert 'id="year-data-view"' in yd_2026
     assert "Songs split across 2025 &amp; 2026" in yd_2026
     assert "Choosin&#x27; Texas" in yd_2026
     assert "Charli xcx" in yd_2026
@@ -150,7 +152,8 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
     yd_2025 = (SITE_DIR / "2025" / "year-in-data" / "index.html").read_text(encoding="utf-8")
     assert "<title>The Stereo Record · 2025 Year in Data</title>" in yd_2025
     assert 'href="https://www.thestereorecord.com/2025/year-in-data/"' in yd_2025
-    assert '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>' in yd_2025
+    assert '<body class="view-year-data">' in yd_2025
+    assert '<div id="ranking-view" hidden>' in yd_2025
     assert 'id="yd-cross-year-section"' not in yd_2025
 
 
