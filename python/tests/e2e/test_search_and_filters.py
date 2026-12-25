@@ -189,40 +189,56 @@ def test_mobile_active_filter_pills_left_aligned_without_space_between_gaps(
 
 
 
-def test_year_in_data_modal_interactions_and_mobile_bounds(
+def test_year_in_data_page_view_interactions_history_scroll_and_mobile_bounds(
     page: Page, server_url: str
 ) -> None:
-    """Year in Data opens from hamburger menu, launches artist/list/genre/acclaim/song actions, and fits 320px mobile."""
+    """Year in Data swaps <main> without reload, hides Search/Tune in favor of View ranking, restores scroll on Back, and fits 320px mobile."""
     page.set_viewport_size({"width": 1280, "height": 860})
     page.goto(f"{server_url}/2026/")
     page.wait_for_selector("article.song-card")
 
-    # Open Year in Data from hamburger menu (progressive routing: no page reload, pushes /2026/year-in-data/)
+    # Scroll slightly while header remains in viewport so clicking hamburger keeps a non-zero scroll offset
+    page.evaluate("() => window.scrollTo({ top: 20, behavior: 'instant' })")
+
+    # Open Year in Data from hamburger menu (in-app swap: no page reload, pushes /2026/year-in-data/)
     page.evaluate("() => { window.__noReloadSentinel = true; }")
     menu_link = page.locator("#open-year-data-menu")
     expect(menu_link).to_have_attribute("href", "/2026/year-in-data/")
     page.locator("#hamburger-btn").click()
+    saved_ranking_scroll = page.evaluate("() => window.scrollY")
+    assert saved_ranking_scroll > 0
     menu_link.click()
-    modal = page.locator("#modal-year-data")
-    expect(modal).to_be_visible()
+
+    yd_view = page.locator("#year-data-view")
+    expect(yd_view).to_be_visible()
+    expect(page.locator("#ranking-view")).to_be_hidden()
+    expect(page.locator("#toggle-search")).to_be_hidden()
+    expect(page.locator("#open-tune")).to_be_hidden()
+    expect(page.locator("#view-ranking-btn")).to_be_visible()
+    expect(page.locator("#hamburger-btn")).to_be_visible()
     assert page.url.endswith("/2026/year-in-data/")
     assert page.evaluate("() => window.__noReloadSentinel === true")
     assert page.title() == "The Stereo Record · 2026 Year in Data"
+    expect(yd_view.locator("h2")).to_have_text("2026 year in data")
+    expect(yd_view.locator(".yd-kpi-card")).to_have_count(4)
 
-    # Browser Back closes modal in-place without reloading; Forward reopens it
-    page.go_back()
-    expect(modal).to_be_hidden()
+    # Clicking "View ranking" returns to /2026/ at the saved scroll position; Back returns to /2026/year-in-data/
+    page.locator("#view-ranking-btn").click()
+    expect(yd_view).to_be_hidden()
+    expect(page.locator("#ranking-view")).to_be_visible()
+    expect(page.locator("#toggle-search")).to_be_visible()
+    expect(page.locator("#open-tune")).to_be_visible()
+    expect(page.locator("#view-ranking-btn")).to_be_hidden()
     assert page.url.endswith("/2026/")
-    assert page.evaluate("() => window.__noReloadSentinel === true")
+    assert abs(page.evaluate("() => window.scrollY") - saved_ranking_scroll) <= 2
     assert page.title() == "The Stereo Record · Best Songs 2026"
-    page.go_forward()
-    expect(modal).to_be_visible()
+
+    page.go_back()
+    expect(yd_view).to_be_visible()
     assert page.url.endswith("/2026/year-in-data/")
-    expect(modal.locator("h3")).to_have_text("2026 year in data")
-    expect(modal.locator(".yd-kpi-card")).to_have_count(4)
 
     # Cross-year 2025 & 2026 split section lazy-loads from <1.5 KB cross_year.json sidecar
-    cross_sec = modal.locator("#yd-cross-year-section")
+    cross_sec = yd_view.locator("#yd-cross-year-section")
     expect(cross_sec).to_be_visible()
     expect(cross_sec.locator("h4")).to_have_text("Songs split across 2025 & 2026")
     expect(cross_sec.locator(".yd-split-row")).to_have_count(7)
@@ -230,73 +246,103 @@ def test_year_in_data_modal_interactions_and_mobile_bounds(
     expect(cross_sec.locator(".yd-split-row").first).to_contain_text("#63 → #10 combined")
 
     # Toggle Show all 35 publications and back
-    toggle_pubs_btn = modal.locator("[data-action='yd-toggle-all-pubs']")
+    toggle_pubs_btn = yd_view.locator("[data-action='yd-toggle-all-pubs']")
     expect(toggle_pubs_btn).to_have_text("Show all 35")
     toggle_pubs_btn.click()
-    expect(modal.locator(".yd-pub-row")).to_have_count(35)
+    expect(yd_view.locator(".yd-pub-row")).to_have_count(35)
     toggle_pubs_btn.click()
-    expect(modal.locator(".yd-pub-row")).to_have_count(12)
+    expect(yd_view.locator(".yd-pub-row")).to_have_count(12)
 
-    # 1. Click an artist row -> filters main leaderboard & syncs ?q=
-    modal.locator("[data-action='yd-filter-artist'][data-artist='Charli xcx']").click()
-    expect(modal).to_be_hidden()
+    # 1. Scroll down to Choosin' Texas, click it -> jumps to card #63; Browser Back restores exact Year in Data scroll!
+    first_split = cross_sec.locator(".yd-split-row").first
+    first_split.scroll_into_view_if_needed()
+    yd_scroll_before = page.evaluate("() => window.scrollY")
+    assert yd_scroll_before > 300
+    first_split.click()
+    expect(yd_view).to_be_hidden()
+    expect(page.locator('article.song-card[data-song-id="USSM12504190"]')).to_be_visible()
+    assert "/2026/?n=100" in page.url
+    choosin_card_scroll = page.evaluate("() => window.scrollY")
+    assert choosin_card_scroll > 1000
+
+    page.go_back()
+    expect(yd_view).to_be_visible()
+    assert page.url.endswith("/2026/year-in-data/")
+    assert abs(page.evaluate("() => window.scrollY") - yd_scroll_before) <= 8
+
+    # Clicking "View ranking" after jumping to Choosin' Texas restores that deep ranking scroll position too
+    page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    page.locator("#view-ranking-btn").click()
+    expect(yd_view).to_be_hidden()
+    assert abs(page.evaluate("() => window.scrollY") - choosin_card_scroll) <= 4
+    page.go_back()
+    expect(yd_view).to_be_visible()
+
+    # 2. Click an artist row -> filters main leaderboard & syncs ?q=
+    yd_view.locator("[data-action='yd-filter-artist'][data-artist='Charli xcx']").click()
+    expect(yd_view).to_be_hidden()
     expect(page.locator("#filter-deck")).to_be_visible()
     assert "q=Charli+xcx" in page.url
 
-    # 2. Reopen -> click a publication row -> filters to ?list=RA
+    # 3. Reopen -> click a publication row -> filters to ?list=RA
     page.locator("#hamburger-btn").click()
     page.locator("#open-year-data-menu").click()
-    modal.locator("[data-action='yd-filter-list'][data-list='RA']").first.click()
-    expect(modal).to_be_hidden()
+    yd_view.locator("[data-action='yd-filter-list'][data-list='RA']").first.click()
+    expect(yd_view).to_be_hidden()
     assert "list=RA" in page.url
     assert "q=" not in page.url
 
-    # 3. Reopen -> click a genre row -> filters to ?genre=Hyperpop
+    # 4. Reopen -> click a genre row -> filters to ?genre=Hyperpop
     page.locator("#hamburger-btn").click()
     page.locator("#open-year-data-menu").click()
-    modal.locator("[data-action='yd-filter-genre'][data-genre='Hyperpop']").click()
-    expect(modal).to_be_hidden()
+    yd_view.locator("[data-action='yd-filter-genre'][data-genre='Hyperpop']").click()
+    expect(yd_view).to_be_hidden()
     assert "genre=Hyperpop" in page.url
 
-    # 4. Reopen -> jump to a Lone-Wolf #1 song -> clears filter, expands list if needed, and scrolls to card
-    page.locator("#hamburger-btn").click()
-    page.locator("#open-year-data-menu").click()
-    lone_btn = modal.locator(".yd-subcard").nth(3).locator("[data-action='yd-jump-song']").first
-    lone_id = lone_btn.get_attribute("data-song-id")
-    assert lone_id
-    lone_btn.click()
-    expect(modal).to_be_hidden()
-    expect(page.locator(f'article.song-card[data-song-id="{lone_id}"]')).to_be_visible()
-
-    # 5. Reopen on 320px narrow mobile -> verify zero horizontal overflow inside modal
+    # 5. Reopen on 320px narrow mobile -> verify header ("View ranking" + hamburger) and body have zero horizontal overflow
     page.set_viewport_size({"width": 320, "height": 680})
     page.locator("#hamburger-btn").click()
     page.locator("#open-year-data-menu").click()
-    expect(modal).to_be_visible()
+    expect(yd_view).to_be_visible()
+    expect(page.locator("#view-ranking-btn")).to_be_visible()
     overflow = page.evaluate(
         """() => {
-            const art = document.querySelector('#modal-year-data > article');
+            const title = document.getElementById('site-title');
+            const nav = document.querySelector('.nav-actions');
             return {
                 docOverflow: document.documentElement.scrollWidth > window.innerWidth,
-                modalOverflow: art.scrollWidth > art.clientWidth + 1,
+                headerOverlap: title.getBoundingClientRect().right > nav.getBoundingClientRect().left - 2,
             };
         }"""
     )
     assert not overflow["docOverflow"]
-    assert not overflow["modalOverflow"]
+    assert not overflow["headerOverlap"]
 
-    # 6. Direct deep-link navigation to /2026/year-in-data/ opens top-layer modal & restores /2026/ on close
+    # 6. Direct deep-link navigation to /2026/year-in-data/ opens Year in Data immediately; View ranking navigates to /2026/
     page.set_viewport_size({"width": 1280, "height": 860})
     page.goto(f"{server_url}/2026/year-in-data/")
-    expect(modal).to_be_visible()
-    expect(modal.locator("#yd-cross-year-section")).to_be_visible()
+    expect(yd_view).to_be_visible()
+    expect(yd_view.locator("#yd-cross-year-section")).to_be_visible()
     page.wait_for_selector("article.song-card", state="attached")
-    assert page.evaluate("() => document.getElementById('modal-year-data').matches(':modal')")
     assert page.title() == "The Stereo Record · 2026 Year in Data"
-    page.keyboard.press("Escape")
-    expect(modal).to_be_hidden()
+    page.locator("#view-ranking-btn").click()
+    expect(yd_view).to_be_hidden()
     expect(page).to_have_url(f"{server_url}/2026/")
     assert page.title() == "The Stereo Record · Best Songs 2026"
+
+    # 6b. "See the Year in data." link inside About modal closes About and opens Year in Data without reload
+    page.evaluate("() => { window.__aboutSentinel = true; }")
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-about-menu").click()
+    about_modal = page.locator("#modal-about")
+    expect(about_modal).to_be_visible()
+    about_yd_link = about_modal.locator("#about-year-data-link")
+    expect(about_yd_link).to_have_attribute("href", "/2026/year-in-data/")
+    about_yd_link.click()
+    expect(about_modal).to_be_hidden()
+    expect(yd_view).to_be_visible()
+    expect(page).to_have_url(f"{server_url}/2026/year-in-data/")
+    assert page.evaluate("() => window.__aboutSentinel === true")
 
     # 7. On 2025 (/2025/), no prior year exists in years.json -> no cross-year section & zero 404 requests
     cross_requests_2025: list[str] = []
@@ -306,12 +352,11 @@ def test_year_in_data_modal_interactions_and_mobile_bounds(
         if "cross_year.json" in req.url
         else None,
     )
-    page.set_viewport_size({"width": 1280, "height": 860})
     page.goto(f"{server_url}/2025/")
     page.wait_for_selector("article.song-card")
     page.locator("#hamburger-btn").click()
     page.locator("#open-year-data-menu").click()
-    expect(modal).to_be_visible()
-    expect(modal.locator("h3")).to_have_text("2025 year in data")
-    expect(modal.locator("#yd-cross-year-section")).to_have_count(0)
+    expect(yd_view).to_be_visible()
+    expect(yd_view.locator("h2")).to_have_text("2025 year in data")
+    expect(yd_view.locator("#yd-cross-year-section")).to_have_count(0)
     assert cross_requests_2025 == []

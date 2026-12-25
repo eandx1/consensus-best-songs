@@ -81,10 +81,12 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [v1.1] Theme selector (`THEME`: `Auto` / `Light` / `Dark` pills persisted in `localStorage`; `Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches)
 │   │   ├── [KEEP] Listen on YouTube
 │   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
-│   │   ├── [v1.1] Year in data (interactive in-app summary & filter/jump launcher modal)
-│   │   ├── [KEEP] About
+│   │   ├── [v1.1] Year in data (crawlable `/<year>/year-in-data/` full-page view swap with `View ranking` header button & scroll restoration)
+│   │   ├── [KEEP] About (includes inline "See the Year in data." link)
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
-│   └── [v1.1]    Filter Bar above list: Instant Search (artist/title) + clickable Genre/Publication filter pills
+│   ├── [SHIPPED v1.1] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
+│   ├── [v1.2]    Weight Preset Chips ("Lenses": Default, Critics & Indie, Specialists, Pop & Mainstream) & `Copy link` button in Tune modal footer
+│   └── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links
 │
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):

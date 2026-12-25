@@ -161,7 +161,6 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     for menu_id, modal_id in [
         ("#open-youtube-menu", "#modal-youtube"),
         ("#open-download-menu", "#modal-download"),
-        ("#open-year-data-menu", "#modal-year-data"),
         ("#open-about-menu", "#modal-about"),
     ]:
         synthetic_page.locator("#hamburger-btn").click()
@@ -169,6 +168,16 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
         expect(synthetic_page.locator(modal_id)).to_be_visible()
         _assert_zero_serious_axe_violations(synthetic_page, modal_id)
         synthetic_page.locator(f"{modal_id} .close-modal").first.click()
+
+    # 3b. Year in data full-page view (#year-data-view + View ranking header button)
+    synthetic_page.locator("#hamburger-btn").click()
+    synthetic_page.locator("#open-year-data-menu").click()
+    expect(synthetic_page.locator("#year-data-view")).to_be_visible()
+    expect(synthetic_page.locator("#view-ranking-btn")).to_be_visible()
+    _assert_zero_serious_axe_violations(synthetic_page, "#year-data-view")
+    synthetic_page.locator("#view-ranking-btn").click()
+    expect(synthetic_page.locator("#year-data-view")).to_be_hidden()
+    expect(synthetic_page.locator("#ranking-view")).to_be_visible()
 
     # 4. Empty Filter state
     synthetic_page.evaluate("window.updateSetting('ranking', 'min_sources', 10)")
@@ -394,5 +403,20 @@ class TestVisualRegression:
         assert_snapshot(
             modal.screenshot(),
             name="dark-about-modal.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
+
+    def test_year_in_data_view(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=860)
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator("#open-year-data-menu").click()
+        yd_view = synthetic_page.locator("#year-data-view")
+        expect(yd_view).to_be_visible()
+        expect(yd_view.locator("#yd-cross-year-section")).to_be_visible()
+        assert_snapshot(
+            synthetic_page.screenshot(),
+            name="dark-year-in-data-view.png",
             threshold=SNAPSHOT_THRESHOLD,
         )

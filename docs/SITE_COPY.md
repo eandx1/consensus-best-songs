@@ -180,7 +180,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Music discovery through customizable critic aggregation
 
 - **Intro Paragraph:**
-  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
+  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists. [See the {year} year in data](/<year>/year-in-data/).
 
 - **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
   >
@@ -538,16 +538,18 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 ---
 
-## 9. Modal & Crawlable Subpage: Year in data (`#modal-year-data`, `/<year>/year-in-data/`)
+## 9. View & Crawlable Subpage: Year in data (`#year-data-view`, `/<year>/year-in-data/`)
 *Sources: `site/index.html`, `site/app.js`, `python/src/consensus_songs/site_shells.py`*
 
 - **Canonical Subpage Title (`/<year>/year-in-data/`):**
   > The Stereo Record · {year} Year in Data
 - **Canonical Subpage Description (`/<year>/year-in-data/`):**
   > Explore {total_songs} cited songs across {total_sources} critic lists, top {year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.
+- **Top-Right Header Action Button (replaces `Search` and `Tune` on `/<year>/year-in-data/`):**
+  > View ranking
 
-### Modal Header
-- **Title:**
+### Page Header
+- **Title (`<h2>`):**
   > {year} year in data
 - **Subtitle:**
   > Artists, critic overlap, curve movers, and genres
