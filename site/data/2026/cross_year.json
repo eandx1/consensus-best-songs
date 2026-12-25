@@ -1,0 +1,143 @@
+{
+  "year": 2026,
+  "prior_year": 2025,
+  "songs": [
+    {
+      "song_id": "USSM12504190",
+      "prior_citations": [
+        {
+          "source_key": "NYT (Zoladz)",
+          "effective_rank": 4.0,
+          "weight": 1.0,
+          "badge": "NYT (Zoladz) #4"
+        },
+        {
+          "source_key": "LA Times",
+          "effective_rank": 24.0,
+          "weight": 0.9,
+          "badge": "LA Times #24"
+        },
+        {
+          "source_key": "FADER",
+          "effective_rank": 20.0,
+          "weight": 0.7,
+          "badge": "FADER #20"
+        },
+        {
+          "source_key": "Billboard Staff",
+          "effective_rank": 23.0,
+          "weight": 0.7,
+          "badge": "Billboard Staff #23"
+        },
+        {
+          "source_key": "Variety",
+          "effective_rank": 31.0,
+          "weight": 0.5,
+          "badge": "Variety Top 61"
+        }
+      ]
+    },
+    {
+      "song_id": "GBAYE2501217",
+      "prior_citations": [
+        {
+          "source_key": "Vulture",
+          "effective_rank": 10.0,
+          "weight": 0.9,
+          "badge": "Vulture #10"
+        },
+        {
+          "source_key": "NPR",
+          "effective_rank": 75.5,
+          "weight": 1.0,
+          "badge": "NPR Top 125"
+        },
+        {
+          "source_key": "Variety",
+          "effective_rank": 31.0,
+          "weight": 0.5,
+          "badge": "Variety Top 61"
+        },
+        {
+          "source_key": "Paste",
+          "effective_rank": 97.0,
+          "weight": 0.55,
+          "badge": "Paste #97"
+        }
+      ]
+    },
+    {
+      "song_id": "USQE92500121",
+      "prior_citations": [
+        {
+          "source_key": "Pitchfork",
+          "effective_rank": 45.0,
+          "weight": 1.0,
+          "badge": "Pitchfork #45"
+        },
+        {
+          "source_key": "FADER",
+          "effective_rank": 26.0,
+          "weight": 0.7,
+          "badge": "FADER #26"
+        }
+      ]
+    },
+    {
+      "song_id": "USQX92600464",
+      "prior_citations": [
+        {
+          "source_key": "ELLE",
+          "effective_rank": 24.5,
+          "weight": 0.5,
+          "badge": "ELLE Top 48"
+        },
+        {
+          "source_key": "Consequence",
+          "effective_rank": 200.0,
+          "weight": 0.7,
+          "badge": "Consequence #200"
+        }
+      ]
+    },
+    {
+      "song_id": "USQE92500248",
+      "prior_citations": [
+        {
+          "source_key": "NME",
+          "effective_rank": 27.0,
+          "weight": 0.65,
+          "badge": "NME #27"
+        },
+        {
+          "source_key": "Paste",
+          "effective_rank": 95.0,
+          "weight": 0.55,
+          "badge": "Paste #95"
+        }
+      ]
+    },
+    {
+      "song_id": "GBUM72503308",
+      "prior_citations": [
+        {
+          "source_key": "Independent",
+          "effective_rank": 5.5,
+          "weight": 0.6,
+          "badge": "Independent Top 10"
+        }
+      ]
+    },
+    {
+      "song_id": "US27Q2561909",
+      "prior_citations": [
+        {
+          "source_key": "Variety",
+          "effective_rank": 31.0,
+          "weight": 0.5,
+          "badge": "Variety Top 61"
+        }
+      ]
+    }
+  ]
+}

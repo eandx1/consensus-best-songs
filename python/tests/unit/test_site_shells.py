@@ -13,6 +13,7 @@ from consensus_songs.site_shells import (
     check_year_html_shells,
     render_sitemap_xml,
     render_year_html,
+    render_year_in_data_html,
     sync_year_html_shells,
 )
 
@@ -88,19 +89,34 @@ def test_sync_year_html_shells_writes_and_verifies_tmp_site(tmp_path: Path) -> N
     written = sync_year_html_shells(tmp_path)
     assert written == [
         tmp_path / "2026" / "index.html",
+        tmp_path / "2026" / "year-in-data" / "index.html",
         tmp_path / "2025" / "index.html",
+        tmp_path / "2025" / "year-in-data" / "index.html",
         tmp_path / "sitemap.xml",
     ]
     assert (tmp_path / "2026" / "index.html").read_text(encoding="utf-8") == _SAMPLE_TEMPLATE
     assert "Best Songs 2025" in (tmp_path / "2025" / "index.html").read_text(encoding="utf-8")
-    assert "https://www.thestereorecord.com/2026/" in (tmp_path / "sitemap.xml").read_text(
-        encoding="utf-8"
-    )
+    assert "2026 Year in Data" in (
+        tmp_path / "2026" / "year-in-data" / "index.html"
+    ).read_text(encoding="utf-8")
+    assert "2025 Year in Data" in (
+        tmp_path / "2025" / "year-in-data" / "index.html"
+    ).read_text(encoding="utf-8")
+    sitemap_content = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    assert "https://www.thestereorecord.com/2026/" in sitemap_content
+    assert "https://www.thestereorecord.com/2026/year-in-data/" in sitemap_content
     assert check_year_html_shells(tmp_path) == []
     assert _cli_main([str(tmp_path), "--check"]) == 0
 
     (tmp_path / "2025" / "index.html").write_text("stale", encoding="utf-8")
     assert check_year_html_shells(tmp_path) == [tmp_path / "2025" / "index.html"]
+    assert _cli_main([str(tmp_path), "--check"]) == 1
+
+    sync_year_html_shells(tmp_path)
+    (tmp_path / "2026" / "year-in-data" / "index.html").write_text("stale", encoding="utf-8")
+    assert check_year_html_shells(tmp_path) == [
+        tmp_path / "2026" / "year-in-data" / "index.html"
+    ]
     assert _cli_main([str(tmp_path), "--check"]) == 1
 
     sync_year_html_shells(tmp_path)
@@ -117,6 +133,25 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
         shell_path = SITE_DIR / str(year) / "index.html"
         if shell_path.exists():
             assert shell_path.read_text(encoding="utf-8") == render_year_html(template, year)
+        yd_path = SITE_DIR / str(year) / "year-in-data" / "index.html"
+        if yd_path.exists():
+            assert yd_path.read_text(encoding="utf-8") == render_year_in_data_html(
+                template, year, SITE_DIR
+            )
+
+    yd_2026 = (SITE_DIR / "2026" / "year-in-data" / "index.html").read_text(encoding="utf-8")
+    assert "<title>The Stereo Record · 2026 Year in Data</title>" in yd_2026
+    assert 'href="https://www.thestereorecord.com/2026/year-in-data/"' in yd_2026
+    assert '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>' in yd_2026
+    assert "Songs split across 2025 &amp; 2026" in yd_2026
+    assert "Choosin&#x27; Texas" in yd_2026
+    assert "Charli xcx" in yd_2026
+
+    yd_2025 = (SITE_DIR / "2025" / "year-in-data" / "index.html").read_text(encoding="utf-8")
+    assert "<title>The Stereo Record · 2025 Year in Data</title>" in yd_2025
+    assert 'href="https://www.thestereorecord.com/2025/year-in-data/"' in yd_2025
+    assert '<dialog id="modal-year-data" aria-labelledby="year-data-title" open>' in yd_2025
+    assert 'id="yd-cross-year-section"' not in yd_2025
 
 
 def test_render_sitemap_xml_and_on_disk_robots_txt() -> None:
@@ -135,7 +170,11 @@ def test_render_sitemap_xml_and_on_disk_robots_txt() -> None:
     root = ET.fromstring(sitemap_text)
     assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
     locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
-    assert locs == [f"https://www.thestereorecord.com/{year}/" for year in years]
+    expected_locs: list[str] = []
+    for year in years:
+        expected_locs.append(f"https://www.thestereorecord.com/{year}/")
+        expected_locs.append(f"https://www.thestereorecord.com/{year}/year-in-data/")
+    assert locs == expected_locs
 
     robots_text = (SITE_DIR / "robots.txt").read_text(encoding="utf-8")
     assert "User-agent: *\nAllow: /" in robots_text

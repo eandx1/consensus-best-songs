@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SITE_DIR = REPO_ROOT / "site"
 TEST_DATA_2026_PATH = Path(__file__).resolve().parent / "testdata" / "test_data_2026.json"
 _YEAR_PATH_RE = re.compile(r"^/\d{4}/?$")
+_YEAR_IN_DATA_PATH_RE = re.compile(r"^/(\d{4})/year-in-data/?$")
 
 
 class SiteRequestHandler(SimpleHTTPRequestHandler):
@@ -41,7 +42,17 @@ class SiteRequestHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             return
 
-        if _YEAR_PATH_RE.match(parsed.path):
+        yd_match = _YEAR_IN_DATA_PATH_RE.match(parsed.path)
+        if yd_match:
+            year_seg = yd_match.group(1)
+            qs = f"?{parsed.query}" if parsed.query else ""
+            if (SITE_DIR / year_seg / "year-in-data" / "index.html").is_file():
+                self.path = f"/{year_seg}/year-in-data/index.html{qs}"
+            elif (SITE_DIR / year_seg / "index.html").is_file():
+                self.path = f"/{year_seg}/index.html{qs}"
+            else:
+                self.path = f"/index.html{qs}"
+        elif _YEAR_PATH_RE.match(parsed.path):
             year_seg = parsed.path.strip("/")
             qs = f"?{parsed.query}" if parsed.query else ""
             if (SITE_DIR / year_seg / "index.html").is_file():
@@ -116,6 +127,18 @@ def synthetic_page(page: Page, synthetic_data_bytes: bytes) -> Page:
             status=200,
             content_type="application/json",
             body=synthetic_data_bytes,
+        ),
+    )
+    page.route(
+        "**/data/2026/cross_year.json",
+        lambda route: route.fulfill(
+            status=200,
+            content_type="application/json",
+            body=(
+                b'{"year":2026,"prior_year":2025,"songs":[{"song_id":"USRC12600008",'
+                b'"prior_citations":[{"source_key":"Pitchfork","effective_rank":4.0,'
+                b'"weight":1.0,"badge":"Pitchfork #4"}]}]}'
+            ),
         ),
     )
     return page

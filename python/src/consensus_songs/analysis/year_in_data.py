@@ -14,6 +14,7 @@ from typing import Any
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-consensus-songs")
 
+from adjustText import adjust_text
 import matplotlib
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
@@ -47,7 +48,13 @@ from consensus_songs.ranking import (
     rank_songs,
     split_song_genres,
 )
-from consensus_songs.schema import DataJson, Song
+from consensus_songs.schema import (
+    CrossYearCitation,
+    CrossYearJson,
+    CrossYearSongSplit,
+    DataJson,
+    Song,
+)
 
 matplotlib.use("Agg")
 
@@ -201,6 +208,199 @@ def load_or_build_song_metadata_df(
     summary_csv_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(summary_csv_path, index=False)
     return df
+
+
+def _short_song_title(title: str, max_len: int = 18) -> str:
+    """Strip parenthetical featuring suffixes and truncate cleanly for scatter labels."""
+    base = re.split(r"\s*(?:\((?:feat\.|with)|-\s*Live\b)", str(title), flags=re.IGNORECASE)[0].strip()
+    return _truncate(base or str(title), max_len)
+
+
+def plot_consensus_vs_conviction_scatter_standalone(
+    comparison_df: pd.DataFrame,
+    output_path: Path,
+    *,
+    year: int = 2026,
+) -> Path:
+    """05a: Standalone spacious Consensus (C=25) vs Conviction (C=75) scatter with truncated song-only labels."""
+    _apply_clean_rc()
+    fig, ax = plt.subplots(figsize=(9.6, 8.2))
+
+    sub = comparison_df[
+        (comparison_df["rank_consensus"] <= 60) | (comparison_df["rank_conviction"] <= 60)
+    ].copy()
+
+    archetype_colors: dict[str, str] = {
+        "Dual Top-25 Leader": "#2563eb",
+        "Conviction Passion Riser": "#ea580c",
+        "Broad Consensus Pillar": "#0d9488",
+        "Steady": "#94a3b8",
+    }
+
+    max_r = 140
+    sub_clipped = sub[
+        (sub["rank_consensus"] <= max_r) & (sub["rank_conviction"] <= max_r)
+    ].copy()
+    ax.plot([1, max_r], [1, max_r], color="#cbd5e1", linestyle="--", linewidth=1.2, zorder=1)
+
+    pts_x = sub_clipped["rank_consensus"].to_numpy(dtype=np.float64)
+    pts_y = sub_clipped["rank_conviction"].to_numpy(dtype=np.float64)
+
+    for arch in ("Steady", "Broad Consensus Pillar", "Conviction Passion Riser", "Dual Top-25 Leader"):
+        grp = sub_clipped[sub_clipped["archetype"] == arch]
+        if grp.empty:
+            continue
+        ax.scatter(
+            grp["rank_consensus"],
+            grp["rank_conviction"],
+            s=32.0 + grp["list_count"].to_numpy(dtype=np.float64) * 6.0,
+            c=archetype_colors[arch],
+            alpha=0.86,
+            edgecolors="#ffffff",
+            linewidths=0.9,
+            label=arch,
+            zorder=3,
+        )
+
+    ax.set_xlim(max_r + 4, -15)
+    ax.set_ylim(max_r + 4, -6)
+
+    # Select well-spaced standout points and label with truncated song title only
+    texts = []
+    labeled_coords: list[tuple[float, float]] = []
+    candidates = sorted(
+        sub_clipped.to_dict(orient="records"),
+        key=lambda r: (
+            0 if int(r["rank_consensus"]) <= 8 or int(r["rank_conviction"]) <= 8 else 1,
+            -abs(int(r["rank_consensus"]) - int(r["rank_conviction"])),
+            min(int(r["rank_consensus"]), int(r["rank_conviction"])),
+        ),
+    )
+    for row in candidates:
+        rc = int(row["rank_consensus"])
+        rv = int(row["rank_conviction"])
+        is_notable = (
+            rc <= 7
+            or rv <= 6
+            or (min(rc, rv) <= 22 and abs(rc - rv) >= 22)
+        )
+        if not is_notable:
+            continue
+        # Skip overly crowded near-identical coordinates so labels stay legible
+        if any(math.hypot(rc - lx, rv - ly) < 5.5 for lx, ly in labeled_coords) and rc > 4 and rv > 4:
+            continue
+        labeled_coords.append((float(rc), float(rv)))
+        lbl = _short_song_title(str(row["name"]), 18)
+        t = ax.text(
+            rc,
+            rv,
+            lbl,
+            fontsize=8.1,
+            fontweight="bold" if (rc <= 5 or rv <= 5) else "normal",
+            color="#0f172a",
+            zorder=5,
+        )
+        texts.append(t)
+        if len(texts) >= 18:
+            break
+
+    if len(texts) > 1:
+        adjust_text(
+            texts,
+            x=pts_x,
+            y=pts_y,
+            ax=ax,
+            expand=(1.25, 1.45),
+            force_text=(0.75, 1.0),
+            force_points=(0.35, 0.5),
+            arrowprops={"arrowstyle": "-", "color": "#94a3b8", "lw": 0.7},
+        )
+
+    ax.set_xlabel("Consensus Rank (C = 25 · Top-Right Is #1)", fontsize=10.0)
+    ax.set_ylabel("Conviction Rank (C = 75 · Top-Right Is #1)", fontsize=10.0)
+    ax.set_title(
+        f"{year} Consensus (C = 25) vs. Conviction (C = 75) Rank Comparison",
+        fontsize=12.6,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.grid(True, color="#f1f5f9", linewidth=0.8)
+    ax.legend(loc="lower left", fontsize=8.6, frameon=True, facecolor="#ffffff")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
+
+
+def plot_consensus_vs_conviction_dumbbell_standalone(
+    comparison_df: pd.DataFrame,
+    output_path: Path,
+    *,
+    year: int = 2026,
+) -> Path:
+    """05b: Standalone spacious Rank-Shift Dumbbell (Passion #1 Risers vs. Broad Consensus Pillars)."""
+    _apply_clean_rc()
+    fig, ax = plt.subplots(figsize=(11.0, 7.0))
+
+    pool = comparison_df[
+        (comparison_df["rank_consensus"] <= 45) | (comparison_df["rank_conviction"] <= 45)
+    ].copy()
+    risers = pool.sort_values(by="rank_delta_to_conviction", ascending=False).head(8)
+    pillars = pool.sort_values(by="rank_delta_to_conviction", ascending=True).head(8)
+    movers = pd.concat([risers, pillars], ignore_index=True).drop_duplicates(subset=["id"])
+    movers = movers.sort_values(by="rank_delta_to_conviction", ascending=True).reset_index(drop=True)
+
+    ym = np.arange(len(movers))
+    for idx, row in movers.iterrows():
+        rc = int(row["rank_consensus"])
+        rv = int(row["rank_conviction"])
+        delta = int(row["rank_delta_to_conviction"])
+        line_color = "#ea580c" if delta > 0 else "#0d9488"
+        ax.plot([rc, rv], [idx, idx], color=line_color, linewidth=2.5, alpha=0.85, zorder=2)
+
+    ax.scatter(
+        movers["rank_consensus"],
+        ym,
+        color="#2563eb",
+        s=62,
+        zorder=4,
+        label="Consensus Rank (C = 25)",
+    )
+    ax.scatter(
+        movers["rank_conviction"],
+        ym,
+        color="#ea580c",
+        s=62,
+        marker="D",
+        zorder=4,
+        label="Conviction Rank (C = 75)",
+    )
+
+    mover_labels = []
+    for row in movers.to_dict(orient="records"):
+        delta = int(row["rank_delta_to_conviction"])
+        sign = f"+{delta}" if delta > 0 else f"{delta}"
+        title = _short_song_title(str(row["name"]), 24)
+        mover_labels.append(f"{row['artist']} – {title} ({int(row['list_count'])} lists, {sign})")
+
+    ax.set_yticks(ym)
+    ax.set_yticklabels(mover_labels, fontsize=8.8, fontweight="bold")
+    ax.invert_xaxis()
+    ax.set_xlabel("Leaderboard Rank (#1 on Right  <---  Lower Ranks on Left)", fontsize=10.0)
+    ax.set_title(
+        f"Biggest {year} Curve Movers: Passion #1 Risers vs. Broad Consensus Pillars",
+        fontsize=12.4,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.grid(True, color="#f1f5f9", linewidth=0.8)
+    ax.legend(loc="lower left", fontsize=8.8, frameon=True, facecolor="#ffffff")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output_path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return output_path
 
 
 def plot_citation_distribution_and_step_ladder(
@@ -920,83 +1120,108 @@ def plot_calendar_split_and_seasonality(
     ]
     ax_m.legend(handles=m_handles, loc="upper left", fontsize=7.8, frameon=True, facecolor="#ffffff")
 
-    # Panel B: Cross-Year Split Songs Counterfactual Rank Jump
+    # Panel B: Songs Split Across 2025 & 2026 (2-color stacked Consensus points + combined rank jump)
     def _base_key(artist: str, name: str) -> tuple[str, str]:
-        a = re.split(r"\s+(?:&|feat\.|with|\+|and|,)\s+", artist.lower())[0].strip()
+        a = re.split(r"\s+(?:&|feat\.|featuring|with|\+|and|,)\s+", artist.lower())[0].strip()
         t = re.split(r"\s*(?:\(|\[|\+|-\s*feat)", name.lower())[0].strip()
         return (a, re.sub(r"[^a-z0-9]+", "", t))
 
+    def _canon_src(src_name: str) -> str:
+        return "NPR" if src_name.startswith("NPR Top ") else src_name
+
+    prior_by_id = {s.id: s for s in payload_2025.songs}
     by_base25: dict[tuple[str, str], list[Song]] = defaultdict(list)
     for s25 in payload_2025.songs:
         by_base25[_base_key(s25.artist, s25.name)].append(s25)
 
     cf_rows = []
     for s26 in payload_2026.songs:
-        m25 = by_base25.get(_base_key(s26.artist, s26.name), [])
-        if not m25:
+        matched_25: dict[str, Song] = {}
+        if s26.id in prior_by_id:
+            matched_25[s26.id] = prior_by_id[s26.id]
+        for cand in by_base25.get(_base_key(s26.artist, s26.name), []):
+            matched_25[cand.id] = cand
+        if not matched_25:
             continue
-        seen_pubs = {c.name for c in s26.sources}
-        comb_raw = rank26_map[s26.id].raw_score
-        added_cnt = 0
-        for s25 in m25:
-            for c in s25.sources:
-                src25 = "NPR" if c.name.startswith("NPR") else c.name
-                if src25 in seen_pubs:
-                    continue
-                w = (
-                    payload_2026.config.sources[src25].weight
-                    if src25 in payload_2026.config.sources
-                    else payload_2025.config.sources[c.name].weight
-                )
-                r_eff = (
-                    payload_2025.config.sources[c.name].shadow_rank
-                    if c.uses_shadow_rank
-                    else c.rank
-                )
-                comb_raw += float(w) * curve_weight(float(r_eff or 25.0), 25.0)
-                seen_pubs.add(src25)
-                added_cnt += 1
-        if added_cnt > 0:
-            cf_rank = 1 + sum(1 for rs in r26 if rs.song.id != s26.id and rs.raw_score > comb_raw)
-            cur_rank = rank26_map[s26.id].rank
-            cf_rows.append(
-                {
-                    "label": f"{_primary_artist_display([s26])} – {_truncate(s26.name.split('+')[0].split('(')[0].strip(), 18)}",
-                    "cur_rank": cur_rank,
-                    "cf_rank": cf_rank,
-                    "c25": added_cnt,
-                    "c26": s26.list_count,
-                    "tot_pubs": len(seen_pubs),
-                }
-            )
 
-    cf_rows.sort(key=lambda r: -r["cf_rank"])
+        curr_pubs = {_canon_src(c.name) for c in s26.sources}
+        best_prior_by_pub: dict[str, tuple[float, float]] = {}
+        for s25 in matched_25.values():
+            for c in s25.sources:
+                src25 = _canon_src(c.name)
+                if src25 in curr_pubs:
+                    continue
+                prev_cfg = payload_2025.config.sources.get(c.name)
+                if prev_cfg is None:
+                    continue
+                r_eff = float(prev_cfg.shadow_rank or prev_cfg.song_count) if c.uses_shadow_rank else float(c.rank or 1)
+                w = (
+                    float(payload_2026.config.sources[src25].weight)
+                    if src25 in payload_2026.config.sources
+                    else float(prev_cfg.weight)
+                )
+                prev = best_prior_by_pub.get(src25)
+                if prev is None or r_eff < prev[0]:
+                    best_prior_by_pub[src25] = (r_eff, w)
+
+        if not best_prior_by_pub:
+            continue
+
+        curr_pts = rank26_map[s26.id].raw_score
+        prior_pts = sum(w * curve_weight(r_eff, 25.0) for r_eff, w in best_prior_by_pub.values())
+        comb_raw = curr_pts + prior_pts
+        cf_rank = 1 + sum(1 for rs in r26 if rs.song.id != s26.id and rs.raw_score > comb_raw)
+        cur_rank = rank26_map[s26.id].rank
+        short_title = _truncate(s26.name.split("+")[0].split("(")[0].strip(), 19)
+        cf_rows.append(
+            {
+                "label": f"{_primary_artist_display([s26])} – {short_title}",
+                "cur_rank": cur_rank,
+                "cf_rank": cf_rank,
+                "curr_pts": curr_pts,
+                "prior_pts": prior_pts,
+                "comb_pts": comb_raw,
+                "c25": len(best_prior_by_pub),
+                "c26": s26.list_count,
+            }
+        )
+
+    cf_rows.sort(key=lambda r: (-r["cf_rank"], r["comb_pts"]))
     yc = np.arange(len(cf_rows))
+    curr_vals = [r["curr_pts"] for r in cf_rows]
+    prior_vals = [r["prior_pts"] for r in cf_rows]
+    ax_cf.barh(yc, curr_vals, height=0.58, color="#2563eb", alpha=0.90, label="2026 Consensus Points")
+    ax_cf.barh(
+        yc,
+        prior_vals,
+        left=curr_vals,
+        height=0.58,
+        color="#f59e0b",
+        alpha=0.90,
+        label="+2025 Points (Non-Overlapping Lists)",
+    )
     for i, r in enumerate(cf_rows):
-        ax_cf.plot([r["cur_rank"], r["cf_rank"]], [i, i], color="#ea580c", linewidth=2.4, zorder=2)
+        gain = r["cur_rank"] - r["cf_rank"]
         ax_cf.text(
-            r["cf_rank"] - 14,
+            r["comb_pts"] + 0.07,
             i,
-            f"#{r['cf_rank']} ({r['c25']} in '25 + {r['c26']} in '26)",
-            fontsize=7.6,
+            f"#{r['cur_rank']} → #{r['cf_rank']} (+{gain} · {r['c26']} in '26 + {r['c25']} in '25)",
+            fontsize=7.8,
             fontweight="bold",
-            color="#9a3412",
+            color="#1e293b",
             va="center",
             ha="left",
         )
 
-    ax_cf.scatter([r["cur_rank"] for r in cf_rows], yc, color="#94a3b8", s=55, zorder=3, label="Actual 2026 Rank (Split Vote)")
-    ax_cf.scatter([r["cf_rank"] for r in cf_rows], yc, color="#ea580c", marker="D", s=60, zorder=4, label="Unified 2025+2026 Ballot Rank")
+    max_pts = max((r["comb_pts"] for r in cf_rows), default=3.6)
     ax_cf.set_yticks(yc)
     ax_cf.set_yticklabels([r["label"] for r in cf_rows], fontsize=8.4, fontweight="bold")
-    ax_cf.invert_xaxis()
-    ax_cf.set_xlim(max(r["cur_rank"] for r in cf_rows) + 40, -235)
-    ax_cf.set_xticks([600, 500, 400, 300, 200, 100, 1])
-    ax_cf.set_xticklabels(["#600", "#500", "#400", "#300", "#200", "#100", "#1"])
-    ax_cf.set_xlabel("2026 Leaderboard Rank (#1 on Right  <---  Lower Ranks on Left)")
-    ax_cf.set_title("B. Songs Split Across 2025 & 2026: Combined Rank", fontsize=11.3)
-    ax_cf.grid(True, color="#f1f5f9", linewidth=0.8)
-    ax_cf.legend(loc="upper left", fontsize=8.0, frameon=True, facecolor="#ffffff")
+    ax_cf.set_xlim(0, max_pts + 2.95)
+    ax_cf.set_ylim(-1.15, len(cf_rows) - 0.35)
+    ax_cf.set_xlabel("Combined Consensus Raw Points (C = 25)")
+    ax_cf.set_title("B. Songs Split Across 2025 & 2026: Combined Points & Rank", fontsize=11.3)
+    ax_cf.grid(axis="x", color="#f1f5f9", linewidth=0.8)
+    ax_cf.legend(loc="lower right", fontsize=7.9, frameon=True, facecolor="#ffffff")
 
     fig.suptitle(
         "The Calendar Boundary Effect: Release-Month Cutoffs & Two-Year Split Hits",
@@ -1371,6 +1596,114 @@ def write_exclusive_songs_markdown(payload: DataJson, output_path: Path) -> Path
     return output_path
 
 
+def build_cross_year_sidecar(
+    prior_payload: DataJson,
+    current_payload: DataJson,
+    output_path: Path,
+) -> Path:
+    """Build compact <1.5 KB sidecar of non-overlapping prior-year citations for cross-year split songs."""
+    def _base_key(artist: str, name: str) -> tuple[str, str]:
+        a = re.split(r"\s+(?:&|feat\.|featuring|with|\+|and|,)\s+", artist.lower())[0].strip()
+        t = re.split(r"\s*(?:\(|\[|\+|-\s*feat)", name.lower())[0].strip()
+        return (a, re.sub(r"[^a-z0-9]+", "", t))
+
+    def _canonical_source_key(src_name: str) -> str:
+        if src_name.startswith("NPR Top "):
+            return "NPR"
+        return src_name
+
+    prior_by_id: dict[str, Song] = {s.id: s for s in prior_payload.songs}
+    prior_by_base: dict[tuple[str, str], list[Song]] = defaultdict(list)
+    for s in prior_payload.songs:
+        prior_by_base[_base_key(s.artist, s.name)].append(s)
+
+    r_curr = rank_songs(current_payload)
+    curr_rank_map = {rs.song.id: rs for rs in r_curr}
+
+    splits: list[tuple[float, CrossYearSongSplit]] = []
+    for s_curr in current_payload.songs:
+        matched_prior: dict[str, Song] = {}
+        if s_curr.id in prior_by_id:
+            matched_prior[s_curr.id] = prior_by_id[s_curr.id]
+        for cand in prior_by_base.get(_base_key(s_curr.artist, s_curr.name), []):
+            matched_prior[cand.id] = cand
+        if not matched_prior:
+            continue
+
+        curr_sources = {_canonical_source_key(c.name) for c in s_curr.sources}
+        best_prior_by_src: dict[str, CrossYearCitation] = {}
+
+        for s_prev in matched_prior.values():
+            for cit in s_prev.sources:
+                canon_src = _canonical_source_key(cit.name)
+                if canon_src in curr_sources:
+                    continue
+                prev_cfg = prior_payload.config.sources.get(cit.name)
+                if prev_cfg is None:
+                    continue
+                eff_rank = (
+                    float(prev_cfg.shadow_rank or prev_cfg.song_count)
+                    if cit.uses_shadow_rank
+                    else float(cit.rank or 1)
+                )
+                weight = (
+                    float(current_payload.config.sources[canon_src].weight)
+                    if canon_src in current_payload.config.sources
+                    else float(prev_cfg.weight)
+                )
+                if weight <= 0.0:
+                    continue
+
+                if cit.uses_shadow_rank:
+                    badge = (
+                        cit.name
+                        if "Top " in cit.name
+                        else f"{canon_src} Top {prev_cfg.song_count}"
+                    )
+                else:
+                    r_disp = int(eff_rank) if eff_rank.is_integer() else eff_rank
+                    badge = f"{canon_src} #{r_disp}"
+
+                existing = best_prior_by_src.get(canon_src)
+                if existing is None or eff_rank < existing.effective_rank:
+                    best_prior_by_src[canon_src] = CrossYearCitation(
+                        source_key=canon_src,
+                        effective_rank=round(eff_rank, 2),
+                        weight=round(weight, 4),
+                        badge=badge,
+                    )
+
+        if not best_prior_by_src:
+            continue
+
+        ordered_cits = sorted(
+            best_prior_by_src.values(),
+            key=lambda c: (-c.weight * curve_weight(c.effective_rank, 25.0), c.effective_rank, c.source_key),
+        )
+        comb_raw = curr_rank_map[s_curr.id].raw_score + sum(
+            c.weight * curve_weight(c.effective_rank, 25.0) for c in ordered_cits
+        )
+        splits.append(
+            (
+                -comb_raw,
+                CrossYearSongSplit(song_id=s_curr.id, prior_citations=ordered_cits),
+            )
+        )
+
+    splits.sort(key=lambda pair: (pair[0], pair[1].song_id))
+    sidecar = CrossYearJson(
+        year=current_payload.year,
+        prior_year=prior_payload.year,
+        songs=[item for _, item in splits],
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(sidecar.model_dump(), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return output_path
+
+
 def build_all_2026_year_in_data_assets(repo_root: Path) -> dict[str, Path]:
     """Generate all 2026 Year in Data SVGs, 3D HTML mirror, CSV summaries, and reference Markdown files."""
     p26 = DataJson.model_validate_json((repo_root / "site/data/2026/data.json").read_text(encoding="utf-8"))
@@ -1432,6 +1765,16 @@ def build_all_2026_year_in_data_assets(repo_root: Path) -> dict[str, Path]:
 
     outputs: dict[str, Path] = {
         **stage5_plots,
+        "05a_scatter": plot_consensus_vs_conviction_scatter_standalone(
+            comparison_df,
+            analysis_dir / "05a_consensus_vs_conviction_scatter.svg",
+            year=p26.year,
+        ),
+        "05b_dumbbell": plot_consensus_vs_conviction_dumbbell_standalone(
+            comparison_df,
+            analysis_dir / "05b_consensus_vs_conviction_dumbbell.svg",
+            year=p26.year,
+        ),
         "06_3d_svg": svg_3d_path,
         "meta_csv": meta_csv,
         "html_repo": html_repo_path,
@@ -1465,5 +1808,8 @@ def build_all_2026_year_in_data_assets(repo_root: Path) -> dict[str, Path]:
         ),
         "artists_md": write_artists_markdown(p26, year_dir / "ARTISTS.md"),
         "exclusive_songs_md": write_exclusive_songs_markdown(p26, year_dir / "EXCLUSIVE_SONGS.md"),
+        "cross_year_json": build_cross_year_sidecar(
+            p25, p26, repo_root / "site/data/2026/cross_year.json"
+        ),
     }
     return outputs

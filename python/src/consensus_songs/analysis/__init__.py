@@ -22,6 +22,7 @@ from consensus_songs.analysis.sensitivity import (
 )
 from consensus_songs.analysis.year_in_data import (
     build_all_2026_year_in_data_assets,
+    build_cross_year_sidecar,
     load_or_build_song_metadata_df,
     write_artists_markdown,
     write_exclusive_songs_markdown,
@@ -31,6 +32,7 @@ __all__ = [
     "OverlapMatrices",
     "audit_editorial_clusters",
     "build_all_2026_year_in_data_assets",
+    "build_cross_year_sidecar",
     "compare_consensus_vs_conviction",
     "compute_cluster_power_summary",
     "compute_overlap_matrices",

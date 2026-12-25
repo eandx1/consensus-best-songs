@@ -1,6 +1,6 @@
 # 2026 Year in Data: Deep-Dive Analyses & Visualizations
 
-Edition overview & 35-source directory: **[`years/2026/README.md`](README.md)** · Live interactive rankings: **[thestereorecord.com/2026/](https://www.thestereorecord.com/2026/)** · Interactive 3D publication contrast explorer: **[thestereorecord.com/analysis/2026/taste-space-3d.html](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**
+Edition overview & 35-source directory: **[`years/2026/README.md`](README.md)** · Live interactive rankings: **[thestereorecord.com/2026/](https://www.thestereorecord.com/2026/)** · In-app Year in Data view: **[thestereorecord.com/2026/year-in-data/](https://www.thestereorecord.com/2026/year-in-data/)** · Interactive 3D publication contrast explorer: **[thestereorecord.com/analysis/2026/taste-space-3d.html](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**
 
 This document contains the full empirical analysis of all **35** year-end *"Best Songs of 2026"* lists aggregated by **The Stereo Record** (**1,160 unique songs**, **829 canonical primary artists**, and **1,780 citations**), including year-over-year comparisons against our **2025** edition (**882 songs** across **29 lists**).
 
@@ -17,7 +17,7 @@ Companion full-length reference tables:
 - **[3. Year-Over-Year Artist Churn vs. Two-Year Darlings (2025 -> 2026)](#3-year-over-year-artist-churn-vs-two-year-darlings-2025---2026)** — Tracks artist retention across consecutive Decembers (`83.7%` of 2026's primary artists were absent from 2025 lists, and only `8 of 25` top 2025 stars returned), highlighting the top two-year cumulative alumni.
 - **[4. Publication Overlap, Personalities, & Interactive 3D Taste Contrast](#4-publication-overlap-personalities--interactive-3d-taste-contrast)** — Maps all 35 publications by song and artist similarity across hierarchical clusters, 2D MDS, and an interactive rotatable 3D contrast viewer, contrasting central consensus barometers against orthogonal specialist spokes.
 - **[5. Cross-Category Coalitions, Single-Silo Hits, & Boldest Lone-Wolf Picks](#5-cross-category-coalitions-single-silo-hits--boldest-lone-wolf-picks)** — Breaks down how the four editorial groups (`Tastemakers`, `Critical Authority`, `Mainstream`, `Specialists`) combine to crown the Top 15, contrasts 4-group bridge hits against single-group silo tracks, and spotlights `#1–#5` picks cited by zero other lists.
-- **[6. The Calendar Split (2025 <-> 2026) & The November–December Dead Zone](#6-the-calendar-split-2025---2026--the-novemberdecember-dead-zone)** — Audits release-month seasonality (disproving autumn recency bias while exposing a sharp Nov–Dec ballot cutoff cliff) and calculates unified cross-year counterfactual ranks for hits split across 2025 and 2026 (*"Choosin' Texas"*, *"Stateside"*, *"Music"*, *"Dracula"*).
+- **[6. Songs Split Across 2025 & 2026 & The November–December Dead Zone](#6-songs-split-across-2025--2026--the-novemberdecember-dead-zone)** — Audits release-month seasonality (disproving autumn recency bias while exposing a sharp Nov–Dec ballot cutoff cliff) and calculates unified cross-year Consensus scores and counterfactual ranks across all 7 songs divided between 2025 and 2026 ballots (*"Choosin' Texas"*, *"Stateside"*, *"Music"*, *"Dracula"*, *"Do It"*, *"Rein Me In"*, *"What's Right?"*).
 - **[7. Consensus vs. Conviction, Split-Half Reliability, & Polarizing Songs](#7-consensus-vs-conviction-split-half-reliability--polarizing-songs)** — Evaluates 300 Monte Carlo split-half trials across the Zipf–Mandelbrot curve $C \in [0, 100]$, contrasts `#1` passion risers at `C = 75` against broad `#10–#40` consensus pillars, and surfaces the year's widest rank disagreements.
 - **[8. Genre Landscape, Hyperpop's 3.9x Top-50 Punch, & 2025 -> 2026 Shifts](#8-genre-landscape-hyperpops-39x-top-50-punch--2025---2026-shifts)** — Compares full-field genre volume against Top-50 concentration using `100%` genre coverage across both years, separating underlying taste shifts among returning outlets from roster additions.
 - **[9. Streaming vs. Bandcamp Coverage, Song Lengths, Collaborations, & Blurbs](#9-streaming-vs-bandcamp-coverage-song-lengths-collaborations--blurbs)** — Audits track availability across Spotify, Apple Music, YouTube Music, Official Music Videos, and Bandcamp (including vinyl-only holdouts), alongside runtime divides across scenes, collaboration rates by genre, and critic blurb lengths.
@@ -206,7 +206,7 @@ Across the 30 ranked lists, **`38` Top-5 placements (`#1–#5`) were complete 1-
 
 ---
 
-## 6. The Calendar Split (2025 <-> 2026) & The November–December Dead Zone
+## 6. Songs Split Across 2025 & 2026 & The November–December Dead Zone
 
 ![Calendar Split and Release-Month Seasonality](./analysis/13_calendar_split_and_seasonality.svg)
 
@@ -218,26 +218,34 @@ Conventional wisdom assumes year-end lists over-index on late-summer and autumn 
 
 Then comes the **November–December Ballot Dead Zone**: because most publications lock year-end copy between early and mid-November, cited November 2026 releases drop by **`63%` (`39` songs, `0` in the Top 50)** and December 2026 drops by **`95%` (`5` songs, `0` multi-list songs)**.
 
-### 2. Songs Sawed in Half Across the 2025 / 2026 Calendar Boundary
+### 2. Songs Split Across 2025 & 2026: Full Counterfactual Breakdown
 
-Because outlets disagree on eligibility rules—some enforcing strict Jan 1–Dec 31 release dates while others (*Rolling Stone*, *Billboard*, *AP*, *Variety*) follow Oct/Nov-to-Oct/Nov release or chart-peak windows—late-2025 releases and 2026 commercial breakouts split their critical coalition across two separate editions:
+Because outlets disagree on eligibility rules—some enforcing strict Jan 1–Dec 31 calendar-year release dates while others (*Rolling Stone*, *Billboard*, *Associated Press*, *Variety*) follow Oct/Nov-to-Oct/Nov cutoff windows, remix/album re-releases, or commercial breakout peaks—late-2025 releases and 2026 breakouts split their critical coalition across two separate editions.
 
-| Song Family | Release Date | 2025 Lists & Rank | 2026 Lists & Rank | **Unified 2025+2026 Rank** (Unique Pubs) |
+To mirror the in-app **[Songs split across 2025 & 2026](https://www.thestereorecord.com/2026/year-in-data/)** view (backed by the compact [`site/data/2026/cross_year.json`](../../site/data/2026/cross_year.json) sidecar), we match songs across both editions by ISRC and normalized primary-artist + base-title family (grouping solo originals with featured remixes such as *"Stateside"* / *"Stateside + Zara Larsson"* and *"Dracula"* / *"Dracula (with JENNIE)"*), deduplicate any publication that voted in both years (mapping `NPR Top 25 / Top 125` -> `NPR`), and add each non-overlapping 2025 citation's Consensus (`C = 25`) curve points to the song's 2026 score:
+
+| Song (`2026` Entry) | Release Date(s) | 2026 Citations & Rank (`C = 25` Raw Pts) | Non-Overlapping 2025 Citations (`+Raw Pts`) | **Combined `2025+2026` Rank** (`Total Pts` · Unique Pubs) |
 | :--- | :--- | :--- | :--- | :--- |
-| **Ella Langley — *Choosin' Texas*** | `2025-10-17` | `5` lists (`#36`: *NYT Zoladz `#4`, FADER `#20`, Billboard `#23`, LA Times `#24`, Variety*) | `2` lists (`#63`: *Rolling Stone `#3`, AP*) | **`#10`** (`+53` spots · **7** pubs) |
-| **PinkPantheress — *Stateside* (+ *Zara Larsson* / *Bladee*)** | `2025-05-09` / `2025-09-24` | `5` citations across versions (`#141` lead: *Vulture `#10`, Variety, NPR, Paste `#97`*) | `3` lists (`#62`: *Billboard `#9`, Exclaim! `#11`, Rolling Stone `#20`*) | **`#30`** (`+32` spots · **7** pubs) |
-| **underscores — *Music*** | `2025-06-27` | `2` lists (`#157`: *FADER `#26`, Pitchfork `#45`*) | `3` lists (`#74`: *Vulture `#7`, Billboard `#22`, ELLE*) | **`#40`** (`+34` spots · **5** pubs) |
-| **Tame Impala — *Dracula* (+ *with JENNIE*)** | `2025-09-26` / `2026-02-06` | `2` lists (`#434`: *ELLE, Consequence `#200`*) | `3` lists (`#116`: *Rolling Stone `#35`, Billboard `#27`, Spotify `#41`*) | **`#79`** (`+37` spots · **5** pubs) |
-| **underscores — *Do It*** | `2025-11-04` | `2` lists (`#273`: *NME `#27`, Paste `#95`*) | `2` lists (`#149`: *FADER `#4`, Variety*) | **`#87`** (`+62` spots · **4** pubs) |
+| **Ella Langley — *Choosin' Texas*** | `2025-10-17` | **#63** (`1.41` pts · `2` lists: *Rolling Stone `#3`, AP `Top 10`*) | `+2.23` pts · `5` lists: *NYT (Zoladz) `#4`, LA Times `#24`, FADER `#20`, Billboard Staff `#23`, Variety `Top 61`* | **`#10`** (`3.64` pts · **`+53` spots** · **7** pubs) |
+| **PinkPantheress & Zara Larsson — *Stateside + Zara Larsson*** | `2025-05-09` / `2025-09-24` | **#62** (`1.41` pts · `3` lists: *Billboard Staff `#9`, Exclaim! `#11`, Rolling Stone `#20`*) | `+1.16` pts · `4` lists: *Vulture `#10` (`+ Bladee`), NPR `Top 125`, Variety `Top 61`, Paste `#97`* *(Rolling Stone `#36` in '25 deduplicated)* | **`#30`** (`2.57` pts · **`+32` spots** · **7** pubs) |
+| **underscores — *Music*** | `2025-06-27` | **#74** (`1.29` pts · `3` lists: *Vulture `#7`, Billboard Staff `#22`, ELLE `Top 50`*) | `+0.65` pts · `2` lists: *Pitchfork `#45`, FADER `#26`* | **`#40`** (`1.93` pts · **`+34` spots** · **5** pubs) |
+| **Tame Impala & JENNIE — *Dracula (with JENNIE)*** | `2025-09-26` / `2026-02-06` | **#116** (`0.94` pts · `3` lists: *Rolling Stone `#23`, Slant `#28`, Billboard Staff `#52`*) | `+0.31` pts · `2` lists: *ELLE `Top 48`, Consequence `#200`* *(on 2025 solo single)* | **`#79`** (`1.24` pts · **`+37` spots** · **5** pubs) |
+| **underscores — *Do It*** | `2025-11-04` | **#149** (`0.80` pts · `2` lists: *FADER `#4`, Variety `Top 72`*) | `+0.39` pts · `2` lists: *NME `#27`, Paste `#95`* | **`#87`** (`1.19` pts · **`+62` spots** · **4** pubs) |
+| **Sam Fender & Olivia Dean — *Rein Me In (with Olivia Dean)*** | `2025-10-17` | **#609** (`0.27` pts · `1` list: *Billboard Staff `#34`*) | `+0.50` pts · `1` list: *Independent `Top 10`* | **`#157`** (`0.77` pts · **`+452` spots** · **2** pubs) |
+| **Ratboys — *What's Right?*** | `2025-11` / `2026-02-06` | **#480** (`0.34` pts · `1` list: *Treble `#11`*) | `+0.21` pts · `1` list: *Variety `Top 61`* | **`#236`** (`0.55` pts · **`+244` spots** · **2** pubs) |
 
-- ***Choosin' Texas*** is the textbook victim of the calendar boundary: released October 17, 2025 ahead of a massive 30-week Billboard Hot 100 run across 2026, five publications put it on their 2025 lists (disqualifying it from their 2026 ballots), leaving *Rolling Stone* (`#3`) and *Associated Press* to honor its 2026 breakout. Had all seven publications voted in the same year, *"Choosin' Texas"* would have jumped **53 spots into the Consensus Top 10 (`#10`)**.
-- **2025-Released "Orphans" Cited Only in 2026**: Another `39` songs released in late 2025 missed 2025 cutoffs completely and appeared exclusively in 2026, led by December 12, 2025 drop **Pooh Shiesty — *"FDO"*** (`#44`, `4` lists: *HNHH `#5`*, *Complex `#7`*, *POW `#9`*, *Billboard `#97`*), **Slayyyter — *"BEAT UP CHANEL$"*** (`#84`, `3` lists), and **Olivia Dean — *"So Easy (To Fall In Love)"*** (*Billboard `#2`*).
+- ***Choosin' Texas* (`#63 -> #10`) — the textbook calendar-boundary casualty**: Released October 17, 2025 ahead of a 30-week Billboard Hot 100 run across 2026, five publications placed it on their 2025 ballots (*NYT Zoladz `#4`*, *The FADER `#20`*, *Billboard `#23`*, *LA Times `#24`*, *Variety*), which meant none of them could pick it again in 2026—leaving *Rolling Stone* (`#3`) and *Associated Press* (`Top 10`) to honor its 2026 run. Over `61%` of its two-year Consensus points (`2.23` of `3.64`) landed on the 2025 side of the ledger; unified, it vaults **53 spots into the Consensus Top 10 (`#10`)**.
+- **Remix & album-cycle second lives (*Stateside*, *Dracula*, *What's Right?*)**: *PinkPantheress*'s *"Stateside"* earned 5 citations in 2025 across its solo original, Bladee remix, and Zara Larsson remix (`Fancy That` / `Fancy Some More?`), before breaking onto the 2026 Hot 100 and earning 3 more 2026 citations (*Rolling Stone* is the lone outlet to rank it in both years—`#36` solo in 2025 and `#20` with Zara Larsson in 2026—so deduplication counts 7 unique publications, lifting `#62 -> #30`). Similarly, *Tame Impala*'s September 2025 single *"Dracula"* returned in February 2026 with a *JENNIE* remix (`#116 -> #79`), and *Ratboys*' late-2025 advance single *"What's Right?"* returned alongside its February 2026 LP (`#480 -> #236`, escaping single-list status alongside *Sam Fender & Olivia Dean*'s *"Rein Me In"*, `#609 -> #157`).
+- **Single-outlet two-year repeat (*Remember Sports — "Bug"*)**: One eighth track appeared in both datasets without splitting across distinct outlets—*Consequence* ranked advance single *"Bug"* at `#71` in 2025 and `#167` again in 2026 upon album release, with zero other publications citing it in either year (leaving its deduplicated publication count unchanged at `1`).
+- **2025-Released "Orphans" Cited Only in 2026**: Another `39` songs released in late 2025 missed 2025 cutoffs completely (`0` citations in 2025) and appeared exclusively on 2026 ballots, led by December 12, 2025 drop **Pooh Shiesty — *"FDO"*** (`#44`, `4` lists: *HNHH `#5`*, *Complex `#7`*, *POW `#9`*, *Billboard `#97`*), **Slayyyter — *"BEAT UP CHANEL$"*** (`#84`, `3` lists), and **Olivia Dean — *"So Easy (To Fall In Love)"*** (*Billboard `#2`*).
 
 ---
 
 ## 7. Consensus vs. Conviction, Split-Half Reliability, & Polarizing Songs
 
-![Consensus vs Conviction Movers](./analysis/05_consensus_vs_conviction_movers.svg)
+![Consensus vs Conviction Rank Comparison](./analysis/05a_consensus_vs_conviction_scatter.svg)
+
+![Consensus vs Conviction Rank Shifts](./analysis/05b_consensus_vs_conviction_dumbbell.svg)
 
 ### Split-Half Curve Calibration (`C ∈ [0, 100]`)
 

@@ -187,3 +187,131 @@ def test_mobile_active_filter_pills_left_aligned_without_space_between_gaps(
     assert layout["firstPairSameRow"]
     assert 2 <= layout["firstPairGap"] <= 14
 
+
+
+def test_year_in_data_modal_interactions_and_mobile_bounds(
+    page: Page, server_url: str
+) -> None:
+    """Year in Data opens from hamburger menu, launches artist/list/genre/acclaim/song actions, and fits 320px mobile."""
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(f"{server_url}/2026/")
+    page.wait_for_selector("article.song-card")
+
+    # Open Year in Data from hamburger menu (progressive routing: no page reload, pushes /2026/year-in-data/)
+    page.evaluate("() => { window.__noReloadSentinel = true; }")
+    menu_link = page.locator("#open-year-data-menu")
+    expect(menu_link).to_have_attribute("href", "/2026/year-in-data/")
+    page.locator("#hamburger-btn").click()
+    menu_link.click()
+    modal = page.locator("#modal-year-data")
+    expect(modal).to_be_visible()
+    assert page.url.endswith("/2026/year-in-data/")
+    assert page.evaluate("() => window.__noReloadSentinel === true")
+    assert page.title() == "The Stereo Record · 2026 Year in Data"
+
+    # Browser Back closes modal in-place without reloading; Forward reopens it
+    page.go_back()
+    expect(modal).to_be_hidden()
+    assert page.url.endswith("/2026/")
+    assert page.evaluate("() => window.__noReloadSentinel === true")
+    assert page.title() == "The Stereo Record · Best Songs 2026"
+    page.go_forward()
+    expect(modal).to_be_visible()
+    assert page.url.endswith("/2026/year-in-data/")
+    expect(modal.locator("h3")).to_have_text("2026 year in data")
+    expect(modal.locator(".yd-kpi-card")).to_have_count(4)
+
+    # Cross-year 2025 & 2026 split section lazy-loads from <1.5 KB cross_year.json sidecar
+    cross_sec = modal.locator("#yd-cross-year-section")
+    expect(cross_sec).to_be_visible()
+    expect(cross_sec.locator("h4")).to_have_text("Songs split across 2025 & 2026")
+    expect(cross_sec.locator(".yd-split-row")).to_have_count(7)
+    expect(cross_sec.locator(".yd-split-row").first).to_contain_text("Choosin' Texas")
+    expect(cross_sec.locator(".yd-split-row").first).to_contain_text("#63 → #10 combined")
+
+    # Toggle Show all 35 publications and back
+    toggle_pubs_btn = modal.locator("[data-action='yd-toggle-all-pubs']")
+    expect(toggle_pubs_btn).to_have_text("Show all 35")
+    toggle_pubs_btn.click()
+    expect(modal.locator(".yd-pub-row")).to_have_count(35)
+    toggle_pubs_btn.click()
+    expect(modal.locator(".yd-pub-row")).to_have_count(12)
+
+    # 1. Click an artist row -> filters main leaderboard & syncs ?q=
+    modal.locator("[data-action='yd-filter-artist'][data-artist='Charli xcx']").click()
+    expect(modal).to_be_hidden()
+    expect(page.locator("#filter-deck")).to_be_visible()
+    assert "q=Charli+xcx" in page.url
+
+    # 2. Reopen -> click a publication row -> filters to ?list=RA
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    modal.locator("[data-action='yd-filter-list'][data-list='RA']").first.click()
+    expect(modal).to_be_hidden()
+    assert "list=RA" in page.url
+    assert "q=" not in page.url
+
+    # 3. Reopen -> click a genre row -> filters to ?genre=Hyperpop
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    modal.locator("[data-action='yd-filter-genre'][data-genre='Hyperpop']").click()
+    expect(modal).to_be_hidden()
+    assert "genre=Hyperpop" in page.url
+
+    # 4. Reopen -> jump to a Lone-Wolf #1 song -> clears filter, expands list if needed, and scrolls to card
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    lone_btn = modal.locator(".yd-subcard").nth(3).locator("[data-action='yd-jump-song']").first
+    lone_id = lone_btn.get_attribute("data-song-id")
+    assert lone_id
+    lone_btn.click()
+    expect(modal).to_be_hidden()
+    expect(page.locator(f'article.song-card[data-song-id="{lone_id}"]')).to_be_visible()
+
+    # 5. Reopen on 320px narrow mobile -> verify zero horizontal overflow inside modal
+    page.set_viewport_size({"width": 320, "height": 680})
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    expect(modal).to_be_visible()
+    overflow = page.evaluate(
+        """() => {
+            const art = document.querySelector('#modal-year-data > article');
+            return {
+                docOverflow: document.documentElement.scrollWidth > window.innerWidth,
+                modalOverflow: art.scrollWidth > art.clientWidth + 1,
+            };
+        }"""
+    )
+    assert not overflow["docOverflow"]
+    assert not overflow["modalOverflow"]
+
+    # 6. Direct deep-link navigation to /2026/year-in-data/ opens top-layer modal & restores /2026/ on close
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(f"{server_url}/2026/year-in-data/")
+    expect(modal).to_be_visible()
+    expect(modal.locator("#yd-cross-year-section")).to_be_visible()
+    page.wait_for_selector("article.song-card", state="attached")
+    assert page.evaluate("() => document.getElementById('modal-year-data').matches(':modal')")
+    assert page.title() == "The Stereo Record · 2026 Year in Data"
+    page.keyboard.press("Escape")
+    expect(modal).to_be_hidden()
+    expect(page).to_have_url(f"{server_url}/2026/")
+    assert page.title() == "The Stereo Record · Best Songs 2026"
+
+    # 7. On 2025 (/2025/), no prior year exists in years.json -> no cross-year section & zero 404 requests
+    cross_requests_2025: list[str] = []
+    page.on(
+        "request",
+        lambda req: cross_requests_2025.append(req.url)
+        if "cross_year.json" in req.url
+        else None,
+    )
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(f"{server_url}/2025/")
+    page.wait_for_selector("article.song-card")
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-year-data-menu").click()
+    expect(modal).to_be_visible()
+    expect(modal.locator("h3")).to_have_text("2025 year in data")
+    expect(modal.locator("#yd-cross-year-section")).to_have_count(0)
+    assert cross_requests_2025 == []

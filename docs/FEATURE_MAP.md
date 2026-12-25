@@ -81,6 +81,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [v1.1] Theme selector (`THEME`: `Auto` / `Light` / `Dark` pills persisted in `localStorage`; `Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches)
 │   │   ├── [KEEP] Listen on YouTube
 │   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
+│   │   ├── [v1.1] Year in data (interactive in-app summary & filter/jump launcher modal)
 │   │   ├── [KEEP] About
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   └── [v1.1]    Filter Bar above list: Instant Search (artist/title) + clickable Genre/Publication filter pills
