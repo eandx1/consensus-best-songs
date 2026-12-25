@@ -405,3 +405,18 @@ class TestVisualRegression:
             name="dark-about-modal.png",
             threshold=SNAPSHOT_THRESHOLD,
         )
+
+    def test_year_in_data_view(
+        self, synthetic_page: Page, server_url: str, assert_snapshot
+    ) -> None:
+        _prepare_visual_page(synthetic_page, server_url, width=1280, height=860)
+        synthetic_page.locator("#hamburger-btn").click()
+        synthetic_page.locator("#open-year-data-menu").click()
+        yd_view = synthetic_page.locator("#year-data-view")
+        expect(yd_view).to_be_visible()
+        expect(yd_view.locator("#yd-cross-year-section")).to_be_visible()
+        assert_snapshot(
+            synthetic_page.screenshot(),
+            name="dark-year-in-data-view.png",
+            threshold=SNAPSHOT_THRESHOLD,
+        )
