@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import xml.etree.ElementTree as ET
 
 import pytest
@@ -132,12 +133,32 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
         year = int(entry["year"])
         shell_path = SITE_DIR / str(year) / "index.html"
         if shell_path.exists():
-            assert shell_path.read_text(encoding="utf-8") == render_year_html(template, year)
+            shell_text = shell_path.read_text(encoding="utf-8")
+            assert shell_text == render_year_html(template, year, SITE_DIR)
+            m = re.search(
+                r'<script id="year-itemlist-jsonld" type="application/ld\+json">\n(.*?)\n    </script>',
+                shell_text,
+                flags=re.S,
+            )
+            assert m is not None, f"Missing Top-25 JSON-LD in {shell_path}"
+            jsonld = json.loads(m.group(1))
+            assert jsonld["@context"] == "https://schema.org"
+            assert jsonld["@type"] == "ItemList"
+            assert jsonld["url"] == f"https://www.thestereorecord.com/{year}/"
+            assert jsonld["numberOfItems"] == 25
+            assert len(jsonld["itemListElement"]) == 25
+            assert [it["position"] for it in jsonld["itemListElement"]] == list(range(1, 26))
+            first_rec = jsonld["itemListElement"][0]["item"]
+            assert first_rec["@type"] == "MusicRecording"
+            assert first_rec["byArtist"]["@type"] == "MusicGroup"
+            if year == 2026:
+                assert first_rec["name"] == "Melatonin"
+                assert first_rec["byArtist"]["name"] == "Tinashe"
         yd_path = SITE_DIR / str(year) / "year-in-data" / "index.html"
         if yd_path.exists():
-            assert yd_path.read_text(encoding="utf-8") == render_year_in_data_html(
-                template, year, SITE_DIR
-            )
+            yd_text = yd_path.read_text(encoding="utf-8")
+            assert yd_text == render_year_in_data_html(template, year, SITE_DIR)
+            assert 'id="year-itemlist-jsonld"' not in yd_text
 
     yd_2026 = (SITE_DIR / "2026" / "year-in-data" / "index.html").read_text(encoding="utf-8")
     assert "<title>The Stereo Record · 2026 Year in Data</title>" in yd_2026

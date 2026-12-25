@@ -180,7 +180,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Music discovery through customizable critic aggregation
 
 - **Intro Paragraph:**
-  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists.
+  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists. [See the {year} year in data](/<year>/year-in-data/).
 
 - **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
   >

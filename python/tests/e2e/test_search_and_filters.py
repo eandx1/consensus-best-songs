@@ -330,6 +330,20 @@ def test_year_in_data_page_view_interactions_history_scroll_and_mobile_bounds(
     expect(page).to_have_url(f"{server_url}/2026/")
     assert page.title() == "The Stereo Record · Best Songs 2026"
 
+    # 6b. "See the Year in data." link inside About modal closes About and opens Year in Data without reload
+    page.evaluate("() => { window.__aboutSentinel = true; }")
+    page.locator("#hamburger-btn").click()
+    page.locator("#open-about-menu").click()
+    about_modal = page.locator("#modal-about")
+    expect(about_modal).to_be_visible()
+    about_yd_link = about_modal.locator("#about-year-data-link")
+    expect(about_yd_link).to_have_attribute("href", "/2026/year-in-data/")
+    about_yd_link.click()
+    expect(about_modal).to_be_hidden()
+    expect(yd_view).to_be_visible()
+    expect(page).to_have_url(f"{server_url}/2026/year-in-data/")
+    assert page.evaluate("() => window.__aboutSentinel === true")
+
     # 7. On 2025 (/2025/), no prior year exists in years.json -> no cross-year section & zero 404 requests
     cross_requests_2025: list[str] = []
     page.on(

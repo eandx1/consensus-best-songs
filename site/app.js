@@ -6009,6 +6009,28 @@ function wireEvents() {
       UI.aboutModal?.showModal();
     });
 
+  document
+    .getElementById("about-year-data-link")
+    ?.addEventListener("click", (e) => {
+      if (
+        e.button !== 0 ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+      e.preventDefault();
+      UI.aboutModal?.close();
+      if (STATE.activeView === "year-data") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return;
+      }
+      saveHistoryScrollPosition();
+      setViewMode("year-data", { pushHistory: true, scrollY: 0 });
+    });
+
   // Floating Back to Top visibility & responsive player state/text-fade recalculation
   window.addEventListener(
     "resize",
@@ -6119,9 +6141,13 @@ async function init() {
   }
 
   const year = APP_DATA.year || 2026;
+  const yearDataHref = `/${encodeURIComponent(year)}/year-in-data/`;
   document
     .getElementById("open-year-data-menu")
-    ?.setAttribute("href", `/${encodeURIComponent(year)}/year-in-data/`);
+    ?.setAttribute("href", yearDataHref);
+  document
+    .getElementById("about-year-data-link")
+    ?.setAttribute("href", yearDataHref);
   UI.viewRankingBtn?.setAttribute("href", `/${encodeURIComponent(year)}/`);
   syncDocumentMeta(STATE.activeView === "year-data");
   if (UI.siteTitle) UI.siteTitle.textContent = "The Stereo Record";
