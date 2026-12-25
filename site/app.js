@@ -89,6 +89,8 @@ const STATE = {
   },
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, downloaded: false },
+  yearDataAllLists: false,
+  yearDataCache: null,
   liveBarOpen: false,
   player: {
     open: false,
@@ -174,6 +176,8 @@ const UI = {
   downloadSubtitle: document.getElementById("download-subtitle"),
   downloadContent: document.getElementById("download-content"),
   downloadFooter: document.getElementById("download-footer"),
+  yearDataModal: document.getElementById("modal-year-data"),
+  yearDataContent: document.getElementById("year-data-content"),
   aboutModal: document.getElementById("modal-about"),
   liveBar: document.getElementById("live-tune-bar"),
   liveSlider: document.getElementById("live-curve-slider"),
@@ -4056,6 +4060,713 @@ function resetAllToDefaults() {
   updateURL(STATE.config);
 }
 
+function pickPrimaryArtistDisplayName(groupSongs) {
+  const counts = new Map();
+  const soloCounts = new Map();
+  const collabRe = /\s+(?:&|feat\.|featuring|with|\+|and|,)\s+/i;
+  for (const s of groupSongs) {
+    const name = String(s.artist || "").trim();
+    if (!name) continue;
+    counts.set(name, (counts.get(name) || 0) + 1);
+    if (!collabRe.test(name)) {
+      soloCounts.set(name, (soloCounts.get(name) || 0) + 1);
+    }
+  }
+  const pool = soloCounts.size > 0 ? soloCounts : counts;
+  let best = groupSongs[0]?.artist || "";
+  let bestCnt = -1;
+  for (const [name, cnt] of pool.entries()) {
+    if (cnt > bestCnt) {
+      best = name;
+      bestCnt = cnt;
+    }
+  }
+  return best;
+}
+
+function computeYearInDataSummary() {
+  if (!APP_DATA) return null;
+  if (STATE.yearDataCache && STATE.yearDataCache.year === APP_DATA.year) {
+    return STATE.yearDataCache;
+  }
+
+  const songs = APP_DATA.songs || [];
+  const sourcesCfg = APP_DATA.config?.sources || {};
+  const sourceKeys = Object.keys(sourcesCfg);
+  const totalSongs = songs.length;
+  const totalSources = sourceKeys.length;
+  let totalCitations = 0;
+  let exclusiveSongCount = 0;
+
+  const artistGroups = new Map();
+  const artistPubSets = new Map();
+  const genreAllCounts = new Map();
+
+  for (const song of songs) {
+    const lc = Number(song.list_count || song.sources?.length || 0);
+    totalCitations += lc;
+    if (lc === 1) exclusiveSongCount += 1;
+
+    const aKey = artistGroupKey(song);
+    let grp = artistGroups.get(aKey);
+    if (!grp) {
+      grp = [];
+      artistGroups.set(aKey, grp);
+    }
+    grp.push(song);
+
+    let pubSet = artistPubSets.get(aKey);
+    if (!pubSet) {
+      pubSet = new Set();
+      artistPubSets.set(aKey, pubSet);
+    }
+    for (const cit of song.sources || []) {
+      pubSet.add(cit.name);
+    }
+
+    const gTags = song._genreTags || splitSongGenres(song.genres);
+    for (const g of gTags) {
+      genreAllCounts.set(g, (genreAllCounts.get(g) || 0) + 1);
+    }
+  }
+
+  const totalArtists = artistGroups.size;
+  let exclusiveArtistCount = 0;
+  for (const pubSet of artistPubSets.values()) {
+    if (pubSet.size <= 1) exclusiveArtistCount += 1;
+  }
+
+  // Compute baseline Consensus (C=25), Artist Boost, and Conviction (C=75) rankings
+  const baseConsCfg = cloneConfig(APP_DATA.config);
+  baseConsCfg.ranking.curve_position = CONSENSUS_SNAP;
+  baseConsCfg.ranking.min_sources = 1;
+  baseConsCfg.ranking.artist_boost = false;
+  baseConsCfg.ranking.one_per_artist = false;
+
+  const baseBoostCfg = cloneConfig(baseConsCfg);
+  baseBoostCfg.ranking.artist_boost = true;
+
+  const baseConvCfg = cloneConfig(baseConsCfg);
+  baseConvCfg.ranking.curve_position = CONVICTION_SNAP;
+
+  const rankedCons = RankingEngine.compute(songs, baseConsCfg);
+  const rankedBoost = RankingEngine.compute(songs, baseBoostCfg);
+  const rankedConv = RankingEngine.compute(songs, baseConvCfg);
+
+  const consMap = new Map(rankedCons.map((s) => [s.id, s]));
+  const boostMap = new Map(rankedBoost.map((s) => [s.id, s]));
+  const convMap = new Map(rankedConv.map((s) => [s.id, s]));
+
+  // 1. Top Artists by cumulative raw score
+  const artistRows = [];
+  for (const [aKey, grp] of artistGroups.entries()) {
+    const sortedTracks = [...grp].sort(
+      (a, b) =>
+        (consMap.get(a.id)?.rank || 9999) - (consMap.get(b.id)?.rank || 9999),
+    );
+    const scores = sortedTracks.map((t) => consMap.get(t.id)?.rawScore || 0);
+    const totalRaw = scores.reduce((acc, v) => acc + v, 0);
+    const leadTrack = sortedTracks[0];
+    const consRank = consMap.get(leadTrack.id)?.rank || 9999;
+    const boostRank = boostMap.get(leadTrack.id)?.rank || consRank;
+    artistRows.push({
+      key: aKey,
+      name: pickPrimaryArtistDisplayName(grp),
+      songCount: grp.length,
+      pubCount: artistPubSets.get(aKey)?.size || 0,
+      citeCount: grp.reduce((acc, t) => acc + Number(t.list_count || 0), 0),
+      totalRaw,
+      leadScore: scores[0] || 0,
+      secondScore: scores[1] || 0,
+      restScore: scores.slice(2).reduce((acc, v) => acc + v, 0),
+      leadSongName: leadTrack.name,
+      consRank,
+      boostRank,
+      boostGain: consRank - boostRank,
+    });
+  }
+  artistRows.sort(
+    (a, b) =>
+      b.totalRaw - a.totalRaw ||
+      b.pubCount - a.pubCount ||
+      codepointCmp(a.name, b.name),
+  );
+  const topArtists = artistRows.slice(0, 12);
+  const maxArtistRaw = topArtists[0]?.totalRaw || 1;
+
+  // 2. Publication Exclusivity vs Shared Consensus
+  const pubExclCounts = new Map(sourceKeys.map((k) => [k, 0]));
+  for (const song of songs) {
+    if (song.list_count === 1 && song.sources?.[0]) {
+      const sk = song.sources[0].name;
+      if (pubExclCounts.has(sk)) {
+        pubExclCounts.set(sk, pubExclCounts.get(sk) + 1);
+      }
+    }
+  }
+  const pubRows = sourceKeys.map((sk) => {
+    const cfg = sourcesCfg[sk];
+    const count = Number(cfg.song_count || 1);
+    const excl = pubExclCounts.get(sk) || 0;
+    const exclPct = (100 * excl) / Math.max(1, count);
+    return {
+      key: sk,
+      fullName: cfg.full_name || sk,
+      cluster: cfg.cluster || "Other",
+      songCount: count,
+      exclCount: excl,
+      sharedCount: Math.max(0, count - excl),
+      exclPct,
+      sharedPct: Math.max(0, 100 - exclPct),
+    };
+  });
+  const pubsByExclDesc = [...pubRows].sort(
+    (a, b) =>
+      b.exclPct - a.exclPct ||
+      b.songCount - a.songCount ||
+      codepointCmp(a.key, b.key),
+  );
+  const pubsBySharedDesc = [...pubRows].sort(
+    (a, b) =>
+      a.exclPct - b.exclPct ||
+      b.songCount - a.songCount ||
+      codepointCmp(a.key, b.key),
+  );
+
+  // 3. Conviction Passion Risers & Boldest #1/#2 Lone Wolves
+  const passionRisers = [];
+  for (const convSong of rankedConv.slice(0, 25)) {
+    if ((convSong.totalListCount || convSong.list_count || 0) < 2) continue;
+    const consRank = consMap.get(convSong.id)?.rank || convSong.rank;
+    const gain = consRank - convSong.rank;
+    if (gain < 3) continue;
+    const topCit = convSong.sourceDetails?.[0];
+    const topBadge = topCit
+      ? `${topCit.name} ${topCit.uses_shadow_rank ? `Top ${sourcesCfg[topCit.name]?.song_count || ""}` : `#${formatRankValue(topCit.rank)}`}`
+      : "";
+    passionRisers.push({
+      id: convSong.id,
+      artist: convSong.artist,
+      name: convSong.name,
+      listCount: convSong.totalListCount || convSong.list_count,
+      consRank,
+      convRank: convSong.rank,
+      gain,
+      topBadge,
+    });
+  }
+  passionRisers.sort((a, b) => b.gain - a.gain || a.convRank - b.convRank);
+
+  const loneWolves = [];
+  for (const song of songs) {
+    if (song.list_count !== 1 || !song.sources?.[0]) continue;
+    const cit = song.sources[0];
+    if (cit.uses_shadow_rank || typeof cit.rank !== "number" || cit.rank > 2) {
+      continue;
+    }
+    const srcCfg = sourcesCfg[cit.name];
+    if (!srcCfg) continue;
+    loneWolves.push({
+      id: song.id,
+      artist: song.artist,
+      name: song.name,
+      source: cit.name,
+      rank: cit.rank,
+      weight: Number(srcCfg.weight || 0),
+      genres: song.genres || "",
+    });
+  }
+  loneWolves.sort(
+    (a, b) =>
+      a.rank - b.rank ||
+      b.weight - a.weight ||
+      codepointCmp(a.source, b.source),
+  );
+
+  // 4. Genre Top-50 Punch vs Full Catalog
+  const top50Songs = rankedCons.slice(0, 50);
+  const top50Denom = Math.max(1, top50Songs.length);
+  const genreTop50Counts = new Map();
+  for (const s of top50Songs) {
+    const gTags = s._genreTags || splitSongGenres(s.genres);
+    for (const g of gTags) {
+      genreTop50Counts.set(g, (genreTop50Counts.get(g) || 0) + 1);
+    }
+  }
+  const allGenresSorted = Array.from(genreAllCounts.entries())
+    .map(([genre, count]) => {
+      const top50Count = genreTop50Counts.get(genre) || 0;
+      const allPct = (100 * count) / Math.max(1, totalSongs);
+      const top50Pct = (100 * top50Count) / top50Denom;
+      const punch = allPct > 0 ? top50Pct / allPct : 0;
+      return { genre, count, top50Count, allPct, top50Pct, punch };
+    })
+    .sort((a, b) => b.count - a.count || codepointCmp(a.genre, b.genre));
+
+  const topGenres = allGenresSorted.slice(0, 10);
+  const maxGenrePct = Math.max(
+    1,
+    ...topGenres.map((g) => Math.max(g.allPct, g.top50Pct)),
+  );
+
+  const summary = {
+    year: APP_DATA.year,
+    totalSongs,
+    totalSources,
+    totalCitations,
+    exclusiveSongCount,
+    exclusiveSongPct: (100 * exclusiveSongCount) / Math.max(1, totalSongs),
+    totalArtists,
+    exclusiveArtistCount,
+    exclusiveArtistPct:
+      (100 * exclusiveArtistCount) / Math.max(1, totalArtists),
+    distinctGenreCount: genreAllCounts.size,
+    topArtists,
+    maxArtistRaw,
+    pubsByExclDesc,
+    pubsBySharedDesc,
+    passionRisers: passionRisers.slice(0, 6),
+    loneWolves: loneWolves.slice(0, 6),
+    topGenres,
+    maxGenrePct,
+  };
+  STATE.yearDataCache = summary;
+  return summary;
+}
+
+function renderYearDataPubRow(pub) {
+  return `
+    <button
+      type="button"
+      class="yd-click-row yd-pub-row"
+      data-action="yd-filter-list"
+      data-list="${escapeHtml(pub.key)}"
+      title="Filter leaderboard to ${escapeHtml(pub.fullName)}"
+    >
+      <span class="yd-pub-name">
+        ${renderClusterIcon(pub.cluster)}
+        <span class="yd-pub-title">${escapeHtml(pub.key)}</span>
+        <span class="yd-row-dim">(${pub.songCount})</span>
+      </span>
+      <span class="yd-stack-track" aria-hidden="true">
+        <span class="yd-stack-shared" style="width: ${pub.sharedPct.toFixed(1)}%"></span>
+        <span class="yd-stack-excl" style="width: ${pub.exclPct.toFixed(1)}%"></span>
+      </span>
+      <span class="yd-pub-pct">${Math.round(pub.exclPct)}% excl</span>
+    </button>
+  `;
+}
+
+function renderYearInDataModal() {
+  if (!UI.yearDataContent || !APP_DATA) return;
+  const data = computeYearInDataSummary();
+  if (!data) return;
+
+  const boostActive = Boolean(STATE.config?.ranking?.artist_boost);
+  const currentCurve = Number(
+    STATE.config?.ranking?.curve_position ?? CONSENSUS_SNAP,
+  );
+  const inConviction = currentCurve >= 65;
+
+  const artistsHtml = data.topArtists
+    .map((a, idx) => {
+      const wLead = (100 * a.leadScore) / data.maxArtistRaw;
+      const wSec = (100 * a.secondScore) / data.maxArtistRaw;
+      const wRest = (100 * a.restScore) / data.maxArtistRaw;
+      const boostNote =
+        a.boostGain >= 3
+          ? `<span class="yd-inline-pill">+${a.boostGain} w/ +Acclaim</span>`
+          : "";
+      return `
+        <button
+          type="button"
+          class="yd-click-row yd-artist-row"
+          data-action="yd-filter-artist"
+          data-artist="${escapeHtml(a.name)}"
+          title="Filter songs to ${escapeHtml(a.name)}"
+        >
+          <div class="yd-row-top">
+            <span class="yd-row-label">
+              <span class="yd-rank-num">${idx + 1}.</span>
+              <strong>${escapeHtml(a.name)}</strong>
+              ${boostNote}
+            </span>
+            <span class="yd-row-meta">${a.pubCount} lists · ${a.songCount} ${a.songCount === 1 ? "song" : "songs"}</span>
+          </div>
+          <div class="yd-stack-track yd-artist-track" aria-hidden="true">
+            <span class="yd-seg-lead" style="width: ${wLead.toFixed(2)}%"></span>
+            ${wSec > 0 ? `<span class="yd-seg-second" style="width: ${wSec.toFixed(2)}%"></span>` : ""}
+            ${wRest > 0 ? `<span class="yd-seg-rest" style="width: ${wRest.toFixed(2)}%"></span>` : ""}
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  const pubSectionBody = STATE.yearDataAllLists
+    ? `<div class="yd-list-stack">${data.pubsByExclDesc.map(renderYearDataPubRow).join("")}</div>`
+    : `
+      <div class="yd-two-col">
+        <div class="yd-subcard">
+          <h5>Most deep cuts (1-list picks)</h5>
+          <div class="yd-list-stack">
+            ${data.pubsByExclDesc.slice(0, 6).map(renderYearDataPubRow).join("")}
+          </div>
+        </div>
+        <div class="yd-subcard">
+          <h5>Most shared picks</h5>
+          <div class="yd-list-stack">
+            ${data.pubsBySharedDesc.slice(0, 6).map(renderYearDataPubRow).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+
+  const taste3dCallout =
+    Number(data.year) === 2026
+      ? `
+      <div class="yd-callout-row">
+        <div>
+          <strong>Interactive 3D publication taste &amp; contrast space</strong>
+          <p>Rotate all 35 publications in 3D and compare any two lists head-to-head.</p>
+        </div>
+        <a
+          href="/analysis/2026/taste-space-3d.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="yd-link-btn"
+        >Open 3D map <svg aria-hidden="true"><use href="#icon-external"></use></svg></a>
+      </div>
+    `
+      : "";
+
+  const risersHtml = data.passionRisers
+    .map(
+      (s) => `
+      <button
+        type="button"
+        class="yd-click-row yd-song-row"
+        data-action="yd-jump-song"
+        data-song-id="${escapeHtml(s.id)}"
+        title="Jump to ${escapeHtml(s.name)} by ${escapeHtml(s.artist)}"
+      >
+        <div class="yd-song-main">
+          <strong>${escapeHtml(s.name)}</strong>
+          <span class="yd-song-artist">${escapeHtml(s.artist)}</span>
+        </div>
+        <div class="yd-song-badges">
+          ${s.topBadge ? `<span class="yd-cite-tag">${escapeHtml(s.topBadge)}</span>` : ""}
+          <span class="yd-shift-tag is-conviction">#${s.consRank} &rarr; #${s.convRank}</span>
+        </div>
+      </button>
+    `,
+    )
+    .join("");
+
+  const loneWolvesHtml = data.loneWolves
+    .map(
+      (s) => `
+      <button
+        type="button"
+        class="yd-click-row yd-song-row"
+        data-action="yd-jump-song"
+        data-song-id="${escapeHtml(s.id)}"
+        title="Jump to ${escapeHtml(s.name)} by ${escapeHtml(s.artist)}"
+      >
+        <div class="yd-song-main">
+          <strong>${escapeHtml(s.name)}</strong>
+          <span class="yd-song-artist">${escapeHtml(s.artist)}</span>
+        </div>
+        <div class="yd-song-badges">
+          <span class="yd-cite-tag is-lone">${escapeHtml(s.source)} <b>#${s.rank}</b></span>
+        </div>
+      </button>
+    `,
+    )
+    .join("");
+
+  const genresHtml = data.topGenres
+    .map((g) => {
+      const wTop50 = (100 * g.top50Pct) / data.maxGenrePct;
+      const wAll = (100 * g.allPct) / data.maxGenrePct;
+      const punchBadge =
+        g.punch >= 1.45
+          ? `<span class="yd-inline-pill">${g.punch.toFixed(1)}&times; Top 50</span>`
+          : g.top50Count === 0
+            ? `<span class="yd-row-dim">0 in Top 50</span>`
+            : "";
+      return `
+        <button
+          type="button"
+          class="yd-click-row yd-genre-row"
+          data-action="yd-filter-genre"
+          data-genre="${escapeHtml(g.genre)}"
+          title="Filter songs to ${escapeHtml(g.genre)}"
+        >
+          <div class="yd-row-top">
+            <span class="yd-row-label">
+              <strong>${escapeHtml(g.genre)}</strong>
+              ${punchBadge}
+            </span>
+            <span class="yd-row-meta">Top 50: ${g.top50Pct.toFixed(0)}% · All: ${g.allPct.toFixed(1)}% (${g.count})</span>
+          </div>
+          <div class="yd-dual-bars" aria-hidden="true">
+            <span class="yd-bar-top50" style="width: ${wTop50.toFixed(1)}%"></span>
+            <span class="yd-bar-all" style="width: ${wAll.toFixed(1)}%"></span>
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  const deepDiveHref =
+    Number(data.year) === 2026
+      ? "https://github.com/eandx1/consensus-best-songs/blob/main/years/2026/YEAR_IN_DATA.md"
+      : "https://github.com/eandx1/consensus-best-songs-2025#analysis";
+  const deepDiveDesc =
+    Number(data.year) === 2026
+      ? "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
+      : "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub.";
+
+  UI.yearDataContent.innerHTML = `
+    <div class="yd-kpi-grid" role="list" aria-label="${escapeHtml(String(data.year))} dataset summary">
+      <div class="yd-kpi-card" role="listitem">
+        <span class="yd-kpi-val">${data.totalSongs.toLocaleString()}</span>
+        <span class="yd-kpi-label">Unique songs</span>
+        <span class="yd-kpi-sub">${data.totalCitations.toLocaleString()} total citations</span>
+      </div>
+      <div class="yd-kpi-card" role="listitem">
+        <span class="yd-kpi-val">${data.exclusiveSongPct.toFixed(1)}%</span>
+        <span class="yd-kpi-label">1-list songs</span>
+        <span class="yd-kpi-sub">${data.exclusiveSongCount.toLocaleString()} single-list picks</span>
+      </div>
+      <div class="yd-kpi-card" role="listitem">
+        <span class="yd-kpi-val">${data.totalArtists.toLocaleString()}</span>
+        <span class="yd-kpi-label">Primary artists</span>
+        <span class="yd-kpi-sub">${data.exclusiveArtistPct.toFixed(1)}% cited on 1 list</span>
+      </div>
+      <div class="yd-kpi-card" role="listitem">
+        <span class="yd-kpi-val">${data.distinctGenreCount.toLocaleString()}</span>
+        <span class="yd-kpi-label">Distinct genres</span>
+        <span class="yd-kpi-sub">across ${data.totalSources} critic lists</span>
+      </div>
+    </div>
+
+    <section class="yd-section">
+      <div class="yd-section-head">
+        <hgroup>
+          <h4>Artists of the year &amp; vote-splitting</h4>
+          <p>Cumulative acclaim across all cited songs · Click any artist to filter</p>
+        </hgroup>
+        <button
+          type="button"
+          class="outline secondary yd-head-btn ${boostActive ? "is-active" : ""}"
+          data-action="yd-toggle-acclaim"
+        >${boostActive ? "Acclaim boost: On" : "Try acclaim boost"}</button>
+      </div>
+      <div class="yd-legend-inline" aria-hidden="true">
+        <span><i class="yd-swatch yd-seg-lead"></i>Lead song</span>
+        <span><i class="yd-swatch yd-seg-second"></i>2nd song</span>
+        <span><i class="yd-swatch yd-seg-rest"></i>3rd+ songs</span>
+      </div>
+      <div class="yd-list-stack">${artistsHtml}</div>
+    </section>
+
+    <hr />
+
+    <section class="yd-section">
+      <div class="yd-section-head">
+        <hgroup>
+          <h4>Deep-cut lists vs. consensus lists</h4>
+          <p>Shared multi-list songs vs. 1-list exclusives · Click any list to filter</p>
+        </hgroup>
+        <button
+          type="button"
+          class="outline secondary yd-head-btn"
+          data-action="yd-toggle-all-pubs"
+        >${STATE.yearDataAllLists ? "Show top 12" : `Show all ${data.totalSources}`}</button>
+      </div>
+      <div class="yd-legend-inline" aria-hidden="true">
+        <span><i class="yd-swatch yd-stack-shared"></i>Shared (2+ lists)</span>
+        <span><i class="yd-swatch yd-stack-excl"></i>1-list exclusive</span>
+      </div>
+      ${pubSectionBody}
+      ${taste3dCallout}
+    </section>
+
+    <hr />
+
+    <section class="yd-section">
+      <div class="yd-section-head">
+        <hgroup>
+          <h4>Conviction risers &amp; boldest #1 lone wolves</h4>
+          <p>Songs powered by #1 passion · Click any song to jump to its card</p>
+        </hgroup>
+        <button
+          type="button"
+          class="outline secondary yd-head-btn"
+          data-action="yd-set-curve"
+          data-curve="${inConviction ? CONSENSUS_SNAP : CONVICTION_SNAP}"
+        >${inConviction ? `Switch to Consensus (${CONSENSUS_SNAP})` : `Try Conviction (${CONVICTION_SNAP})`}</button>
+      </div>
+      <div class="yd-two-col">
+        <div class="yd-subcard">
+          <h5>Multi-list Conviction risers (C = 75)</h5>
+          <div class="yd-list-stack">${risersHtml}</div>
+        </div>
+        <div class="yd-subcard">
+          <h5>Single-list #1 / #2 lone wolves</h5>
+          <div class="yd-list-stack">${loneWolvesHtml}</div>
+        </div>
+      </div>
+    </section>
+
+    <hr />
+
+    <section class="yd-section">
+      <div class="yd-section-head">
+        <hgroup>
+          <h4>Genre mix: Top 50 vs. full catalog</h4>
+          <p>Genres punching above their catalog share · Click any genre to filter</p>
+        </hgroup>
+      </div>
+      <div class="yd-legend-inline" aria-hidden="true">
+        <span><i class="yd-swatch yd-bar-top50"></i>Consensus Top 50 (%)</span>
+        <span><i class="yd-swatch yd-bar-all"></i>All ${data.totalSongs.toLocaleString()} songs (%)</span>
+      </div>
+      <div class="yd-list-stack">${genresHtml}</div>
+    </section>
+
+    <div class="yd-callout-row yd-github-callout">
+      <div>
+        <strong>Full empirical essay &amp; charts on GitHub</strong>
+        <p>${escapeHtml(deepDiveDesc)}</p>
+      </div>
+      <a
+        href="${escapeHtml(deepDiveHref)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="yd-link-btn"
+      >Read report <svg aria-hidden="true"><use href="#icon-external"></use></svg></a>
+    </div>
+  `;
+}
+
+function handleYearDataModalAction(actionEl) {
+  const action = actionEl.dataset.action;
+  if (!action) return;
+
+  if (action === "yd-toggle-all-pubs") {
+    STATE.yearDataAllLists = !STATE.yearDataAllLists;
+    renderYearInDataModal();
+    return;
+  }
+
+  if (action === "yd-toggle-acclaim") {
+    const nextVal = !Boolean(STATE.config?.ranking?.artist_boost);
+    updateSetting("ranking", "artist_boost", nextVal);
+    UI.yearDataModal?.close();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  if (action === "yd-set-curve") {
+    const targetCurve = Number(actionEl.dataset.curve);
+    if (Number.isFinite(targetCurve)) {
+      updateSetting("ranking", "curve_position", targetCurve);
+      UI.yearDataModal?.close();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+    return;
+  }
+
+  if (action === "yd-filter-artist") {
+    const artist = actionEl.dataset.artist || "";
+    if (!artist) return;
+    STATE.filters.query = artist;
+    STATE.filters.genres.clear();
+    STATE.filters.lists.clear();
+    if (UI.searchInput) UI.searchInput.value = artist;
+    STATE.filterPanelOpen = true;
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+    UI.yearDataModal?.close();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  if (action === "yd-filter-list") {
+    const listKey = actionEl.dataset.list || "";
+    if (!listKey) return;
+    STATE.filters.query = "";
+    if (UI.searchInput) UI.searchInput.value = "";
+    STATE.filters.genres.clear();
+    STATE.filters.lists = new Set([listKey]);
+    STATE.filterPanelOpen = true;
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+    UI.yearDataModal?.close();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  if (action === "yd-filter-genre") {
+    const genre = actionEl.dataset.genre || "";
+    if (!genre) return;
+    STATE.filters.query = "";
+    if (UI.searchInput) UI.searchInput.value = "";
+    STATE.filters.lists.clear();
+    STATE.filters.genres = new Set([genre]);
+    STATE.filterPanelOpen = true;
+    STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    render();
+    updateURL(STATE.config);
+    UI.yearDataModal?.close();
+    window.scrollTo({ top: 0, behavior: "auto" });
+    return;
+  }
+
+  if (action === "yd-jump-song") {
+    const songId = actionEl.dataset.songId || "";
+    if (!songId) return;
+    let idx = STATE.songs.findIndex((s) => s.id === songId);
+    if (idx === -1) {
+      // Clear view filters (and lower min_sources if needed) so target song is visible
+      STATE.filters.query = "";
+      if (UI.searchInput) UI.searchInput.value = "";
+      STATE.filters.genres.clear();
+      STATE.filters.lists.clear();
+      if (STATE.config?.ranking?.min_sources > 1) {
+        STATE.config.ranking.min_sources = 1;
+      }
+      render();
+      idx = STATE.songs.findIndex((s) => s.id === songId);
+    }
+    if (idx !== -1 && idx >= STATE.displayLimit) {
+      STATE.displayLimit = Math.min(
+        STATE.songs.length,
+        idx < 100 ? 100 : idx < 200 ? 200 : idx < 500 ? 500 : STATE.songs.length,
+      );
+      render();
+    }
+    updateURL(STATE.config);
+    UI.yearDataModal?.close();
+    const cardEl = UI.songList?.querySelector(
+      `article.song-card[data-song-id="${CSS.escape(songId)}"]`,
+    );
+    if (cardEl) {
+      const prefersReduced =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      cardEl.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "center",
+      });
+    }
+  }
+}
+
 function wireEvents() {
   if (UI.loadMoreBtn) {
     UI.loadMoreBtn.addEventListener("click", () => {
@@ -4802,6 +5513,23 @@ function wireEvents() {
       renderDownloadUI(100);
       UI.downloadModal?.showModal();
     });
+
+  document
+    .getElementById("open-year-data-menu")
+    ?.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeHamburgerMenu();
+      renderYearInDataModal();
+      UI.yearDataModal?.showModal();
+    });
+
+  UI.yearDataModal?.addEventListener("click", (e) => {
+    const actionEl = e.target.closest("[data-action]");
+    if (actionEl) {
+      e.preventDefault();
+      handleYearDataModalAction(actionEl);
+    }
+  });
 
   document
     .getElementById("open-about-menu")

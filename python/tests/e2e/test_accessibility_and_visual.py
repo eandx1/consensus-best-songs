@@ -161,6 +161,7 @@ def test_wcag_aa_accessibility_across_all_views_and_modals(
     for menu_id, modal_id in [
         ("#open-youtube-menu", "#modal-youtube"),
         ("#open-download-menu", "#modal-download"),
+        ("#open-year-data-menu", "#modal-year-data"),
         ("#open-about-menu", "#modal-about"),
     ]:
         synthetic_page.locator("#hamburger-btn").click()

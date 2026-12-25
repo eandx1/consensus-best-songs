@@ -237,7 +237,9 @@ Because outlets disagree on eligibility rules—some enforcing strict Jan 1–De
 
 ## 7. Consensus vs. Conviction, Split-Half Reliability, & Polarizing Songs
 
-![Consensus vs Conviction Movers](./analysis/05_consensus_vs_conviction_movers.svg)
+![Consensus vs Conviction Rank Comparison](./analysis/05a_consensus_vs_conviction_scatter.svg)
+
+![Consensus vs Conviction Rank Shifts](./analysis/05b_consensus_vs_conviction_dumbbell.svg)
 
 ### Split-Half Curve Calibration (`C ∈ [0, 100]`)
 
