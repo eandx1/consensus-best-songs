@@ -103,7 +103,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [PARKING] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (moved to Parking Lot)
 │   │   ├── [UPGRADE] Zero-dependency native `<button class="video-preview">` + `<picture>` thumbnail (`video_id` preferred, `music_id` fallback, disc fallback when neither exists; engages in-card persistent player with continuous auto-advance)
 │   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
-│   │   │   └── [v1.2] Hide citations on song cards when a source's weight is set to `0.00`
+│   │   │   └── [SHIPPED v1.1] Diminish (`is-muted` gray pill, kept in place and still clickable for Reviews) when a source's weight is set to `0.00`, paired with dimmed `(Muted)` + `0.00` rows in Ranking Details and dimmed `0.00` slider rows in Tune Ranking
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
 │   │       └── [SHIPPED v1.1] Automated Bandcamp `/track/` (and 1-track `/album/` single) hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification

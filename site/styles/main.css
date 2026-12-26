@@ -1736,6 +1736,29 @@
     color: var(--source-rank-fg, var(--primary));
   }
 
+  .source-pill.is-muted {
+    background-color: transparent;
+    border-color: var(--border-subtle);
+    color: var(--text-muted);
+  }
+
+  .source-pill.is-muted b {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .source-pill.is-muted:hover,
+  .source-pill.is-muted:focus-visible {
+    background-color: var(--bg-card-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .source-pill.is-muted:hover b,
+  .source-pill.is-muted:focus-visible b {
+    color: var(--text-secondary);
+  }
+
   .listen-nav {
     margin-top: auto;
   }
@@ -2225,6 +2248,12 @@
     margin-bottom: 1rem;
   }
 
+  .slider-row.is-muted-source .customized-label .slider-label-text,
+  .slider-row.is-muted-source .slider-label-text {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
   .slider-row:last-child {
     margin-bottom: 0;
   }
@@ -2710,6 +2739,24 @@
     line-height: 1.15;
   }
 
+  .review-entry.is-muted .review-entry-header h4 {
+    color: var(--text-muted);
+  }
+
+  .review-entry.is-muted .review-rank-badge {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .review-entry.is-muted .review-shadow-badge > span {
+    border-bottom-color: var(--border-strong);
+  }
+
+  .review-entry.is-muted .review-shadow-badge .ghost-icon {
+    filter: grayscale(1);
+    opacity: 0.6;
+  }
+
   .review-entry blockquote,
   .review-no-quote {
     margin-bottom: 0.85rem;
@@ -2822,6 +2869,46 @@
     color: var(--text-muted);
     margin-left: 0.2rem;
     white-space: nowrap;
+  }
+
+  kbd.kbd-muted,
+  .slider-row.is-muted-source .slider-header kbd {
+    background-color: var(--bg-card-subtle);
+    border-color: var(--border-subtle);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .stats-row-muted .cluster-indicator {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+
+  .stats-row-muted .stats-source-text {
+    color: var(--text-muted);
+  }
+
+  .stats-row-muted .stats-source-text strong,
+  .stats-row-muted .stats-rank-label {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .stats-muted-label {
+    margin-left: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .stats-row-muted .stats-rank-label.is-shadow > span {
+    border-bottom-color: var(--border-strong);
+  }
+
+  .stats-row-muted .stats-rank-label .ghost-icon {
+    filter: grayscale(1);
+    opacity: 0.6;
   }
 
   .about-section p {
