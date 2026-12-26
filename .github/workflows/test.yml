@@ -52,10 +52,8 @@ jobs:
         working-directory: python
         run: uv run pytest -v --tb=short
 
-  # TODO(v1.2): Re-enable on pull_request / push once UI and skin iteration stabilizes.
   visual:
     name: Visual Regression (Docker)
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble
