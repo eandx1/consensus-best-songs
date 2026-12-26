@@ -134,14 +134,16 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 - **Transient Status Messages (shown briefly inside player when skipping/switching):**
   - When a song has no YouTube video or audio ID:
     > Skipped track without YouTube preview
-  - When the currently playing song is excluded after muting a source or raising `Minimum Source Count`:
-    > Advanced after filter change
   - When a song's primary music video fails to embed and falls back to its YouTube Music audio track:
     > Switched to audio track
   - When all YouTube IDs for a song fail to embed:
     > Skipped unavailable preview
   - When mobile browser policy blocks cross-origin playback until the user taps the YouTube video once:
     > Tap video to start
+
+- **Filtered-Out Now-Playing Indicator & Tooltips (when the playing song is excluded by active search, filter, or Tune settings):**
+  - Rank badge: `#—` (tooltip: `Hidden by current filters`)
+  - Disabled target icon (desktop docked PiP): `Hidden by current filters`
 
 - **Control Tooltips:**
   - Previous: `Previous song`

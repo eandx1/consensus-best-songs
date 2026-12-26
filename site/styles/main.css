@@ -4487,6 +4487,10 @@
       cursor: pointer;
     }
 
+    .mini-player[data-mode="docked"][data-song-filtered] .mini-player-meta {
+      cursor: default;
+    }
+
     .mini-player[data-mode="docked"] .mini-player-rank {
       grid-area: rank;
       font-size: 0.74rem;
