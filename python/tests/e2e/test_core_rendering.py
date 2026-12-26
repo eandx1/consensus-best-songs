@@ -297,3 +297,49 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert mobile_previews.nth(0).locator("img").get_attribute("loading") == "eager"
     assert mobile_previews.nth(1).locator("img").get_attribute("loading") == "eager"
     assert mobile_previews.nth(2).locator("img").get_attribute("loading") == "lazy"
+
+
+def test_csp_and_security_headers_zero_violations_across_views_and_3d_map(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Verify vercel.json CSP & security headers cause zero violations across ranking, player, Year in Data, and 3D map."""
+    csp_errors: list[str] = []
+    page_errors: list[str] = []
+
+    synthetic_page.add_init_script(
+        """
+        window.__cspViolations = [];
+        document.addEventListener('securitypolicyviolation', (e) => {
+            window.__cspViolations.push(`${e.violatedDirective}: ${e.blockedURI}`);
+        });
+        """
+    )
+    synthetic_page.on(
+        "console",
+        lambda msg: csp_errors.append(msg.text)
+        if "content security policy" in msg.text.lower()
+        else None,
+    )
+    synthetic_page.on("pageerror", lambda err: page_errors.append(str(err)))
+
+    resp = synthetic_page.goto(f"{server_url}/2026/")
+    assert resp is not None
+    assert resp.headers.get("x-content-type-options") == "nosniff"
+    assert "content-security-policy" in resp.headers
+    synthetic_page.wait_for_selector("article.song-card")
+
+    # Exercise YouTube nocookie iframe mount + Year in Data + 3D Taste Space page under CSP
+    synthetic_page.locator("article.song-card button.video-preview").first.click()
+    synthetic_page.wait_for_selector("#mini-player-frame-wrap iframe")
+    assert synthetic_page.evaluate("() => window.__cspViolations") == []
+
+    synthetic_page.goto(f"{server_url}/2026/year-in-data/")
+    synthetic_page.wait_for_selector("#year-data-content .yd-kpi-grid")
+    assert synthetic_page.evaluate("() => window.__cspViolations") == []
+
+    synthetic_page.goto(f"{server_url}/analysis/2026/taste-space-3d.html")
+    synthetic_page.wait_for_selector("canvas")
+    assert synthetic_page.evaluate("() => window.__cspViolations") == []
+    assert csp_errors == []
+    assert page_errors == []
+

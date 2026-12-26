@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/python"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    # Keep Playwright's minor version paired manually with the Docker image in
+    # .github/workflows/test.yml and python/scripts/test-docker.sh.
+    ignore:
+      - dependency-name: "playwright"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5

@@ -473,3 +473,38 @@ def test_year_in_data_body_dynamic_total_sources_fractional_lone_wolves_and_shad
     assert "years/2027/YEAR_IN_DATA.md" in body_2027
     assert "consensus-best-songs-2025" not in body_2027
 
+
+def test_vercel_json_stays_in_sync_with_years_manifest_and_security_headers() -> None:
+    """Ensure vercel.json redirects/rewrites cover all years in years.json and include baseline security headers."""
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    years_manifest = json.loads((SITE_DIR / "data" / "years.json").read_text(encoding="utf-8"))
+
+    default_entries = [e for e in years_manifest if e.get("default") is True]
+    assert len(default_entries) == 1
+    default_year = int(default_entries[0]["year"])
+
+    root_redirects = [r for r in vercel_cfg.get("redirects", []) if r.get("source") == "/"]
+    assert len(root_redirects) == 1
+    assert root_redirects[0]["destination"] == f"/{default_year}/"
+
+    rewrites = {(r["source"], r["destination"]) for r in vercel_cfg.get("rewrites", [])}
+    for entry in years_manifest:
+        y = int(entry["year"])
+        assert (f"/{y}", f"/{y}/index.html") in rewrites
+        assert (f"/{y}/", f"/{y}/index.html") in rewrites
+        assert (f"/{y}/year-in-data", f"/{y}/year-in-data/index.html") in rewrites
+        assert (f"/{y}/year-in-data/", f"/{y}/year-in-data/index.html") in rewrites
+
+    global_header_blocks = [h for h in vercel_cfg.get("headers", []) if h.get("source") == "/(.*)"]
+    assert len(global_header_blocks) == 1
+    header_map = {item["key"]: item["value"] for item in global_header_blocks[0].get("headers", [])}
+    assert header_map.get("X-Content-Type-Options") == "nosniff"
+    assert header_map.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+    assert "Permissions-Policy" in header_map
+    csp = header_map.get("Content-Security-Policy", "")
+    assert "default-src 'self'" in csp
+    assert "frame-src https://www.youtube-nocookie.com" in csp
+    assert "img-src 'self' data: https://i.ytimg.com" in csp
+    assert "object-src 'none'" in csp
+
+
