@@ -316,7 +316,7 @@ def render_year_in_data_body_html(
                 '<section class="yd-section" id="yd-cross-year-section">'
                 '<div class="yd-section-head"><hgroup>'
                 f"<h4>Songs split across {prior_year} &amp; {year}</h4>"
-                f"<p>Late-{prior_year} releases and {year} breakouts divided across both editions · Click any song to jump to its card</p>"
+                f"<p>Publications had different rules for how to handle songs released in late {prior_year} that broke big in {year}, splitting votes for those songs across the two years. Combining the reviews estimates where they might've ranked this year.</p>"
                 "</hgroup></div>"
                 '<div class="yd-legend-inline" aria-hidden="true">'
                 f'<span><i class="yd-swatch yd-seg-lead"></i>{year} points</span>'
@@ -584,10 +584,10 @@ def render_year_in_data_body_html(
         '<div class="yd-section-head">'
         "<hgroup>"
         "<h4>Artists of the year &amp; vote-splitting</h4>"
-        "<p>Cumulative acclaim across all cited songs · Click any artist to filter</p>"
+        "<p>When critics pick different songs by a given artist, it splits their acclaim across their tracks. You can use the Artist Acclaim Boost feature to boost their top song based on the rankings of their others.</p>"
         "</hgroup>"
         '<button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-acclaim">'
-        "Try acclaim boost</button>"
+        "Try Acclaim Boost</button>"
         "</div>"
         '<div class="yd-legend-inline" aria-hidden="true">'
         '<span><i class="yd-swatch yd-seg-lead"></i>Lead song</span>'
@@ -602,7 +602,7 @@ def render_year_in_data_body_html(
         '<div class="yd-section-head">'
         "<hgroup>"
         "<h4>Deep-cut lists vs. consensus lists</h4>"
-        "<p>Shared multi-list songs vs. 1-list exclusives · Click any list to filter</p>"
+        f"<p>Most songs ({int(exclusive_song_pct + 0.5)}%) appear on only one critic list! Deep-cut lists with a higher percentage of exclusive songs spotlight niche discoveries nobody else picked while consensus lists focus on widely shared hits.</p>"
         "</hgroup>"
         f'<button type="button" class="outline secondary yd-head-btn" data-action="yd-toggle-all-pubs">Show all {total_sources}</button>'
         "</div>"
@@ -627,7 +627,7 @@ def render_year_in_data_body_html(
         '<div class="yd-section-head">'
         "<hgroup>"
         "<h4>Conviction risers &amp; boldest #1 lone wolves</h4>"
-        "<p>Songs powered by #1 passion · Click any song to jump to its card</p>"
+        "<p>Switching from the default Consensus Mode ranking to Conviction Mode rewards #1 passion picks over broad multi-list agreement. Here are some of the biggest ranking movers in Conviction Mode and some of the exclusive single-list #1 and #2 picks.</p>"
         "</hgroup>"
         f'<button type="button" class="outline secondary yd-head-btn" data-action="yd-set-curve" data-curve="{int(_CONVICTION_CURVE_POSITION)}">'
         f"Try Conviction ({int(_CONVICTION_CURVE_POSITION)})</button>"
@@ -647,7 +647,7 @@ def render_year_in_data_body_html(
         '<section class="yd-section">'
         '<div class="yd-section-head"><hgroup>'
         "<h4>Genre mix: Top 50 vs. full catalog</h4>"
-        "<p>Genres punching above their catalog share · Click any genre to filter</p>"
+        f"<p>Comparing each genre's share of the Top 50 against all {total_songs:,} cited songs shows which styles critics rallied around near the top versus sounds spread across hundreds of single-list picks.</p>"
         "</hgroup></div>"
         '<div class="yd-legend-inline" aria-hidden="true">'
         '<span><i class="yd-swatch yd-bar-top50"></i>Consensus Top 50 (%)</span>'

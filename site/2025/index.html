@@ -1392,7 +1392,7 @@
           <hgroup>
             <h2 id="year-data-title"><span class="js-year-text">2025</span> year in data</h2>
             <p id="year-data-subtitle">
-              Artists, critic overlap, curve movers, and genres
+              Key patterns across the <span class="js-year-text">2025</span> critic lists · Click any artist, song, list, or genre to explore it in the ranking
             </p>
           </hgroup>
         </header>
@@ -1612,17 +1612,23 @@
         <div class="modal-body">
           <section id="about-general" class="about-section">
             <hgroup>
-              <h4>Behind the project</h4>
-              <p>Music discovery through customizable critic aggregation</p>
+              <h4>What this is</h4>
+              <p>Exploring the year's best songs across critic lists</p>
             </hgroup>
             <p>
-              Each December I read through dozens of
-              <strong>"Best Songs of the Year"</strong> lists to find great songs
-              I missed. This site combines those rankings to prioritize what I
-              listen to first. You can adjust the ranking curve and each
-              publication's weight. For <span class="js-year-text">2025</span>,
-              there are <kbd id="total-songs-count">...</kbd> unique songs cited
-              across <kbd id="total-sources-count">...</kbd> lists.
+              <strong>The Stereo Record</strong> combines annual
+              <strong>"Best Songs of the Year"</strong> lists into one
+              interactive consensus ranking. Watch and listen to previews, read
+              critic review excerpts, export playlists, or tune the ranking
+              curve and publication weights yourself.
+            </p>
+            <p>
+              I built it because each December I read through dozens of year-end
+              lists to find great songs I missed, and I wanted a better way to
+              prioritize what to listen to first. For
+              <span class="js-year-text">2025</span>, the ranking covers
+              <kbd id="total-songs-count">...</kbd> unique songs across
+              <kbd id="total-sources-count">...</kbd> lists.
               <a href="/2025/year-in-data/" id="about-year-data-link">See the <span class="js-year-text">2025</span> year in data</a>.
             </p>
             <p id="about-edition-note" class="about-edition-note" hidden></p>
@@ -1651,8 +1657,13 @@
               <p>Ranking across Best Songs of the Year lists</p>
             </hgroup>
             <p>
-              Every song's <strong>raw score</strong> is the sum across its
-              citing lists (<span class="about-inline-math"><var>s</var></span>)
+              Songs earn points for every list they appear on, with higher ranks
+              and higher-weighted publications worth more.
+            </p>
+            <p>
+              Specifically, every song's <strong>raw score</strong> is the sum
+              across its citing lists
+              (<span class="about-inline-math"><var>s</var></span>)
               of each publication's <strong>weight</strong>
               (<span class="about-inline-math"><var>w</var><sub><var>s</var></sub></span>)
               multiplied by the <strong>rank-decay curve</strong> at its rank
@@ -1711,8 +1722,7 @@
                 <p>
                   Rewards tracks cited across more publications with less
                   emphasis on their ranks. At the default (<strong>25</strong>),
-                  rank #2 is worth 96% of #1 and #10 is worth 70%, broadening
-                  further toward <strong>0</strong>.
+                  rank #2 is worth 96% of #1 and #10 is worth 70%.
                 </p>
               </div>
               <div class="about-methodology-box is-conviction">
