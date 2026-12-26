@@ -1911,7 +1911,7 @@ def hydrate_youtube_for_songs(
         max_workers=max_yt_workers + 2,
     )
 
-    for cid, sr in song_resolutions.items():
+    for sr in song_resolutions.values():
         if sr.youtube_music_id and sr.youtube_music_id in embed_details:
             det = embed_details[sr.youtube_music_id]
             if sr.ytm_duration_s is None:
@@ -1931,7 +1931,7 @@ def hydrate_youtube_for_songs(
                     stats["ytm_status_review"] += 1
                     continue
             sr.ytm_embeddable = det.get("playable_in_embed")
-    for cid, vr in video_resolutions.items():
+    for vr in video_resolutions.values():
         if vr.youtube_video_id and vr.youtube_video_id in embed_details:
             det = embed_details[vr.youtube_video_id]
             if vr.status != "override" and (

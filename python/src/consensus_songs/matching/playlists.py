@@ -541,7 +541,7 @@ def audit_playlists_against_matches(
                     ytv_none = str(ov.get("youtube_video_id") or "").casefold() == "none"
                     ytm_none = str(ov.get("youtube_music_id") or "").casefold() == "none"
                     vtype = str(best_t.get("video_type") or "")
-                    if ytv_none and ytm_none or vtype == "MUSIC_VIDEO_TYPE_ATV" and ytm_none and ytv is None or vtype != "MUSIC_VIDEO_TYPE_ATV" and ytv_none:
+                    if (ytv_none and ytm_none) or (vtype == "MUSIC_VIDEO_TYPE_ATV" and ytm_none and ytv is None) or (vtype != "MUSIC_VIDEO_TYPE_ATV" and ytv_none):
                         is_blocklisted = True
                 if is_blocklisted:
                     blocklisted += 1

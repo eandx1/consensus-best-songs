@@ -13,6 +13,7 @@ from .ranking import CONVICTION_CURVE_POSITION as _CONVICTION_CURVE_POSITION
 from .ranking import DEFAULT_CURVE_POSITION as CONSENSUS_CURVE_POSITION
 from .ranking import (
     curve_weight,
+    js_round,
     rank_songs,
 )
 from .schema import CrossYearJson, DataJson, Song
@@ -577,7 +578,7 @@ def render_year_in_data_body_html(
             f'title="Filter songs to {_esc(genre)}">'
             f'<div class="yd-row-top">'
             f'<span class="yd-row-label"><strong>{_esc(genre)}</strong> {punch_badge}</span>'
-            f'<span class="yd-row-meta">Top 50: {top50_pct:.0f}% · All: {all_pct:.1f}% ({count})</span>'
+            f'<span class="yd-row-meta">Top 50: {js_round(top50_pct)}% · All: {all_pct:.1f}% ({count})</span>'
             f"</div>"
             f'<div class="yd-dual-bars" aria-hidden="true">'
             f'<span class="yd-bar-top50" style="width: {w_top50:.1f}%"></span>'

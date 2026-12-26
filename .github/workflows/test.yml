@@ -48,6 +48,10 @@ jobs:
         working-directory: python
         run: uv run playwright install chromium
 
+      - name: Run Ruff static lint and import check
+        working-directory: python
+        run: uv run ruff check src tests
+
       - name: Run unit, Playwright E2E, and axe accessibility tests
         working-directory: python
         run: uv run pytest -v --tb=short

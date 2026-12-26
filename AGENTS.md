@@ -27,6 +27,9 @@ Companion docs:
   - Never hardcode a specific year (`2026`) or source count (`35`) in `site/app.js` or `python/src/consensus_songs/`; derive them from `years.json` and `data.json`.
 - **Sparse URL State Persistence**:
   - Sync non-default state (`curve`, `artist_boost`, `one_per_artist`, `w_*`, `sr_*`, `min_sources`, `q`, `genre`, `list`, `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState`, writing **only** parameters that differ from `data.json` defaults. Keep theme selection strictly in `localStorage`.
+- **Two-View App & Song-Exclusion Matrix**:
+  - The app has **two peer views** (`#ranking-view` and `#year-data-view`) sharing persistent overlays (`#mini-player`, `#live-tune-bar`, `<dialog>` modals, and `popstate` history). Any change to persistent chrome, history navigation, or `article.song-card` DOM queries must handle view switches cleanly, and fixed top/bottom bars must be verified at **both** `scrollY = 0` and mid-page scroll.
+  - Any "jump to / reveal song" action must account for **all** song exclusion paths (`q`, `genre`, `list`, `min_sources`, `one_per_artist`, and `weight == 0` muted sources).
 - **Copy & Tone**:
   - Keep UI labels, tooltips, modals, and docs concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes; use inline SVG symbols and clean typographic badges.
 
@@ -75,13 +78,15 @@ consensus-best-songs/
    - Optional **Artist Acclaim Boost** (`?artist_boost=1`, folding $0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$ into each artist's top-scoring song before `min_sources` filtering) and **One Song Per Artist** (`?one_per_artist=1`).
 2. **Strict 1:1 Python `<->` JavaScript Parity**:
    - Any change to scoring, artist grouping, filtering (`min_sources`, `q`, `genre`, `list`), normalization, or tie-breaking in `site/app.js` **must** be mirrored identically in `python/src/consensus_songs/ranking.py` and covered by parity tests.
+   - Keep **Year-in-Data rendering** (`renderYearInDataModal()` in `site/app.js` `<->` `render_year_in_data_body_html()` in `python/src/consensus_songs/site_shells.py`) and **ISRC validation** (`ISRC_RE`) 1:1 across JS and Python.
 3. **Schemas, Source Registry, & Stage 3 -> Stage 5 ID Alignment**:
    - Consult [`python/src/consensus_songs/schema.py`](python/src/consensus_songs/schema.py) for exact `DataJson`, `CrossYearJson`, `YearManifestEntry`, and `ParsedEntry` contracts.
    - `years/<year>/sources.py` (`SOURCES` & `CLUSTER_METADATA`) is each year's canonical publication/weight/cluster registry.
-   - Stage 3 (`hydrate_stage3_media()` in `matching/media.py`) promotes verified non-colliding Apple Music ISRCs (`accepted` / `override`) onto off-Spotify tracks while preserving `stage2_canonical_id` for `media_overrides.csv` / cache compatibility. Stage 5 remaps `04_quotes` via `align_quotes_to_promoted_ids()` right before calling `build_year_data_json()`, keeping `ranking.py` a pure formatter.
+   - Stage 3 (`hydrate_stage3_media()` in `matching/media.py`) promotes verified non-colliding Apple Music ISRCs (`accepted` / `override`) onto off-Spotify tracks while preserving `stage2_canonical_id` for `media_overrides.csv` / cache compatibility; Stage-3 override and playlist-audit consumers must accept **both** `stage2_canonical_id` and promoted ISRCs. Stage 5 remaps `04_quotes` via `align_quotes_to_promoted_ids()` right before calling `build_year_data_json()`, keeping `ranking.py` a pure formatter.
+   - Read pipeline and override CSVs with `encoding="utf-8-sig"` and `keep_default_na=False` (or `pd.isna()`-safe cleaners before `bool()` / `int()` / `str()` coercion, since `bool(float("nan"))` is `True`).
    - Every LLM-extracted quote must pass deterministic normalized-substring verification (`quotes.verify_quote`); never bypass verification.
 4. **Static HTML Shell Sync**:
-   - Whenever `site/index.html`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync.
+   - Whenever `site/index.html`, `site/app.js` (`renderYearInDataModal()`), `python/src/consensus_songs/site_shells.py`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync.
 
 ---
 

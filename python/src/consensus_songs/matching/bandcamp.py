@@ -624,7 +624,7 @@ def parse_bandcamp_search_metadata(
             # Strip ` - {Album/Label}` from right when snippet confirms `by {Artist}`
             if " - " in right:
                 r_head, r_tail = right.split(" - ", 1)
-                if snip_artist and _fold_text(r_head) == _fold_text(snip_artist) or snip_album and _fold_text(r_tail) == _fold_text(snip_album):
+                if (snip_artist and _fold_text(r_head) == _fold_text(snip_artist)) or (snip_album and _fold_text(r_tail) == _fold_text(snip_album)):
                     right = r_head.strip()
             tag_title = left
             tag_artist = right
