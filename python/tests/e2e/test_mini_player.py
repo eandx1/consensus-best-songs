@@ -326,10 +326,10 @@ def test_mini_player_error_fallback_to_audio_track_and_auto_skip(
     _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
 
 
-def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
+def test_mini_player_live_reranking_and_tune_exclusion_keeps_song_playing(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Live curve changes keep audio uninterrupted & re-align card slot; zeroing a source docks & skips to new #N."""
+    """Live curve changes track card slot; zeroing a source keeps the song playing until Next/Prev/ended."""
     _install_mock_yt_embed(synthetic_page)
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
@@ -362,7 +362,9 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
     synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 25)")
     xss_card = synthetic_page.locator("article.song-card[data-song-id='USRC12600008']")
     xss_card.scroll_into_view_if_needed()
+    xss_card_vid = xss_card.locator("button.video-preview").get_attribute("data-videoid") or ""
     xss_card.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, xss_card_vid)
     synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
     expect(synthetic_page.locator("#mini-player")).to_have_attribute(
         "data-mode", "docked"
@@ -374,14 +376,146 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
         "mini-player-artist is-overflowing"
     )
 
-    # Zero out Pitchfork weight -> #8 is immediately excluded (#—) and after ~350ms settle advances to new #8
+    # Zero out Pitchfork weight -> #8 stays loaded & playing uninterrupted with `#—` badge and positional Prev/Next
     synthetic_page.evaluate("window.updateSetting('source_weight', 'Pitchfork', 0)")
+    synthetic_page.wait_for_timeout(450)
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#—")
-    expect(synthetic_page.locator("#mini-player-title")).to_have_text(
-        "Track 09", timeout=2500
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_attribute(
+        "title", "Hidden by current filters"
     )
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Signal <b>Check</b>")
+    expect(synthetic_page.locator("#mini-player-locate")).to_be_disabled()
+    expect(synthetic_page.locator("#mini-player-locate")).to_have_attribute(
+        "title", "Hidden by current filters"
+    )
+    expect(synthetic_page.locator("#mini-player-prev")).to_be_enabled()
+    expect(synthetic_page.locator("#mini-player-next")).to_be_enabled()
+    _wait_for_player_video_id(synthetic_page, xss_card_vid)
+
+    # Play/Pause toggles the excluded song itself rather than switching tracks
+    playpause_btn = synthetic_page.locator("#mini-player-playpause")
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Play")
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Signal <b>Check</b>")
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
+    _wait_for_player_video_id(synthetic_page, xss_card_vid)
+
+    # Clicking Next steps positionally from old #8 to the new #8 ("Track 09")
+    synthetic_page.locator("#mini-player-next").click()
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Track 09")
     expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#8")
+    expect(synthetic_page.locator("#mini-player-locate")).to_be_enabled()
     _wait_for_player_video_id(synthetic_page, "vid00000009")
+
+
+def test_mini_player_keeps_playing_across_year_in_data_and_filter_bar_exclusions(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Filtering out the playing song via Year in Data or the filter bar keeps it playing; Next enters top of filter."""
+    _install_mock_yt_embed(synthetic_page)
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+
+    # 1. Start playing #8 ("Signal <b>Check</b>") so its rank (#8) is LOWER than Neon Velvet's tracks (#1 and #5)
+    card_8 = synthetic_page.locator("article.song-card[data-song-id='USRC12600008']")
+    card_8.scroll_into_view_if_needed()
+    card_8_vid = card_8.locator("button.video-preview").get_attribute("data-videoid") or ""
+    card_8.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, card_8_vid)
+    synthetic_page.evaluate(
+        "() => { document.querySelector('#mini-player-frame-wrap iframe').__persistentTag = 'filter-keep'; }"
+    )
+
+    # 2. Open Year in Data -> player docks and continues playing #8
+    synthetic_page.locator("#hamburger-btn").click()
+    synthetic_page.locator("#open-year-data-menu").click()
+    expect(synthetic_page.locator("#year-data-view")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute("data-mode", "docked")
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#8")
+
+    # 3. Click Neon Velvet artist filter in Year in Data -> returns to ranking filtered to Neon Velvet (#1 & #5)
+    synthetic_page.locator(
+        "#year-data-content [data-action='yd-filter-artist'][data-artist='Neon Velvet']"
+    ).click()
+    expect(synthetic_page.locator("#ranking-view")).to_be_visible()
+    expect(synthetic_page.locator("article.song-card")).to_have_count(2)
+
+    # #8 keeps playing uninterrupted; Prev & Locate are disabled, Next is enabled (pointing to top of filtered list)
+    synthetic_page.wait_for_timeout(450)
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Signal <b>Check</b>")
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#—")
+    expect(synthetic_page.locator("#mini-player-prev")).to_be_disabled()
+    expect(synthetic_page.locator("#mini-player-next")).to_be_enabled()
+    expect(synthetic_page.locator("#mini-player-locate")).to_be_disabled()
+    _wait_for_player_video_id(synthetic_page, card_8_vid)
+
+    # Pause & resume while excluded by view filter keeps #8 active
+    playpause_btn = synthetic_page.locator("#mini-player-playpause")
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Play")
+    playpause_btn.click()
+    expect(playpause_btn).to_have_attribute("aria-label", "Pause")
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Signal <b>Check</b>")
+
+    # On mobile docked viewport while excluded, stage-jump shield is hidden and meta cursor is default (no dead tap)
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute("data-mode", "docked")
+    expect(synthetic_page.locator("#mini-player-stage-jump")).to_be_hidden()
+    assert (
+        synthetic_page.locator("#mini-player-meta").evaluate(
+            "(el) => getComputedStyle(el).cursor"
+        )
+        == "default"
+    )
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+
+    # Browser Back returns to Year in Data (clearing filter) -> restores `#8` rank badge & Locate button
+    synthetic_page.go_back()
+    expect(synthetic_page.locator("#year-data-view")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#8")
+    expect(synthetic_page.locator("#mini-player-locate")).to_be_enabled()
+
+    # 4. Return to ranking view, play #7 ("Audio Only Drift") in-card, and filter via the filter control bar
+    synthetic_page.locator("#view-ranking-btn").click()
+    expect(synthetic_page.locator("#ranking-view")).to_be_visible()
+    card_7 = synthetic_page.locator("article.song-card[data-song-id='USRC12600005']")
+    card_7.scroll_into_view_if_needed()
+    card_7.locator("button.video-preview").click()
+    _wait_for_player_video_id(synthetic_page, "fJ9rUzIMcZQ")
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute("data-mode", "card")
+
+    # Typing a 0-match search query docks #7 and keeps it playing (both Prev & Next disabled)
+    synthetic_page.locator("#toggle-search").click()
+    synthetic_page.locator("#search-input").fill("zzzz_no_match")
+    expect(synthetic_page.locator(".empty-filter-state")).to_be_visible()
+    expect(synthetic_page.locator("#mini-player")).to_have_attribute("data-mode", "docked")
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Audio Only Drift")
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#—")
+    expect(synthetic_page.locator("#mini-player-prev")).to_be_disabled()
+    expect(synthetic_page.locator("#mini-player-next")).to_be_disabled()
+    _wait_for_player_video_id(synthetic_page, "fJ9rUzIMcZQ")
+
+    # Filtering to "Vespera" keeps #7 playing; clicking Next enters at the first song of the filtered list (#2)
+    synthetic_page.locator("#search-input").fill("Vespera")
+    expect(synthetic_page.locator("article.song-card")).to_have_count(1)
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Audio Only Drift")
+    expect(synthetic_page.locator("#mini-player-prev")).to_be_disabled()
+    expect(synthetic_page.locator("#mini-player-next")).to_be_enabled()
+
+    synthetic_page.locator("#mini-player-next").click()
+    expect(synthetic_page.locator("#mini-player-title")).to_have_text("Obsidian Crown")
+    expect(synthetic_page.locator("#mini-player-rank")).to_have_text("#2")
+    _wait_for_player_video_id(synthetic_page, "3JZ_D3ELwOQ")
+
+    assert (
+        synthetic_page.evaluate(
+            "() => document.querySelector('#mini-player-frame-wrap iframe').__persistentTag"
+        )
+        == "filter-keep"
+    )
 
 
 def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
