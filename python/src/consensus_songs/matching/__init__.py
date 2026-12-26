@@ -33,10 +33,13 @@ from .genres import (
     select_display_genres,
 )
 from .media import (
+    ISRC_RE,
     MEDIA_OVERRIDES_COLUMNS,
     aggregate_canonical_songs_for_stage3,
+    align_quotes_to_promoted_ids,
     audit_media_hydration,
     hydrate_stage3_media,
+    is_valid_isrc,
     load_stage3_overrides,
 )
 from .playlists import (
@@ -90,6 +93,7 @@ __all__ = [
     "BraveSearchClient",
     "CanonicalResolution",
     "DiscoveredPlaylist",
+    "ISRC_RE",
     "JsonDiskCache",
     "MEDIA_OVERRIDES_COLUMNS",
     "MatchQuery",
@@ -107,6 +111,7 @@ __all__ = [
     "YouTubeSongResolution",
     "YouTubeVideoResolution",
     "aggregate_canonical_songs_for_stage3",
+    "align_quotes_to_promoted_ids",
     "audit_canonical_dataframe",
     "audit_media_hydration",
     "audit_playlists_against_matches",
@@ -129,6 +134,7 @@ __all__ = [
     "hydrate_bandcamp_for_songs",
     "hydrate_stage3_media",
     "hydrate_youtube_for_songs",
+    "is_valid_isrc",
     "load_stage3_overrides",
     "make_canonical_artist_from_spotify_item",
     "make_minimal_artist_key",

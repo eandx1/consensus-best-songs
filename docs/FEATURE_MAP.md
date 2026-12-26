@@ -132,7 +132,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │                  Source Contributions table (weight × curve(rank) = +X.XX)
 │   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
 │   ├── 5. Download Playlist Modal -> [UPGRADE] (with "tuned" badge, Top 25..All, ISRC check, CSV columns including first-tier `bandcamp_url` & `soundcloud_url` alongside `spotify_id`, `youtube_id`, `youtube_music_id`, `apple_music_url`, `other_url` + Soundiiz/TuneMyMusic)
-│   │   └── [v1.2] Hydrate `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
+│   │   └── [SHIPPED v1.2] Hydrate `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
 │   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
 │
 └── Under-the-Hood Polish

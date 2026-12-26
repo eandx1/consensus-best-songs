@@ -374,7 +374,12 @@ def audit_playlists_against_matches(
         manual_overrides_csv=manual_overrides_csv,
         media_overrides_csv=media_overrides_csv,
     )
-    med_by_cid = media_df.set_index("canonical_id")
+    med_by_cid: dict[str, pd.Series] = {}
+    for _, m_row in media_df.iterrows():
+        med_by_cid[str(m_row["canonical_id"])] = m_row
+        s2_cid = m_row.get("stage2_canonical_id")
+        if s2_cid is not None and not pd.isna(s2_cid):
+            med_by_cid.setdefault(str(s2_cid), m_row)
 
     summary_rows: list[dict[str, Any]] = []
     recoveries: list[dict[str, Any]] = []
@@ -420,9 +425,9 @@ def audit_playlists_against_matches(
         claimed_positions: set[int] = set()
         for r in src_rows:
             cid = str(r["canonical_id"])
-            if cid not in med_by_cid.index:
+            if cid not in med_by_cid:
                 continue
-            m = med_by_cid.loc[cid]
+            m = med_by_cid[cid]
             if service == "spotify":
                 tid = None if pd.isna(m.get("spotify_id")) else str(m["spotify_id"])
                 isrc = None if pd.isna(m.get("isrc")) else str(m["isrc"]).upper()
@@ -450,9 +455,9 @@ def audit_playlists_against_matches(
 
         for r in src_rows:
             cid = str(r["canonical_id"])
-            if cid not in med_by_cid.index:
+            if cid not in med_by_cid:
                 continue
-            m = med_by_cid.loc[cid]
+            m = med_by_cid[cid]
             ov = overrides_by_cid.get(cid, {})
 
             if service == "spotify":

@@ -54,6 +54,50 @@ MEDIA_OVERRIDES_COLUMNS: tuple[str, ...] = (
     "notes",
 )
 
+ISRC_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{3}\d{7}$")
+
+
+def is_valid_isrc(value: Any) -> bool:
+    """Return True if ``value`` is a standard 12-character alphanumeric ISRC."""
+    if not isinstance(value, str):
+        return False
+    return bool(ISRC_RE.match(value.strip().upper()))
+
+
+def align_quotes_to_promoted_ids(
+    quotes_df: pd.DataFrame,
+    media_df: pd.DataFrame,
+) -> pd.DataFrame:
+    """Remap Stage-2 fallback ``canonical_id``s in ``quotes_df`` to promoted ISRCs from ``media_df``.
+
+    Idempotent: citations already carrying their promoted ``canonical_id`` are left unchanged.
+    """
+    if (
+        quotes_df.empty
+        or media_df.empty
+        or "stage2_canonical_id" not in media_df.columns
+        or "canonical_id" not in quotes_df.columns
+    ):
+        return quotes_df.copy()
+
+    remap: dict[str, str] = {}
+    for s2_raw, final_raw in zip(
+        media_df["stage2_canonical_id"].tolist(),
+        media_df["canonical_id"].tolist(),
+        strict=False,
+    ):
+        if s2_raw is None or pd.isna(s2_raw) or final_raw is None or pd.isna(final_raw):
+            continue
+        s2_id = str(s2_raw).strip()
+        final_id = str(final_raw).strip()
+        if s2_id and final_id and s2_id != final_id:
+            remap[s2_id] = final_id
+
+    out = quotes_df.copy()
+    if remap:
+        out["canonical_id"] = out["canonical_id"].map(lambda v: remap.get(str(v), v))
+    return out
+
 
 def _clean_cell(val: Any) -> str | None:
     if val is None or (isinstance(val, float) and pd.isna(val)):
@@ -398,12 +442,61 @@ def hydrate_stage3_media(
         offline_only=offline_only,
     )
 
-    # Populate reference audio duration (`spotify_duration_ms`, falling back to `apple_duration_ms`) for YouTube checks
+    # Populate reference audio duration (`spotify_duration_ms`, falling back to `apple_duration_ms`) for YouTube checks,
+    # and compute collision-safe Apple Music ISRC promotions for non-Spotify songs.
+    used_ids: set[str] = set()
     for s in songs:
-        cid = s["canonical_id"]
+        s2_cid = str(s["canonical_id"]).strip()
+        if s2_cid:
+            used_ids.add(s2_cid.upper() if is_valid_isrc(s2_cid) else s2_cid)
+        sp_isrc = _clean_cell(s.get("isrc"))
+        if sp_isrc and is_valid_isrc(sp_isrc):
+            used_ids.add(sp_isrc.upper())
+
+    promoted_cid_by_s2: dict[str, str] = {}
+    isrc_source_by_s2: dict[str, str | None] = {}
+
+    for s in songs:
+        cid = str(s["canonical_id"])
         am_res = apple_res_map[cid]
         ref_ms = s.get("spotify_duration_ms") or am_res.apple_duration_ms
         s["ref_duration_s"] = (ref_ms / 1000.0) if ref_ms else None
+
+        sp_isrc = _clean_cell(s.get("isrc"))
+        if (sp_isrc and is_valid_isrc(sp_isrc)) or is_valid_isrc(cid):
+            promoted_cid_by_s2[cid] = cid
+            isrc_source_by_s2[cid] = "spotify"
+            continue
+
+        cand_isrc = (am_res.apple_isrc or "").strip().upper()
+        if (
+            am_res.status in ("accepted", "override")
+            and bool(am_res.apple_music_url)
+            and is_valid_isrc(cand_isrc)
+        ):
+            if cand_isrc not in used_ids:
+                used_ids.add(cand_isrc)
+                promoted_cid_by_s2[cid] = cand_isrc
+                isrc_source_by_s2[cid] = "apple_music"
+                stats["apple_isrc_promoted"] += 1
+                # Also honor any post-Apple `media_overrides.csv` row written under the promoted ISRC
+                prom_ov = overrides_by_cid.get(cand_isrc)
+                if prom_ov:
+                    for s_key, ov_key in (
+                        ("override_youtube_music_id", "youtube_music_id"),
+                        ("override_youtube_video_id", "youtube_video_id"),
+                        ("override_bandcamp_url", "bandcamp_url"),
+                        ("override_soundcloud_url", "soundcloud_url"),
+                        ("override_other_url", "other_url"),
+                        ("override_genres", "genres_override"),
+                    ):
+                        if not s.get(s_key) and prom_ov.get(ov_key):
+                            s[s_key] = prom_ov[ov_key]
+                continue
+            stats["apple_isrc_collision_skipped"] += 1
+
+        promoted_cid_by_s2[cid] = cid
+        isrc_source_by_s2[cid] = None
 
     # 3. YouTube Music Audio (`music_id`) & Official YouTube Video (`video_id`, null if none) + Jev + embed checks
     ytm_res_map, ytv_res_map = hydrate_youtube_for_songs(
@@ -469,15 +562,21 @@ def hydrate_stage3_media(
             max_genres=3,
         )
 
+        final_cid = promoted_cid_by_s2[cid]
+        isrc_src = isrc_source_by_s2[cid]
+        final_isrc = s["isrc"] or (final_cid if isrc_src == "apple_music" else None)
+
         media_rows.append(
             {
-                "canonical_id": cid,
+                "canonical_id": final_cid,
+                "stage2_canonical_id": cid,
                 "canonical_artist": s["canonical_artist"],
                 "canonical_title": s["canonical_title"],
                 "list_count": s["list_count"],
                 "best_effective_rank": s["best_effective_rank"],
                 "citing_sources": s["citing_sources"],
-                "isrc": s["isrc"],
+                "isrc": final_isrc,
+                "isrc_source": isrc_src,
                 "spotify_id": s["spotify_id"],
                 "spotify_artist0_id": s["spotify_artist0_id"],
                 "spotify_artist0_name": s["spotify_artist0_name"],
@@ -685,6 +784,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         n = len(sub)
         if n == 0:
             return {"subset": label, "songs": 0}
+        has_isrc = int(sub["isrc"].notna().sum()) if "isrc" in sub.columns else 0
         has_sp = int(sub["spotify_id"].notna().sum())
         has_am = int(sub["apple_music_url"].notna().sum())
         has_ytm = int(sub["youtube_music_id"].notna().sum())
@@ -708,6 +808,7 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
         return {
             "subset": label,
             "songs": n,
+            "isrc": f"{has_isrc} ({100 * has_isrc / n:.1f}%)",
             "spotify": f"{has_sp} ({100 * has_sp / n:.1f}%)",
             "apple_music": f"{has_am} ({100 * has_am / n:.1f}%)",
             "ytm_audio": f"{has_ytm} ({100 * has_ytm / n:.1f}%)",
