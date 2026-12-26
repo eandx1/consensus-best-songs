@@ -85,8 +85,8 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [KEEP] About (includes inline "See the Year in data." link)
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   ├── [SHIPPED v1.1] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
-│   ├── [v1.2]    Weight Preset Chips ("Lenses": Default, Critics & Indie, Specialists, Pop & Mainstream) & `Copy link` button in Tune modal footer
-│   └── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links
+│   ├── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
+│   └── [v1.2]    Quick Group / Category Source Weight Presets ("Lenses" & category controls) in `Tune Ranking`
 │
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
 │   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
@@ -117,8 +117,8 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
 │   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
 │   │   ├── [v1.1]     Artist Options: Artist Acclaim Boost (`?artist_boost=1`) & One Song Per Artist (`?one_per_artist=1`) switches
-│   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
-│   │   ├── [PARKING]  Weight Preset Chips ("Lenses": Balanced, Major Critics, Pop & Mainstream, Indie / Esoteric — moved to Parking Lot)
+│   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels & dimmed `0.00` muted rows)
+│   │   ├── [v1.2]     Quick Group / Category Source Weight Presets ("Lenses" & category controls: Critical Authority, Tastemakers, Specialists, Mainstream)
 │   │   ├── [UPGRADE]  Shadow Ranks (1.0–100.0 for EVERY source with `shadow_rank` defined in `config.sources`—including hybrid `type: "ranked"` sources like The Guardian that carry a `shadow_rank` for bundled unnumbered picks, not just `type: "unranked"`)
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
@@ -132,7 +132,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │                  Source Contributions table (weight × curve(rank) = +X.XX)
 │   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
 │   ├── 5. Download Playlist Modal -> [UPGRADE] (with "tuned" badge, Top 25..All, ISRC check, CSV columns including first-tier `bandcamp_url` & `soundcloud_url` alongside `spotify_id`, `youtube_id`, `youtube_music_id`, `apple_music_url`, `other_url` + Soundiiz/TuneMyMusic)
-│   │   └── [v1.4] Backfill `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
+│   │   └── [v1.2] Hydrate `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
 │   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
 │
 └── Under-the-Hood Polish
