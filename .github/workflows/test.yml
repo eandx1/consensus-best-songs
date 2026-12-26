@@ -13,6 +13,13 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   test:
     name: Unit & Playwright E2E
@@ -38,7 +45,7 @@ jobs:
 
       - name: Cache Playwright Chromium binary
         id: pw-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('python/uv.lock') }}
@@ -48,14 +55,16 @@ jobs:
         working-directory: python
         run: uv run playwright install chromium
 
+      - name: Run Ruff static lint and import check
+        working-directory: python
+        run: uv run ruff check src tests
+
       - name: Run unit, Playwright E2E, and axe accessibility tests
         working-directory: python
         run: uv run pytest -v --tb=short
 
-  # TODO(v1.2): Re-enable on pull_request / push once UI and skin iteration stabilizes.
   visual:
     name: Visual Regression (Docker)
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble

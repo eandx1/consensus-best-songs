@@ -302,7 +302,6 @@ def test_mini_player_error_fallback_to_audio_track_and_auto_skip(
     disable_animations(synthetic_page)
 
     first_card = synthetic_page.locator("article.song-card").first
-    first_song_id = first_card.get_attribute("data-song-id") or ""
     first_vid = first_card.locator("button.video-preview").get_attribute("data-videoid") or ""
     first_card.locator("button.video-preview").click()
     _wait_for_player_video_id(synthetic_page, first_vid)
@@ -338,7 +337,6 @@ def test_mini_player_live_reranking_follows_song_and_debounces_exclusion(
     disable_animations(synthetic_page)
 
     first_card = synthetic_page.locator("article.song-card").first
-    first_song_id = first_card.get_attribute("data-song-id") or ""
     first_vid = first_card.locator("button.video-preview").get_attribute("data-videoid") or ""
     first_card.locator("button.video-preview").click()
     _wait_for_player_video_id(synthetic_page, first_vid)

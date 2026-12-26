@@ -4,18 +4,18 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-consensus-songs")
 
-from adjustText import adjust_text
 import matplotlib
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
-from scipy.cluster.hierarchy import dendrogram
+from adjustText import adjust_text
+from matplotlib.patches import Patch
 
 from consensus_songs.analysis.overlap import OverlapMatrices
 from consensus_songs.schema import DataJson
@@ -965,8 +965,8 @@ def write_interactive_taste_space_3d_html(
             pair_lookup[pair_key] = [
                 round(float(sim_df.loc[a, b]), 3),
                 int(shared_df.loc[a, b]),
-                int(round(float(song_ov_df.loc[a, b]) * 100.0)),
-                int(round(float(artist_ov_df.loc[a, b]) * 100.0)),
+                round(float(song_ov_df.loc[a, b]) * 100.0),
+                round(float(artist_ov_df.loc[a, b]) * 100.0),
             ]
 
     embedded_json = json.dumps(

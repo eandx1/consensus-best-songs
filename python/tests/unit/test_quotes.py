@@ -264,3 +264,99 @@ def test_offline_extractor_retry_and_overrides(tmp_path: Path) -> None:
     )
     with pytest.raises(ValueError, match="failed substring verification"):
         extract_quotes_for_dataframe(df, extractor=extractor, quote_overrides_csv=bad_ov)
+
+
+def test_verify_quote_rejects_all_brackets_and_handles_bracket_article_punct_and_casefold_drift() -> None:
+    # 100%-bracketed hallucinations (including outer-quoted or ellipsis-joined) must be rejected
+    assert verify_quote("[Completely fabricated quote]", "Actual review.")["valid"] is False
+    assert verify_quote('"[Completely fabricated quote]"', "Actual review.")["valid"] is False
+    assert verify_quote("[Fabricated] ... Actual review.", "Actual review.")["valid"] is False
+    assert verify_quote("Actual review ... [Fabricated]", "Actual review.")["valid"] is False
+
+    # Leading `[bracket]` + unverified leading article stripping
+    art_bracket = verify_quote("[It is] a club anthem", "Pure club anthem.")
+    assert art_bracket["valid"] is True
+    assert art_bracket["verified_quote"] == "[It is] club anthem"
+
+    # Trailing `[bracket]` + trailing quote punctuation recovery
+    trail_bracket = verify_quote(
+        '"Black Star" [track]',
+        'It beats Radiohead\'s "Black Star." Pure electricity.',
+    )
+    assert trail_bracket["valid"] is True
+    assert trail_bracket["verified_quote"] == '"Black Star." [track]'
+
+    # Combined leading `[bracket]` + leading article + trailing quote punctuation + trailing `[bracket]`
+    both_bracket = verify_quote('[It is] a "Black Star" [track]', 'Pure "Black Star."')
+    assert both_bracket["valid"] is True
+    assert both_bracket["verified_quote"] == '[It is] "Black Star." [track]'
+
+    # Unicode `.casefold()` length-expanding characters (`ß` -> `ss`, `ﬁ` -> `fi`, `İ` -> `i\u0307`)
+    eszet = verify_quote('große "Black Star"', 'Eine große "Black Star."')
+    assert eszet["valid"] is True
+    assert eszet["verified_quote"] == 'große "Black Star."'
+
+    eszet_two_part = verify_quote(
+        'große "Black Star" ... Pure electricity',
+        'Eine große "Black Star." Pure electricity.',
+    )
+    assert eszet_two_part["valid"] is True
+    assert eszet_two_part["verified_quote"] == 'große "Black Star." ... Pure electricity'
+
+
+def test_extract_quotes_nan_uses_shadow_rank_and_multithreaded_stats(tmp_path: Path) -> None:
+    cache = JsonDiskCache(tmp_path / "mt_quotes_cache.json")
+    rows = []
+    for i in range(16):
+        rev = f"Track {i} delivers shimmering synth-pop euphoria on the dancefloor."
+        title = "N/A" if i == 0 else f"Song {i}"
+        prompt = make_extract_quote_prompt("Artist", title, rev)
+        key = make_quote_cache_key(
+            provider="anthropic",
+            model="claude-haiku-5-5",
+            thinking_level="low",
+            prompt=prompt,
+        )
+        cache.put(
+            key,
+            {
+                "quote": "shimmering synth-pop euphoria",
+                "is_usable": True,
+                "issue": "none",
+                "model_version": "claude-haiku-5-5",
+                "thinking_level": "low",
+                "prompt_tokens": 100,
+                "thoughts_tokens": 10,
+                "candidates_tokens": 10,
+                "total_tokens": 120,
+                "elapsed_s": 0.1,
+            },
+        )
+        rows.append(
+            {
+                "source": f"Source_{i}",
+                "canonical_id": f"ISRC{i:08d}",
+                "canonical_artist": "Artist",
+                "canonical_title": title,
+                "rank": None if i == 15 else i + 1,
+                "effective_rank": 5.5 if i == 15 else float(i + 1),
+                "uses_shadow_rank": float("nan"),
+                "review_url": "https://example.com/list",
+                "review_text": rev,
+            }
+        )
+
+    extractor = AnthropicQuoteExtractor(cache=cache, offline_only=True)
+    out_df, stats = extract_quotes_for_dataframe(
+        pd.DataFrame(rows),
+        extractor=extractor,
+        thinking_level="low",
+        max_workers=8,
+    )
+    assert stats["total_citations"] == 16
+    assert stats["verified_usable_quotes"] == 16
+    assert stats["cache_hits_claude-haiku-5-5"] == 16
+    assert out_df.iloc[0]["canonical_title"] == "N/A"
+    # NaN uses_shadow_rank on a ranked row must evaluate to False, and True only when rank is missing
+    assert bool(out_df.iloc[0]["uses_shadow_rank"]) is False
+    assert bool(out_df.iloc[15]["uses_shadow_rank"]) is True

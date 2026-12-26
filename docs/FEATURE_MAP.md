@@ -1,6 +1,7 @@
-# UI & UX Feature Map: 2025 vs. 2026 (v1.0)
+# UI & UX Feature Map: 2025 Baseline vs. 2026+
 
-Audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.md`) so no micro-features get lost during the 2026 build.
+> [!NOTE]
+> Feature parity checklist audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.md`). For exact live UI strings, see **[`SITE_COPY.md`](SITE_COPY.md)**; for current roadmap items and open GitHub Issues, see **[`README.md`](../README.md#roadmap--todos)**.
 
 ---
 
@@ -68,62 +69,62 @@ Audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.
 
 ## 2. 2026 Site Feature Tree (Modified for v1.0)
 
-Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enhanced · `[NEW]` added for 2026 · `[DROP]` removed · `[v1.1]` / `[v1.2]` deferred
+Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enhanced · `[SHIPPED]` added in 2026 / v1.1–v1.2 · `[DROP]` removed · `[OPEN #N]` tracked in GitHub Issues
 
 ```text
-2026 Site (/2026/ — Vanilla Modern CSS, Zero Build, Skin-Ready Dark Mode Default)
+The Stereo Record (/2026/ & /2025/ — Vanilla Modern CSS, Zero Build, Dark & Light Skins)
 ├── Header & Nav
 │   ├── [UPGRADE] Clean editorial title ("The Stereo Record · Best Songs <year>") with clickable year switcher
-│   ├── [PARKING] View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view, moved to Parking Lot)
+│   ├── [OPEN #101] View toggle: Expanded Cards <-> Compact Rows (dense crate-digger / live-tune view)
 │   ├── [KEEP]    "Tune" button -> switches to highlighted "Tuned" badge when customized
 │   ├── [UPGRADE] Menu (☰) [click-outside & Esc to close]
-│   │   ├── [v1.1] Year selector (`EDITION`: `2026` / `2025` pills)
-│   │   ├── [v1.1] Theme selector (`THEME`: `Auto` / `Light` / `Dark` pills persisted in `localStorage`; `Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches)
-│   │   ├── [KEEP] Listen on YouTube
-│   │   ├── [KEEP] Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
-│   │   ├── [v1.1] Year in data (crawlable `/<year>/year-in-data/` full-page view swap with `View ranking` header button & scroll restoration)
-│   │   ├── [KEEP] About (includes inline "See the Year in data." link)
-│   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
-│   ├── [SHIPPED v1.1] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
-│   ├── [v1.2]    Weight Preset Chips ("Lenses": Default, Critics & Indie, Specialists, Pop & Mainstream) & `Copy link` button in Tune modal footer
-│   └── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links
+│   │   ├── [SHIPPED] Year selector (`Year`: `2026` / `2025` pills)
+│   │   ├── [SHIPPED] Theme selector (`Theme`: `Auto` / `Light` / `Dark` pills persisted in `localStorage`; `Auto` defaults to Dark unless `(prefers-color-scheme: light)` matches)
+│   │   ├── [KEEP]    Listen on YouTube
+│   │   ├── [KEEP]    Download playlist (CSV + Soundiiz / TuneMyMusic handoff)
+│   │   ├── [SHIPPED] Year in data (crawlable `/<year>/year-in-data/` full-page view swap with `View ranking` header button & scroll restoration)
+│   │   ├── [KEEP]    About (includes inline "See the <year> year in data." link)
+│   │   └── [OPEN #95] Export to Spotify (PKCE OAuth playlist creation, pending developer quota check)
+│   ├── [SHIPPED] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
+│   ├── [SHIPPED] Shared Custom-URL Summary Banner (`#tuned-banner`) above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
+│   └── [OPEN #98] Quick Group / Category Source Weight Presets ("Lenses" & category controls) in `Tune Ranking`
 │
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
-│   ├── [NEW]     Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
+│   ├── [SHIPPED] Minimized Live-Tune Bar (~52px dockable bar, works on desktop & mobile):
 │   │             [C ━━●━━] + floating HUD mode pill + [Reset] + [Expand Tune ⤢]
-│   └── [v1.1]    Auto-Docking Continuous Video Player (plays in-card via `position: absolute` over `.video-figure`,
+│   └── [SHIPPED] Auto-Docking Continuous Video Player (plays in-card via `position: absolute` over `.video-figure`,
 │                 auto-docks when scrolled `<25%` visible while playing into desktop bottom-right PiP or slim `~66px`
 │                 mobile top Now-Playing bar, undocks back into card at `>=65%` visible, and auto-expands into Option B
 │                 full-viewport landscape theater on rotated mobile; persistent `youtube-nocookie.com` iframe via `postMessage`,
 │                 iOS startup autoplay verification, `video_id` -> `music_id` fallback, `⏮ / ⏯ / ⏭ / ⌖ / ✕`, live `song.id` tracking)
 │
 ├── Main Song List & Page Controls
-│   ├── [UPGRADE] Song Cards (familiar 2025-style layout; Compact Rows mode moved to Parking Lot)
+│   ├── [UPGRADE] Song Cards (familiar 2025-style layout)
 │   │   ├── [KEEP] Rank number (#N), Title, Artist (+ inline borderless `+Acclaim` pill when boosted by `?artist_boost=1`), Genres subtitle
-│   │   ├── [PARKING] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus (moved to Parking Lot)
+│   │   ├── [OPEN #96] Live ▲ +N / ▼ -N rank-shift pills comparing custom rank vs. default Consensus
 │   │   ├── [UPGRADE] Zero-dependency native `<button class="video-preview">` + `<picture>` thumbnail (`video_id` preferred, `music_id` fallback, disc fallback when neither exists; engages in-card persistent player with continuous auto-advance)
 │   │   ├── [UPGRADE] Clickable/keyboard-focusable Sources line -> opens Reviews modal (checks per-citation `Boolean(citation.uses_shadow_rank)` rather than `source.shadow_rank !== undefined` so hybrid sources like The Guardian render `#1..#20` on ranked picks and unranked badges on bundled overflow picks)
-│   │   │   └── [v1.2] Hide citations on song cards when a source's weight is set to `0.00`
+│   │   │   └── [SHIPPED] Diminish (`is-muted` gray pill, kept in place and still clickable for Reviews) when a source's weight is set to `0.00`, paired with dimmed `(Muted)` + `0.00` rows in Ranking Details and dimmed `0.00` slider rows in Tune Ranking
 │   │   ├── [KEEP] Stats icon (ⓘ) -> opens Ranking Details modal
 │   │   └── [UPGRADE] Dynamic Listen links (YouTube, YTM, Spotify, Apple, Bandcamp, SoundCloud, Other — Bandcamp and SoundCloud are both first-tier platforms and can co-exist on the same song)
-│   │       └── [SHIPPED v1.1] Automated Bandcamp `/track/` (and 1-track `/album/` single) hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification
+│   │       └── [SHIPPED] Automated Bandcamp `/track/` (and 1-track `/album/` single) hydration via Wikidata (`P1902 -> P3283`) + cached Serper/Brave search + two-tier Jev verification
 │   ├── [KEEP]    Progressive "Show More" button (25 -> 100 -> 200 -> 500 -> All; synced to ?n=...)
-│   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search") & Load-error state ("Refresh Page")
+│   ├── [KEEP]    Empty-filter state ("Adjust Filters" / "Clear Search & Filters") & Load-error state ("Refresh Page")
 │   └── [KEEP]    Floating "Back to Top" button (#fixed-btt after scrolling > 800px; shifts cleanly above mini-bar)
 │
 ├── Modals (<dialog> overlays; keep unified scroll + footer "Back to top" & "Close")
-│   ├── 1. Tune Ranking ("Tune Ranking" -> "Tuned Ranking" + new "Minimize to Live Bar" button in header)
-│   │   ├── [SIMPLIFY] Single continuous Ranking Curve slider (t ∈ [0..100]) with clickable "Consensus" & "Conviction"
-│   │   │              snap marks + live helper ("Rank #2 = X% · Rank #10 = Y% · Rank #50 = Z% of #1")
+│   ├── 1. Tune Ranking ("Tune Ranking" -> "Tuned Ranking" + "Minimize to Live Bar" button in header)
+│   │   ├── [SIMPLIFY] Single continuous Ranking Curve slider (C ∈ [0..100], Zipf–Mandelbrot (4, 6)) with Consensus (25)
+│   │   │              & Conviction (75) benchmarks, live SVG curve plot, and 8-bar rank-weight equalizer
 │   │   ├── [DROP]     Dropped all 7 boost/podium sliders (Consensus, Provocation, Cluster, Threshold, Rank 1/2/3)
-│   │   ├── [v1.1]     Artist Options: Artist Acclaim Boost (`?artist_boost=1`) & One Song Per Artist (`?one_per_artist=1`) switches
-│   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels)
-│   │   ├── [PARKING]  Weight Preset Chips ("Lenses": Balanced, Major Critics, Pop & Mainstream, Indie / Esoteric — moved to Parking Lot)
+│   │   ├── [SHIPPED]  Artist Options: Artist Acclaim Boost (`?artist_boost=1`) & One Song Per Artist (`?one_per_artist=1`) switches
+│   │   ├── [UPGRADE]  Source Weights (0.00–1.50, grouped by data-driven clusters + highlighted modified labels & dimmed `0.00` muted rows)
+│   │   ├── [OPEN #98] Quick Group / Category Source Weight Presets ("Lenses" & category controls: Critical Authority, Tastemakers, Specialists, Mainstream)
 │   │   ├── [UPGRADE]  Shadow Ranks (1.0–100.0 for EVERY source with `shadow_rank` defined in `config.sources`—including hybrid `type: "ranked"` sources like The Guardian that carry a `shadow_rank` for bundled unnumbered picks, not just `type: "unranked"`)
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
 │   │   │   └── [DROP] Rank Cutoff removed for v1.0 (optional revisit in v1.1)
-│   │   └── [KEEP]     Footer: "Back to top" | "Reset" | "Minimize" | "Close"
+│   │   └── [UPGRADE]  Footer: "Copy link" | "Back to top" | "Minimize" | "Reset" | "Close"
 │   ├── 2. Reviews Modal
 │   │   └── [UPGRADE]  Same clean quote cards, clean typographic shadow-rank pill ("UNRANKED · 13.0"), AND
 │   │                  "Read Full Review" now deep-links to the exact song #anchor / sub-page URL when available!
@@ -132,7 +133,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │                  Source Contributions table (weight × curve(rank) = +X.XX)
 │   ├── 4. Listen on YouTube Modal -> [KEEP] (with "tuned" badge, Video/Audio toggle, Top 10/25/50, missing-ID check)
 │   ├── 5. Download Playlist Modal -> [UPGRADE] (with "tuned" badge, Top 25..All, ISRC check, CSV columns including first-tier `bandcamp_url` & `soundcloud_url` alongside `spotify_id`, `youtube_id`, `youtube_music_id`, `apple_music_url`, `other_url` + Soundiiz/TuneMyMusic)
-│   │   └── [v1.4] Backfill `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
+│   │   └── [SHIPPED v1.2] Hydrate `Song.id` with verified Apple Music `attributes.isrc` for non-Spotify tracks so CSV exports include ISRCs
 │   └── 6. About Modal             -> [UPGRADE] (refreshed non-AI voice, single-curve explanation, dynamic source tables)
 │
 └── Under-the-Hood Polish

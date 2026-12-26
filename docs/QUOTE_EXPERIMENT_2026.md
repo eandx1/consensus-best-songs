@@ -2,6 +2,9 @@
 
 This document records the 2025 failure audit, deterministic verifier upgrades, prompt engineering, 4-way model bakeoff (`Gemini 4 Hydrogen` vs. `Claude Haiku 5.5` across thinking/effort levels), and full-corpus results for Stage 4 review quote extraction (`02_canonical` -> `04_quotes`) on the 2026 dataset.
 
+> [!NOTE]
+> This bakeoff ran mid-December on the initial **28-list** 2026 corpus (`1,285` prose blurbs). The selected **`claude-haiku-5-5` (`effort="high"`) + `verify_quote()`** pipeline scaled unchanged to the final **35-list** 2026 edition (`1,525` prose blurbs -> `1,481` deterministically verified quotes) and the **29-list** 2025 edition (`1,352` verified quotes).
+
 ---
 
 ## 1. Problem Statement & 2026 Corpus Scope

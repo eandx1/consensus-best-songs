@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from http.server import HTTPServer, SimpleHTTPRequestHandler
-from pathlib import Path
+import json
 import re
 import socket
 import threading
+from collections.abc import Iterator
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Page
 import pytest
+from playwright.sync_api import Page
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SITE_DIR = REPO_ROOT / "site"
@@ -20,17 +21,30 @@ _YEAR_PATH_RE = re.compile(r"^/\d{4}/?$")
 _YEAR_IN_DATA_PATH_RE = re.compile(r"^/(\d{4})/year-in-data/?$")
 
 
+def _load_vercel_global_headers() -> list[tuple[str, str]]:
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    for block in vercel_cfg.get("headers", []):
+        if block.get("source") == "/(.*)":
+            return [(h["key"], h["value"]) for h in block.get("headers", [])]
+    return []
+
+
+_VERCEL_GLOBAL_HEADERS = _load_vercel_global_headers()
+
+
 class SiteRequestHandler(SimpleHTTPRequestHandler):
-    """Static handler serving `site/` with Vercel-matching `/` redirect and `/<year>/` rewrites."""
+    """Static handler serving `site/` with Vercel-matching `/` redirect, `/<year>/` rewrites, and security headers."""
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, directory=str(SITE_DIR), **kwargs)
 
-    def log_message(self, format: str, *args) -> None:  # noqa: A002
+    def log_message(self, format: str, *args) -> None:
         return
 
     def end_headers(self) -> None:
         self.send_header("Access-Control-Allow-Origin", "*")
+        for key, value in _VERCEL_GLOBAL_HEADERS:
+            self.send_header(key, value)
         super().end_headers()
 
     def do_GET(self) -> None:

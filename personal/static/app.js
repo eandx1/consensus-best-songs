@@ -10,6 +10,7 @@ if (window.location.hostname === "127.0.0.1") {
 }
 
 const SPRINT_LENGTH = 15;
+const DEFAULT_CURVE = 25;
 
 const APP = {
   tab: "inbox",
@@ -19,7 +20,7 @@ const APP = {
     bucketFilter: "unheard",
     search: "",
     publication: "",
-    curve: 30,
+    curve: DEFAULT_CURVE,
     autoAdvance: true,
     selectedId: null,
     filteredIds: [],
@@ -51,6 +52,33 @@ function escapeHtml(val) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function normalizeSearchText(text) {
+  if (!text) return "";
+  return String(text)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
+    .replace(/ß/g, "ss")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d");
+}
+
+function formatCitationLabel(cit) {
+  const name = cit.card_name || cit.name || "";
+  if (cit.badge_label) return `${name} ${cit.badge_label}`;
+  if (cit.uses_shadow_rank) {
+    return cit.shadow_rank
+      ? `${name} ~${Math.round(Number(cit.shadow_rank))}`
+      : `${name} (Unranked)`;
+  }
+  return cit.rank !== null && cit.rank !== undefined
+    ? `${name} #${cit.rank}`
+    : name;
 }
 
 function safeExternalUrl(raw) {
@@ -320,7 +348,9 @@ function computeFilteredInboxIds() {
   if (!APP.catalog) return [];
   const filter = APP.inbox.bucketFilter;
   const pub = APP.inbox.publication;
-  const q = APP.inbox.search.trim().toLowerCase();
+  const tokens = normalizeSearchText(APP.inbox.search)
+    .split(/\s+/)
+    .filter(Boolean);
 
   const ids = [];
   for (const s of APP.catalog.songs) {
@@ -334,10 +364,11 @@ function computeFilteredInboxIds() {
       continue;
     }
 
-    if (q) {
-      const hay =
-        `${s.artist} ${s.name} ${s.genres} ${s.notes}`.toLowerCase();
-      if (!hay.includes(q)) continue;
+    if (tokens.length) {
+      const hay = normalizeSearchText(
+        `${s.artist} ${s.name} ${s.genres} ${s.notes}`,
+      );
+      if (!tokens.every((tok) => hay.includes(tok))) continue;
     }
     ids.push(s.id);
   }
@@ -401,7 +432,7 @@ function renderInboxSpotlight() {
   const posLabel = `${idx + 1} of ${APP.inbox.filteredIds.length}`;
 
   const citationsSummary = (song.sources || [])
-    .map((c) => (c.uses_shadow_rank ? `${c.name} (Unranked)` : `${c.name}#${c.rank}`))
+    .map(formatCitationLabel)
     .join(" · ");
 
   const quotes = (song.sources || []).filter((c) => c.quote);
@@ -413,7 +444,7 @@ function renderInboxSpotlight() {
           ${quotes
             .map(
               (c) =>
-                `<li><strong>${escapeHtml(c.name)}${c.rank ? `#${c.rank}` : ""}:</strong> "${escapeHtml(c.quote)}"</li>`,
+                `<li><strong>${escapeHtml(formatCitationLabel(c))}:</strong> "${escapeHtml(c.quote)}"</li>`,
             )
             .join("")}
         </ul>
@@ -996,8 +1027,19 @@ async function switchTab(tabName) {
   else if (tabName === "ranking") await loadRankings();
 }
 
-async function loadCatalog(curve = APP.inbox.curve) {
-  APP.catalog = await apiGet(`/api/catalog?curve=${curve}`);
+async function loadCatalog(curve = null) {
+  const url =
+    curve === null || curve === undefined
+      ? "/api/catalog"
+      : `/api/catalog?curve=${encodeURIComponent(curve)}`;
+  APP.catalog = await apiGet(url);
+  if (typeof APP.catalog.curve_position === "number") {
+    APP.inbox.curve = APP.catalog.curve_position;
+    const sliderEl = document.getElementById("inbox-curve-slider");
+    if (sliderEl) sliderEl.value = String(APP.inbox.curve);
+    const valEl = document.getElementById("inbox-curve-val");
+    if (valEl) valEl.textContent = String(APP.inbox.curve);
+  }
   APP.songsById.clear();
   for (const s of APP.catalog.songs) {
     APP.songsById.set(s.id, s);
@@ -1016,7 +1058,7 @@ function wireEvents() {
   // Header sync & backup
   document.getElementById("btn-sync-data")?.addEventListener("click", async () => {
     const info = await apiPost("/api/reload-data");
-    await loadCatalog();
+    await loadCatalog(APP.inbox.curve);
     const healedCount = (info.healed_ids || []).length;
     showToast(
       healedCount
@@ -1051,7 +1093,11 @@ function wireEvents() {
   });
 
   document.getElementById("inbox-curve-slider")?.addEventListener("change", async (e) => {
-    const val = parseInt(e.target.value, 10) || 30;
+    const parsed = Number.parseInt(e.target.value, 10);
+    const fallbackCurve = APP.catalog?.default_curve_position ?? DEFAULT_CURVE;
+    const val = Number.isFinite(parsed)
+      ? Math.max(0, Math.min(100, parsed))
+      : fallbackCurve;
     APP.inbox.curve = val;
     document.getElementById("inbox-curve-val").textContent = String(val);
     await loadCatalog(val);
@@ -1195,6 +1241,7 @@ function wireEvents() {
         notes: notesEl.value,
       });
       syncUpdatedTrackLocal(res.track);
+      if (APP.inbox.search.trim()) renderInbox();
       showToast("Saved note");
       return;
     }
@@ -1337,7 +1384,7 @@ function wireEvents() {
 async function init() {
   wireEvents();
   try {
-    await loadCatalog(30);
+    await loadCatalog();
   } catch (err) {
     console.error(err);
     showToast(`Failed to load catalog: ${err.message}`);

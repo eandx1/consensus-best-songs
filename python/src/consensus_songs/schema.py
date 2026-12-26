@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import json
 import math
-from pathlib import Path
 import sys
+from collections import Counter
+from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    TypeAdapter,
+    field_validator,
+    model_validator,
+)
 
 ScrapedMediaKey = Literal[
     "spotify",
@@ -31,11 +38,25 @@ def _strip_optional_str(value: str | None) -> str | None:
     return cleaned or None
 
 
+def _require_non_empty_str(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned:
+        raise ValueError("Field must not be empty")
+    return cleaned
+
+
+def _require_http_url(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned.startswith(("https://", "http://")):
+        raise ValueError(f"URL must start with 'https://' or 'http://', got {value!r}")
+    return cleaned
+
+
 def _normalize_rank_value(value: object) -> int | float | None:
     if value is None:
         return None
     if isinstance(value, bool):
-        raise ValueError("rank must be a number, not bool")
+        raise ValueError("rank must be a number, not bool")  # noqa: TRY004
     if isinstance(value, int):
         if value < 1:
             raise ValueError(f"rank must be >= 1.0, got {value!r}")
@@ -58,7 +79,7 @@ class ParsedEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     source: str
-    rank: int | float | None = Field(default=None, ge=1.0)
+    rank: int | float | None = Field(default=None, ge=1.0, allow_inf_nan=False)
     artist: str
     title: str
     featuring: str | None = None
@@ -104,7 +125,7 @@ class RankingConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    curve_position: float = Field(default=25.0, ge=0.0, le=100.0)
+    curve_position: float = Field(default=25.0, ge=0.0, le=100.0, allow_inf_nan=False)
     min_sources: int = Field(default=1, ge=1, le=10)
     artist_boost: bool = Field(default=False)
     one_per_artist: bool = Field(default=False)
@@ -125,7 +146,7 @@ class SourceConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     url: str
-    weight: float = Field(ge=0.0, le=1.5)
+    weight: float = Field(ge=0.0, le=1.5, allow_inf_nan=False)
     cluster: str
     type: Literal["ranked", "unranked"]
     song_count: int = Field(ge=1)
@@ -133,7 +154,12 @@ class SourceConfig(BaseModel):
     card_name: str | None = None
     badge_label: str | None = None
     note: str | None = None
-    shadow_rank: float | None = Field(default=None, gt=0.0)
+    shadow_rank: float | None = Field(default=None, ge=1.0, le=100.0, allow_inf_nan=False)
+
+    @field_validator("url")
+    @classmethod
+    def _validate_url(cls, value: str) -> str:
+        return _require_http_url(value)
 
     @field_validator("card_name", "badge_label", "note")
     @classmethod
@@ -178,7 +204,7 @@ class SourceCitation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
-    rank: int | float | None = Field(default=None, ge=1.0)
+    rank: int | float | None = Field(default=None, ge=1.0, allow_inf_nan=False)
     uses_shadow_rank: bool | None = None
     quote: str | None = None
     review_url: str | None = None
@@ -200,12 +226,22 @@ class SpotifyMedia(BaseModel):
 
     id: str
 
+    @field_validator("id")
+    @classmethod
+    def _validate_id(cls, value: str) -> str:
+        return _require_non_empty_str(value)
+
 
 class YouTubeMedia(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     video_id: str | None = None
     music_id: str | None = None
+
+    @field_validator("video_id", "music_id")
+    @classmethod
+    def _normalize_optional_id(cls, value: str | None) -> str | None:
+        return _strip_optional_str(value)
 
     @model_validator(mode="after")
     def _check_at_least_one(self) -> YouTubeMedia:
@@ -218,6 +254,11 @@ class UrlMedia(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     url: str
+
+    @field_validator("url")
+    @classmethod
+    def _validate_url(cls, value: str) -> str:
+        return _require_http_url(value)
 
 
 class SongMedia(BaseModel):
@@ -247,6 +288,11 @@ class Song(BaseModel):
     sources: list[SourceCitation]
     media: SongMedia = Field(default_factory=SongMedia)
 
+    @field_validator("id", "artist", "name")
+    @classmethod
+    def _validate_non_empty(cls, value: str) -> str:
+        return _require_non_empty_str(value)
+
 
 class DataJson(BaseModel):
     """Root frontend payload for site/data/<year>/data.json."""
@@ -260,7 +306,6 @@ class DataJson(BaseModel):
     @model_validator(mode="after")
     def _check_cross_referential_integrity(self) -> DataJson:
         seen_ids: set[str] = set()
-        actual_counts: Counter[str] = Counter()
 
         for song in self.songs:
             if song.id in seen_ids:
@@ -289,7 +334,6 @@ class DataJson(BaseModel):
                     raise ValueError(
                         f"Song {song.id!r} uses_shadow_rank on {cit.name!r}, which defines no shadow_rank"
                     )
-                actual_counts[cit.name] += 1
 
         return self
 
@@ -319,8 +363,8 @@ class CrossYearCitation(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     source_key: str
-    effective_rank: float = Field(ge=1.0)
-    weight: float = Field(ge=0.0, le=1.5)
+    effective_rank: float = Field(ge=1.0, allow_inf_nan=False)
+    weight: float = Field(ge=0.0, le=1.5, allow_inf_nan=False)
     badge: str
 
     @field_validator("source_key", "badge")
@@ -419,8 +463,8 @@ def validate_site_data_dir(site_dir: Path) -> dict[int, DataJson]:
         # Verify strict JSON syntax (rejecting NaN/Infinity) before Pydantic validation
         json.loads(
             payload_path.read_text(encoding="utf-8"),
-            parse_constant=lambda c: (_ for _ in ()).throw(
-                ValueError(f"Invalid JSON constant {c!r} in {payload_path}")
+            parse_constant=lambda c, p=payload_path: (_ for _ in ()).throw(
+                ValueError(f"Invalid JSON constant {c!r} in {p}")
             ),
         )
         payload = DataJson.model_validate_json(payload_path.read_bytes())
@@ -451,11 +495,15 @@ def validate_site_data_dir(site_dir: Path) -> dict[int, DataJson]:
     for cross_path in sorted(data_dir.glob("*/cross_year.json")):
         json.loads(
             cross_path.read_text(encoding="utf-8"),
-            parse_constant=lambda c: (_ for _ in ()).throw(
-                ValueError(f"Invalid JSON constant {c!r} in {cross_path}")
+            parse_constant=lambda c, p=cross_path: (_ for _ in ()).throw(
+                ValueError(f"Invalid JSON constant {c!r} in {p}")
             ),
         )
         cross = CrossYearJson.model_validate_json(cross_path.read_bytes())
+        if cross_path.parent.name != str(cross.year):
+            raise ValueError(
+                f"{cross_path} resides in directory {cross_path.parent.name!r}, expected {str(cross.year)!r}"
+            )
         if cross.year not in validated:
             raise ValueError(f"{cross_path} declares year={cross.year} not present in years.json")
         if cross.prior_year not in validated:

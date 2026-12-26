@@ -3809,7 +3809,7 @@
       }
     },
     {
-      "id": "OTHER:https://music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358",
+      "id": "GBENL2604763",
       "artist": "Massive Attack & Tom Waits",
       "name": "Boots on the Ground",
       "list_count": 5,
@@ -7133,7 +7133,7 @@
       }
     },
     {
-      "id": "OTHER:https://outofyourheadrecords.bandcamp.com/album/dance-skip-hop",
+      "id": "QZDST2600010",
       "artist": "Tomeka Reid Quartet",
       "name": "dance! skip! hop!",
       "list_count": 2,
@@ -9702,7 +9702,7 @@
       }
     },
     {
-      "id": "OTHER:https://diasporaechoes.bandcamp.com/track/tierra-de-nahuales",
+      "id": "AUQ1U2600004",
       "artist": "Andy Martin",
       "name": "Tierra de Nahuales",
       "list_count": 1,
@@ -13266,9 +13266,6 @@
         },
         "apple": {
           "url": "https://geo.music.apple.com/us/album/on-wires/6781767022?i=6781767028"
-        },
-        "bandcamp": {
-          "url": "https://carlyraemusic.bandcamp.com/track/on-wires"
         }
       }
     },
@@ -13948,7 +13945,7 @@
       }
     },
     {
-      "id": "OTHER:https://iliantape.bandcamp.com/track/slink",
+      "id": "DEOB62601112",
       "artist": "Mia Koden",
       "name": "Slink",
       "list_count": 1,
@@ -15373,7 +15370,7 @@
       }
     },
     {
-      "id": "OTHER:https://shearlingofficial.bandcamp.com/track/your-reward",
+      "id": "USA2B2603658",
       "artist": "Shearling",
       "name": "Your Reward",
       "list_count": 1,
@@ -15840,7 +15837,7 @@
       }
     },
     {
-      "id": "OTHER:https://iliantape.bandcamp.com/album/itx042-bass-is-the-space",
+      "id": "DEOB62601056",
       "artist": "re:ni & BiggaBush",
       "name": "Bass Is the Space",
       "list_count": 1,
@@ -16683,7 +16680,7 @@
       }
     },
     {
-      "id": "OTHER:https://lifeisbeautifulrecords.bandcamp.com/track/live-in-london-291125-ft-aloisius-kenichi-iwasa-ben-vince-bj-holy-sean-being-otto-hashmi-guava",
+      "id": "GBCMQ2500830",
       "artist": "okk70 ensemble",
       "name": "live in London 291125",
       "list_count": 1,
@@ -17126,7 +17123,7 @@
       }
     },
     {
-      "id": "OTHER:https://nashpaints.bandcamp.com/track/the-giver",
+      "id": "IEYMU2600003",
       "artist": "Nashpaints",
       "name": "The Giver",
       "list_count": 1,
@@ -20270,7 +20267,7 @@
       }
     },
     {
-      "id": "YT:Rr8Afvmkw8I",
+      "id": "QMDA72583269",
       "artist": "Lucinda Williams",
       "name": "Low Life",
       "list_count": 1,
@@ -31376,13 +31373,13 @@
       ],
       "media": {
         "spotify": {
-          "id": "554qQSs9lpRVq6TlaaiIKT"
+          "id": "4xevQScL0eG6pUL3qeMcKu"
         },
         "youtube": {
-          "music_id": "gt_Oe2yGE4o"
+          "music_id": "qUgjAe7Ybfg"
         },
         "apple": {
-          "url": "https://geo.music.apple.com/us/album/4-raws/1818817424?i=1818817430"
+          "url": "https://geo.music.apple.com/us/album/4-raws/6831385193?i=6831385195"
         }
       }
     },
@@ -33053,7 +33050,7 @@
       }
     },
     {
-      "id": "YT:Q7wxzq1UG8c",
+      "id": "UKW3Z2601485",
       "artist": "Ferries",
       "name": "I Swear I Left It Right There",
       "list_count": 1,

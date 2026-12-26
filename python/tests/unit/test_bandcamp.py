@@ -130,7 +130,7 @@ def test_parse_bandcamp_search_metadata_variants() -> None:
     assert album2 == "A Ban on Plastic Bag Bans"
 
     # Variant 3: `Track - Album | Artist - Bandcamp`
-    artist3, title3, album3, year3 = parse_bandcamp_search_metadata(
+    artist3, title3, _album3, year3 = parse_bandcamp_search_metadata(
         "Sheets (feat. Rainy Miller) - Radical Frame | Actress - Bandcamp",
         "Sheets (feat. Rainy Miller). from Radical Frame. by Actress, released 18 September 2026.",
         subdomain="actress",
@@ -439,3 +439,40 @@ def test_hydrate_bandcamp_two_tier_and_stage3_integration(tmp_path: Path) -> Non
     bc_reviews = review_df[review_df["service"] == "bandcamp"]
     assert len(bc_reviews) == 1
     assert bc_reviews.iloc[0]["candidate_id_or_url"] == "https://compilations.bandcamp.com/track/nightfall"
+
+
+def test_bandcamp_nan_primary_artist_and_artist0_id(tmp_path: Path) -> None:
+    q = build_bandcamp_search_query(
+        "Artist A & Artist B",
+        "Part 1 + Part 2",
+        primary_artist=float("nan"),  # type: ignore[arg-type]
+    )
+    assert '"Artist A"' in q
+    assert '"Part 1 + Part 2"' in q
+
+    wd_cache = JsonDiskCache(tmp_path / "wd_nan.json")
+    search_cache = JsonDiskCache(tmp_path / "bc_nan.json")
+    stats: Counter[str] = Counter()
+    res = hydrate_bandcamp_for_songs(
+        [
+            {
+                "canonical_id": "cid_nan",
+                "canonical_artist": "Artist A",
+                "canonical_title": "Part 1 + Part 2",
+                "spotify_artist0_id": float("nan"),
+                "spotify_artist0_name": float("nan"),
+                "review_text": float("nan"),
+                "scraped_bandcamp_urls": [],
+                "override_bandcamp_url": float("nan"),
+            }
+        ],
+        search_client=None,
+        wikidata_cache=wd_cache,
+        search_cache=search_cache,
+        jev_client=None,
+        stats=stats,
+        offline_only=True,
+    )
+    assert res["cid_nan"].status == "missing"
+    assert res["cid_nan"].bandcamp_url is None
+    assert "spotify_artist:nan" not in wd_cache

@@ -11,7 +11,7 @@ import re
 import sqlite3
 from typing import Any
 
-from consensus_songs.ranking import load_data_json, rank_songs
+from consensus_songs.ranking import DEFAULT_CURVE_POSITION, load_data_json, rank_songs
 from consensus_songs.schema import DataJson, Song
 
 from btl import (
@@ -46,6 +46,26 @@ def _escape_csv_field(val: Any) -> str:
     return s
 
 
+def _compute_max_ranked_slots(payload: DataJson) -> dict[str, int]:
+    """Return the highest numbered rank slot observed per source for hybrid badge labels."""
+    slots: dict[str, int] = {}
+    for song in payload.songs:
+        for cit in song.sources:
+            if not cit.uses_shadow_rank and cit.rank is not None:
+                r_int = round(float(cit.rank))
+                if r_int > slots.get(cit.name, 0):
+                    slots[cit.name] = r_int
+    return slots
+
+
+def _format_rank_value(rank: float | None) -> str:
+    if rank is None:
+        return ""
+    f_val = float(rank)
+    rounded = round(f_val, 4)
+    return str(int(rounded)) if rounded.is_integer() else f"{rounded:g}"
+
+
 class PersonalStore:
     """Manages per-year personal SQLite state merged live against `site/data/<year>/data.json`."""
 
@@ -59,10 +79,17 @@ class PersonalStore:
 
         self.payload: DataJson = load_data_json(self.data_json_path)
         self.songs_by_id: dict[str, Song] = {s.id: s for s in self.payload.songs}
+        self._max_ranked_slots: dict[str, int] = _compute_max_ranked_slots(self.payload)
         self._consensus_cache: dict[int, tuple[dict[str, int], dict[str, float]]] = {}
 
         self._init_schema()
         self.healed_ids: list[tuple[str, str]] = self.heal_fallback_ids()
+
+    @property
+    def default_curve_position(self) -> int:
+        """Default Consensus curve position configured in `data.json` (e.g. 25)."""
+        raw = getattr(self.payload.config.ranking, "curve_position", DEFAULT_CURVE_POSITION)
+        return max(0, min(100, int(round(float(raw)))))
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=10.0)
@@ -107,6 +134,7 @@ class PersonalStore:
         """Re-read `site/data/<year>/data.json` from disk and heal any upgraded fallback IDs."""
         self.payload = load_data_json(self.data_json_path)
         self.songs_by_id = {s.id: s for s in self.payload.songs}
+        self._max_ranked_slots = _compute_max_ranked_slots(self.payload)
         self._consensus_cache.clear()
         healed = self.heal_fallback_ids()
         self.healed_ids.extend(healed)
@@ -155,8 +183,11 @@ class PersonalStore:
                     migrated.append((old_id, new_id))
         return migrated
 
-    def _consensus_maps(self, curve_position: int = 30) -> tuple[dict[str, int], dict[str, float]]:
-        clamped = max(0, min(100, int(round(curve_position))))
+    def _consensus_maps(
+        self, curve_position: int | None = None
+    ) -> tuple[dict[str, int], dict[str, float]]:
+        resolved = self.default_curve_position if curve_position is None else curve_position
+        clamped = max(0, min(100, int(round(resolved))))
         cached = self._consensus_cache.get(clamped)
         if cached is not None:
             return cached
@@ -178,13 +209,37 @@ class PersonalStore:
         citations = []
         for cit in song.sources:
             src_cfg = sources_cfg.get(cit.name)
+            uses_shadow = bool(cit.uses_shadow_rank)
+            card_name = (
+                src_cfg.card_name
+                if src_cfg and src_cfg.card_name
+                else cit.name
+            )
+            if uses_shadow:
+                if src_cfg and src_cfg.badge_label:
+                    badge_label = src_cfg.badge_label
+                elif src_cfg:
+                    top_n = (
+                        src_cfg.song_count
+                        if src_cfg.type == "unranked"
+                        else (self._max_ranked_slots.get(cit.name) or src_cfg.song_count)
+                    )
+                    badge_label = f"Top {top_n}"
+                else:
+                    badge_label = "Unranked"
+            else:
+                rank_str = _format_rank_value(cit.rank)
+                badge_label = f"#{rank_str}" if rank_str else ""
+
             citations.append(
                 {
                     "name": cit.name,
+                    "card_name": card_name,
                     "full_name": (src_cfg.full_name if src_cfg and src_cfg.full_name else cit.name),
                     "rank": cit.rank,
-                    "uses_shadow_rank": bool(cit.uses_shadow_rank),
+                    "uses_shadow_rank": uses_shadow,
                     "shadow_rank": (src_cfg.shadow_rank if src_cfg else None),
+                    "badge_label": badge_label,
                     "quote": cit.quote,
                     "review_url": cit.review_url or (src_cfg.url if src_cfg else None),
                 }
@@ -209,9 +264,14 @@ class PersonalStore:
             "updated_at": str(track_row["updated_at"]) if track_row else None,
         }
 
-    def get_catalog_state(self, *, curve_position: int = 30) -> dict[str, Any]:
+    def get_catalog_state(self, *, curve_position: int | None = None) -> dict[str, Any]:
         """Return full catalog merged with personal triage state and progress counters."""
-        rank_map, score_map = self._consensus_maps(curve_position)
+        resolved_curve = (
+            self.default_curve_position
+            if curve_position is None
+            else max(0, min(100, int(round(curve_position))))
+        )
+        rank_map, score_map = self._consensus_maps(resolved_curve)
         with self._connect() as conn:
             track_rows = {
                 str(r["song_id"]): r
@@ -252,7 +312,8 @@ class PersonalStore:
         heard = total - bucket_counts["unheard"]
         return {
             "year": self.year,
-            "curve_position": curve_position,
+            "curve_position": resolved_curve,
+            "default_curve_position": self.default_curve_position,
             "total_songs": total,
             "heard_songs": heard,
             "top100_heard": top100_heard,
@@ -362,7 +423,7 @@ class PersonalStore:
                 "SELECT * FROM tracks WHERE song_id = ?", (song_id,)
             ).fetchone()
 
-        rank_map, score_map = self._consensus_maps(30)
+        rank_map, score_map = self._consensus_maps()
         return self._serialize_song(
             song,
             updated_row,
@@ -418,7 +479,7 @@ class PersonalStore:
         allowed_buckets = (
             set(EXTENDED_CONTENDER_BUCKETS) if include_liked else set(DEFAULT_CONTENDER_BUCKETS)
         )
-        _, score_map = self._consensus_maps(30)
+        _, score_map = self._consensus_maps()
 
         with self._connect() as conn:
             track_rows = {
@@ -460,7 +521,7 @@ class PersonalStore:
     def get_rankings_view(self, *, include_liked: bool = False) -> dict[str, Any]:
         """Compute full posterior personal ranking, tier stability, and song metadata."""
         result, track_rows, _ = self._compute_btl(include_liked=include_liked)
-        rank_map, score_map = self._consensus_maps(30)
+        rank_map, score_map = self._consensus_maps()
 
         items_out: list[dict[str, Any]] = []
         for rc in result.items:
@@ -516,7 +577,7 @@ class PersonalStore:
     ) -> dict[str, Any]:
         """Select the next optimal pair for Compare Arena and include current tier stability."""
         result, track_rows, comparisons = self._compute_btl(include_liked=include_liked)
-        rank_map, score_map = self._consensus_maps(30)
+        rank_map, score_map = self._consensus_maps()
         rc_by_id = {rc.song_id: rc for rc in result.items}
 
         tiers_json = [

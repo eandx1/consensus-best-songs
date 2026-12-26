@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import re
+from collections import Counter
 from typing import Any
 
 import spotipy
@@ -168,9 +168,7 @@ def _is_apple_genre_redundant(apple_genre: str, existing_genres: list[str]) -> b
     for am_needles, sp_needles in _APPLE_REDUNDANCY_STEMS:
         if any(n in am_cf for n in am_needles) and any(sn in joined_existing for sn in sp_needles):
             return True
-    if _DANCE_WORD_RE.search(am_cf) and _DANCE_WORD_RE.search(joined_existing):
-        return True
-    return False
+    return bool(_DANCE_WORD_RE.search(am_cf) and _DANCE_WORD_RE.search(joined_existing))
 
 
 def select_display_genres(
@@ -332,16 +330,31 @@ def fetch_spotify_track_durations_batch(
             stats["spotify_tracks_batch_calls"] += 1
             resp = sp.tracks(chunk, market=market) or {"tracks": []}
             returned = resp.get("tracks") or []
-            by_id: dict[str, dict[str, Any]] = {}
-            for item in returned:
-                if item and item.get("id"):
-                    by_id[str(item["id"])] = item
-            for sid in chunk:
-                item = by_id.get(sid)
-                if item:
-                    spotify_cache.put(f"id:{sid}", {"tracks": {"items": [item]}})
-                    if item["id"] != sid:
-                        spotify_cache.put(f"id:{item['id']}", {"tracks": {"items": [item]}})
+            by_id_or_linked: dict[str, dict[str, Any]] = {}
+            for r_item in returned:
+                if isinstance(r_item, dict):
+                    if r_item.get("id"):
+                        by_id_or_linked[str(r_item["id"])] = r_item
+                    linked_id = (r_item.get("linked_from") or {}).get("id")
+                    if linked_id:
+                        by_id_or_linked[str(linked_id)] = r_item
+
+            positional_ok = len(returned) == len(chunk)
+            for idx, sid in enumerate(chunk):
+                item: dict[str, Any] | None = None
+                if positional_ok:
+                    pos_cand = returned[idx]
+                    if isinstance(pos_cand, dict):
+                        item = pos_cand
+                if item is None:
+                    item = by_id_or_linked.get(sid)
+
+                if item is not None:
+                    payload = {"tracks": {"items": [item]}}
+                    spotify_cache.put(f"id:{sid}", payload)
+                    item_id = str(item.get("id") or "").strip()
+                    if item_id and item_id != sid:
+                        spotify_cache.put(f"id:{item_id}", payload)
                     if item.get("duration_ms"):
                         durations[sid] = int(item["duration_ms"])
                 else:

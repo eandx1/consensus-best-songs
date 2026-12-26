@@ -18,14 +18,14 @@ Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
-from dataclasses import dataclass
 import json
 import math
-from pathlib import Path
 import re
-from typing import Any
 import unicodedata
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -50,6 +50,12 @@ DEFAULT_ARTIST_BOOST: bool = False
 DEFAULT_ONE_PER_ARTIST: bool = False
 ARTIST_BOOST_WEIGHT: float = 0.25
 ARTIST_BOOST_DECAY: float = 0.70
+MIN_SHADOW_RANK: float = 1.0
+MAX_SHADOW_RANK: float = 100.0
+
+
+def _clamp(value: float, lo: float, hi: float) -> float:
+    return min(hi, max(lo, value))
 
 
 _COMBINING_MARKS_RE = re.compile(r"[\u0300-\u036f]")
@@ -110,16 +116,15 @@ def filter_ranked_songs(
             song_genres = split_song_genres(song.genres)
             if not any(g in genre_set for g in song_genres):
                 continue
-        if list_set:
-            if not any(cit.name in list_set for cit in song.sources):
-                continue
+        if list_set and not any(cit.name in list_set for cit in song.sources):
+            continue
         out.append(item)
     return out
 
 
 def js_round(value: float) -> int:
     """Round non-negative numbers half-up identically to JavaScript ``Math.round``."""
-    return int(math.floor(value + 0.5))
+    return math.floor(value + 0.5)
 
 
 def artist_group_key(song: Song) -> str:
@@ -256,8 +261,13 @@ def rank_songs(
         effective_weights[src_key] = min(1.5, max(0.0, float(w)))
 
         sh = src_cfg.shadow_rank
-        if shadow_ranks is not None and src_key in shadow_ranks and sh is not None:
-            sh = min(100.0, max(1.0, float(shadow_ranks[src_key])))
+        if sh is not None:
+            raw_sh = (
+                shadow_ranks[src_key]
+                if (shadow_ranks is not None and src_key in shadow_ranks)
+                else sh
+            )
+            sh = _clamp(float(raw_sh), MIN_SHADOW_RANK, MAX_SHADOW_RANK)
         effective_shadows[src_key] = sh
 
     active_songs: list[tuple[Song, float, int, float, list[SourceContribution]]] = []
@@ -309,8 +319,7 @@ def rank_songs(
                 continue
 
             active_count += 1
-            if eff_rank < min_rank:
-                min_rank = eff_rank
+            min_rank = min(min_rank, eff_rank)
 
             decay_val = curve_weight(eff_rank, t)
             contrib = weight * decay_val
@@ -534,10 +543,23 @@ def _clean_optional_str(val: object) -> str | None:
         return None
     if isinstance(val, float) and math.isnan(val):
         return None
-    if pd.isna(val):
+    if pd.isna(val):  # type: ignore[arg-type]
         return None
     text = str(val).strip()
     return text or None
+
+
+def _is_truthy_bool(val: object) -> bool:
+    if val is None:
+        return False
+    if isinstance(val, bool):
+        return val
+    if pd.isna(val):  # type: ignore[arg-type]
+        return False
+    if isinstance(val, (int, float)):
+        return val != 0
+    s = str(val).strip().casefold()
+    return s in ("true", "1", "yes", "y", "t")
 
 
 def export_source_key(long_name: str, source_meta: Mapping[str, Any]) -> str:
@@ -622,7 +644,7 @@ def build_year_data_json(
         src_cfg = sources_cfg[src_key]
         cid = str(row["canonical_id"])
 
-        uses_shadow = bool(row.get("uses_shadow_rank"))
+        uses_shadow = _is_truthy_bool(row.get("uses_shadow_rank"))
         rank_raw = row.get("rank")
         if uses_shadow or rank_raw is None or pd.isna(rank_raw):
             uses_shadow = True
@@ -658,7 +680,7 @@ def build_year_data_json(
 
     songs_unsorted: list[Song] = []
     for m_row in media_df.to_dict(orient="records"):
-        cid = str(m_row["canonical_id"])
+        cid = _clean_optional_str(m_row.get("canonical_id")) or ""
         cit_tuples = citations_by_song.get(cid, [])
         if not cit_tuples:
             raise ValueError(f"Song {cid!r} in 03_media has no citations in 04_quotes")
@@ -697,9 +719,9 @@ def build_year_data_json(
         songs_unsorted.append(
             Song(
                 id=cid,
-                artist=str(m_row["canonical_artist"]).strip(),
+                artist=_clean_optional_str(m_row.get("canonical_artist")) or "",
                 artist_id=_clean_optional_str(m_row.get("spotify_artist0_id")),
-                name=str(m_row["canonical_title"]).strip(),
+                name=_clean_optional_str(m_row.get("canonical_title")) or "",
                 list_count=len(citations),
                 genres=_clean_optional_str(m_row.get("genres")),
                 sources=citations,

@@ -66,13 +66,11 @@ class JsonDiskCache:
         with self._lock:
             if self._dirty_writes == 0 and self.cache_path.exists():
                 return
-            snapshot = dict(self._data)
+            self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = self.cache_path.with_suffix(".json.tmp")
+            tmp_path.write_text(
+                json.dumps(self._data, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            os.replace(tmp_path, self.cache_path)
             self._dirty_writes = 0
-
-        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = self.cache_path.with_suffix(".json.tmp")
-        tmp_path.write_text(
-            json.dumps(snapshot, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
-        os.replace(tmp_path, self.cache_path)

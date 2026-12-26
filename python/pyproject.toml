@@ -32,6 +32,9 @@ dependencies = [
     "ytmusicapi>=1.11.4",
 ]
 
+[project.scripts]
+check-links = "consensus_songs.link_checker:main"
+
 [dependency-groups]
 dev = [
     "axe-playwright-python>=0.1.4",
@@ -52,3 +55,13 @@ testpaths = ["tests"]
 markers = [
     "visual: visual regression tests that require Docker for consistent rendering",
 ]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E7", "E9", "F", "B", "BLE", "I", "UP", "TRY004", "RUF"]
+ignore = ["B905", "E712", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["consensus_songs"]

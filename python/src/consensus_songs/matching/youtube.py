@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
 import json
 import re
 import threading
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
@@ -250,6 +250,55 @@ def parse_ytm_search_item(
     )
 
 
+def _classify_step5_yt_details_block(det: dict[str, Any]) -> tuple[str, bool] | None:
+    """Inspect fetched Step 5 `get_video_details` payload, returning `(reason, is_unavailable)` when broken/blocked.
+
+    Preserves explicit age-gated YouTube videos / Art Tracks (`playability_status == "LOGIN_REQUIRED"`
+    with `"confirm your age"` in `playability_reason.lower()` and `oembed_status == 200`), and skips
+    transient `ERROR:...` network failures.
+    """
+    if not det:
+        return None
+    raw_ps = det.get("playability_status")
+    oembed_status = det.get("oembed_status")
+    if raw_ps is None and oembed_status is None:
+        return None
+    ps_status = str(raw_ps or "").strip()
+    if ps_status.startswith("ERROR:"):
+        return None
+    ps_reason = str(det.get("playability_reason") or "").strip()
+    reason_lower = ps_reason.lower()
+
+    # Preserve explicit age-gated YouTube videos / Art Tracks with live oEmbed 200
+    if (
+        ps_status == "LOGIN_REQUIRED"
+        and "confirm your age" in reason_lower
+        and oembed_status == 200
+    ):
+        return None
+
+    if (
+        ps_status in ("ERROR", "UNPLAYABLE", "LIVE_STREAM_OFFLINE")
+        or oembed_status == 404
+        or (ps_status == "LOGIN_REQUIRED" and "private" in reason_lower)
+    ):
+        return (
+            f"demoted_unavailable_on_details_check(playability={ps_status or 'none'},oembed={oembed_status})",
+            True,
+        )
+
+    if oembed_status in (401, 403) or (det.get("playable_in_embed") is False and ps_status == "OK"):
+        return (
+            (
+                f"demoted_unembeddable_on_details_check("
+                f"playability={ps_status or 'none'},playable_in_embed={det.get('playable_in_embed')},oembed={oembed_status})"
+            ),
+            False,
+        )
+
+    return None
+
+
 def parse_yt_details_item(
     details: dict[str, Any],
     *,
@@ -338,7 +387,6 @@ class ThreadSafeYTMusicFetcher:
         """Fetch compact `get_song` playability/metadata + optional `oembed` verification for `video_id`."""
         import requests
 
-        last_exc: Exception | None = None
         raw: dict[str, Any] = {}
         for attempt in range(self.max_retries):
             try:
@@ -346,14 +394,12 @@ class ThreadSafeYTMusicFetcher:
                     time.sleep(self.request_pause_s)
                 raw = self._yt().get_song(video_id) or {}
                 break
-            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
-                last_exc = exc
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
                 if attempt + 1 < self.max_retries:
                     time.sleep(1.5 * (2**attempt))
                     continue
                 raise
-            except Exception as exc:
-                last_exc = exc
+            except Exception as exc:  # noqa: BLE001
                 if attempt + 1 < self.max_retries:
                     time.sleep(1.5 * (2**attempt))
                     continue
@@ -420,7 +466,7 @@ class ThreadSafeYTMusicFetcher:
                     "oembed_author": str(payload.get("author_name") or "").strip() or None,
                 }
             return {"oembed_status": code, "oembed_title": None, "oembed_author": None}
-        except Exception:
+        except Exception:  # noqa: BLE001
             return {"oembed_status": None, "oembed_title": None, "oembed_author": None}
 
 
@@ -1650,7 +1696,7 @@ def hydrate_youtube_for_songs(
                     )
                     scored_v.append((hs, idx, cand, hr, hw))
                 scored_v.sort(key=lambda t: t[0], reverse=True)
-                best_vs, best_v_idx, best_vc, best_vr, best_vw = scored_v[0]
+                best_vs, _best_v_idx, best_vc, best_vr, best_vw = scored_v[0]
 
                 jv_resp = jev_video_resps.get(cid)
                 jv_choice = "none"
@@ -1865,13 +1911,27 @@ def hydrate_youtube_for_songs(
         max_workers=max_yt_workers + 2,
     )
 
-    for cid, sr in song_resolutions.items():
+    for sr in song_resolutions.values():
         if sr.youtube_music_id and sr.youtube_music_id in embed_details:
             det = embed_details[sr.youtube_music_id]
-            sr.ytm_embeddable = det.get("playable_in_embed")
             if sr.ytm_duration_s is None:
                 sr.ytm_duration_s = det.get("length_seconds")
-    for cid, vr in video_resolutions.items():
+            if sr.status == "accepted":
+                block_info = _classify_step5_yt_details_block(det)
+                if block_info is not None:
+                    block_reason, _is_unavail = block_info
+                    old_mid = sr.youtube_music_id
+                    sr.ytm_embeddable = False
+                    sr.youtube_music_id = None
+                    sr.status = "review"
+                    cand_tag = "" if "[candidate=" in sr.notes else f" [candidate={old_mid}]"
+                    sr.notes = f"{sr.notes}; {block_reason}{cand_tag}".strip("; ")
+                    if stats.get("ytm_status_accepted", 0) > 0:
+                        stats["ytm_status_accepted"] -= 1
+                    stats["ytm_status_review"] += 1
+                    continue
+            sr.ytm_embeddable = det.get("playable_in_embed")
+    for vr in video_resolutions.values():
         if vr.youtube_video_id and vr.youtube_video_id in embed_details:
             det = embed_details[vr.youtube_video_id]
             if vr.status != "override" and (
@@ -1882,14 +1942,32 @@ def hydrate_youtube_for_songs(
                     and "Auto-generated by YouTube" in str(det.get("short_description") or "")
                 )
             ):
+                prev_status = vr.status
                 vr.youtube_video_id = None
                 vr.status = "no_official_video"
                 vr.notes = f"{vr.notes}; demoted_topic_art_track_on_details_check".strip("; ")
+                if stats.get(f"ytv_status_{prev_status}", 0) > 0:
+                    stats[f"ytv_status_{prev_status}"] -= 1
+                stats["ytv_status_no_official_video"] += 1
                 continue
-            vr.ytv_embeddable = det.get("playable_in_embed")
             if det.get("author"):
                 vr.ytv_channel = det.get("author")
             if vr.ytv_duration_s is None:
                 vr.ytv_duration_s = det.get("length_seconds")
+            if vr.status == "accepted":
+                block_info = _classify_step5_yt_details_block(det)
+                if block_info is not None:
+                    block_reason, _is_unavail = block_info
+                    old_vid = vr.youtube_video_id
+                    vr.ytv_embeddable = False
+                    vr.youtube_video_id = None
+                    vr.status = "review"
+                    cand_tag = "" if "[candidate=" in vr.notes else f" [candidate={old_vid}]"
+                    vr.notes = f"{vr.notes}; {block_reason}{cand_tag}".strip("; ")
+                    if stats.get("ytv_status_accepted", 0) > 0:
+                        stats["ytv_status_accepted"] -= 1
+                    stats[f"ytv_status_{vr.status}"] += 1
+                    continue
+            vr.ytv_embeddable = det.get("playable_in_embed")
 
     return song_resolutions, video_resolutions

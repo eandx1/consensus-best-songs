@@ -1,7 +1,6 @@
-# Site Copy Worksheet (`thestereorecord.com`)
+# Site Copy Reference (`thestereorecord.com`)
 
-Edit any quoted block (`> ...`) below directly in this file. Every entry below is live user-facing text on the website itself.
-Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`) so you can keep or reposition them cleanly. When you're finished editing, let me know and I'll apply your changes to the site.
+Canonical inventory of live user-facing copy across `site/index.html`, `site/app.js`, and `python/src/consensus_songs/site_shells.py`. Dynamic runtime placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`).
 
 ---
 
@@ -94,6 +93,22 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Clear all action:
     > Clear all
 
+### Custom-Ranking Summary Banner (`#tuned-banner`, shown above `#1` whenever ranking settings differ from defaults)
+- **Prefix Label:**
+  > **Tuned ranking:**
+- **Summary Items (`·`-separated active customizations):**
+  - Curve: `{mode_label} ({curve_value})` *(e.g. `Conviction (75)`)*
+  - Artist acclaim boost: `Acclaim Boost`
+  - One song per artist: `One song per artist`
+  - Minimum source count: `{min_sources}+ lists required`
+  - Muted lists (`0.00` weight): `{pub} muted` · `{pub1} & {pub2} muted` · `{count} lists muted`
+  - Adjusted weights: `{count} {weight|weights} adjusted`
+  - Shadow ranks: `{count} {shadow rank|shadow ranks} adjusted`
+- **Banner Action Buttons:**
+  > Copy link *(switches briefly to `Copied!`)*
+  > Tune
+  > Reset
+
 ### Song Cards & Pagination
 - **Artist Acclaim Boost Card Indicator & Tooltip (inline next to artist name when `Artist Acclaim Boost` is active on a multi-song artist's lead track):**
   - Pill label:
@@ -104,8 +119,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Ranking Details (`i`) Button Tooltip:**
   > Ranking details
 
-- **Source Citation Pill Tooltip:**
+- **Source Citation Pill Tooltip (active / when muted to `0.00` weight):**
   > Read {publication_full_name} review
+  > Read {publication_full_name} review (muted · 0 weight)
 
 - **Missing YouTube Preview Placeholder:**
   > Preview unavailable
@@ -172,15 +188,18 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Title:**
   > About
 
-### Section: Behind the project
+### Section: What this is
 - **Heading:**
-  > Behind the project
+  > What this is
 
 - **Subtitle:**
-  > Music discovery through customizable critic aggregation
+  > Exploring the year's best songs across critic lists
 
-- **Intro Paragraph:**
-  > Each December I read through dozens of **"Best Songs of the Year"** lists to find great songs I missed. This site combines those rankings to prioritize what I listen to first. You can adjust the ranking curve and each publication's weight. For {year}, there are `{total_songs}` unique songs cited across `{total_sources}` lists. [See the {year} year in data](/<year>/year-in-data/).
+- **What the Site Is Paragraph:**
+  > **The Stereo Record** combines annual **"Best Songs of the Year"** lists into one interactive consensus ranking. Watch and listen to previews, read critic review excerpts, export playlists, or tune the ranking curve and publication weights yourself.
+
+- **Personal Motivation & Scope Paragraph:**
+  > I built it because each December I read through dozens of year-end lists to find great songs I missed, and I wanted a better way to prioritize what to listen to first. For {year}, the ranking covers `{total_songs}` unique songs across `{total_sources}` lists. [See the {year} year in data](/<year>/year-in-data/).
 
 - **Optional Per-Year Edition Note (`config.edition_note`, currently blank in 2025 & 2026 — fill in if you ever want a year-specific note here):**
   >
@@ -195,8 +214,11 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Subtitle:**
   > Ranking across Best Songs of the Year lists
 
+- **Plain-English Intro Sentence:**
+  > Songs earn points for every list they appear on, with higher ranks and higher-weighted publications worth more.
+
 - **Lead Paragraph (above formula card):**
-  > Every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
+  > Specifically, every song's **raw score** is the sum across its citing lists (*s*) of each publication's **weight** (*w_s*) multiplied by the **rank-decay curve** at its rank (*r_s*), normalized by the top song's score so #1 equals `1.0000`.
 
 - **Formula Explanation Paragraph (below formula card):**
   > The decay term extends **Reciprocal Rank Fusion** (*P* = 1) with an exponent *P* so one formula spans both gentle reciprocal-rank decay and steep power-law decay (1/*r*^*P*). Mapping *K* and *P* to the 0–100 curve slider (*C*) keeps tuning gradual through the middle while giving accelerating overdrive toward both extremes.
@@ -205,7 +227,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Heading:
     > Consensus Mode (0–25)
   - Body:
-    > Rewards tracks cited across more publications with less emphasis on their ranks. At the default (**25**), rank #2 is worth 96% of #1 and #10 is worth 70%, broadening further toward **0**.
+    > Rewards tracks cited across more publications with less emphasis on their ranks. At the default (**25**), rank #2 is worth 96% of #1 and #10 is worth 70%.
 
 - **Callout Box 2 — Conviction Mode:**
   - Heading:
@@ -385,6 +407,14 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Slider Helper:**
   > Only include songs cited by at least this many active lists.
 
+### Modal Footer Actions
+- **Buttons:**
+  > Copy link *(switches briefly to `Copied!`)*
+  > Back to top
+  > Minimize
+  > Reset
+  > Close
+
 ---
 
 ## 5. Modal: Ranking Details (`#modal-stats`)
@@ -419,6 +449,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Shadow Rank Ghost-Badge Tooltip:**
   > Shadow Rank (from Settings since source is unranked)
 
+- **Muted Source Row Suffix (shown after rank when a publication's weight is `0.00`):**
+  > (Muted)
+
 ### Section: Artist Acclaim Boost *(shown when Artist Acclaim Boost > 0)*
 - **Heading:**
   > Artist Acclaim Boost
@@ -440,6 +473,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > #{rank} · {song_title} — {artist}
 
 ### Section: Review Entries
+- **Category Subtitle Suffix (appended when a publication's weight is `0.00`):**
+  > {category_name} · Muted (0 weight)
+
 - **Shadow Rank Ghost-Badge Tooltip:**
   > Shadow Rank (from Settings since source is unranked)
 
@@ -552,7 +588,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Title (`<h2>`):**
   > {year} year in data
 - **Subtitle:**
-  > Artists, critic overlap, curve movers, and genres
+  > Key patterns across the {year} critic lists · Click any artist, song, list, or genre to explore it in the ranking
 
 ### Summary KPI Strip
 - **Cards:**
@@ -562,17 +598,17 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Distinct genres (`across {total_sources} critic lists`)
 
 ### Section 1: Artists of the year & vote-splitting
-- **Heading & Subtitle:**
+- **Heading & Intro:**
   > Artists of the year & vote-splitting
-  > Cumulative acclaim across all cited songs · Click any artist to filter
+  > When critics pick different songs by a given artist, it splits their acclaim across their tracks. You can use the Artist Acclaim Boost feature to boost their top song based on the rankings of their others.
 - **Action Button (off / on):**
-  > Try acclaim boost
-  > Acclaim boost: On
+  > Try Acclaim Boost
+  > Acclaim Boost: On
 
 ### Section 1b (when prior year exists in manifest): Songs split across {prior_year} & {year}
-- **Heading & Subtitle:**
+- **Heading & Intro:**
   > Songs split across {prior_year} & {year}
-  > Late-{prior_year} releases and {year} breakouts divided across both editions · Click any song to jump to its card
+  > Publications had different rules for how to handle songs released in late-{prior_year} that broke big in {year}, splitting votes for those songs across the two years. Combining the reviews estimates where they might've ranked this year.
 - **Legend:**
   > {year} points
   > +{prior_year} points (non-overlapping lists)
@@ -580,9 +616,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > #{current_rank} → #{combined_rank} combined
 
 ### Section 2: Deep-cut lists vs. consensus lists
-- **Heading & Subtitle:**
+- **Heading & Intro:**
   > Deep-cut lists vs. consensus lists
-  > Shared multi-list songs vs. 1-list exclusives · Click any list to filter
+  > Most songs ({excl_pct}%) appear on only one critic list! Deep-cut lists with a higher percentage of exclusive songs spotlight niche discoveries nobody else picked while consensus lists focus on widely shared hits.
 - **Expand / Collapse Button:**
   > Show all {total_sources}
   > Show top 12
@@ -591,13 +627,13 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Most shared picks
 - **3D Explorer Callout (2026):**
   > **Interactive 3D publication taste & contrast space**
-  > Rotate all 35 publications in 3D and compare any two lists head-to-head.
+  > Rotate all {total_sources} publications in 3D and compare any two lists head-to-head.
   > Open 3D map
 
 ### Section 3: Conviction risers & boldest #1 lone wolves
-- **Heading & Subtitle:**
+- **Heading & Intro:**
   > Conviction risers & boldest #1 lone wolves
-  > Songs powered by #1 passion · Click any song to jump to its card
+  > Switching from the default Consensus Mode ranking to Conviction Mode rewards #1 passion picks over broad multi-list agreement. Here are some of the biggest ranking movers in Conviction Mode and some of the exclusive single-list #1 and #2 picks.
 - **Action Button:**
   > Try Conviction (75)
   > Switch to Consensus (25)
@@ -606,11 +642,12 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Single-list #1 / #2 lone wolves
 
 ### Section 4: Genre mix
-- **Heading & Subtitle:**
+- **Heading & Intro:**
   > Genre mix: Top 50 vs. full catalog
-  > Genres punching above their catalog share · Click any genre to filter
+  > Comparing each genre's share of the Top 50 against all {total_songs} cited songs shows which styles critics rallied around near the top versus sounds spread across hundreds of single-list picks.
 
-### Footer GitHub Report Callout
-- **Heading & Button:**
+### Footer GitHub Report Callout (2026)
+- **Heading, Body, & Button:**
   > **Full empirical essay & charts on GitHub**
+  > Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts.
   > Read report
