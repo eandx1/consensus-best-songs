@@ -300,9 +300,9 @@ With `100%` normalized genre coverage across both 2026 (`1,160` songs) and 2025 
 | **Spotify** | **1,132** (`97.59%`) | **866** (`98.19%`) | `28` songs (`2.41%`) are off-Spotify exclusives, boycotts, or vinyl/mixtape cuts |
 | **YouTube Music (Studio Audio)** | **1,130** (`97.41%`) | **867** (`98.30%`) | Verified `ATV` Art Tracks / official studio audio |
 | **Official YouTube Music Video** | **843** (`72.67%`) | **687** (`77.89%`) | Down `5.2pp` YoY; `100%` at *AP* & `90%+` at *EW/HNHH/Vulture* vs. `36%` at *RA* |
-| **Bandcamp (All Songs)** | **395** (`34.05%`) | **282** (`31.97%`) | `82%` of *Resident Advisor*, `70%` of *Vulture*, `54–56%` of *Treble/Stereogum/Pitchfork* |
+| **Bandcamp (All Songs)** | **394** (`33.97%`) | **282** (`31.97%`) | `82%` of *Resident Advisor*, `70%` of *Vulture*, `54–56%` of *Treble/Stereogum/Pitchfork* |
 | **Bandcamp (Among Off-Spotify Songs)** | **18 / 28** (`64.29%`) | **11 / 16** (`68.75%`) | Primary home for off-Spotify releases (e.g. *Massive Attack & Tom Waits*, underground club & noise) |
-| **SoundCloud** | **4** (`0.34%`) | **2** (`0.23%`) | Unreleased DJ/mixtape uploads |
+| **SoundCloud** | **4** (`0.34%`) | **1** (`0.11%`) | Unreleased DJ/mixtape uploads |
 | **Physical / Offline Only (`0` DSPs)** | **3** (`0.26%`) | **1** (`0.11%`) | Vinyl-only *Ulo S. — "Visitors From The Low End"* (*RA*, Discogs), Detroit `7"` *saylem celeste — "Untitled (Indigo)"* (*RA*, Submerge), and *Dean Blunt, Elias Rønnenfelt, & Vegyn — "RIP MY BRO"* (*GvsB*) |
 
 ### Track Lengths: Critics Push Back Against 2-Minute Micro-Tracks—Except in Rap

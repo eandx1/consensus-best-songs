@@ -59,7 +59,7 @@ consensus-best-songs/
 │   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL ID extractors
 │   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music, Bandcamp, & pluggable verifier
 │   │   ├── quotes.py             # Pluggable LLM quote extractor + deterministic '...' substring check
-│   │   ├── link_checker.py       # [v1.2] CLI auditor for link rot, drift, and YouTube embeddability
+│   │   ├── link_checker.py       # CLI auditor (`check-links`) for link rot, drift, & YouTube embeddability
 │   │   └── analysis/             # Overlap clustering, split-half sensitivity, SVG plots
 │   └── tests/
 │       ├── unit/                 # Fast unit tests for parsers, matching, verifier, ranking, quotes
@@ -173,8 +173,9 @@ All Python code and browser tests live under `python/` and use `uv` (Python 3.13
 ```bash
 cd python
 uv sync                  # Install dependencies & editable consensus_songs package
-uv run pytest tests/unit # Fast unit tests (schema, ranking, quotes, matching, parsers)
+uv run pytest tests/unit # Fast unit tests (schema, ranking, quotes, matching, parsers, link_checker)
 uv run pytest tests/e2e  # Playwright E2E + axe accessibility tests (visual tests auto-skipped on macOS)
+uv run check-links --year 2026 --top 25 # Live media link & YouTube embeddability audit (-> years/<year>/caches/link_check_{issues.csv,report.json})
 ```
 
 - **Schema Validation**: Any generated or test `data.json` must validate cleanly against `consensus_songs.schema.DataJson`.
