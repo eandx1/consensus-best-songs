@@ -104,8 +104,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Ranking Details (`i`) Button Tooltip:**
   > Ranking details
 
-- **Source Citation Pill Tooltip:**
+- **Source Citation Pill Tooltip (active / when muted to `0.00` weight):**
   > Read {publication_full_name} review
+  > Read {publication_full_name} review (muted · 0 weight)
 
 - **Missing YouTube Preview Placeholder:**
   > Preview unavailable
@@ -425,6 +426,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 - **Shadow Rank Ghost-Badge Tooltip:**
   > Shadow Rank (from Settings since source is unranked)
 
+- **Muted Source Row Suffix (shown after rank when a publication's weight is `0.00`):**
+  > (Muted)
+
 ### Section: Artist Acclaim Boost *(shown when Artist Acclaim Boost > 0)*
 - **Heading:**
   > Artist Acclaim Boost
@@ -446,6 +450,9 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > #{rank} · {song_title} — {artist}
 
 ### Section: Review Entries
+- **Category Subtitle Suffix (appended when a publication's weight is `0.00`):**
+  > {category_name} · Muted (0 weight)
+
 - **Shadow Rank Ghost-Badge Tooltip:**
   > Shadow Rank (from Settings since source is unranked)
 

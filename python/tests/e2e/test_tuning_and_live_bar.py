@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import re
+
 from playwright.sync_api import Page, expect
+
+from .conftest import disable_animations
 
 
 def test_tune_modal_layout_single_scrollbar_and_single_column_weights(
@@ -424,6 +428,7 @@ def test_inverse_kbd_style_and_responsive_source_names(
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
 
     # Verify inverse kbd vs special white-on-blue .score-primary-kbd on Ranking Details
     synthetic_page.locator("article.song-card").first.locator(
@@ -843,4 +848,159 @@ def test_artist_options_toggles_url_sync_stats_breakdown_and_reset(
     assert synthetic_page.locator("article.song-card .acclaim-badge").count() == 0
     assert "artist_boost" not in synthetic_page.url
     assert "one_per_artist" not in synthetic_page.url
+
+
+def test_zero_weight_muted_source_pills_stats_and_reviews(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Setting a source weight to 0.00 dims its card pill in place (keeping it clickable for Reviews with muted title/badge), shows (Muted) + muted 0.00 badge in Ranking Details, dims the Tune slider row, persists across URL reload, and passes axe in Dark & Light modes."""
+    from axe_playwright_python.sync_playwright import Axe
+
+    def assert_axe_clean(context_label: str) -> None:
+        res = Axe().run(synthetic_page)
+        serious = [
+            v
+            for v in res.response.get("violations", [])
+            if v.get("impact") in ("critical", "serious")
+        ]
+        assert serious == [], f"{context_label} WCAG AA violations: {serious}"
+
+    synthetic_page.emulate_media(color_scheme="dark")
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+
+    aurora_card = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    initial_order = aurora_card.locator("button.source-pill").evaluate_all(
+        "els => els.map(el => el.dataset.source)"
+    )
+    assert "Pitchfork" in initial_order
+    assert aurora_card.locator("button.source-pill.is-muted").count() == 0
+
+    # Open Tune modal and mute Pitchfork (0.00)
+    synthetic_page.locator("#open-tune").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    pf_slider = synthetic_page.locator("#setting-source_weight-pitchfork")
+    pf_row = pf_slider.locator("xpath=ancestor::div[contains(@class, 'slider-row')]")
+    expect(pf_row).not_to_have_class(re.compile(r"\bis-muted-source\b"))
+
+    pf_slider.fill("0")
+    pf_slider.dispatch_event("input")
+    expect(pf_row).to_have_class(re.compile(r"\bis-muted-source\b"))
+    expect(synthetic_page.locator("#val-setting-source_weight-pitchfork")).to_have_text(
+        "0.00"
+    )
+    assert_axe_clean("Tune modal with muted 0.00 source (dark)")
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+
+    # Card keeps Pitchfork pill in its exact slot order, styled muted & still clickable
+    muted_order = aurora_card.locator("button.source-pill").evaluate_all(
+        "els => els.map(el => el.dataset.source)"
+    )
+    assert muted_order == initial_order
+    pf_pill = aurora_card.locator("button.source-pill[data-source='Pitchfork']")
+    expect(pf_pill).to_have_class("source-pill is-muted")
+    expect(pf_pill).to_have_attribute(
+        "title", "Read Pitchfork review (muted · 0 weight)"
+    )
+
+    pill_colors = aurora_card.evaluate(
+        """card => {
+            const muted = card.querySelector("button.source-pill[data-source='Pitchfork']");
+            const mutedRank = muted.querySelector('b');
+            const active = card.querySelector("button.source-pill:not(.is-muted)");
+            const activeRank = active.querySelector('b');
+            return {
+                mutedBg: getComputedStyle(muted).backgroundColor,
+                mutedColor: getComputedStyle(muted).color,
+                mutedRankColor: getComputedStyle(mutedRank).color,
+                activeColor: getComputedStyle(active).color,
+                activeRankColor: getComputedStyle(activeRank).color,
+            };
+        }"""
+    )
+    assert pill_colors["mutedBg"] == "rgba(0, 0, 0, 0)"
+    assert pill_colors["mutedColor"] == pill_colors["mutedRankColor"]
+    assert pill_colors["mutedRankColor"] != pill_colors["activeRankColor"]
+    assert_axe_clean("Song cards with muted 0.00 source pill (dark)")
+
+    # Clicking muted pill still opens Reviews modal with muted title, rank, & category indicator
+    pf_pill.click()
+    expect(synthetic_page.locator("#modal-reviews")).to_be_visible()
+    pf_review = synthetic_page.locator(
+        "#modal-reviews article.review-entry[data-source='Pitchfork']"
+    )
+    expect(pf_review).to_have_class("review-entry is-muted")
+    expect(pf_review.locator(".review-cluster-label")).to_contain_text(
+        "Muted (0 weight)"
+    )
+    review_colors = synthetic_page.evaluate(
+        """() => {
+            const mutedH4 = document.querySelector("#modal-reviews article.review-entry.is-muted h4");
+            const activeH4 = document.querySelector("#modal-reviews article.review-entry:not(.is-muted) h4");
+            return {
+                mutedTitleColor: getComputedStyle(mutedH4).color,
+                activeTitleColor: getComputedStyle(activeH4).color,
+            };
+        }"""
+    )
+    assert review_colors["mutedTitleColor"] != review_colors["activeTitleColor"]
+    assert_axe_clean("Reviews modal with muted 0.00 source (dark)")
+    synthetic_page.locator("#modal-reviews .close-modal").first.click()
+
+    # Ranking Details marks Pitchfork row muted with (Muted) suffix (no strikethrough) and kbd-muted 0.00
+    aurora_card.locator("[data-action='show-stats']").click()
+    stats_modal = synthetic_page.locator("#modal-stats")
+    expect(stats_modal).to_be_visible()
+    expect(stats_modal).to_contain_text("4 / 5")
+    muted_row = stats_modal.locator("tr.stats-row-muted")
+    expect(muted_row).to_have_count(1)
+    expect(muted_row).to_contain_text("Pitchfork")
+    expect(muted_row.locator(".stats-muted-label")).to_have_text("(Muted)")
+    expect(muted_row.locator("kbd.kbd-muted")).to_have_text("0.00")
+    text_deco = muted_row.locator(".stats-source-text").evaluate(
+        "el => getComputedStyle(el).textDecorationLine"
+    )
+    assert text_deco == "none"
+    assert_axe_clean("Ranking Details modal with muted 0.00 row (dark)")
+    stats_modal.locator(".close-modal").first.click()
+
+    # Verify Light skin WCAG AA contrast across cards, Reviews, Ranking Details, and Tune modal
+    synthetic_page.locator("#hamburger-btn").click()
+    synthetic_page.locator("[data-action='set-theme'][data-theme='light']").click()
+    synthetic_page.keyboard.press("Escape")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
+    assert_axe_clean("Song cards with muted 0.00 source pill (light)")
+
+    pf_pill.click()
+    expect(synthetic_page.locator("#modal-reviews")).to_be_visible()
+    assert_axe_clean("Reviews modal with muted 0.00 source (light)")
+    synthetic_page.locator("#modal-reviews .close-modal").first.click()
+
+    aurora_card.locator("[data-action='show-stats']").click()
+    expect(stats_modal).to_be_visible()
+    assert_axe_clean("Ranking Details modal with muted 0.00 row (light)")
+    stats_modal.locator(".close-modal").first.click()
+
+    # Reloading directly from ?w_pitchfork=0.00 preserves muted card pill and muted Tune slider row
+    synthetic_page.wait_for_timeout(300)
+    assert "w_pitchfork=0" in synthetic_page.url
+    synthetic_page.reload()
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+    expect(
+        aurora_card.locator("button.source-pill[data-source='Pitchfork']")
+    ).to_have_class("source-pill is-muted")
+
+    synthetic_page.locator("#open-tune").click()
+    expect(pf_row).to_have_class(re.compile(r"\bis-muted-source\b"))
+    assert_axe_clean("Tune modal with muted 0.00 source (light)")
+
+    # Reset clears muted classes across Tune, cards, and Ranking Details
+    synthetic_page.locator("#reset-defaults").click()
+    expect(pf_row).not_to_have_class(re.compile(r"\bis-muted-source\b"))
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+    assert aurora_card.locator("button.source-pill.is-muted").count() == 0
+
 

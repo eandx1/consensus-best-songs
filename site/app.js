@@ -1237,13 +1237,18 @@ function formatCardCitation(citation, idx) {
   const srcCfg = STATE.config.sources[citation.name];
   if (!srcCfg) return "";
 
+  const isMuted = Number(srcCfg.weight) <= 0;
+  const pillClass = isMuted ? "source-pill is-muted" : "source-pill";
   const usesShadow = Boolean(citation.uses_shadow_rank);
   const sourceKey = escapeHtml(citation.name);
   const displayLabel = escapeHtml(srcCfg.card_name || citation.name);
   const titleLabel = escapeHtml(srcCfg.full_name || citation.name);
+  const tooltipText = isMuted
+    ? `Read ${titleLabel} review (muted · 0 weight)`
+    : `Read ${titleLabel} review`;
   if (!usesShadow) {
     const rankLabel = escapeHtml(formatRankValue(citation.rank));
-    return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="Read ${titleLabel} review">${displayLabel} <b>#${rankLabel}</b></button>`;
+    return `<button type="button" class="${pillClass}" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="${tooltipText}">${displayLabel} <b>#${rankLabel}</b></button>`;
   }
   const maxSlot = STATE.maxRankedSlot?.[citation.name];
   const topN =
@@ -1251,7 +1256,7 @@ function formatCardCitation(citation, idx) {
   const badgeText = srcCfg.badge_label
     ? escapeHtml(srcCfg.badge_label)
     : `Top ${topN}`;
-  return `<button type="button" class="source-pill" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="Read ${titleLabel} review">${displayLabel} <b>${badgeText}</b></button>`;
+  return `<button type="button" class="${pillClass}" data-action="show-reviews" data-index="${idx}" data-source="${sourceKey}" title="${tooltipText}">${displayLabel} <b>${badgeText}</b></button>`;
 }
 
 function buildListenLinksHtml(media) {
@@ -2959,6 +2964,7 @@ function showReviews(idx, targetSource = null) {
       if (!srcCfg) return "";
 
       const displayName = srcCfg.full_name || cit.name;
+      const isMuted = Number(srcCfg.weight) <= 0;
       const clusterKey = srcCfg.cluster || "";
       const clusterName =
         APP_DATA.config.clusters?.[clusterKey]?.name || clusterKey;
@@ -2978,14 +2984,20 @@ function showReviews(idx, targetSource = null) {
         ? `<footer><a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener noreferrer" role="button" class="outline">Read Full Review</a></footer>`
         : "";
 
+      const clusterLineHtml = clusterName
+        ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}${isMuted ? " · Muted (0 weight)" : ""}</span></p>`
+        : isMuted
+          ? `<p class="review-cluster-label"><span>Muted (0 weight)</span></p>`
+          : "";
+
       return `
-        <article class="review-entry" data-source="${escapeHtml(cit.name)}">
+        <article class="review-entry${isMuted ? " is-muted" : ""}" data-source="${escapeHtml(cit.name)}">
           <header class="review-entry-header">
             <div class="review-title-row">
               <h4>${escapeHtml(displayName)}</h4>
               ${badgeHtml}
             </div>
-            ${clusterName ? `<p class="review-cluster-label">${renderClusterIcon(clusterKey)}<span>${escapeHtml(clusterName)}</span></p>` : ""}
+            ${clusterLineHtml}
           </header>
           ${quoteHtml}
           ${linkHtml}
@@ -3053,16 +3065,21 @@ function showStats(idx) {
       const contribText = sd.filtered
         ? "0.00"
         : `+${sd.contribution.toFixed(2)}`;
+      const rowClassAttr = sd.filtered ? ' class="stats-row-muted"' : "";
+      const kbdClassAttr = sd.filtered ? ' class="kbd-muted"' : "";
+      const mutedLabelHtml = sd.filtered
+        ? ' <span class="stats-muted-label">(Muted)</span>'
+        : "";
 
       return `
-        <tr>
+        <tr${rowClassAttr}>
           <td>
             <div class="stats-source-cell">
               ${clusterIconHtml}
-              <span class="stats-source-text"><strong>${escapeHtml(sd.name)}</strong> ${rankHtml}</span>
+              <span class="stats-source-text"><strong>${escapeHtml(sd.name)}</strong> ${rankHtml}${mutedLabelHtml}</span>
             </div>
           </td>
-          <td class="num-cell"><kbd>${escapeHtml(contribText)}</kbd></td>
+          <td class="num-cell"><kbd${kbdClassAttr}>${escapeHtml(contribText)}</kbd></td>
         </tr>
       `;
     })
@@ -3474,6 +3491,7 @@ function renderSettingsUI() {
     }
 
     const isModified = Math.abs(currentVal - defaultVal) > TOLERANCE;
+    const isMutedSource = category === "source_weight" && currentVal <= 0;
     const isConvictionCurve =
       category === "ranking" &&
       key === "curve_position" &&
@@ -3486,7 +3504,7 @@ function renderSettingsUI() {
       : escapeHtml(label);
 
     return `
-      <div class="slider-row">
+      <div class="slider-row${isMutedSource ? " is-muted-source" : ""}">
         <label id="label-${idBase}" for="${idBase}" class="slider-header ${isModified ? "customized-label" : ""} ${isConvictionCurve ? "is-conviction" : ""}">
           <span class="slider-label-text">${labelTextHtml}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
           <kbd id="val-${idBase}">${escapeHtml(displayVal)}</kbd>
@@ -3814,6 +3832,11 @@ function updateSetting(category, key, rawValue, idBase = null) {
       "customized-label",
       Math.abs(storedVal - defaultVal) > TOLERANCE,
     );
+  }
+  if (category === "source_weight") {
+    sliderEl
+      ?.closest(".slider-row")
+      ?.classList.toggle("is-muted-source", storedVal <= 0);
   }
 
   if (category === "ranking" && key === "curve_position") {
