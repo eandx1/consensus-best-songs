@@ -1,7 +1,6 @@
-# Site Copy Worksheet (`thestereorecord.com`)
+# Site Copy Reference (`thestereorecord.com`)
 
-Edit any quoted block (`> ...`) below directly in this file. Every entry below is live user-facing text on the website itself.
-Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`) so you can keep or reposition them cleanly. When you're finished editing, let me know and I'll apply your changes to the site.
+Canonical inventory of live user-facing copy across `site/index.html`, `site/app.js`, and `python/src/consensus_songs/site_shells.py`. Dynamic runtime placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`).
 
 ---
 
@@ -609,7 +608,7 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 ### Section 1b (when prior year exists in manifest): Songs split across {prior_year} & {year}
 - **Heading & Intro:**
   > Songs split across {prior_year} & {year}
-  > Publications had different rules for how to handle songs released in late {prior_year} that broke big in {year}, splitting votes for those songs across the two years. Combining the reviews estimates where they might've ranked this year.
+  > Publications had different rules for how to handle songs released in late-{prior_year} that broke big in {year}, splitting votes for those songs across the two years. Combining the reviews estimates where they might've ranked this year.
 - **Legend:**
   > {year} points
   > +{prior_year} points (non-overlapping lists)
@@ -647,7 +646,8 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   > Genre mix: Top 50 vs. full catalog
   > Comparing each genre's share of the Top 50 against all {total_songs} cited songs shows which styles critics rallied around near the top versus sounds spread across hundreds of single-list picks.
 
-### Footer GitHub Report Callout
-- **Heading & Button:**
+### Footer GitHub Report Callout (2026)
+- **Heading, Body, & Button:**
   > **Full empirical essay & charts on GitHub**
+  > Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts.
   > Read report

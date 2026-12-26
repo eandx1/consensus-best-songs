@@ -63,7 +63,7 @@ Building on [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-be
    - Dropped Pico CSS and `lite-youtube` in favor of zero-build, zero-dependency Vanilla Modern CSS (`@layer`, CSS Grid, self-hosted WOFF2 fonts) with `Auto` / `Dark` (*Midnight Blue Note*) / `Light` (*Daylight Ivory*) themes.
    - Added a dockable **Minimized Live-Tuning Bar** for real-time curve dragging, a collapsible **Search & Multi-Select Genre / Publication Filter Bar** (`/` shortcut, synced to `?q=`, `?genre=`, `?list=`), and a single persistent `youtube-nocookie.com` player that plays **directly inside song cards**, **auto-docks into a floating Mini-Player** when scrolled out of view while playing, and **expands into a full-viewport theater view** when rotated horizontally on mobile.
 5. **AI Development Platform**:
-   - **Gemini Carbon (Medium effort) in Antigravity CLI** served as the primary implementation model and agentic development platform across the 2026 codebase, data pipeline, UI design, Playwright E2E/accessibility suite, and empirical analyses—paired with Claude Haiku 5.5 for offline quote extraction, TypeSafe Jev for candidate entity verification, and automated Claude Code PR reviews in GitHub Actions.
+   - **Gemini Carbon (Medium effort) in Antigravity CLI** served as the primary implementation model and agentic development platform across the 2026 codebase, data pipeline, UI design, Playwright E2E/accessibility suite, and empirical analyses—paired with Claude Haiku 5.5 for offline quote extraction, TypeSafe Jev for candidate entity verification, and automated Pydantic schema + Playwright E2E/visual CI checks in GitHub Actions.
 
 ---
 
