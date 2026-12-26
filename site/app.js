@@ -2163,7 +2163,6 @@ function render() {
 // ============================================================================
 
 const PLAYER_WIDGET_ID = "stereo-mini-player";
-const PLAYER_EXCLUSION_DEBOUNCE_MS = 350;
 const PLAYER_STATUS_HIDE_MS = 2800;
 const PLAYER_AUTOPLAY_VERIFY_MS = 550;
 const PLAYER_DOCK_THRESHOLD = 0.25;
@@ -2174,7 +2173,6 @@ const MOBILE_LANDSCAPE_MQ =
 
 let playerIframeEl = null;
 let playerHandshakeTimer = null;
-let playerExclusionTimer = null;
 let playerStatusTimer = null;
 let playerPlayVerifyTimer = null;
 let playerReturnAnimTimer = null;
@@ -2356,6 +2354,7 @@ function syncPlayerDisplayMode() {
     if (UI.miniPlayer) {
       UI.miniPlayer.hidden = true;
       UI.miniPlayer.classList.remove("is-returning-to-card");
+      UI.miniPlayer.removeAttribute("data-song-filtered");
       UI.miniPlayer.setAttribute("data-mode", "card");
     }
     if (UI.miniPlayerStageJump) {
@@ -2429,14 +2428,18 @@ function syncPlayerDisplayMode() {
     closeFilterPopover();
   }
 
+  const inList = STATE.songs.some((s) => s.id === STATE.player.songId);
   if (UI.miniPlayerStageJump) {
     UI.miniPlayerStageJump.hidden = !(
-      nextMode === "docked" && !isDesktopMiniPlayerViewport()
+      nextMode === "docked" &&
+      !isDesktopMiniPlayerViewport() &&
+      inList
     );
   }
 
   if (UI.miniPlayer) {
     UI.miniPlayer.hidden = false;
+    UI.miniPlayer.toggleAttribute("data-song-filtered", !inList);
     if (UI.miniPlayer.getAttribute("data-mode") !== nextMode) {
       UI.miniPlayer.setAttribute("data-mode", nextMode);
     }
@@ -2519,6 +2522,64 @@ function findIndexAtOrAfterRank(targetRank) {
   if (STATE.songs.length === 0) return 0;
   const idx = STATE.songs.findIndex((s) => s.rank >= targetRank);
   return idx !== -1 ? idx : STATE.songs.length;
+}
+
+function getMiniPlayerStepTargets() {
+  const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
+  const inList = curIdx !== -1;
+
+  if (STATE.songs.length === 0) {
+    return {
+      inList: false,
+      curIdx: -1,
+      prevStart: -1,
+      prevIdx: -1,
+      nextStart: 0,
+      nextIdx: -1,
+    };
+  }
+
+  if (inList) {
+    const prevStart = curIdx - 1;
+    const nextStart = curIdx + 1;
+    return {
+      inList: true,
+      curIdx,
+      prevStart,
+      prevIdx: prevStart >= 0 ? findPlayableSongIndex(prevStart, -1) : -1,
+      nextStart,
+      nextIdx:
+        nextStart < STATE.songs.length
+          ? findPlayableSongIndex(nextStart, 1)
+          : -1,
+    };
+  }
+
+  if (hasActiveViewFilters()) {
+    return {
+      inList: false,
+      curIdx: -1,
+      prevStart: -1,
+      prevIdx: -1,
+      nextStart: 0,
+      nextIdx: findPlayableSongIndex(0, 1),
+    };
+  }
+
+  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
+  const prevStart = Math.min(fallbackPos - 1, STATE.songs.length - 1);
+  const nextStart = fallbackPos;
+  return {
+    inList: false,
+    curIdx: -1,
+    prevStart,
+    prevIdx: prevStart >= 0 ? findPlayableSongIndex(prevStart, -1) : -1,
+    nextStart,
+    nextIdx:
+      nextStart < STATE.songs.length
+        ? findPlayableSongIndex(nextStart, 1)
+        : -1,
+  };
 }
 
 function buildMiniPlayerEmbedSrc(embedId) {
@@ -2757,16 +2818,17 @@ function syncMiniPlayerTransportUI() {
     );
   }
 
-  const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
-  const inList = curIdx !== -1;
+  const { inList, curIdx, prevIdx, nextIdx } = getMiniPlayerStepTargets();
 
   if (UI.miniPlayerRank) {
     if (inList) {
       UI.miniPlayerRank.textContent = `#${STATE.songs[curIdx].rank}`;
       UI.miniPlayerRank.classList.remove("is-filtered");
+      UI.miniPlayerRank.removeAttribute("title");
     } else {
       UI.miniPlayerRank.textContent = "#—";
       UI.miniPlayerRank.classList.add("is-filtered");
+      UI.miniPlayerRank.setAttribute("title", "Hidden by current filters");
     }
   }
 
@@ -2777,22 +2839,19 @@ function syncMiniPlayerTransportUI() {
     syncMiniPlayerTextOverflow();
   }
 
-  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
-  const prevStart = inList
-    ? curIdx - 1
-    : clamp(fallbackPos - 1, -1, STATE.songs.length - 1);
-  const nextStart = inList
-    ? curIdx + 1
-    : clamp(fallbackPos, 0, STATE.songs.length);
-
   if (UI.miniPlayerPrev) {
-    UI.miniPlayerPrev.disabled = findPlayableSongIndex(prevStart, -1) === -1;
+    UI.miniPlayerPrev.disabled = prevIdx === -1;
   }
   if (UI.miniPlayerNext) {
-    UI.miniPlayerNext.disabled = findPlayableSongIndex(nextStart, 1) === -1;
+    UI.miniPlayerNext.disabled = nextIdx === -1;
   }
   if (UI.miniPlayerLocate) {
     UI.miniPlayerLocate.disabled = !inList;
+    const locateLabel = inList
+      ? "Scroll to current song card"
+      : "Hidden by current filters";
+    UI.miniPlayerLocate.setAttribute("title", locateLabel);
+    UI.miniPlayerLocate.setAttribute("aria-label", locateLabel);
   }
 
   syncMediaSession();
@@ -2876,11 +2935,6 @@ function loadMiniPlayerSong(
   const embedId = candidates[candidateIdx];
   if (!embedId) return false;
 
-  if (playerExclusionTimer) {
-    clearTimeout(playerExclusionTimer);
-    playerExclusionTimer = null;
-  }
-
   STATE.player.open = true;
   STATE.player.songId = song.id;
   STATE.player.songSnapshot = song;
@@ -2943,10 +2997,6 @@ function loadMiniPlayerSong(
 }
 
 function stopMiniPlayer() {
-  if (playerExclusionTimer) {
-    clearTimeout(playerExclusionTimer);
-    playerExclusionTimer = null;
-  }
   clearPlayerPlayVerifyTimer();
   stopPlayerHandshakeLoop();
   showMiniPlayerStatus("");
@@ -2999,36 +3049,11 @@ function advanceMiniPlayer(
   { autoEnded = false, statusMsg = "" } = {},
 ) {
   if (!STATE.player.open) return false;
-  if (playerExclusionTimer) {
-    clearTimeout(playerExclusionTimer);
-    playerExclusionTimer = null;
-  }
 
   const step = direction < 0 ? -1 : 1;
-  const curIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
-  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
-  let searchStart;
-  if (curIdx !== -1) {
-    searchStart = curIdx + step;
-  } else if (step > 0) {
-    if (fallbackPos >= STATE.songs.length) {
-      if (autoEnded) {
-        stopMiniPlayer();
-      } else {
-        syncMiniPlayerTransportUI();
-      }
-      return false;
-    }
-    searchStart = fallbackPos;
-  } else {
-    if (fallbackPos - 1 < 0) {
-      syncMiniPlayerTransportUI();
-      return false;
-    }
-    searchStart = fallbackPos - 1;
-  }
-
-  const nextIdx = findPlayableSongIndex(searchStart, step);
+  const targets = getMiniPlayerStepTargets();
+  const searchStart = step < 0 ? targets.prevStart : targets.nextStart;
+  const nextIdx = step < 0 ? targets.prevIdx : targets.nextIdx;
   if (nextIdx === -1) {
     if (autoEnded) {
       stopMiniPlayer();
@@ -3040,7 +3065,7 @@ function advanceMiniPlayer(
 
   const wasInCard = STATE.player.mode === "card" && !STATE.player.docked;
   const skippedMissing =
-    curIdx !== -1 && Math.abs(nextIdx - curIdx) > 1 && !statusMsg
+    nextIdx !== searchStart && !statusMsg
       ? "Skipped track without YouTube preview"
       : statusMsg;
   return loadMiniPlayerSong(STATE.songs[nextIdx], {
@@ -3085,62 +3110,24 @@ function scrollToMiniPlayerCard() {
   }
 }
 
-function handleExcludedPlayingSongSettled() {
-  playerExclusionTimer = null;
-  if (!STATE.player.open) return;
-
-  const stillIdx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
-  if (stillIdx !== -1) {
-    syncMiniPlayerWithRanking();
-    return;
-  }
-
-  if (STATE.songs.length === 0) {
-    stopMiniPlayer();
-    return;
-  }
-
-  const fallbackPos = findIndexAtOrAfterRank(STATE.player.lastKnownRank || 1);
-  const targetStart = clamp(fallbackPos, 0, STATE.songs.length - 1);
-  let nextIdx = findPlayableSongIndex(targetStart, 1);
-  if (nextIdx === -1) {
-    nextIdx = findPlayableSongIndex(targetStart - 1, -1);
-  }
-  if (nextIdx === -1) {
-    stopMiniPlayer();
-    return;
-  }
-
-  loadMiniPlayerSong(STATE.songs[nextIdx], {
-    candidateIdx: 0,
-    statusMsg: "Advanced after filter change",
-  });
-}
-
 function syncMiniPlayerWithRanking() {
   if (!STATE.player.open) return;
 
   const idx = STATE.songs.findIndex((s) => s.id === STATE.player.songId);
   if (idx !== -1) {
-    if (playerExclusionTimer) {
-      clearTimeout(playerExclusionTimer);
-      playerExclusionTimer = null;
-    }
     STATE.player.songSnapshot = STATE.songs[idx];
     STATE.player.lastKnownRank = STATE.songs[idx].rank;
-    syncMiniPlayerTransportUI();
-    return;
+  } else {
+    const rankedMatch = STATE.rankedSongs.find(
+      (s) => s.id === STATE.player.songId,
+    );
+    if (rankedMatch) {
+      STATE.player.songSnapshot = rankedMatch;
+      STATE.player.lastKnownRank = rankedMatch.rank;
+    }
   }
 
   syncMiniPlayerTransportUI();
-
-  if (playerExclusionTimer) {
-    clearTimeout(playerExclusionTimer);
-  }
-  playerExclusionTimer = setTimeout(
-    handleExcludedPlayingSongSettled,
-    PLAYER_EXCLUSION_DEBOUNCE_MS,
-  );
 }
 
 function handleMiniPlayerStateChange(state) {
