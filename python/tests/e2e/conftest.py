@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from http.server import HTTPServer, SimpleHTTPRequestHandler
-from pathlib import Path
 import re
 import socket
 import threading
+from collections.abc import Iterator
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Page
 import pytest
+from playwright.sync_api import Page
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SITE_DIR = REPO_ROOT / "site"
@@ -26,7 +26,7 @@ class SiteRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, directory=str(SITE_DIR), **kwargs)
 
-    def log_message(self, format: str, *args) -> None:  # noqa: A002
+    def log_message(self, format: str, *args) -> None:
         return
 
     def end_headers(self) -> None:

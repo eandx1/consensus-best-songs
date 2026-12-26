@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 from consensus_songs.link_checker import (
     CSV_FIELDNAMES,
+    _extract_html_titles,
     check_year_links,
+    evaluate_youtube_probe,
     format_terminal_summary,
     main,
     parse_platforms_arg,
@@ -589,3 +592,59 @@ def test_cli_main_without_credentials_and_fail_on_error(
     rep = json.loads(json_out.read_text(encoding="utf-8"))
     assert rep["summary"]["errors"] == 1  # rank #2 Bandcamp 404
     assert rep["summary"]["info"] == 2  # 2 Spotify tracks skipped_no_credentials
+
+
+def test_og_title_apostrophe_and_transient_youtube_error_probe() -> None:
+    og1, t1 = _extract_html_titles(
+        '<html><head><meta property="og:title" content="I\'ll Change for You, by Mitski">'
+        "<title>I'll Change for You | Mitski</title></head></html>"
+    )
+    assert og1 == "I'll Change for You, by Mitski"
+    assert t1 == "I'll Change for You | Mitski"
+
+    og2, _ = _extract_html_titles(
+        "<meta content='Track \"A\", by Artist' name='og:title'>"
+    )
+    assert og2 == 'Track "A", by Artist'
+
+    song = _sample_payload().songs[0]
+
+    # Transient `ytmusicapi.get_song` failure with live `oembed_status=200` must be `check_error` warning, NOT `dead`
+    res_live = evaluate_youtube_probe(
+        year=2026,
+        rank=1,
+        song=song,
+        platform="youtube_video",
+        video_id="vidOk000001",
+        details={
+            "playability_status": "ERROR:KeyError",
+            "oembed_status": 200,
+            "oembed_title": "Horse Lords - Brain of the Firm",
+            "oembed_author": "Horse Lords",
+        },
+    )
+    assert res_live.status == "check_error"
+    assert res_live.severity == "warning"
+
+    # Definitive `oembed_status=404` or `401` still classifies as `dead` / `unembeddable`
+    res_404 = evaluate_youtube_probe(
+        year=2026,
+        rank=1,
+        song=song,
+        platform="youtube_video",
+        video_id="vidDead0001",
+        details={"playability_status": "ERROR:KeyError", "oembed_status": 404},
+    )
+    assert res_404.status == "dead"
+    assert res_404.severity == "error"
+
+    res_401 = evaluate_youtube_probe(
+        year=2026,
+        rank=1,
+        song=song,
+        platform="youtube_video",
+        video_id="vidNoEmb001",
+        details={"playability_status": "ERROR:KeyError", "oembed_status": 401},
+    )
+    assert res_401.status == "unembeddable"
+    assert res_401.severity == "error"

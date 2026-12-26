@@ -417,3 +417,107 @@ def test_audit_playlists_against_matches_respects_none_blocklists_and_surfaces_r
 
     diffs = audit["version_disagreements"]
     assert list(diffs["canonical_id"]) == ["USAT22604256"]
+
+
+def test_fetch_apple_playlist_non_us_storefront_restores_and_promoted_isrc_blocklist(
+    tmp_path: Path,
+) -> None:
+    class _StorefrontTrackingAppleClient:
+        def __init__(self) -> None:
+            self.storefront = "us"
+            self.seen_storefronts: list[str] = []
+
+        def _get_json(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+            self.seen_storefronts.append(self.storefront)
+            if "fail" in path:
+                raise RuntimeError("boom")
+            return {
+                "data": [
+                    {
+                        "id": "1999",
+                        "attributes": {
+                            "name": "UK Exclusive",
+                            "artistName": "London Act",
+                            "albumName": "Single",
+                            "isrc": "GBUKX2600001",
+                            "url": "https://music.apple.com/gb/album/uk-exclusive/1998?i=1999",
+                        },
+                    }
+                ],
+                "next": None,
+            }
+
+    client = _StorefrontTrackingAppleClient()
+    cache = JsonDiskCache(tmp_path / "pl_sf_cache.json")
+    fetched = fetch_publication_playlists(
+        [
+            DiscoveredPlaylist("NME", "apple", "pl.nme_gb", storefront="gb"),
+            DiscoveredPlaylist("NME2", "apple", "pl.fail", storefront="jp"),
+        ],
+        cache=cache,
+        apple_client=client,  # type: ignore[arg-type]
+        offline_only=False,
+    )
+    assert client.seen_storefronts == ["gb", "jp"]
+    assert client.storefront == "us"  # Restored even after exception on `pl.fail`!
+    assert fetched["NME::apple::pl.nme_gb"]["track_count"] == 1
+
+    # Promoted-ISRC `"none"` blocklist in `media_overrides.csv` when `canonical_df` has Stage-2 fallback ID
+    ov_csv = tmp_path / "media_overrides_promoted.csv"
+    ov_csv.write_text(
+        "canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,bandcamp_url,soundcloud_url,other_url,genres_override,notes\n"
+        "GBUKX2600001,London Act,UK Exclusive,,,none,,,,,Blocklist unofficial YT video on promoted ISRC\n",
+        encoding="utf-8",
+    )
+    canonical_df = pd.DataFrame(
+        [
+            {
+                "source": "NME",
+                "rank": 1,
+                "original_artist": "London Act",
+                "original_title": "UK Exclusive",
+                "canonical_id": "OTHER:https://londonact.bandcamp.com/track/uk-exclusive",
+                "canonical_artist": "London Act",
+                "canonical_title": "UK Exclusive",
+            }
+        ]
+    )
+    media_df = pd.DataFrame(
+        [
+            {
+                "canonical_id": "GBUKX2600001",
+                "stage2_canonical_id": "OTHER:https://londonact.bandcamp.com/track/uk-exclusive",
+                "isrc": "GBUKX2600001",
+                "spotify_id": None,
+                "apple_track_id": "1999",
+                "apple_isrc": "GBUKX2600001",
+                "youtube_music_id": "ytmAudio123",
+                "youtube_video_id": None,
+            }
+        ]
+    )
+    playlists_data = {
+        "NME::youtube::PL_NME": {
+            "source": "NME",
+            "service": "youtube",
+            "status": "ok_ytm",
+            "tracks": [
+                {
+                    "position": 1,
+                    "video_id": "badUpload11",
+                    "artist_str": "London Act",
+                    "title": "UK Exclusive",
+                    "video_type": "MUSIC_VIDEO_TYPE_OMV",
+                }
+            ],
+        }
+    }
+    audit = audit_playlists_against_matches(
+        playlists_data,
+        canonical_df,
+        media_df,
+        media_overrides_csv=ov_csv,
+    )
+    summary = audit["summary"].set_index("service")
+    assert int(summary.loc["youtube", "blocklisted_skip"]) == 1
+    assert audit["recoverable_missing"].empty

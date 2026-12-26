@@ -21,6 +21,7 @@ from consensus_songs.matching.systemone import (
     make_spotify_best_candidate_instructions,
     parse_systemone_response,
 )
+from consensus_songs.matching.verifier import MatchQuery, TrackCandidate
 from consensus_songs.matching.youtube import (
     YT_VIDEO_BEST_CANDIDATE_INSTRUCTIONS,
     YTM_SONG_BEST_CANDIDATE_INSTRUCTIONS,
@@ -30,7 +31,6 @@ from consensus_songs.matching.youtube import (
     make_yt_video_best_candidate_instructions,
     make_ytm_best_candidate_instructions,
 )
-from consensus_songs.matching.verifier import MatchQuery, TrackCandidate
 from consensus_songs.schema import ParsedEntry
 
 

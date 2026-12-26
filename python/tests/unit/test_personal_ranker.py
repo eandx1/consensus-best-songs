@@ -6,8 +6,8 @@ import csv
 import io
 import json
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PERSONAL_DIR = REPO_ROOT / "personal"
@@ -16,8 +16,8 @@ TEST_DATA_2026 = REPO_ROOT / "python" / "tests" / "e2e" / "testdata" / "test_dat
 if str(PERSONAL_DIR) not in sys.path:
     sys.path.insert(0, str(PERSONAL_DIR))
 
-import btl  # noqa: E402
-import db  # noqa: E402
+import btl
+import db
 
 
 def test_btl_order_independence_priors_and_uncertainty_shrinkage() -> None:

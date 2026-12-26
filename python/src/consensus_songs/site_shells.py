@@ -5,21 +5,22 @@ from __future__ import annotations
 import argparse
 import html
 import json
-from pathlib import Path
+import math
 import re
+from pathlib import Path
 
+from .ranking import CONVICTION_CURVE_POSITION as _CONVICTION_CURVE_POSITION
+from .ranking import DEFAULT_CURVE_POSITION as CONSENSUS_CURVE_POSITION
 from .ranking import (
-    CONVICTION_CURVE_POSITION as _CONVICTION_CURVE_POSITION,
-    DEFAULT_CURVE_POSITION as CONSENSUS_CURVE_POSITION,
     curve_weight,
     rank_songs,
 )
 from .schema import CrossYearJson, DataJson, Song
 
-_TEMPLATE_YEAR = 2026
+_DEFAULT_TEMPLATE_YEAR = 2026
 CANONICAL_ORIGIN = "https://www.thestereorecord.com"
 _COLLAB_RE = re.compile(r"\s+(?:&|feat\.|featuring|with|\+|and|,)\s+", re.IGNORECASE)
-_ISRC_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{3}\d{7}$")
+_ISRC_RE = re.compile(r"^[A-Z]{2}[A-Z0-9]{3}\d{7}$", re.IGNORECASE)
 
 _CLUSTER_ICON_IDS: dict[str, str] = {
     "Critical Authority": "icon-cat-authority",
@@ -31,17 +32,36 @@ _CLUSTER_ICON_IDS: dict[str, str] = {
 
 def _validate_year(year: int) -> int:
     if isinstance(year, bool) or not isinstance(year, int):
-        raise ValueError(f"year must be an int, got {year!r}")
+        raise ValueError(f"year must be an int, got {year!r}")  # noqa: TRY004
     if not (2000 <= year <= 2100):
         raise ValueError(f"year must be between 2000 and 2100, got {year!r}")
     return year
+
+
+def _resolve_template_year(site_dir: Path | None) -> int:
+    if site_dir is not None:
+        manifest_path = Path(site_dir) / "data" / "years.json"
+        if manifest_path.is_file():
+            raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(raw, list) and raw:
+                for entry in raw:
+                    if (
+                        isinstance(entry, dict)
+                        and entry.get("default") is True
+                        and "year" in entry
+                    ):
+                        return _validate_year(entry["year"])
+                first = raw[0]
+                if isinstance(first, dict) and "year" in first:
+                    return _validate_year(first["year"])
+    return _DEFAULT_TEMPLATE_YEAR
 
 
 def _esc(value: object) -> str:
     return html.escape(str(value), quote=True)
 
 
-def _format_rank_value(val: int | float | None) -> str:
+def _format_rank_value(val: float | None) -> str:
     if val is None:
         return ""
     num = float(val)
@@ -107,6 +127,7 @@ def render_year_in_data_body_html(
     artist_groups: dict[str, list[Song]] = {}
     artist_pub_sets: dict[str, set[str]] = {}
     genre_all_counts: dict[str, int] = {}
+    max_ranked_slot: dict[str, int] = {}
 
     for song in songs:
         lc = int(song.list_count or len(song.sources))
@@ -119,6 +140,10 @@ def render_year_in_data_body_html(
         pub_set = artist_pub_sets.setdefault(akey, set())
         for cit in song.sources:
             pub_set.add(cit.name)
+            if not cit.uses_shadow_rank and cit.rank is not None:
+                slot = math.ceil(float(cit.rank))
+                if slot > max_ranked_slot.get(cit.name, 0):
+                    max_ranked_slot[cit.name] = slot
 
         for genre in _split_song_genres(song.genres):
             genre_all_counts[genre] = genre_all_counts.get(genre, 0) + 1
@@ -388,7 +413,7 @@ def render_year_in_data_body_html(
         '<div class="yd-callout-row">'
         "<div>"
         "<strong>Interactive 3D publication taste &amp; contrast space</strong>"
-        "<p>Rotate all 35 publications in 3D and compare any two lists head-to-head.</p>"
+        f"<p>Rotate all {total_sources} publications in 3D and compare any two lists head-to-head.</p>"
         "</div>"
         '<a href="/analysis/2026/taste-space-3d.html" target="_blank" rel="noopener noreferrer" class="yd-link-btn">'
         'Open 3D map <svg aria-hidden="true"><use href="#icon-external"></use></svg></a>'
@@ -409,10 +434,29 @@ def render_year_in_data_body_html(
         top_cit = conv_song.source_details[0] if conv_song.source_details else None
         top_badge = ""
         if top_cit is not None:
+            src_cfg = sources_cfg.get(top_cit.name)
+            display_name = (
+                src_cfg.card_name
+                if src_cfg is not None and src_cfg.card_name
+                else top_cit.name
+            )
             if top_cit.uses_shadow_rank:
-                top_badge = f"{top_cit.name} Top {sources_cfg[top_cit.name].song_count}"
+                if src_cfg is not None and src_cfg.badge_label:
+                    badge_suffix = src_cfg.badge_label
+                else:
+                    max_slot = max_ranked_slot.get(top_cit.name)
+                    song_count: int | str = (
+                        src_cfg.song_count if src_cfg is not None else ""
+                    )
+                    top_n = (
+                        song_count
+                        if (src_cfg is not None and src_cfg.type == "unranked")
+                        else (max_slot or song_count)
+                    )
+                    badge_suffix = f"Top {top_n}"
+                top_badge = f"{display_name} {badge_suffix}"
             else:
-                top_badge = f"{top_cit.name} #{_format_rank_value(top_cit.rank)}"
+                top_badge = f"{display_name} #{_format_rank_value(top_cit.rank)}"
         passion_risers.append(
             {
                 "id": conv_song.song.id,
@@ -447,7 +491,7 @@ def render_year_in_data_body_html(
             }
         )
     lone_wolves.sort(
-        key=lambda w: (int(w["rank"]), -float(w["weight"]), str(w["source"]))  # type: ignore[arg-type]
+        key=lambda w: (float(w["rank"]), -float(w["weight"]), str(w["source"]))  # type: ignore[arg-type]
     )
 
     risers_html = "".join(
@@ -475,7 +519,7 @@ def render_year_in_data_body_html(
         f'<span class="yd-song-artist">{_esc(s["artist"])}</span>'
         f"</div>"
         f'<div class="yd-song-badges">'
-        f'<span class="yd-cite-tag is-lone">{_esc(s["source"])} <b>#{s["rank"]}</b></span>'
+        f'<span class="yd-cite-tag is-lone">{_esc(s["source"])} <b>#{_esc(_format_rank_value(s["rank"]))}</b></span>'  # type: ignore[arg-type]
         f"</div>"
         f"</button>"
         for s in lone_wolves[:6]
@@ -543,16 +587,25 @@ def render_year_in_data_body_html(
         )
     genres_html = "".join(genres_parts)
 
-    deep_dive_href = (
-        "https://github.com/eandx1/consensus-best-songs/blob/main/years/2026/YEAR_IN_DATA.md"
-        if year == 2026
-        else "https://github.com/eandx1/consensus-best-songs-2025#analysis"
-    )
-    deep_dive_desc = (
-        "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
-        if year == 2026
-        else "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub."
-    )
+    if year == 2025:
+        deep_dive_href = "https://github.com/eandx1/consensus-best-songs-2025#analysis"
+        deep_dive_desc = (
+            "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub."
+        )
+    elif year == 2026:
+        deep_dive_href = (
+            f"https://github.com/eandx1/consensus-best-songs/blob/main/years/{year}/YEAR_IN_DATA.md"
+        )
+        deep_dive_desc = (
+            "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
+        )
+    else:
+        deep_dive_href = (
+            f"https://github.com/eandx1/consensus-best-songs/blob/main/years/{year}/YEAR_IN_DATA.md"
+        )
+        deep_dive_desc = (
+            f"Read the full {year} Year in Data empirical analysis, methodology notes, and SVG charts on GitHub."
+        )
 
     pub_excl_top6 = "".join(_render_pub_row(p) for p in pubs_by_excl_desc[:6])
     pub_shared_top6 = "".join(_render_pub_row(p) for p in pubs_by_shared_desc[:6])
@@ -682,7 +735,7 @@ def render_top_songs_jsonld(data_json: DataJson, *, top_n: int = 25) -> str:
             },
         }
         if _ISRC_RE.match(song.id):
-            recording["isrcCode"] = song.id
+            recording["isrcCode"] = song.id.upper()
         genres = _split_song_genres(song.genres)
         if genres:
             recording["genre"] = genres if len(genres) > 1 else genres[0]
@@ -735,49 +788,69 @@ def render_year_html(
     template_html: str,
     year: int,
     site_dir: Path | None = None,
+    *,
+    include_jsonld: bool = True,
 ) -> str:
     """Transform ``site/index.html`` into a deterministic static shell for ``year``."""
     target_year = _validate_year(year)
-    rendered = template_html
-    if target_year != _TEMPLATE_YEAR:
-        replacements = (
-            (
-                f"{CANONICAL_ORIGIN}/{_TEMPLATE_YEAR}/",
-                f"{CANONICAL_ORIGIN}/{target_year}/",
-            ),
-            (
-                f'href="/{_TEMPLATE_YEAR}/"\n              id="view-ranking-btn"',
-                f'href="/{target_year}/"\n              id="view-ranking-btn"',
-            ),
-            (
-                f"/{_TEMPLATE_YEAR}/year-in-data/",
-                f"/{target_year}/year-in-data/",
-            ),
-            (
-                f"/data/{_TEMPLATE_YEAR}/data.json",
-                f"/data/{target_year}/data.json",
-            ),
-            (f"Best Songs {_TEMPLATE_YEAR}", f"Best Songs {target_year}"),
-            (f"top songs of {_TEMPLATE_YEAR}", f"top songs of {target_year}"),
-            (
-                f'<span id="site-year-pill" class="year-pill js-year-text">{_TEMPLATE_YEAR}</span>',
-                f'<span id="site-year-pill" class="year-pill js-year-text">{target_year}</span>',
-            ),
-            (
-                f">{_TEMPLATE_YEAR}</button>",
-                f">{target_year}</button>",
-            ),
-            (
-                f'<span class="js-year-text">{_TEMPLATE_YEAR}</span>',
-                f'<span class="js-year-text">{target_year}</span>',
-            ),
-        )
-        for old, new in replacements:
-            rendered = rendered.replace(old, new)
+    template_year = _resolve_template_year(site_dir)
 
-    if site_dir is not None:
+    canonical_anchor = f"{CANONICAL_ORIGIN}/{template_year}/"
+    if canonical_anchor not in template_html:
+        raise ValueError(
+            f"Template HTML is missing canonical URL anchor {canonical_anchor!r}"
+        )
+    title_anchor = f"Best Songs {template_year}"
+    if title_anchor not in template_html:
+        raise ValueError(f"Template HTML is missing title anchor {title_anchor!r}")
+    if not re.search(r"</head>", template_html, flags=re.IGNORECASE):
+        raise ValueError("Template HTML is missing closing </head> tag")
+
+    js_year_re = re.compile(
+        rf'(<(?P<tag>[a-zA-Z0-9:-]+)\b[^>]*\bclass="[^"]*\bjs-year-text\b[^"]*"[^>]*>\s*){template_year}(\s*</(?P=tag)>)'
+    )
+    if not js_year_re.search(template_html):
+        raise ValueError(
+            f"Template HTML is missing .js-year-text anchor for {template_year}"
+        )
+
+    rendered = template_html
+    if target_year != template_year:
+        rendered = rendered.replace(
+            f"{CANONICAL_ORIGIN}/{template_year}/",
+            f"{CANONICAL_ORIGIN}/{target_year}/",
+        )
+        rendered = re.sub(
+            rf'(\bhref="/){template_year}(/"\s+id="view-ranking-btn")',
+            rf"\g<1>{target_year}\g<2>",
+            rendered,
+        )
+        rendered = re.sub(
+            rf'(\bid="view-ranking-btn"[^>]*?\bhref="/){template_year}(/")',
+            rf"\g<1>{target_year}\g<2>",
+            rendered,
+        )
+        rendered = rendered.replace(
+            f"/{template_year}/year-in-data/",
+            f"/{target_year}/year-in-data/",
+        )
+        rendered = rendered.replace(
+            f"/data/{template_year}/data.json",
+            f"/data/{target_year}/data.json",
+        )
+        rendered = rendered.replace(
+            f"Best Songs {template_year}",
+            f"Best Songs {target_year}",
+        )
+        rendered = rendered.replace(
+            f"top songs of {template_year}",
+            f"top songs of {target_year}",
+        )
+        rendered = js_year_re.sub(rf"\g<1>{target_year}\g<3>", rendered)
+
+    if include_jsonld and site_dir is not None:
         data_path = Path(site_dir) / "data" / str(target_year) / "data.json"
-        if data_path.is_file() and "</head>" in rendered:
+        if data_path.is_file():
             data_json = DataJson.model_validate_json(data_path.read_text(encoding="utf-8"))
             jsonld_str = render_top_songs_jsonld(data_json, top_n=25)
             script_block = (
@@ -785,7 +858,15 @@ def render_year_html(
                 f"{jsonld_str}\n"
                 "    </script>\n"
             )
-            rendered = rendered.replace("  </head>", f"{script_block}  </head>", 1)
+            rendered, head_subs = re.subn(
+                r"^([ \t]*)</head>",
+                lambda m: f"{script_block}{m.group(1)}</head>",
+                rendered,
+                count=1,
+                flags=re.MULTILINE | re.IGNORECASE,
+            )
+            if head_subs != 1:
+                raise ValueError("Template HTML is missing closing </head> tag")
 
     return rendered
 
@@ -797,7 +878,12 @@ def render_year_in_data_html(
 ) -> str:
     """Render a crawlable ``site/<year>/year-in-data/index.html`` page with pre-rendered stats."""
     target_year = _validate_year(year)
-    rendered = render_year_html(template_html, target_year)
+    rendered = render_year_html(
+        template_html,
+        target_year,
+        site_dir,
+        include_jsonld=False,
+    )
 
     data_json: DataJson | None = None
     cross_year: CrossYearJson | None = None
@@ -825,59 +911,107 @@ def render_year_in_data_html(
             f"curve risers, and genre trends on The Stereo Record."
         )
 
-    rendered = rendered.replace(
-        f"{CANONICAL_ORIGIN}/{target_year}/",
-        canonical_url,
-    )
-    rendered = rendered.replace(
-        f"The Stereo Record · Best Songs {target_year}",
-        page_title,
-    )
+    year_canonical = f"{CANONICAL_ORIGIN}/{target_year}/"
+    if year_canonical not in rendered:
+        raise ValueError(f"Rendered HTML is missing canonical URL {year_canonical!r}")
+    rendered = rendered.replace(year_canonical, canonical_url)
+
+    year_title = f"The Stereo Record · Best Songs {target_year}"
+    if year_title not in rendered:
+        raise ValueError(f"Rendered HTML is missing title {year_title!r}")
+    rendered = rendered.replace(year_title, page_title)
+
     rendered = re.sub(
-        r'<meta\s+name="description"\s+content="[^"]*"\s*/>',
+        r'<meta\s+name="description"\s+content="[^"]*"\s*/?>',
         f'<meta name="description" content="{_esc(description)}" />',
         rendered,
         count=1,
     )
     rendered = re.sub(
-        r'<meta\s+property="og:description"\s+content="[^"]*"\s*/>',
+        r'<meta\s+property="og:description"\s+content="[^"]*"\s*/?>',
         f'<meta property="og:description" content="{_esc(description)}" />',
         rendered,
         count=1,
     )
     rendered = re.sub(
-        r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/>',
+        r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/?>',
         f'<meta name="twitter:description" content="{_esc(description)}" />',
         rendered,
         count=1,
     )
 
-    rendered = rendered.replace("<body>", '<body class="view-year-data">', 1)
-    rendered = rendered.replace(
-        '<li class="nav-item-ranking-only">',
-        '<li class="nav-item-ranking-only" hidden>',
+    def _add_body_year_data_class(match: re.Match[str]) -> str:
+        attrs = match.group(1) or ""
+        class_m = re.search(r'\bclass="([^"]*)"', attrs)
+        if class_m:
+            existing = class_m.group(1).strip()
+            classes = (
+                f"{existing} view-year-data".strip()
+                if "view-year-data" not in existing.split()
+                else existing
+            )
+            new_attrs = (
+                attrs[: class_m.start()]
+                + f'class="{classes}"'
+                + attrs[class_m.end() :]
+            )
+            return f"<body{new_attrs}>"
+        return f'<body{attrs} class="view-year-data">'
+
+    rendered, body_subs = re.subn(
+        r"<body(\s[^>]*)?>",
+        _add_body_year_data_class,
+        rendered,
+        count=1,
     )
-    rendered = rendered.replace(
-        '<li class="nav-item-year-data-only" hidden>',
-        '<li class="nav-item-year-data-only">',
-        1,
+    if body_subs != 1:
+        raise ValueError("Template HTML is missing <body> tag")
+
+    rendered = re.sub(
+        r'(<li\b[^>]*\bclass="[^"]*\bnav-item-ranking-only\b[^"]*"[^>]*?)(?<!\bhidden)(>)',
+        r"\1 hidden\2",
+        rendered,
     )
-    rendered = rendered.replace(
-        '<div id="ranking-view">',
-        '<div id="ranking-view" hidden>',
-        1,
+    rendered = re.sub(
+        r'(<li\b[^>]*\bclass="[^"]*\bnav-item-year-data-only\b[^"]*"[^>]*?)\s+hidden(?=[\s>])([^>]*>)',
+        r"\1\2",
+        rendered,
+        count=1,
     )
-    rendered = rendered.replace(
-        '<section\n        id="year-data-view"\n        class="year-data-view"\n        aria-labelledby="year-data-title"\n        hidden\n      >',
-        '<section\n        id="year-data-view"\n        class="year-data-view"\n        aria-labelledby="year-data-title"\n      >',
-        1,
+
+    rendered, ranking_subs = re.subn(
+        r'(<div\b[^>]*\bid="ranking-view"[^>]*?)(?<!\bhidden)(>)',
+        r"\1 hidden\2",
+        rendered,
+        count=1,
     )
+    if ranking_subs != 1:
+        raise ValueError('Template HTML is missing <div id="ranking-view"> anchor')
+
+    rendered, yd_view_subs = re.subn(
+        r'(<section\b[^>]*\bid="year-data-view"[^>]*?)\s+hidden(?=[\s>])([^>]*>)',
+        r"\1\2",
+        rendered,
+        count=1,
+    )
+    if yd_view_subs != 1:
+        raise ValueError(
+            'Template HTML is missing hidden <section id="year-data-view"> anchor'
+        )
+
+    yd_content_re = re.compile(
+        r'(<div\b[^>]*\bid="year-data-content"[^>]*>)\s*(</div>)'
+    )
+    if not yd_content_re.search(rendered):
+        raise ValueError(
+            'Template HTML is missing <div id="year-data-content"></div> anchor'
+        )
     if data_json is not None:
         body_html = render_year_in_data_body_html(data_json, cross_year)
-        rendered = rendered.replace(
-            '<div id="year-data-content" class="year-data-page-body"></div>',
-            f'<div id="year-data-content" class="year-data-page-body">{body_html}</div>',
-            1,
+        rendered = yd_content_re.sub(
+            lambda m: f"{m.group(1)}{body_html}{m.group(2)}",
+            rendered,
+            count=1,
         )
 
     return rendered

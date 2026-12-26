@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from playwright.sync_api import Page
 import pytest
+from playwright.sync_api import Page
 
 from consensus_songs.ranking import curve_weight, load_data_json, rank_songs
 

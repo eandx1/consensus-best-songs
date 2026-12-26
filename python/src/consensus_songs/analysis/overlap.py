@@ -108,8 +108,7 @@ def compute_overlap_matrices(
             song_binary[i, j] = 1.0
             song_curve[i, j] = w_val
             artist_binary[i, a_idx] = 1.0
-            if w_val > artist_curve[i, a_idx]:
-                artist_curve[i, a_idx] = w_val
+            artist_curve[i, a_idx] = max(artist_curve[i, a_idx], w_val)
 
     # Shared song counts, Jaccard, and Overlap Coefficient
     shared_songs = song_binary @ song_binary.T
@@ -532,7 +531,7 @@ def compute_cluster_power_summary(scorecard_df: pd.DataFrame) -> pd.DataFrame:
         rows.append(
             {
                 "cluster": str(cluster),
-                "source_count": int(len(grp)),
+                "source_count": len(grp),
                 "mean_weight": float(grp["weight"].mean()),
                 "total_citations": cits,
                 "citation_share_pct": 100.0 * cits / total_cits,

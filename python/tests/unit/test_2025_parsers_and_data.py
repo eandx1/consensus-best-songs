@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 from consensus_songs.ranking import rank_songs
 from consensus_songs.schema import validate_site_data_dir

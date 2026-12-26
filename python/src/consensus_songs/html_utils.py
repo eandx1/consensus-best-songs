@@ -31,11 +31,11 @@ _YOUTUBE_VIDEO_RE = re.compile(
 )
 
 # Matches Apple Music track URLs (either /song/... or /album/...?i=<trackId>).
-_APPLE_MUSIC_HOST_RE = re.compile(r"^(?:embed\.)?music\.apple\.com$", re.IGNORECASE)
+_APPLE_MUSIC_HOST_RE = re.compile(r"^(?:(?:embed|geo)\.)?music\.apple\.com$", re.IGNORECASE)
 
 # Matches Bandcamp track URLs (excluding bare artist subdomains or /album/ links).
 _BANDCAMP_TRACK_RE = re.compile(
-    r"^https?://[a-z0-9-]+\.bandcamp\.com/track/[a-z0-9_-]+",
+    r"^https?://([a-z0-9-]+)\.bandcamp\.com/track/([a-z0-9_-]+)/?$",
     re.IGNORECASE,
 )
 
@@ -100,6 +100,20 @@ def split_br_lines(tag: Tag) -> list[str]:
     ]
 
 
+_MID_SINGLE_QUOTE_CLOSE_RE = re.compile(r"\S['’](?:\s|[,;/|&+-])")
+_MID_SINGLE_QUOTE_OPEN_RE = re.compile(r"(?:^|\s|[,;/|&+-])['‘]\S")
+
+
+def _has_mid_single_quote_pair(inner: str) -> bool:
+    """Return True if `inner` closes a single-quoted span and opens another mid-string."""
+    if "‘" in inner:
+        return True
+    m_close = _MID_SINGLE_QUOTE_CLOSE_RE.search(inner)
+    if m_close is None:
+        return False
+    return _MID_SINGLE_QUOTE_OPEN_RE.search(inner, m_close.end() - 1) is not None
+
+
 def strip_outer_quotes(text: str) -> str:
     """Strip one layer of matching outer quotation marks if they wrap the entire string."""
     cleaned = text.strip()
@@ -108,18 +122,35 @@ def strip_outer_quotes(text: str) -> str:
     for open_q, close_q in _QUOTE_PAIRS:
         if cleaned.startswith(open_q) and cleaned.endswith(close_q):
             inner = cleaned[len(open_q) : len(cleaned) - len(close_q)].strip()
-            # Avoid stripping `'90s` ... `Rock'` false positives when straight/curly apostrophe appears mid-text
-            if open_q in ("'", "‘") and close_q in ("'", "’") and open_q != close_q:
-                return inner
-            if open_q == close_q and open_q in ("'", '"') and open_q in inner:
+            if not inner:
                 return cleaned
+            if open_q in ('"', "“") and close_q in ('"', "”"):
+                if '"' in inner or "“" in inner or "”" in inner:
+                    return cleaned
+                return inner
+            if open_q == "«" and close_q == "»":
+                if "«" in inner or "»" in inner:
+                    return cleaned
+                return inner
+            # Single quotes: avoid stripping `'Body' and 'E85'`, `‘Stick’ and ‘Stone’`,
+            # or `'90s ... Rock'` false positives while allowing apostrophes (`‘Julia’s War’`, `‘’90s Kid’`).
+            if open_q == close_q == "'":
+                if "'" in inner:
+                    return cleaned
+                return inner
+            if open_q == "‘" and close_q == "’":
+                if _has_mid_single_quote_pair(inner):
+                    return cleaned
+                return inner
             return inner
     # Handle mixed curly/straight quotes occasionally produced by CMS editors (e.g. ‘Song' or “Song")
-    if (cleaned[0] in "“\"" and cleaned[-1] in "”\"") or (
-        cleaned[0] in "‘'" and cleaned[-1] in "’'"
-    ):
+    if cleaned[0] in "“\"" and cleaned[-1] in "”\"":
         inner = cleaned[1:-1].strip()
-        if inner:
+        if inner and not ('"' in inner or "“" in inner or "”" in inner):
+            return inner
+    elif cleaned[0] in "‘'" and cleaned[-1] in "’'":
+        inner = cleaned[1:-1].strip()
+        if inner and not _has_mid_single_quote_pair(inner):
             return inner
     return cleaned
 
@@ -195,9 +226,26 @@ def _unwrap_embedded_url(raw_url: str) -> str:
     if "url=" in parsed.query:
         qs = parse_qs(parsed.query)
         inner = qs.get("url", [None])[0]
-        if inner and ("http://" in inner or "https://" in inner or "spotify:" in inner):
-            return unquote(inner).strip()
-    if "%2F" in url or "%3A" in url:
+        if inner:
+            inner_stripped = inner.strip()
+            if (
+                "http://" in inner_stripped
+                or "https://" in inner_stripped
+                or inner_stripped.lower().startswith("spotify:")
+            ):
+                return inner_stripped
+            if inner_stripped.lower().startswith(("http%3a", "https%3a", "spotify%3a")):
+                decoded_inner = unquote(inner_stripped).strip()
+                if (
+                    "http://" in decoded_inner
+                    or "https://" in decoded_inner
+                    or decoded_inner.lower().startswith("spotify:")
+                ):
+                    return decoded_inner
+    url_lower = url.lower()
+    if "http%3a" in url_lower or "https%3a" in url_lower or (
+        "://" not in url and ("%2f" in url_lower or "%3a" in url_lower)
+    ):
         decoded = unquote(url)
         if "http://" in decoded or "https://" in decoded:
             return decoded
@@ -222,9 +270,10 @@ def extract_youtube_video_id(raw_url: str | None) -> str | None:
     for candidate in (raw_url, _unwrap_embedded_url(raw_url)):
         if candidate.startswith("//"):
             candidate = "https:" + candidate
-        m = _YOUTUBE_VIDEO_RE.search(candidate)
-        if m:
-            return m.group(1)
+        for m in _YOUTUBE_VIDEO_RE.finditer(candidate):
+            vid = m.group(1)
+            if vid.casefold() != "videoseries":
+                return vid
     return None
 
 
@@ -255,10 +304,11 @@ def extract_bandcamp_url(raw_url: str | None) -> str | None:
     url = _unwrap_embedded_url(raw_url)
     if url.startswith("//"):
         url = "https:" + url
-    m = _BANDCAMP_TRACK_RE.match(url)
+    base_url = url.split("#", 1)[0].split("?", 1)[0].strip()
+    m = _BANDCAMP_TRACK_RE.match(base_url)
     if m:
-        parsed = urlparse(url)
-        return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+        sub, slug = m.group(1), m.group(2)
+        return f"https://{sub.lower()}.bandcamp.com/track/{slug}"
     return None
 
 
@@ -324,7 +374,7 @@ def extract_media_from_nodes(nodes: list[Tag]) -> dict[str, str]:
     def _inspect_tag(el: Tag) -> None:
         if el.name == "lite-youtube":
             vid = (el.get("videoid") or "").strip()
-            if len(vid) == 11 and "youtube" not in media:
+            if len(vid) == 11 and vid.casefold() != "videoseries" and "youtube" not in media:
                 media["youtube"] = str(vid)
         for attr in url_attrs:
             val = el.get(attr)

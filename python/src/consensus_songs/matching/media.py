@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import csv
-from pathlib import Path
 import re
+from collections import Counter
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -99,11 +99,56 @@ def align_quotes_to_promoted_ids(
     return out
 
 
+def _is_missing(val: Any) -> bool:
+    if val is None:
+        return True
+    if isinstance(val, (str, bytes, list, tuple, dict, set)):
+        return False
+    try:
+        res = pd.isna(val)
+        return bool(res) if isinstance(res, (bool, int)) or hasattr(res, "__bool__") else False
+    except (TypeError, ValueError):
+        return False
+
+
 def _clean_cell(val: Any) -> str | None:
-    if val is None or (isinstance(val, float) and pd.isna(val)):
+    if _is_missing(val):
         return None
     s = str(val).strip()
     return s or None
+
+
+def _clean_int(val: Any, default: int = 0) -> int:
+    if _is_missing(val):
+        return default
+    if isinstance(val, bool):
+        return int(val)
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return int(val)
+    s = str(val).strip()
+    if not s:
+        return default
+    try:
+        return int(float(s))
+    except ValueError:
+        return default
+
+
+def _clean_bool(val: Any, default: bool = False) -> bool:
+    if _is_missing(val):
+        return default
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
+    s = str(val).strip().casefold()
+    if s in ("true", "1", "yes", "y", "t"):
+        return True
+    if s in ("false", "0", "no", "n", "f", ""):
+        return False
+    return default
 
 
 def load_stage3_overrides(
@@ -125,15 +170,17 @@ def load_stage3_overrides(
             else ["original_artist", "original_title", "canonical_id"]
         )
         for row in canonical_df[cols].itertuples(index=False):
-            art_k = str(row.original_artist or "").strip().casefold()
-            tit_k = str(row.original_title or "").strip().casefold()
-            cid_v = str(row.canonical_id)
+            art_k = (_clean_cell(row.original_artist) or "").casefold()
+            tit_k = (_clean_cell(row.original_title) or "").casefold()
+            cid_v = _clean_cell(row.canonical_id) or ""
+            if not cid_v:
+                continue
             if has_source_col:
-                src_k = str(row.source or "").strip().casefold()
+                src_k = (_clean_cell(row.source) or "").casefold()
                 cit_to_cid[(src_k, art_k, tit_k)] = cid_v
             cit_to_cid.setdefault(("", art_k, tit_k), cid_v)
 
-        with manual_overrides_csv.open("r", encoding="utf-8", newline="") as f:
+        with manual_overrides_csv.open("r", encoding="utf-8-sig", newline="") as f:
             for rec in csv.DictReader(f):
                 src_ov = (rec.get("source") or "").strip().casefold()
                 art_ov = (rec.get("original_artist") or "").strip().casefold()
@@ -179,7 +226,7 @@ def load_stage3_overrides(
 
     # 2. Overlay song-level `media_overrides.csv` (takes precedence over citation-level defaults)
     if media_overrides_csv is not None and media_overrides_csv.exists():
-        with media_overrides_csv.open("r", encoding="utf-8", newline="") as f:
+        with media_overrides_csv.open("r", encoding="utf-8-sig", newline="") as f:
             for rec in csv.DictReader(f):
                 cid = _clean_cell(rec.get("canonical_id"))
                 if not cid:
@@ -288,12 +335,12 @@ def aggregate_canonical_songs_for_stage3(
         first = grp.iloc[0]
         ov = overrides_by_cid.get(cid_str, {})
 
-        def _unique_non_empty(col: str) -> list[str]:
-            if col not in grp.columns:
+        def _unique_non_empty(col: str, _grp: pd.DataFrame = grp) -> list[str]:
+            if col not in _grp.columns:
                 return []
             vals: list[str] = []
             seen: set[str] = set()
-            for v in grp[col].tolist():
+            for v in _grp[col].tolist():
                 cleaned = _clean_cell(v)
                 if cleaned and cleaned not in seen:
                     seen.add(cleaned)
@@ -318,9 +365,9 @@ def aggregate_canonical_songs_for_stage3(
                 "spotify_id": _clean_cell(first.get("spotify_id")),
                 "spotify_artist0_id": _clean_cell(first.get("spotify_artist0_id")),
                 "spotify_artist0_name": _clean_cell(first.get("spotify_artist0_name")),
-                "spotify_popularity": int(first.get("spotify_popularity") or 0),
-                "spotify_is_playable": bool(first.get("spotify_is_playable", True)),
-                "spotify_explicit": bool(first.get("spotify_explicit", False)),
+                "spotify_popularity": _clean_int(first.get("spotify_popularity"), default=0),
+                "spotify_is_playable": _clean_bool(first.get("spotify_is_playable"), default=True),
+                "spotify_explicit": _clean_bool(first.get("spotify_explicit"), default=False),
                 "release_date": _clean_cell(first.get("release_date")),
                 "list_count": len(sources_list),
                 "best_effective_rank": best_eff_rank,
@@ -475,11 +522,7 @@ def hydrate_stage3_media(
             and is_valid_isrc(cand_isrc)
         ):
             if cand_isrc not in used_ids:
-                used_ids.add(cand_isrc)
-                promoted_cid_by_s2[cid] = cand_isrc
-                isrc_source_by_s2[cid] = "apple_music"
-                stats["apple_isrc_promoted"] += 1
-                # Also honor any post-Apple `media_overrides.csv` row written under the promoted ISRC
+                # Honor any post-Apple `media_overrides.csv` row written under the promoted ISRC
                 prom_ov = overrides_by_cid.get(cand_isrc)
                 if prom_ov:
                     for s_key, ov_key in (
@@ -492,8 +535,56 @@ def hydrate_stage3_media(
                     ):
                         if not s.get(s_key) and prom_ov.get(ov_key):
                             s[s_key] = prom_ov[ov_key]
-                continue
-            stats["apple_isrc_collision_skipped"] += 1
+
+                    prom_am_url = (prom_ov.get("apple_music_url") or "").strip()
+                    if prom_am_url and not s.get("override_apple_music_url"):
+                        prev_stat_key = f"apple_status_{am_res.status}"
+                        if stats.get(prev_stat_key, 0) > 0:
+                            stats[prev_stat_key] -= 1
+                        s["override_apple_music_url"] = prom_am_url
+                        am_res = hydrate_apple_music_for_songs(
+                            [s],
+                            apple_client=apple_client,
+                            apple_cache=apple_cache,
+                            jev_client=jev_apple_client,
+                            stats=stats,
+                            target_year=target_year,
+                            max_jev_workers=max_jev_workers,
+                            offline_only=offline_only,
+                        )[cid]
+                        apple_res_map[cid] = am_res
+                        ref_ms = s.get("spotify_duration_ms") or am_res.apple_duration_ms
+                        s["ref_duration_s"] = (ref_ms / 1000.0) if ref_ms else None
+                        cand_isrc = (am_res.apple_isrc or "").strip().upper()
+                        # If the re-resolved Apple URL yielded a different ISRC with its own override row, merge fields
+                        if is_valid_isrc(cand_isrc) and cand_isrc not in used_ids:
+                            prom_ov2 = overrides_by_cid.get(cand_isrc)
+                            if prom_ov2:
+                                for s_key, ov_key in (
+                                    ("override_youtube_music_id", "youtube_music_id"),
+                                    ("override_youtube_video_id", "youtube_video_id"),
+                                    ("override_bandcamp_url", "bandcamp_url"),
+                                    ("override_soundcloud_url", "soundcloud_url"),
+                                    ("override_other_url", "other_url"),
+                                    ("override_genres", "genres_override"),
+                                ):
+                                    if not s.get(s_key) and prom_ov2.get(ov_key):
+                                        s[s_key] = prom_ov2[ov_key]
+
+                if (
+                    am_res.status in ("accepted", "override")
+                    and bool(am_res.apple_music_url)
+                    and is_valid_isrc(cand_isrc)
+                ):
+                    if cand_isrc not in used_ids:
+                        used_ids.add(cand_isrc)
+                        promoted_cid_by_s2[cid] = cand_isrc
+                        isrc_source_by_s2[cid] = "apple_music"
+                        stats["apple_isrc_promoted"] += 1
+                        continue
+                    stats["apple_isrc_collision_skipped"] += 1
+            else:
+                stats["apple_isrc_collision_skipped"] += 1
 
         promoted_cid_by_s2[cid] = cid
         isrc_source_by_s2[cid] = None
@@ -653,7 +744,7 @@ def hydrate_stage3_media(
         if am.status == "review":
             review_rows.append(
                 {
-                    "canonical_id": cid,
+                    "canonical_id": final_cid,
                     "service": "apple_music",
                     "list_count": s["list_count"],
                     "best_effective_rank": s["best_effective_rank"],
@@ -678,7 +769,7 @@ def hydrate_stage3_media(
                 cand_mid = f"https://music.youtube.com/watch?v={m_cand.group(1)}"
             review_rows.append(
                 {
-                    "canonical_id": cid,
+                    "canonical_id": final_cid,
                     "service": "youtube_music",
                     "list_count": s["list_count"],
                     "best_effective_rank": s["best_effective_rank"],
@@ -703,7 +794,7 @@ def hydrate_stage3_media(
                 cand_vid = f"https://www.youtube.com/watch?v={m_vcand.group(1)}"
             review_rows.append(
                 {
-                    "canonical_id": cid,
+                    "canonical_id": final_cid,
                     "service": "youtube_video",
                     "list_count": s["list_count"],
                     "best_effective_rank": s["best_effective_rank"],
@@ -726,7 +817,7 @@ def hydrate_stage3_media(
         if bc_res.status == "review":
             review_rows.append(
                 {
-                    "canonical_id": cid,
+                    "canonical_id": final_cid,
                     "service": "bandcamp",
                     "list_count": s["list_count"],
                     "best_effective_rank": s["best_effective_rank"],
@@ -888,10 +979,10 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     ].reset_index(drop=True)
 
     explicit_mismatches = df[
-        (df["spotify_explicit"] == True)  # noqa: E712
+        (df["spotify_explicit"] == True)
         & (
-            (df["apple_music_url"].notna() & (df["apple_explicit"] == False))  # noqa: E712
-            | (df["youtube_music_id"].notna() & (df["ytm_explicit"] == False))  # noqa: E712
+            (df["apple_music_url"].notna() & (df["apple_explicit"] == False))
+            | (df["youtube_music_id"].notna() & (df["ytm_explicit"] == False))
         )
     ][
         [
@@ -907,8 +998,8 @@ def audit_media_hydration(media_df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     ].reset_index(drop=True)
 
     unembeddable_videos = df[
-        (df["youtube_video_id"].notna() & (df["ytv_embeddable"] == False))  # noqa: E712
-        | (df["youtube_music_id"].notna() & (df["ytm_embeddable"] == False))  # noqa: E712
+        (df["youtube_video_id"].notna() & (df["ytv_embeddable"] == False))
+        | (df["youtube_music_id"].notna() & (df["ytm_embeddable"] == False))
     ][
         [
             "canonical_id",

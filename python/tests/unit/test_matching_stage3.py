@@ -944,4 +944,456 @@ def test_stage3_apple_music_isrc_promotion_collisions_overrides_and_export(tmp_p
     ]
 
 
+def test_json_disk_cache_multithreaded_concurrent_save(tmp_path: Path) -> None:
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+
+    cache_path = tmp_path / "concurrent_cache.json"
+    cache = JsonDiskCache(cache_path, autosave_every=3)
+
+    def _worker(tid: int) -> None:
+        for i in range(40):
+            cache.put(f"t{tid}_k{i}", {"thread": tid, "idx": i})
+            if i % 5 == 0:
+                cache.save()
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures = [pool.submit(_worker, t) for t in range(12)]
+        for fut in futures:
+            fut.result()
+    cache.save()
+
+    reloaded = json.loads(cache_path.read_text(encoding="utf-8"))
+    assert len(reloaded) == 12 * 40
+    assert reloaded["t11_k39"] == {"thread": 11, "idx": 39}
+
+
+def test_fetch_spotify_track_durations_batch_relinked_tracks(tmp_path: Path) -> None:
+    from consensus_songs.matching.genres import fetch_spotify_track_durations_batch
+    from consensus_songs.matching.spotify import SpotifyCache
+
+    class _FakeSpotifyBatch:
+        def tracks(self, ids: list[str], market: str = "US") -> dict[str, object]:
+            assert market == "US"
+            assert ids == ["sid_direct", "sid_relinked", "sid_missing"]
+            return {
+                "tracks": [
+                    {"id": "sid_direct", "duration_ms": 200000},
+                    {
+                        "id": "sid_album_new",
+                        "linked_from": {"id": "sid_relinked"},
+                        "duration_ms": 245000,
+                    },
+                    None,
+                ]
+            }
+
+    sp_cache = SpotifyCache(tmp_path / "sp_dur_cache.json")
+    stats: Counter[str] = Counter()
+    durations = fetch_spotify_track_durations_batch(
+        _FakeSpotifyBatch(),  # type: ignore[arg-type]
+        ["sid_direct", "sid_relinked", "sid_missing"],
+        sp_cache,
+        stats,
+    )
+    assert durations == {"sid_direct": 200000, "sid_relinked": 245000}
+    assert sp_cache.get("id:sid_relinked")["tracks"]["items"][0]["id"] == "sid_album_new"
+    assert sp_cache.get("id:sid_album_new")["tracks"]["items"][0]["id"] == "sid_album_new"
+    assert sp_cache.get("id:sid_missing") == {"tracks": {"items": []}}
+
+
+def test_youtube_step5_demotes_unavailable_and_preserves_age_gated_explicit(tmp_path: Path) -> None:
+    songs_cache = JsonDiskCache(tmp_path / "ytm_s5.json")
+    videos_cache = JsonDiskCache(tmp_path / "ytv_s5.json")
+    details_cache = JsonDiskCache(tmp_path / "ytd_s5.json")
+
+    # 1. Deleted video + embed-blocked YTM audio -> both demoted in Step 5 to `review`
+    songs_cache.put(
+        "songs:8:act one vanished track",
+        [
+            {
+                "videoId": "ytmBlocked1",
+                "title": "Vanished Track",
+                "artists": [{"name": "Act One"}],
+                "duration_seconds": 200,
+                "isExplicit": False,
+                "videoType": "MUSIC_VIDEO_TYPE_ATV",
+                "resultType": "song",
+            }
+        ],
+    )
+    videos_cache.put(
+        "videos:8:act one vanished track official video",
+        [
+            {
+                "videoId": "ytvDead0001",
+                "title": "Vanished Track (Official Video)",
+                "artists": [{"name": "Act One"}],
+                "duration_seconds": 200,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+            }
+        ],
+    )
+    details_cache.put(
+        "vid:ytmBlocked1",
+        {
+            "video_id": "ytmBlocked1",
+            "title": "Vanished Track",
+            "author": "Act One - Topic",
+            "length_seconds": 200,
+            "playability_status": "OK",
+            "playable_in_embed": False,
+            "oembed_status": 401,
+        },
+    )
+    details_cache.put(
+        "vid:ytvDead0001",
+        {
+            "video_id": "ytvDead0001",
+            "title": "Act One - Vanished Track (Official Video)",
+            "author": "Act One",
+            "playability_status": "UNPLAYABLE",
+            "playability_reason": "The uploader has not made this video available in your country",
+            "playable_in_embed": False,
+            "oembed_status": 200,
+            "oembed_title": "Act One - Vanished Track (Official Video)",
+            "oembed_author": "ActOneVEVO",
+        },
+    )
+
+    # 2. Explicit age-gated Official MV (`LOGIN_REQUIRED` + `"confirm your age"` + `oembed_status=200`) -> PRESERVED!
+    songs_cache.put("songs:8:explicit star uncensored cut", [])
+    videos_cache.put(
+        "videos:8:explicit star uncensored cut official video",
+        [
+            {
+                "videoId": "ytvAgeGate1",
+                "title": "Uncensored Cut (Official Video)",
+                "artists": [{"name": "Explicit Star"}],
+                "duration_seconds": 210,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+            }
+        ],
+    )
+    details_cache.put(
+        "vid:ytvAgeGate1",
+        {
+            "video_id": "ytvAgeGate1",
+            "title": "Explicit Star - Uncensored Cut (Official Video)",
+            "author": "Explicit Star",
+            "length_seconds": 210,
+            "music_video_type": "MUSIC_VIDEO_TYPE_OMV",
+            "playability_status": "LOGIN_REQUIRED",
+            "playability_reason": "Sign in to confirm your age. This video may be inappropriate for some users.",
+            "playable_in_embed": False,
+            "oembed_status": 200,
+            "oembed_title": "Explicit Star - Uncensored Cut (Official Video)",
+            "oembed_author": "ExplicitStarVEVO",
+        },
+    )
+
+    # 3. Video that looked like OMV in search, revealed as Topic Art Track in Step 5 `vid:` details -> stats adjusted!
+    songs_cache.put("songs:8:topic stealth hidden art", [])
+    videos_cache.put(
+        "videos:8:topic stealth hidden art official video",
+        [
+            {
+                "videoId": "ytvStealthT",
+                "title": "Hidden Art",
+                "artists": [{"name": "Topic Stealth"}],
+                "duration_seconds": 190,
+                "videoType": "MUSIC_VIDEO_TYPE_OMV",
+            }
+        ],
+    )
+    details_cache.put(
+        "vid:ytvStealthT",
+        {
+            "video_id": "ytvStealthT",
+            "title": "Hidden Art",
+            "author": "Topic Stealth - Topic",
+            "length_seconds": 190,
+            "music_video_type": "MUSIC_VIDEO_TYPE_ATV",
+            "playability_status": "OK",
+            "playable_in_embed": True,
+            "oembed_status": 200,
+        },
+    )
+
+    stats: Counter[str] = Counter()
+    s_res, v_res = hydrate_youtube_for_songs(
+        [
+            {
+                "canonical_id": "CID_DEAD",
+                "canonical_artist": "Act One",
+                "canonical_title": "Vanished Track",
+                "spotify_explicit": False,
+                "ref_duration_s": 200.0,
+                "review_text": None,
+                "scraped_youtube_ids": [],
+                "scraped_youtube_music_ids": [],
+                "override_youtube_music_id": None,
+                "override_youtube_video_id": None,
+            },
+            {
+                "canonical_id": "CID_AGE",
+                "canonical_artist": "Explicit Star",
+                "canonical_title": "Uncensored Cut",
+                "spotify_explicit": True,
+                "ref_duration_s": 210.0,
+                "review_text": None,
+                "scraped_youtube_ids": [],
+                "scraped_youtube_music_ids": [],
+                "override_youtube_music_id": None,
+                "override_youtube_video_id": None,
+            },
+            {
+                "canonical_id": "CID_TOPIC_S5",
+                "canonical_artist": "Topic Stealth",
+                "canonical_title": "Hidden Art",
+                "spotify_explicit": False,
+                "ref_duration_s": 190.0,
+                "review_text": None,
+                "scraped_youtube_ids": [],
+                "scraped_youtube_music_ids": [],
+                "override_youtube_music_id": None,
+                "override_youtube_video_id": None,
+            },
+        ],
+        fetcher=None,
+        songs_cache=songs_cache,
+        videos_cache=videos_cache,
+        details_cache=details_cache,
+        jev_songs_client=None,
+        jev_videos_client=None,
+        stats=stats,
+        offline_only=True,
+    )
+
+    assert s_res["CID_DEAD"].status == "review"
+    assert s_res["CID_DEAD"].youtube_music_id is None
+    assert "[candidate=ytmBlocked1]" in s_res["CID_DEAD"].notes
+    assert stats["ytm_status_accepted"] == 0
+    assert stats["ytm_status_review"] == 1
+
+    assert v_res["CID_DEAD"].status == "review"
+    assert v_res["CID_DEAD"].youtube_video_id is None
+    assert "[candidate=ytvDead0001]" in v_res["CID_DEAD"].notes
+
+    # Explicit age-gated video is kept!
+    assert v_res["CID_AGE"].status == "accepted"
+    assert v_res["CID_AGE"].youtube_video_id == "ytvAgeGate1"
+
+    # Topic demotion in Step 5 updates stats properly
+    assert v_res["CID_TOPIC_S5"].status == "no_official_video"
+    assert v_res["CID_TOPIC_S5"].youtube_video_id is None
+    assert stats["ytv_status_accepted"] == 1  # Only CID_AGE remains accepted
+    assert stats["ytv_status_review"] == 1
+    assert stats["ytv_status_no_official_video"] == 1
+
+
+def test_stage3_nan_fields_bom_overrides_promoted_isrc_apple_none_and_storefront_cache(
+    tmp_path: Path,
+) -> None:
+    from consensus_songs.matching.apple_music import (
+        lookup_apple_music_isrcs_batch,
+        lookup_apple_music_song_ids_batch,
+    )
+
+    # 1. Verify Apple Music cache keys preserve `isrc:` / `song_id:` for `"us"` and namespace `"gb"`
+    class _StubAppleClient:
+        def __init__(self, storefront: str) -> None:
+            self.storefront = storefront
+
+        def _get_json(self, path: str, params: dict[str, object]) -> dict[str, object]:
+            return {
+                "data": [
+                    {
+                        "id": "999",
+                        "attributes": {
+                            "isrc": "GBAAA2600001",
+                            "name": "Track",
+                            "artistName": "Artist",
+                            "url": f"https://music.apple.com/{self.storefront}/album/t/1?i=999",
+                        },
+                    }
+                ]
+            }
+
+    am_cache = JsonDiskCache(tmp_path / "am_sf_cache.json")
+    lookup_apple_music_isrcs_batch(_StubAppleClient("us"), ["GBAAA2600001"], am_cache, Counter())  # type: ignore[arg-type]
+    lookup_apple_music_isrcs_batch(_StubAppleClient("gb"), ["GBAAA2600001"], am_cache, Counter())  # type: ignore[arg-type]
+    assert "isrc:GBAAA2600001" in am_cache
+    assert "song_id:999" in am_cache
+    assert "isrc:gb:GBAAA2600001" in am_cache
+    assert "song_id:gb:999" in am_cache
+    gb_id_hit = lookup_apple_music_song_ids_batch(
+        _StubAppleClient("gb"),  # type: ignore[arg-type]
+        ["999"],
+        am_cache,
+        Counter(),
+    )
+    assert gb_id_hit["999"] is not None
+
+    # 2. NaN Spotify popularity/explicit/playable + UTF-8 BOM overrides + promoted-ISRC `apple_music_url=none`
+    caches_dir = tmp_path / "s3_caches"
+    caches_dir.mkdir()
+    apple_cache = JsonDiskCache(caches_dir / "apple_music_cache.json")
+    apple_cache.put(
+        "search:us:5:club hero wrong apple match",
+        [
+            {
+                "id": "1800000001",
+                "attributes": {
+                    "name": "Wrong Apple Match",
+                    "artistName": "Club Hero",
+                    "albumName": "Single",
+                    "url": "https://music.apple.com/us/album/wrong/1800000000?i=1800000001",
+                    "isrc": "GBBAD2600001",
+                    "durationInMillis": 210000,
+                    "contentRating": "clean",
+                    "genreNames": ["Electronic", "Music"],
+                },
+            }
+        ],
+    )
+    apple_cache.put(
+        "search:us:5:indie star needs url swap",
+        [
+            {
+                "id": "1800000002",
+                "attributes": {
+                    "name": "Needs URL Swap",
+                    "artistName": "Indie Star",
+                    "albumName": "Old Single",
+                    "url": "https://music.apple.com/us/album/old/1800000000?i=1800000002",
+                    "isrc": "GBOLD2600002",
+                    "durationInMillis": 200000,
+                    "contentRating": "clean",
+                    "genreNames": ["Rock", "Music"],
+                },
+            }
+        ],
+    )
+    apple_cache.put(
+        "song_id:1800000099",
+        {
+            "id": "1800000099",
+            "attributes": {
+                "name": "Needs URL Swap",
+                "artistName": "Indie Star",
+                "albumName": "Definitive Album",
+                "url": "https://music.apple.com/us/album/definitive/1800000090?i=1800000099",
+                "isrc": "GBNEW2600099",
+                "durationInMillis": 201000,
+                "contentRating": "clean",
+                "genreNames": ["Indie Rock", "Music"],
+            },
+        },
+    )
+    apple_cache.save()
+
+    # Seed a borderline YTM candidate on Indie Star so `review_df` has a row verifying `final_cid`!
+    ytm_cache = JsonDiskCache(caches_dir / "ytm_songs_cache.json")
+    ytm_cache.put(
+        "songs:8:indie star needs url swap",
+        [
+            {
+                "videoId": "ytmLiveRev1",
+                "title": "Needs URL Swap (Live Session)",
+                "artists": [{"name": "Indie Star"}],
+                "duration_seconds": 201,
+                "isExplicit": False,
+                "videoType": "MUSIC_VIDEO_TYPE_ATV",
+                "resultType": "song",
+            }
+        ],
+    )
+    ytm_cache.save()
+
+    canonical_df = pd.DataFrame(
+        [
+            {
+                "canonical_id": "NAME:club-hero::wrong-apple-match",
+                "canonical_artist": "Club Hero",
+                "canonical_title": "Wrong Apple Match",
+                "isrc": None,
+                "spotify_id": None,
+                "spotify_artist0_id": None,
+                "spotify_artist0_name": None,
+                "spotify_popularity": float("nan"),
+                "spotify_is_playable": pd.NA,
+                "spotify_explicit": float("nan"),
+                "release_date": None,
+                "source": "Resident Advisor",
+                "rank": 1,
+                "effective_rank": 1.0,
+                "original_artist": "Club Hero",
+                "original_title": "Wrong Apple Match",
+                "review_text": None,
+            },
+            {
+                "canonical_id": "NAME:indie-star::needs-url-swap",
+                "canonical_artist": "Indie Star",
+                "canonical_title": "Needs URL Swap",
+                "isrc": None,
+                "spotify_id": None,
+                "spotify_artist0_id": None,
+                "spotify_artist0_name": None,
+                "spotify_popularity": float("nan"),
+                "spotify_is_playable": float("nan"),
+                "spotify_explicit": pd.NA,
+                "release_date": None,
+                "source": "The Quietus",
+                "rank": 2,
+                "effective_rank": 2.0,
+                "original_artist": "Indie Star",
+                "original_title": "Needs URL Swap",
+                "review_text": None,
+            },
+        ]
+    )
+
+    media_ov_csv = tmp_path / "media_overrides_bom.csv"
+    media_ov_csv.write_bytes(
+        "\ufeffcanonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,"
+        "bandcamp_url,soundcloud_url,other_url,genres_override,notes\n"
+        "GBBAD2600001,Club Hero,Wrong Apple Match,none,,,https://clubhero.bandcamp.com/track/right,,,Techno,Block bad Apple match\n"
+        "GBOLD2600002,Indie Star,Needs URL Swap,https://music.apple.com/us/album/definitive/1800000090?i=1800000099,,,,,,,Swap Apple URL\n".encode(
+            "utf-8"
+        )
+    )
+
+    media_df, review_df, stats = hydrate_stage3_media(
+        canonical_df,
+        caches_dir=caches_dir,
+        media_overrides_csv=media_ov_csv,
+        enable_jev=False,
+        offline_only=True,
+    )
+    by_s2 = media_df.set_index("stage2_canonical_id")
+
+    # Song 1: `apple_music_url=none` under promoted ISRC cleared Apple match & kept Stage-2 fallback ID!
+    r1 = by_s2.loc["NAME:club-hero::wrong-apple-match"]
+    assert r1["canonical_id"] == "NAME:club-hero::wrong-apple-match"
+    assert pd.isna(r1["isrc"])
+    assert pd.isna(r1["apple_music_url"])
+    assert r1["apple_status"] == "override_skip"
+    assert r1["spotify_popularity"] == 0
+    assert bool(r1["spotify_explicit"]) is False
+    assert bool(r1["spotify_is_playable"]) is True
+    assert r1["bandcamp_url"] == "https://clubhero.bandcamp.com/track/right"
+
+    # Song 2: `apple_music_url=<new_url>` under old promoted ISRC re-resolved & promoted new ISRC `GBNEW2600099`!
+    r2 = by_s2.loc["NAME:indie-star::needs-url-swap"]
+    assert r2["canonical_id"] == "GBNEW2600099"
+    assert r2["isrc"] == "GBNEW2600099"
+    assert r2["apple_track_id"] == "1800000099"
+    assert stats["apple_isrc_promoted"] == 1
+
+    # `review_df` (`media_review_queue.csv`) uses promoted `final_cid` (`GBNEW2600099`), NOT Stage-2 fallback!
+    assert not review_df.empty
+    assert list(review_df["canonical_id"]) == ["GBNEW2600099"]
+
+
 
