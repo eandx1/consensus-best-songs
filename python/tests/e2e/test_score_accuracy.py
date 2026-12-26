@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
@@ -9,9 +10,13 @@ import pytest
 from playwright.sync_api import Page
 
 from consensus_songs.ranking import curve_weight, load_data_json, rank_songs
+from consensus_songs.schema import CrossYearJson, DataJson
+from consensus_songs.site_shells import render_year_in_data_body_html
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+DATA_2025_PATH = REPO_ROOT / "site" / "data" / "2025" / "data.json"
 DATA_2026_PATH = REPO_ROOT / "site" / "data" / "2026" / "data.json"
+CROSS_2026_PATH = REPO_ROOT / "site" / "data" / "2026" / "cross_year.json"
 TEST_DATA_2026_PATH = Path(__file__).resolve().parent / "testdata" / "test_data_2026.json"
 
 
@@ -247,4 +252,127 @@ def test_js_and_python_parity_for_search_genre_and_list_filters(
         assert math.isclose(
             js_item["normalizedScore"], py_item.normalized_score, rel_tol=1e-12, abs_tol=1e-12
         )
+
+
+_NORMALIZE_YD_DOM_JS = """(pyHtml) => {
+    function serializeNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            const txt = node.textContent.replace(/\\s+/g, " ").trim();
+            return txt ? `#text:${txt}` : null;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
+        const tag = node.tagName.toLowerCase();
+        const classes = Array.from(node.classList).sort().join(".");
+        const attrNames = [
+            "id",
+            "role",
+            "aria-label",
+            "aria-hidden",
+            "data-action",
+            "data-song-id",
+            "data-artist",
+            "data-list",
+            "data-genre",
+            "data-curve",
+            "href",
+            "target",
+            "rel",
+            "title",
+            "style",
+        ];
+        const attrs = {};
+        for (const name of attrNames) {
+            if (node.hasAttribute(name)) {
+                attrs[name] = (node.getAttribute(name) || "").replace(/\\s+/g, " ").trim();
+            }
+        }
+        const children = [];
+        for (const child of node.childNodes) {
+            const ser = serializeNode(child);
+            if (ser !== null) children.push(ser);
+        }
+        return { tag, classes, attrs, children };
+    }
+
+    const liveRoot = document.getElementById("year-data-content");
+    const pyRoot = document.createElement("div");
+    pyRoot.innerHTML = pyHtml;
+    const liveChildren = Array.from(liveRoot.childNodes).map(serializeNode).filter(Boolean);
+    const pyChildren = Array.from(pyRoot.childNodes).map(serializeNode).filter(Boolean);
+    return { liveChildren, pyChildren };
+}"""
+
+
+@pytest.mark.parametrize(
+    ("year", "data_path", "cross_path"),
+    [
+        (2026, DATA_2026_PATH, CROSS_2026_PATH),
+        (2025, DATA_2025_PATH, None),
+    ],
+)
+def test_js_and_python_year_in_data_dom_parity(
+    page: Page,
+    server_url: str,
+    year: int,
+    data_path: Path,
+    cross_path: Path | None,
+) -> None:
+    """Verify site_shells.py render_year_in_data_body_html matches site/app.js renderYearInDataModal 1:1."""
+    payload = load_data_json(data_path)
+    cross_year = (
+        CrossYearJson.model_validate_json(cross_path.read_text(encoding="utf-8"))
+        if cross_path is not None
+        else None
+    )
+    py_html = render_year_in_data_body_html(payload, cross_year=cross_year)
+
+    page.goto(f"{server_url}/{year}/year-in-data/")
+    page.wait_for_selector("#year-data-content .yd-kpi-grid")
+    # Force a fresh client-side re-render to ensure we compare app.js output, not just static HTML
+    page.evaluate("() => { STATE.yearDataCache = null; renderYearInDataModal(); }")
+
+    compared = page.evaluate(_NORMALIZE_YD_DOM_JS, py_html)
+    assert compared["liveChildren"] == compared["pyChildren"]
+
+
+def test_js_and_python_year_in_data_dom_parity_synthetic_edge_cases(
+    page: Page,
+    server_url: str,
+) -> None:
+    """Verify 1:1 Year-in-Data parity on <50 songs, non-35 sources, shadow-rank risers, and fractional lone wolves."""
+    raw = json.loads(TEST_DATA_2026_PATH.read_text(encoding="utf-8"))
+    # Add a hybrid source with card_name + shadow_rank=1.0 so a shadow-rank citation becomes top Conviction riser,
+    # and add a fractional #1.5 lone-wolf song.
+    raw["config"]["sources"]["Guardian"]["card_name"] = "The Guardian"
+    raw["config"]["sources"]["Guardian"]["shadow_rank"] = 1.0
+    raw["songs"][4]["sources"] = [
+        {"name": "Guardian", "rank": None, "uses_shadow_rank": True, "quote": "Great"},
+        {"name": "Consequence", "rank": 20, "uses_shadow_rank": False, "quote": "Solid"},
+    ]
+    raw["songs"][4]["list_count"] = 2
+    raw["songs"][-1]["sources"] = [
+        {"name": "Stereogum", "rank": 1.5, "uses_shadow_rank": False, "quote": "Tied #1"}
+    ]
+    raw["songs"][-1]["list_count"] = 1
+
+    payload = DataJson.model_validate(raw)
+    py_html = render_year_in_data_body_html(payload, cross_year=None)
+
+    encoded = json.dumps(raw).encode("utf-8")
+    page.route(
+        "**/data/2026/data.json",
+        lambda route: route.fulfill(status=200, content_type="application/json", body=encoded),
+    )
+    page.route(
+        "**/data/2026/cross_year.json",
+        lambda route: route.fulfill(status=404, content_type="text/plain", body=b"Not found"),
+    )
+
+    page.goto(f"{server_url}/2026/year-in-data/")
+    page.wait_for_selector("#year-data-content .yd-kpi-grid")
+    page.evaluate("() => { STATE.yearDataCache = null; renderYearInDataModal(); }")
+
+    compared = page.evaluate(_NORMALIZE_YD_DOM_JS, py_html)
+    assert compared["liveChildren"] == compared["pyChildren"]
+
 
