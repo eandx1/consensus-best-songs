@@ -14,7 +14,7 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
 
 ## Technical Design
 
-- **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/` -> latest year, `/2025/` in v1.1).
+- **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/2025/`, and `/` -> latest year, plus `/<year>/year-in-data/` subpages).
 - **Frontend Stack**:
   - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`).
   - Vanilla JavaScript (ES6+), zero frameworks (no React/Vue), **zero build steps** (no Webpack/Vite/Tailwind CLI).
@@ -25,7 +25,7 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
   - Each year ships a standalone `site/data/<year>/data.json` indexed by `site/data/years.json`. Never merge multiple years into a single payload.
   - Treat `data.json` as an **immutable source of truth** on the client; all rankings and filters are computed as a derived view in `<5ms` on slider `input` events so live curve dragging stays smooth on mobile and desktop.
 - **URL State Persistence**:
-  - Synchronize non-default ranking and list state (curve position, source weights, shadow ranks, filters, display count `n`, and `view` in v1.1+) to `window.location.search` via `URLSearchParams` + `history.replaceState` (while keeping Light/Dark theme selection as a browser-level `localStorage` preference).
+  - Synchronize non-default ranking and list state (curve position, artist options `artist_boost` / `one_per_artist`, source weights `w_*`, shadow ranks `sr_*`, `min_sources`, search/filter state `q` / `genre` / `list`, and display count `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState` (while keeping Light/Dark theme selection as a browser-level `localStorage` preference).
   - Keep URLs sparse: write **only** parameters that differ from `data.json` defaults. Every URL must be deep-linkable and reproducible.
 - **Copy & Tone**:
   - Keep UI labels, tooltips, modals, and documentation concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes on headings/controls; prefer inline SVG icons and clean typographic badges.
@@ -43,6 +43,7 @@ consensus-best-songs/
 │   └── RANKING_REVIEW_2025.md    # Historical 2025 math audit
 ├── site/                         # Static web root deployed by Vercel (zero build step)
 │   ├── index.html                # Semantic HTML app shell & <dialog> modals
+│   ├── 2025/ & 2026/             # Synced per-year static HTML shells (Top-25 JSON-LD + /year-in-data/)
 │   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, rendering
 │   ├── styles/
 │   │   ├── main.css              # Layered base, layout, and component styles
@@ -50,23 +51,25 @@ consensus-best-songs/
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/
 │       ├── years.json            # Manifest of available years
-│       └── 2026/data.json        # Immutable 2026 song & config payload
+│       ├── 2025/data.json        # Immutable 2025 song & config payload
+│       └── 2026/                 # Immutable 2026 data.json + cross_year.json split sidecar
 ├── python/
 │   ├── pyproject.toml            # Python 3.13+, uv-managed `consensus-songs` package
 │   ├── src/consensus_songs/      # Reusable, year-agnostic library code
-│   │   ├── schema.py             # Pydantic models (ParsedEntry, Song, DataJson)
+│   │   ├── schema.py             # Pydantic models (ParsedEntry, Song, DataJson, CrossYearJson)
 │   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/app.js)
+│   │   ├── site_shells.py        # Static per-year HTML shell, Top-25 JSON-LD, & sitemap generator
 │   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL ID extractors
-│   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music, Bandcamp, & pluggable verifier
+│   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music (+ISRC promotion), Bandcamp, & verifier
 │   │   ├── quotes.py             # Pluggable LLM quote extractor + deterministic '...' substring check
 │   │   ├── link_checker.py       # CLI auditor (`check-links`) for link rot, drift, & YouTube embeddability
-│   │   └── analysis/             # Overlap clustering, split-half sensitivity, SVG plots
+│   │   └── analysis/             # Overlap clustering, split-half sensitivity, Year-in-Data SVG plots
 │   └── tests/
 │       ├── unit/                 # Fast unit tests for parsers, matching, verifier, ranking, quotes
 │       └── e2e/                  # Playwright browser, accessibility (axe), & visual regression tests
 ├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker (ignore unless requested)
 └── years/
-    └── 2026/                     # Year-isolated inputs, BS4 parsers, overrides, and notebooks
+    └── 2025/ & 2026/             # Year-isolated inputs, BS4 parsers, overrides, and notebooks
         ├── config.yaml           # Sources, URLs, list types, weights, default curve position
         ├── parsers/              # Per-publication BS4 parsers tailored to 2026 HTML markup
         ├── overrides/            # Tracked CSV manual overrides & verifier review queues
@@ -126,7 +129,7 @@ root (object)
 │           └── shadow_rank (float, optional: required when type == "unranked"; also allowed on hybrid "ranked" sources with unnumbered bundled citations)
 └── songs (array of song objects)
     └── [song] (object)
-        ├── id (string: ISRC when available, else deterministic fallback ID)
+        ├── id (string: Spotify or Stage-3 promoted Apple Music ISRC when available, else deterministic OTHER:/YT:/NAME: fallback ID)
         ├── artist (string)
         ├── artist_id (string, optional: canonical primary artist ID)
         ├── name (string: song title)

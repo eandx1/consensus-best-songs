@@ -255,7 +255,7 @@ Let visitors watch videos directly in full-width song cards while preserving con
   - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
   - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
   - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
-  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility tests on every PR (with Docker Linux visual regression tests on manual `workflow_dispatch` while the UI is actively iterating).
+  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + Docker Linux visual regression tests on every PR.
 - **Shipped in v1.1 So Far**:
   - Category & Shadow-Rank SVG symbols + accessible tooltips, copy polish (`SITE_COPY.md`), and *The Stereo Record* (`www.thestereorecord.com`) identity.
   - Default Dark (*Midnight Blue Note*) & Light (*Daylight Ivory*) modes (`Auto` / `Light` / `Dark` in the hamburger menu, persisted in `localStorage`).
@@ -270,19 +270,19 @@ Let visitors watch videos directly in full-width song cards while preserving con
   - **Custom-Ranking Sharing Link & Explanation Banner (`#tuned-banner` & `#tune-copy-link`)**: Compact summary bar above `#1` whenever non-default ranking params (`curve`, `artist_boost`, `one_per_artist`, `min_sources`, `w_*`, `sr_*`) are active, displaying a human-readable summary of active tweaks alongside *Copy link* (`Copied!` feedback), *Tune*, and *Reset* actions, paired with a `Copy link` button in the `Tune Ranking` modal footer.
   - **Apple Music ISRC Hydration for Non-Spotify Songs**: Collision-safe Stage 3 promotion of verified Apple Music `attributes.isrc` values (`accepted` / `override`) onto off-Spotify tracks across 2026 (`+10` tracks -> `1,142 / 1,160` ISRCs, `100%` of multi-list songs) and 2025 (`+7` tracks -> `874 / 882` ISRCs), recording `stage2_canonical_id` and `isrc_source` while remapping Stage 4 quotes via `align_quotes_to_promoted_ids()` ahead of `build_year_data_json()`.
   - **Standalone Link & Embeddability Checker (`link_checker.py` / `uv run check-links`)**: Read-only live CLI auditor checking 2025 and 2026 YouTube video/music embeddability (`player_broken` vs. `fallback_ok`), Spotify IDs/relinks, Apple Music catalog tracks, and Bandcamp/SoundCloud/`other` URLs into structured `link_check_issues.csv` and `link_check_report.json` outputs.
+  - **Automated Playwright Docker Visual Regression on PRs**: Re-enabled the `Visual Regression (Docker)` job on `pull_request` and `push` in `.github/workflows/test.yml`.
 - **Remaining in v1.1**:
-  1. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
-  2. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
+  1. *(Optional)* **Additional Visual Skins ([#97](https://github.com/eandx1/consensus-best-songs/issues/97))** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
+  2. *(If published)* **Late-Straggler 2026 Lists ([#99](https://github.com/eandx1/consensus-best-songs/issues/99))** (*Time*, *Okayplayer*).
 - **Next Up (v1.2 — Ordered Priorities)**:
-  1. **Quick Group / Category Source Weight Presets in `Tune Ranking`**:
+  1. **Quick Group / Category Source Weight Presets in `Tune Ranking` ([#98](https://github.com/eandx1/consensus-best-songs/issues/98))**:
      - One-tap preset chips ("Lenses") and/or per-category quick controls (*Critical Authority*, *Tastemakers*, *Specialists*, *Mainstream*) in *Source Weights* so visitors can reshape the 35 source weights on mobile and desktop without dragging individual sliders, serializing directly to standard `?w_*` URL params.
 - **Additional Maintenance & Deferred Items**:
-  - **Re-enable Playwright Docker Visual Regression on PRs**: Remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once UI iteration stabilizes.
-  - **Spotify OAuth Playlist Export**: PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification.
+  - **Spotify OAuth Playlist Export ([#95](https://github.com/eandx1/consensus-best-songs/issues/95))**: PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification.
 - **Parking Lot**:
-  - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
-  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default Consensus while tuning).
-  - **"Find My Critic Twin"** taste-alignment tool.
+  - **Compact Row View (`Cards <-> Compact` toggle, [#101](https://github.com/eandx1/consensus-best-songs/issues/101))** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
+  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`, [#96](https://github.com/eandx1/consensus-best-songs/issues/96))** (showing how many spots a song moved relative to default Consensus while tuning).
+  - **"Find My Critic Twin" ([#100](https://github.com/eandx1/consensus-best-songs/issues/100))** taste-alignment tool.
 
 ---
 
