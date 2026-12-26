@@ -146,6 +146,8 @@ const UI = {
   filterResultCount: document.getElementById("filter-result-count"),
   activeChipsWrap: document.getElementById("active-chips-wrap"),
   clearAllFiltersBtn: document.getElementById("clear-all-filters-btn"),
+  tunedBanner: document.getElementById("tuned-banner"),
+  tunedBannerSummary: document.getElementById("tuned-banner-summary"),
   openTuneBtn: document.getElementById("open-tune"),
   openTuneLabel: document.getElementById("open-tune-label"),
   viewRankingBtn: document.getElementById("view-ranking-btn"),
@@ -1328,6 +1330,178 @@ function buildListenLinksHtml(media) {
   return `<div class="listen-nav" role="group" aria-label="Listen links"><ul>${items.join("")}</ul></div>`;
 }
 
+let copyLinkFeedbackTimer = null;
+
+function clearCopyLinkFeedback() {
+  if (copyLinkFeedbackTimer) {
+    clearTimeout(copyLinkFeedbackTimer);
+    copyLinkFeedbackTimer = null;
+  }
+  document
+    .querySelectorAll("[data-action='copy-ranking-link']")
+    .forEach((btn) => {
+      btn.classList.remove("is-copied");
+      const labelEl = btn.querySelector(".copy-link-label");
+      if (labelEl) labelEl.textContent = "Copy link";
+      const useEl = btn.querySelector(".copy-link-icon-use");
+      if (useEl) useEl.setAttribute("href", "#icon-link");
+    });
+}
+
+async function copyRankingLink(triggerBtn = null) {
+  updateURL(STATE.config);
+  const shareUrl = window.location.href;
+  let copied = false;
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      copied = Boolean(document.execCommand?.("copy"));
+      document.body.removeChild(ta);
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (copyLinkFeedbackTimer) {
+    clearTimeout(copyLinkFeedbackTimer);
+    copyLinkFeedbackTimer = null;
+  }
+
+  const targets = triggerBtn
+    ? [triggerBtn]
+    : Array.from(document.querySelectorAll("[data-action='copy-ranking-link']"));
+  for (const btn of targets) {
+    btn.classList.add("is-copied");
+    const labelEl = btn.querySelector(".copy-link-label");
+    if (labelEl) labelEl.textContent = "Copied!";
+    const useEl = btn.querySelector(".copy-link-icon-use");
+    if (useEl) useEl.setAttribute("href", "#icon-check");
+  }
+
+  copyLinkFeedbackTimer = setTimeout(() => {
+    clearCopyLinkFeedback();
+  }, 1800);
+}
+
+function summarizeCustomRanking(config = STATE.config) {
+  if (!APP_DATA || !config) return "";
+  const defaults = APP_DATA.config;
+  const parts = [];
+
+  if (
+    Math.abs(
+      config.ranking.curve_position - defaults.ranking.curve_position,
+    ) > TOLERANCE
+  ) {
+    const curveVal = config.ranking.curve_position;
+    const info = RankingEngine.describeCurve(curveVal);
+    parts.push(`${info.label} (${formatCurveNumber(curveVal)})`);
+  }
+
+  if (
+    Boolean(config.ranking.artist_boost) !==
+    Boolean(defaults.ranking.artist_boost)
+  ) {
+    parts.push(
+      config.ranking.artist_boost ? "Acclaim Boost" : "Acclaim Boost off",
+    );
+  }
+
+  if (
+    Boolean(config.ranking.one_per_artist) !==
+    Boolean(defaults.ranking.one_per_artist)
+  ) {
+    parts.push(
+      config.ranking.one_per_artist
+        ? "One song per artist"
+        : "Multi-song artists",
+    );
+  }
+
+  if (config.ranking.min_sources !== defaults.ranking.min_sources) {
+    parts.push(`${config.ranking.min_sources}+ lists required`);
+  }
+
+  const mutedNames = [];
+  let adjustedWeightsCount = 0;
+  let adjustedShadowsCount = 0;
+
+  for (const srcKey of Object.keys(config.sources).sort((a, b) =>
+    a.localeCompare(b),
+  )) {
+    const srcCfg = config.sources[srcKey];
+    const defaultSrc = defaults.sources[srcKey];
+    if (!srcCfg || !defaultSrc) continue;
+    const shortName = defaultSrc.card_name || srcKey;
+
+    if (srcCfg.weight <= 0 && defaultSrc.weight > 0) {
+      mutedNames.push(shortName);
+    } else if (Math.abs(srcCfg.weight - defaultSrc.weight) > TOLERANCE) {
+      adjustedWeightsCount += 1;
+    }
+
+    if (
+      hasShadowRank(defaultSrc) &&
+      Math.abs(srcCfg.shadow_rank - defaultSrc.shadow_rank) > TOLERANCE
+    ) {
+      adjustedShadowsCount += 1;
+    }
+  }
+
+  if (mutedNames.length === 1) {
+    parts.push(`${mutedNames[0]} muted`);
+  } else if (mutedNames.length === 2) {
+    parts.push(`${mutedNames[0]} & ${mutedNames[1]} muted`);
+  } else if (mutedNames.length >= 3) {
+    parts.push(`${mutedNames.length} lists muted`);
+  }
+
+  if (adjustedWeightsCount >= 1) {
+    parts.push(
+      `${adjustedWeightsCount} ${adjustedWeightsCount === 1 ? "weight" : "weights"} adjusted`,
+    );
+  }
+
+  if (adjustedShadowsCount >= 1) {
+    parts.push(
+      `${adjustedShadowsCount} ${adjustedShadowsCount === 1 ? "shadow rank" : "shadow ranks"} adjusted`,
+    );
+  }
+
+  return parts.join(" · ");
+}
+
+function syncTunedBannerUI(customized = isRankingCustomized()) {
+  if (!UI.tunedBanner) return;
+  if (!customized) {
+    UI.tunedBanner.hidden = true;
+    if (UI.tunedBannerSummary) UI.tunedBannerSummary.textContent = "";
+    return;
+  }
+  const summaryText = summarizeCustomRanking();
+  if (UI.tunedBannerSummary) {
+    UI.tunedBannerSummary.textContent = summaryText || "Custom settings active";
+  }
+  UI.tunedBanner.hidden = false;
+}
+
 function updateTuneIndicators() {
   const customized = isRankingCustomized();
 
@@ -1347,6 +1521,7 @@ function updateTuneIndicators() {
     modalTitleText.textContent = customized ? "Tuned Ranking" : "Tune Ranking";
   }
 
+  syncTunedBannerUI(customized);
   syncLiveTuneBarUI(customized);
 }
 
@@ -3741,6 +3916,7 @@ function renderSettingsUI() {
 
 function updateSetting(category, key, rawValue, idBase = null) {
   if (!APP_DATA || !STATE.config) return;
+  clearCopyLinkFeedback();
   const defaults = APP_DATA.config;
 
   if (
@@ -4188,6 +4364,7 @@ function closeHeaderYearMenu() {
 
 function resetAllToDefaults() {
   if (!APP_DATA) return;
+  clearCopyLinkFeedback();
   STATE.config = cloneConfig(APP_DATA.config);
   STATE.config.ranking.artist_boost = Boolean(
     STATE.config.ranking.artist_boost,
@@ -5320,6 +5497,18 @@ function wireEvents() {
       UI.tuneModal?.showModal();
     }
 
+    const copyBtn = e.target.closest("[data-action='copy-ranking-link']");
+    if (copyBtn) {
+      copyRankingLink(copyBtn);
+      return;
+    }
+
+    if (e.target.closest("[data-action='reset-ranking']")) {
+      clearCopyLinkFeedback();
+      resetAllToDefaults();
+      return;
+    }
+
     if (e.target.closest("[data-action='clear-view-filters']")) {
       clearAllViewFilters({ keepPanelOpen: true });
     }
@@ -5659,6 +5848,7 @@ function wireEvents() {
     if (headerEl) layoutObserver.observe(headerEl);
     if (appEl) layoutObserver.observe(appEl);
     if (UI.filterDeck) layoutObserver.observe(UI.filterDeck);
+    if (UI.tunedBanner) layoutObserver.observe(UI.tunedBanner);
     if (UI.songList) layoutObserver.observe(UI.songList);
   }
 

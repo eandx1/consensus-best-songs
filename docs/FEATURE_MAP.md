@@ -85,7 +85,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [KEEP] About (includes inline "See the Year in data." link)
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   ├── [SHIPPED v1.1] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
-│   ├── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
+│   ├── [SHIPPED v1.2] Shared Custom-URL Summary Banner (`#tuned-banner`) above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
 │   └── [v1.2]    Quick Group / Category Source Weight Presets ("Lenses" & category controls) in `Tune Ranking`
 │
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
@@ -123,7 +123,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [SIMPLIFY] Song Filters:
 │   │   │   ├── [KEEP] "Including X of Y songs" live counter & Minimum Source Count (1–10)
 │   │   │   └── [DROP] Rank Cutoff removed for v1.0 (optional revisit in v1.1)
-│   │   └── [KEEP]     Footer: "Back to top" | "Reset" | "Minimize" | "Close"
+│   │   └── [UPGRADE]  Footer: "Copy link" | "Back to top" | "Minimize" | "Reset" | "Close"
 │   ├── 2. Reviews Modal
 │   │   └── [UPGRADE]  Same clean quote cards, clean typographic shadow-rank pill ("UNRANKED · 13.0"), AND
 │   │                  "Read Full Review" now deep-links to the exact song #anchor / sub-page URL when available!
