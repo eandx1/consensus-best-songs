@@ -627,7 +627,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
   > Most shared picks
 - **3D Explorer Callout (2026):**
   > **Interactive 3D publication taste & contrast space**
-  > Rotate all 35 publications in 3D and compare any two lists head-to-head.
+  > Rotate all {total_sources} publications in 3D and compare any two lists head-to-head.
   > Open 3D map
 
 ### Section 3: Conviction risers & boldest #1 lone wolves

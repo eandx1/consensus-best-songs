@@ -11,12 +11,13 @@ embedded in saved publication HTML scrapes:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
 import math
-from pathlib import Path
 import re
-from typing import Any, Iterable, Mapping
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 from urllib.parse import unquote
 
 import httpx
@@ -235,7 +236,7 @@ def _fetch_youtube_playlist(ytm_client: YTMusic, playlist_id: str) -> dict[str, 
         if tracks:
             return {"status": "ok_ytm", "track_count": len(tracks), "tracks": tracks}
         ytm_err = "empty"
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001
         ytm_err = str(exc)
 
     resp = httpx.get(
@@ -298,11 +299,19 @@ def fetch_publication_playlists(
             elif pl.service == "apple":
                 if apple_client is None:
                     continue
-                res = _fetch_apple_playlist(apple_client, pl.playlist_id)
+                prev_sf = getattr(apple_client, "storefront", "us")
+                target_sf = (pl.storefront or prev_sf or "us").lower()
+                try:
+                    if target_sf != prev_sf:
+                        apple_client.storefront = target_sf
+                    res = _fetch_apple_playlist(apple_client, pl.playlist_id)
+                finally:
+                    if target_sf != prev_sf:
+                        apple_client.storefront = prev_sf
             else:
                 ytm = ytm_client or YTMusic()
                 res = _fetch_youtube_playlist(ytm, pl.playlist_id)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             msg = str(exc)
             if pl.service == "spotify" and pl.playlist_id.startswith("37i9dQZF1") and "404" in msg:
                 status = "spotify_editorial_restricted_404"
@@ -458,7 +467,11 @@ def audit_playlists_against_matches(
             if cid not in med_by_cid:
                 continue
             m = med_by_cid[cid]
-            ov = overrides_by_cid.get(cid, {})
+            m_cid_raw = m.get("canonical_id")
+            m_cid = "" if (m_cid_raw is None or pd.isna(m_cid_raw)) else str(m_cid_raw).strip()
+            ov = dict(overrides_by_cid.get(cid, {}))
+            if m_cid and m_cid != cid and m_cid in overrides_by_cid:
+                ov.update(overrides_by_cid[m_cid])
 
             if service == "spotify":
                 our_id = None if pd.isna(m.get("spotify_id")) else str(m["spotify_id"])
@@ -528,11 +541,7 @@ def audit_playlists_against_matches(
                     ytv_none = str(ov.get("youtube_video_id") or "").casefold() == "none"
                     ytm_none = str(ov.get("youtube_music_id") or "").casefold() == "none"
                     vtype = str(best_t.get("video_type") or "")
-                    if ytv_none and ytm_none:
-                        is_blocklisted = True
-                    elif vtype == "MUSIC_VIDEO_TYPE_ATV" and ytm_none and ytv is None:
-                        is_blocklisted = True
-                    elif vtype != "MUSIC_VIDEO_TYPE_ATV" and ytv_none:
+                    if ytv_none and ytm_none or vtype == "MUSIC_VIDEO_TYPE_ATV" and ytm_none and ytv is None or vtype != "MUSIC_VIDEO_TYPE_ATV" and ytv_none:
                         is_blocklisted = True
                 if is_blocklisted:
                     blocklisted += 1

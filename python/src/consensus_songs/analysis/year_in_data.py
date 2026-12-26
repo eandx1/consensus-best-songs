@@ -2,24 +2,24 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 import json
 import math
 import os
-from pathlib import Path
 import re
 import shutil
 import statistics
+from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-consensus-songs")
 
-from adjustText import adjust_text
 import matplotlib
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch
 import numpy as np
 import pandas as pd
+from adjustText import adjust_text
+from matplotlib.patches import Patch
 
 from consensus_songs.analysis.overlap import (
     OverlapMatrices,
@@ -91,7 +91,10 @@ def load_or_build_song_metadata_df(
     m03_path = year_dir / "checkpoints/03_media.csv"
 
     if not sp_cache_path.exists() and summary_csv_path.exists():
-        return pd.read_csv(summary_csv_path)
+        df = pd.read_csv(summary_csv_path, keep_default_na=False, encoding="utf-8-sig")
+        if "duration_sec" in df.columns:
+            df["duration_sec"] = pd.to_numeric(df["duration_sec"], errors="coerce")
+        return df
 
     sp_by_id: dict[str, dict[str, Any]] = {}
     sp_by_isrc: dict[str, dict[str, Any]] = {}
@@ -162,11 +165,24 @@ def load_or_build_song_metadata_df(
                     ap_by_url[str(url)] = rec
                     ap_by_url[str(url).replace("https://music.apple.com", "https://geo.music.apple.com")] = rec
 
-    m03_dur: dict[str, Any] = {}
+    m03_dur: dict[str, float] = {}
     if m03_path.exists():
-        m03 = pd.read_csv(m03_path)
-        if "canonical_id" in m03.columns and "reference_duration_ms" in m03.columns:
-            m03_dur = dict(zip(m03["canonical_id"], m03["reference_duration_ms"]))
+        m03 = pd.read_csv(m03_path, keep_default_na=False, encoding="utf-8-sig")
+        if "canonical_id" in m03.columns:
+            for _, m_row in m03.iterrows():
+                cid = str(m_row.get("canonical_id") or "").strip()
+                if not cid:
+                    continue
+                for dur_col in ("spotify_duration_ms", "apple_duration_ms", "reference_duration_ms"):
+                    raw_d = m_row.get(dur_col)
+                    if raw_d is not None and not pd.isna(raw_d) and str(raw_d).strip():
+                        try:
+                            d_val = float(raw_d)
+                            if math.isfinite(d_val) and d_val > 0:
+                                m03_dur[cid] = d_val
+                                break
+                        except (TypeError, ValueError):
+                            continue
 
     rows: list[dict[str, Any]] = []
     for s in payload.songs:
@@ -1406,11 +1422,19 @@ def plot_platform_coverage_and_durations(
     ax_bc.legend(loc="lower right", fontsize=7.8, frameon=True, facecolor="#ffffff")
 
     # Panel C: Median Song Length by Publication (Shortest 7 vs Longest 7)
-    dur_map = {
-        str(r["id"]): float(r["duration_sec"])
-        for _, r in meta_2026_df.dropna(subset=["duration_sec"]).iterrows()
-    }
-    overall_med = statistics.median(dur_map.values())
+    dur_map: dict[str, float] = {}
+    if "duration_sec" in meta_2026_df.columns and "id" in meta_2026_df.columns:
+        for _, r in meta_2026_df.iterrows():
+            raw_sec = r.get("duration_sec")
+            if raw_sec is None or pd.isna(raw_sec) or str(raw_sec).strip() == "":
+                continue
+            try:
+                sec_val = float(raw_sec)
+                if math.isfinite(sec_val) and sec_val > 0:
+                    dur_map[str(r["id"])] = sec_val
+            except (TypeError, ValueError):
+                continue
+    overall_med = statistics.median(dur_map.values()) if dur_map else 0.0
     pub_durs = []
     for sk, scfg in payload_2026.config.sources.items():
         ds = [dur_map[s.id] for s in payload_2026.songs if s.id in dur_map and any(c.name == sk for c in s.sources)]
@@ -1460,7 +1484,7 @@ def write_artists_markdown(payload: DataJson, output_path: Path) -> Path:
         by_artist[artist_group_key(s)].append(s)
 
     records: list[dict[str, Any]] = []
-    for ak, sl in by_artist.items():
+    for sl in by_artist.values():
         sorted_sl = sorted(sl, key=lambda s: (-s.list_count, cons_map[s.id].rank))
         lead = min(sl, key=lambda s: cons_map[s.id].rank)
         best_pub_rank: dict[str, float] = {}
@@ -1472,7 +1496,7 @@ def write_artists_markdown(payload: DataJson, output_path: Path) -> Path:
                 if c.name not in best_pub_rank or eff < best_pub_rank[c.name]:
                     best_pub_rank[c.name] = eff
                     if c.uses_shadow_rank:
-                        best_pub_disp[c.name] = f"{c.name}#{int(round(eff))}*"
+                        best_pub_disp[c.name] = f"{c.name}#{round(eff)}*"
                     else:
                         best_pub_disp[c.name] = f"{c.name}#{c.rank}"
 

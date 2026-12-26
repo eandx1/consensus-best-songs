@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
-from dataclasses import dataclass
 import hashlib
 import os
-from pathlib import Path
 import re
+import threading
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal, Protocol
 
 import anthropic
@@ -60,9 +61,11 @@ _SPACED_HYPHEN_SUFFIX_RE = re.compile(
 
 _BRACKET_RE = re.compile(r"\s*\[[^\]]*\]\s*")
 _LEADING_ARTICLE_RE = re.compile(r"^(?:a|an|the)\s+", re.IGNORECASE)
+_RAW_LEADING_ARTICLE_RE = re.compile(r"^(\s*(?:\[[^\]]*\]\s*)*)(?:a|an|the)\s+", re.IGNORECASE)
 _ANY_ELLIPSIS_SPLIT_RE = re.compile(r"\s*(?:\.\.\.|…)\s*")
 _BARE_COPULA_NP_RE = re.compile(r"^is\s+((?:a|an|the|all|maybe|simply)\b.+)$")
 _BARE_SINGULAR_AUX_RE = re.compile(r"^((?:is|was|has|will)\s+.+)$")
+_CLOSING_QUOTE_CHARS = frozenset('"\'' + _SINGLE_QUOTE_CHARS + _DOUBLE_QUOTE_CHARS)
 
 
 def normalize_text_for_quote_check(text: str) -> str:
@@ -91,6 +94,92 @@ def tidy_display_quote(quote: str) -> str:
     return s
 
 
+def _ci_find(haystack: str, needle: str, start: int = 0) -> tuple[int, int] | None:
+    """Case-insensitively find `needle` in `haystack[start:]`, returning `(start_idx, end_idx)` in `haystack` coordinates."""
+    if not needle:
+        return (start, start)
+    start = max(start, 0)
+    if start > len(haystack):
+        return None
+    m = re.search(re.escape(needle), haystack[start:], flags=re.IGNORECASE)
+    if m is not None:
+        return (start + m.start(), start + m.end())
+
+    # Unicode multi-char casefold fallback (e.g. "ß" <-> "ss", "ﬁ" <-> "fi", "İ" <-> "i\u0307")
+    needle_cf = needle.casefold()
+    if needle_cf not in haystack[start:].casefold():
+        return None
+    fold_to_orig: dict[int, int] = {0: start}
+    cf_chunks: list[str] = []
+    cf_len = 0
+    for orig_idx, ch in enumerate(haystack[start:], start=start):
+        ch_cf = ch.casefold()
+        cf_chunks.append(ch_cf)
+        cf_len += len(ch_cf)
+        fold_to_orig[cf_len] = orig_idx + 1
+    hay_cf = "".join(cf_chunks)
+    search_cf_pos = 0
+    while True:
+        cf_idx = hay_cf.find(needle_cf, search_cf_pos)
+        if cf_idx < 0:
+            return None
+        orig_start = fold_to_orig.get(cf_idx)
+        orig_end = fold_to_orig.get(cf_idx + len(needle_cf))
+        if orig_start is not None and orig_end is not None:
+            return (orig_start, orig_end)
+        search_cf_pos = cf_idx + 1
+
+
+def _extract_trailing_quote_punct(
+    normalized_part: str,
+    normalized_review: str,
+    *,
+    start_pos: int = 0,
+) -> tuple[str, str, int] | None:
+    """Recover 1-2 trailing punctuation chars moved inside a closing quote in `normalized_review`."""
+    if not normalized_part.endswith(('"', "'")) or len(normalized_part) < 2:
+        return None
+
+    stem = normalized_part[:-1]
+    closing_q = normalized_part[-1]
+    stem_hit = _ci_find(normalized_review, stem, start_pos)
+    if stem_hit is None:
+        return None
+
+    pos, stem_end = stem_hit
+    close_hit = _ci_find(normalized_review, closing_q, stem_end)
+    if close_hit is None:
+        return None
+    close_pos, close_end = close_hit
+    if (close_pos - stem_end) > 2:
+        return None
+    intervening = normalized_review[stem_end:close_pos]
+    if not intervening or any(ch not in ".,;!?" for ch in intervening):
+        return None
+
+    recovered = normalized_review[pos:close_end]
+    return recovered, intervening, close_end
+
+
+def _insert_punct_before_closing_quote(raw_text: str, punct: str) -> str:
+    """Insert `punct` immediately before the last closing quote character outside `[brackets]`."""
+    s = raw_text.strip()
+    if not punct:
+        return s
+    bracket_depth = 0
+    last_q_idx: int | None = None
+    for idx, ch in enumerate(s):
+        if ch == "[":
+            bracket_depth += 1
+        elif ch == "]" and bracket_depth > 0:
+            bracket_depth -= 1
+        elif bracket_depth == 0 and ch in _CLOSING_QUOTE_CHARS:
+            last_q_idx = idx
+    if last_q_idx is None:
+        return s
+    return s[:last_q_idx] + punct + s[last_q_idx:]
+
+
 def extract_fixed_end_punctuation(
     normalized_part: str,
     normalized_review: str,
@@ -98,32 +187,17 @@ def extract_fixed_end_punctuation(
     start_pos: int = 0,
 ) -> tuple[str, int] | None:
     """Recover American-style punctuation inside a trailing quote (`"Black Star"` -> `"Black Star."`)."""
-    rev_lower = normalized_review.casefold()
-    part_lower = normalized_part.casefold()
-    direct_pos = rev_lower.find(part_lower, start_pos)
-    if direct_pos >= 0:
-        return normalized_part, direct_pos + len(normalized_part)
+    direct = _ci_find(normalized_review, normalized_part, start_pos)
+    if direct is not None:
+        return normalized_part, direct[1]
 
-    if not normalized_part.endswith(('"', "'")) or len(normalized_part) < 2:
+    recovered_hit = _extract_trailing_quote_punct(
+        normalized_part, normalized_review, start_pos=start_pos
+    )
+    if recovered_hit is None:
         return None
-
-    stem = normalized_part[:-1]
-    closing_q = normalized_part[-1]
-    pos = rev_lower.find(stem.casefold(), start_pos)
-    if pos < 0:
-        return None
-
-    stem_end = pos + len(stem)
-    # Only allow 1–2 trailing punctuation characters (`.`, `,`, `!`, `?`) before the closing quote
-    close_pos = rev_lower.find(closing_q.casefold(), stem_end)
-    if close_pos < 0 or (close_pos - stem_end) > 2:
-        return None
-    intervening = normalized_review[stem_end:close_pos]
-    if any(ch not in ".,;!?" for ch in intervening):
-        return None
-
-    recovered = normalized_review[pos : close_pos + 1]
-    return recovered, close_pos + 1
+    recovered, _intervening, close_end = recovered_hit
+    return recovered, close_end
 
 
 def _strip_wrapping_quotes_once(text: str) -> str | None:
@@ -154,25 +228,23 @@ def _verify_single_part(
     p_clean = " ".join(_BRACKET_RE.sub(" ", raw_part).split())
     p_norm = normalize_text_for_quote_check(p_clean)
     if not p_norm:
-        # Pure bracketed token (unusual, e.g. `[It]`) — nothing outside brackets to mismatch
-        return raw_part, search_start, None
-
-    rev_lower = review_normalized.casefold()
+        # Reject segments with zero verified text outside `[brackets]`
+        return None, search_start, None
 
     # 1. Direct normalized substring match
-    pos = rev_lower.find(p_norm.casefold(), search_start)
-    if pos >= 0:
-        return raw_part, pos + len(p_norm), None
+    direct_hit = _ci_find(review_normalized, p_norm, search_start)
+    if direct_hit is not None:
+        return raw_part, direct_hit[1], None
 
     # 2. Unbracketed leading article (`a` / `an` / `the`) added by the model
     p_no_art = _LEADING_ARTICLE_RE.sub("", p_norm)
     if p_no_art and p_no_art != p_norm:
-        pos_art = rev_lower.find(p_no_art.casefold(), search_start)
-        if pos_art >= 0:
-            raw_no_art = _LEADING_ARTICLE_RE.sub("", raw_part.strip())
+        art_hit = _ci_find(review_normalized, p_no_art, search_start)
+        if art_hit is not None:
+            raw_no_art = _RAW_LEADING_ARTICLE_RE.sub(r"\1", raw_part.strip(), count=1)
             return (
                 raw_no_art,
-                pos_art + len(p_no_art),
+                art_hit[1],
                 {
                     "original": raw_part,
                     "fix": "stripped_leading_article",
@@ -181,11 +253,12 @@ def _verify_single_part(
             )
 
     # 3. Trailing punctuation moved outside closing quote (`"Black Star"` -> `"Black Star."`)
-    fixed_punct = extract_fixed_end_punctuation(p_norm, review_normalized, start_pos=search_start)
+    fixed_punct = _extract_trailing_quote_punct(
+        p_norm, review_normalized, start_pos=search_start
+    )
     if fixed_punct is not None:
-        recovered_str, end_idx = fixed_punct
-        # Preserve any `[bracket]` insertions in `raw_part` by appending the recovered ending
-        rebuilt = raw_part.strip()[:-1] + recovered_str[len(p_norm) - 1 :]
+        _recovered_str, intervening_punct, end_idx = fixed_punct
+        rebuilt = _insert_punct_before_closing_quote(raw_part, intervening_punct)
         return (
             rebuilt,
             end_idx,
@@ -198,13 +271,13 @@ def _verify_single_part(
 
     # 4. Leading article + trailing quote punctuation combined
     if p_no_art and p_no_art != p_norm:
-        fixed_both = extract_fixed_end_punctuation(
+        fixed_both = _extract_trailing_quote_punct(
             p_no_art, review_normalized, start_pos=search_start
         )
         if fixed_both is not None:
-            recovered_both, end_idx = fixed_both
-            raw_no_art = _LEADING_ARTICLE_RE.sub("", raw_part.strip())
-            rebuilt_both = raw_no_art[:-1] + recovered_both[len(p_no_art) - 1 :]
+            _recovered_both, intervening_both, end_idx = fixed_both
+            raw_no_art = _RAW_LEADING_ARTICLE_RE.sub(r"\1", raw_part.strip(), count=1)
+            rebuilt_both = _insert_punct_before_closing_quote(raw_no_art, intervening_both)
             return (
                 rebuilt_both,
                 end_idx,
@@ -275,7 +348,11 @@ def _verify_quote_inner(quote: str, review_normalized: str) -> dict[str, Any]:
         )
         missing.append(part)
 
-    valid = len(missing) == 0 and len(final_parts) > 0
+    has_unbracketed_text = any(
+        normalize_text_for_quote_check(" ".join(_BRACKET_RE.sub(" ", p).split()))
+        for p in final_parts
+    )
+    valid = len(missing) == 0 and len(final_parts) > 0 and has_unbracketed_text
     verified_quote = " ... ".join(final_parts) if valid else None
     if valid and verified_quote is not None:
         m_copula = _BARE_COPULA_NP_RE.match(verified_quote)
@@ -562,6 +639,7 @@ class AnthropicQuoteExtractor:
         self.max_tokens = max_tokens
         self.max_retries = max_retries
         self.offline_only = offline_only
+        self._stats_lock = threading.Lock()
         resolved_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         self._client: anthropic.Anthropic | None = (
             None
@@ -585,7 +663,8 @@ class AnthropicQuoteExtractor:
         cached = self.cache.get(cache_key)
         if isinstance(cached, dict) and "is_usable" in cached:
             if stats is not None:
-                stats[f"cache_hits_{self.model}"] += 1
+                with self._stats_lock:
+                    stats[f"cache_hits_{self.model}"] += 1
             return cached, True
 
         if self.offline_only or self._client is None:
@@ -597,7 +676,8 @@ class AnthropicQuoteExtractor:
             t0 = time.perf_counter()
             try:
                 if stats is not None:
-                    stats[f"api_calls_{self.model}"] += 1
+                    with self._stats_lock:
+                        stats[f"api_calls_{self.model}"] += 1
                 parse_kwargs: dict[str, Any] = {
                     "model": self.model,
                     "max_tokens": self.max_tokens,
@@ -636,7 +716,8 @@ class AnthropicQuoteExtractor:
                 last_err = err
                 if attempt + 1 < self.max_retries:
                     if stats is not None:
-                        stats["api_retries"] += 1
+                        with self._stats_lock:
+                            stats["api_retries"] += 1
                     time.sleep(backoff)
                     backoff = min(backoff * 2.0, 45.0)
                     continue
@@ -645,7 +726,8 @@ class AnthropicQuoteExtractor:
                 last_err = err
                 if attempt + 1 < self.max_retries:
                     if stats is not None:
-                        stats["api_retries"] += 1
+                        with self._stats_lock:
+                            stats["api_retries"] += 1
                     time.sleep(backoff)
                     backoff = min(backoff * 2.0, 30.0)
                     continue
@@ -680,7 +762,8 @@ class AnthropicQuoteExtractor:
             return res
 
         if stats is not None:
-            stats["verify_failure_retries"] += 1
+            with self._stats_lock:
+                stats["verify_failure_retries"] += 1
         feedback = (
             f"Your previous attempt ({res.extracted_quote!r}) failed programmatic substring "
             f"verification because these span(s) did not appear verbatim in the review: "
@@ -739,6 +822,27 @@ def load_quote_overrides(
     return out
 
 
+def _clean_str(val: object) -> str:
+    if val is None or pd.isna(val):  # type: ignore[arg-type]
+        return ""
+    return str(val).strip()
+
+
+def _is_truthy_bool(val: object, *, default: bool = False) -> bool:
+    if val is None or pd.isna(val):  # type: ignore[arg-type]
+        return default
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, (int, float)):
+        return val != 0
+    s = str(val).strip().casefold()
+    if s in ("true", "1", "yes", "y", "t"):
+        return True
+    if s in ("false", "0", "no", "n", "f", ""):
+        return False
+    return default
+
+
 def extract_quotes_for_dataframe(
     canonical_df: pd.DataFrame,
     *,
@@ -751,6 +855,7 @@ def extract_quotes_for_dataframe(
 ) -> tuple[pd.DataFrame, Counter[str]]:
     """Run quote extraction + deterministic verification across all citations in `canonical_df`."""
     stats: Counter[str] = Counter()
+    stats_lock = threading.Lock()
     overrides = load_quote_overrides(quote_overrides_csv)
 
     records = canonical_df.to_dict(orient="records")
@@ -760,12 +865,11 @@ def extract_quotes_for_dataframe(
     work_items: list[tuple[int, dict[str, Any]]] = []
 
     for idx, row in enumerate(records):
-        src = str(row.get("source") or "")
-        cid = str(row.get("canonical_id") or "")
-        artist = str(row.get("canonical_artist") or "")
-        title = str(row.get("canonical_title") or "")
-        raw_rev = row.get("review_text")
-        rev = str(raw_rev).strip() if pd.notna(raw_rev) and str(raw_rev).strip() else ""
+        src = _clean_str(row.get("source"))
+        cid = _clean_str(row.get("canonical_id"))
+        artist = _clean_str(row.get("canonical_artist"))
+        title = _clean_str(row.get("canonical_title"))
+        rev = _clean_str(row.get("review_text"))
 
         ov = overrides.get((src.casefold(), cid))
         if ov is not None:
@@ -835,8 +939,9 @@ def extract_quotes_for_dataframe(
 
     stats["citations_with_review_text"] = len(work_items)
 
-    def _worker(item: tuple[int, dict[str, Any]]) -> tuple[int, QuoteCallResult]:
+    def _worker(item: tuple[int, dict[str, Any]]) -> tuple[int, QuoteCallResult, Counter[str]]:
         i, info = item
+        w_stats: Counter[str] = Counter()
         res = extractor.extract_and_verify(
             artist=info["artist"],
             title=info["title"],
@@ -844,24 +949,26 @@ def extract_quotes_for_dataframe(
             thinking_level=thinking_level,
             retry_on_verify_failure=retry_on_verify_failure,
             retry_thinking_level=retry_thinking_level,
-            stats=stats,
+            stats=w_stats,
         )
-        return i, res
+        return i, res, w_stats
 
     if work_items:
         try:
             with ThreadPoolExecutor(max_workers=max_workers) as pool:
                 futures = [pool.submit(_worker, item) for item in work_items]
                 for fut in as_completed(futures):
-                    i, res = fut.result()
-                    if res.verified_quote:
-                        stats["verified_usable_quotes"] += 1
-                    elif not res.is_usable:
-                        stats[f"unusable_{res.issue}"] += 1
-                    else:
-                        stats["failed_verification"] += 1
-                    if res.auto_fixed:
-                        stats["auto_fixed_quotes"] += 1
+                    i, res, w_stats = fut.result()
+                    with stats_lock:
+                        stats.update(w_stats)
+                        if res.verified_quote:
+                            stats["verified_usable_quotes"] += 1
+                        elif not res.is_usable:
+                            stats[f"unusable_{res.issue}"] += 1
+                        else:
+                            stats["failed_verification"] += 1
+                        if res.auto_fixed:
+                            stats["auto_fixed_quotes"] += 1
 
                     results_by_idx[i] = {
                         "quote": res.verified_quote,
@@ -887,15 +994,20 @@ def extract_quotes_for_dataframe(
     out_rows: list[dict[str, Any]] = []
     for idx, row in enumerate(records):
         qinfo = results_by_idx[idx]
+        rank_val = row.get("rank")
+        rank_is_missing = rank_val is None or pd.isna(rank_val)
         out_rows.append(
             {
                 "source": row.get("source"),
                 "canonical_id": row.get("canonical_id"),
                 "canonical_artist": row.get("canonical_artist"),
                 "canonical_title": row.get("canonical_title"),
-                "rank": row.get("rank"),
+                "rank": rank_val,
                 "effective_rank": row.get("effective_rank"),
-                "uses_shadow_rank": bool(row.get("uses_shadow_rank", row.get("rank") is None)),
+                "uses_shadow_rank": _is_truthy_bool(
+                    row.get("uses_shadow_rank"),
+                    default=rank_is_missing,
+                ),
                 "review_url": row.get("review_url"),
                 "review_text": row.get("review_text"),
                 **qinfo,

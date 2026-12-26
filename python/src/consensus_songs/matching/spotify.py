@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from rapidfuzz import fuzz
 import spotipy
+from rapidfuzz import fuzz
 from spotipy.oauth2 import SpotifyClientCredentials
 
 from consensus_songs.schema import ParsedEntry
@@ -171,6 +171,13 @@ def build_spotify_client(env_path: Path | None = None) -> spotipy.Spotify:
     return spotipy.Spotify(auth_manager=auth_manager, requests_timeout=15, retries=3)
 
 
+def _truncate_spotify_query(query: str) -> str:
+    """Truncate overly long Spotify search queries to <= 240 chars on a word boundary."""
+    if len(query) > 240:
+        return query[:240].rsplit(" ", 1)[0].strip() or query[:240]
+    return query
+
+
 def search_spotify_tracks(
     sp: spotipy.Spotify | None,
     query: str,
@@ -181,8 +188,7 @@ def search_spotify_tracks(
     market: str = "US",
 ) -> list[dict[str, Any]]:
     """Run a cached Spotify track search (`q=query`), caching empty responses as well."""
-    if len(query) > 240:
-        query = query[:240].rsplit(" ", 1)[0].strip() or query[:240]
+    query = _truncate_spotify_query(query)
     cache_key = f"search:{market}:{limit}:{query}"
     cached = cache.get(cache_key)
     # Backward compatibility if bare query key exists in cache
@@ -278,13 +284,19 @@ class CanonicalResolution:
     scraped_media: dict[str, str] = field(default_factory=dict)
 
 
+def _clean_ov_str(val: Any) -> str:
+    if val is None or pd.isna(val):
+        return ""
+    return str(val).strip()
+
+
 def _load_manual_overrides(
     overrides_csv: Path | None,
 ) -> dict[tuple[str, str, str], dict[str, Any]]:
     """Load `(folded_source_or_empty, folded_original_artist, folded_original_title) -> row` manual overrides."""
     if overrides_csv is None or not overrides_csv.exists():
         return {}
-    df = pd.read_csv(overrides_csv, encoding="utf-8")
+    df = pd.read_csv(overrides_csv, keep_default_na=False, encoding="utf-8-sig")
     if df.empty:
         return {}
     title_col = "original_title" if "original_title" in df.columns else "original_name"
@@ -292,13 +304,12 @@ def _load_manual_overrides(
 
     lookup: dict[tuple[str, str, str], dict[str, Any]] = {}
     for row in df.to_dict(orient="records"):
-        raw_src = row.get("source")
-        src_key = str(raw_src).strip().casefold() if pd.notna(raw_src) and str(raw_src).strip() else ""
-        orig_art = str(row.get("original_artist") or "").strip()
-        orig_tit = str(row.get(title_col) or "").strip()
+        src_key = _clean_ov_str(row.get("source")).casefold()
+        orig_art = _clean_ov_str(row.get( "original_artist"))
+        orig_tit = _clean_ov_str(row.get(title_col))
         if not orig_art or not orig_tit:
             continue
-        row["_canonical_title"] = row.get(name_out_col)
+        row["_canonical_title"] = _clean_ov_str(row.get(name_out_col))
         lookup[(src_key, orig_art.casefold(), orig_tit.casefold())] = row
     return lookup
 
@@ -468,26 +479,10 @@ def canonicalize_entries(
             ov = overrides.get(scoped_key) or overrides.get(global_key)
             if ov is not None:
                 stats["manual_overrides"] += 1
-                sp_id = (
-                    str(ov["spotify_id"]).strip()
-                    if pd.notna(ov.get("spotify_id")) and str(ov.get("spotify_id")).strip()
-                    else None
-                )
-                isrc = (
-                    str(ov["isrc"]).strip()
-                    if pd.notna(ov.get("isrc")) and str(ov.get("isrc")).strip()
-                    else None
-                )
-                artist0_id = (
-                    str(ov["spotify_artist0_id"]).strip()
-                    if pd.notna(ov.get("spotify_artist0_id"))
-                    else None
-                )
-                artist0_name = (
-                    str(ov["spotify_artist0_name"]).strip()
-                    if pd.notna(ov.get("spotify_artist0_name"))
-                    else None
-                )
+                sp_id = _clean_ov_str(ov.get("spotify_id")) or None
+                isrc = _clean_ov_str(ov.get("isrc")) or None
+                artist0_id = _clean_ov_str(ov.get("spotify_artist0_id")) or None
+                artist0_name = _clean_ov_str(ov.get("spotify_artist0_name")) or None
                 popularity = 100 if sp_id else 0
                 explicit_flag = False
                 release_date: str | None = None
@@ -502,19 +497,23 @@ def canonicalize_entries(
                         explicit_flag = cand.explicit
                         popularity = cand.popularity or popularity
 
-                can_artist = str(ov["canonical_artist"]).strip()
-                can_title = str(ov["_canonical_title"]).strip()
+                can_artist = _clean_ov_str(ov.get("canonical_artist")) or entry.artist
+                can_title = _clean_ov_str(ov.get("_canonical_title")) or entry.title
                 merged_media = dict(entry.scraped_media)
-                if pd.notna(ov.get("youtube_id")) and str(ov.get("youtube_id")).strip():
-                    merged_media["youtube"] = str(ov["youtube_id"]).strip()
-                if pd.notna(ov.get("youtube_music_id")) and str(ov.get("youtube_music_id")).strip():
-                    merged_media["youtube_music"] = str(ov["youtube_music_id"]).strip()
-                if pd.notna(ov.get("bandcamp_url")) and str(ov.get("bandcamp_url")).strip():
-                    merged_media["bandcamp"] = str(ov["bandcamp_url"]).strip()
-                if pd.notna(ov.get("soundcloud_url")) and str(ov.get("soundcloud_url")).strip():
-                    merged_media["soundcloud"] = str(ov["soundcloud_url"]).strip()
-                if pd.notna(ov.get("other_url")) and str(ov.get("other_url")).strip():
-                    raw_other = str(ov["other_url"]).strip()
+                yt_ov = _clean_ov_str(ov.get("youtube_id"))
+                if yt_ov:
+                    merged_media["youtube"] = yt_ov
+                ytm_ov = _clean_ov_str(ov.get("youtube_music_id"))
+                if ytm_ov:
+                    merged_media["youtube_music"] = ytm_ov
+                bc_ov = _clean_ov_str(ov.get("bandcamp_url"))
+                if bc_ov:
+                    merged_media["bandcamp"] = bc_ov
+                sc_ov = _clean_ov_str(ov.get("soundcloud_url"))
+                if sc_ov:
+                    merged_media["soundcloud"] = sc_ov
+                raw_other = _clean_ov_str(ov.get("other_url"))
+                if raw_other:
                     lower_other = raw_other.casefold()
                     if "bandcamp.com" in lower_other:
                         merged_media["bandcamp"] = raw_other
@@ -650,7 +649,10 @@ def canonicalize_entries(
                     pool_by_id: dict[str, dict[str, Any]] = {}
                     pool_cands: list[TrackCandidate] = []
                     for q_str in q_variants:
-                        cached_q = cache.get(f"search:US:5:{q_str}")
+                        trunc_q = _truncate_spotify_query(q_str)
+                        cached_q = cache.get(f"search:US:5:{trunc_q}")
+                        if cached_q is None:
+                            cached_q = cache.get(trunc_q)
                         if cached_q is None:
                             continue
                         for it in (cached_q.get("tracks") or {}).get("items") or []:
@@ -1186,7 +1188,7 @@ def audit_canonical_dataframe(
     # 3. Missed manual overrides check
     missed_rows: list[dict[str, Any]] = []
     if manual_overrides_csv is not None and manual_overrides_csv.exists():
-        ov_df = pd.read_csv(manual_overrides_csv, keep_default_na=False)
+        ov_df = pd.read_csv(manual_overrides_csv, keep_default_na=False, encoding="utf-8-sig")
         ov_records = ov_df.to_dict("records")
         non_ov = canon_df[~canon_df["is_manual_override"]]
         for _, r in non_ov.iterrows():

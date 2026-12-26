@@ -2,28 +2,29 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass
 import json
 import os
-from pathlib import Path
 import re
 import threading
 import time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Literal, Protocol
 from urllib.parse import urlparse
 
 import httpx
+import pandas as pd
 
 from .cache import JsonDiskCache
 from .systemone import SystemOneClient, abbreviate_review_text
 from .verifier import (
+    _FEAT_CLAUSE_RE,
     MatchQuery,
     MatchVerifier,
     RapidFuzzMatchVerifier,
     TrackCandidate,
-    _FEAT_CLAUSE_RE,
     _base_title,
     _fold_text,
 )
@@ -441,6 +442,19 @@ def build_bandcamp_search_client_from_env(
     return None
 
 
+def _clean_str_val(val: Any) -> str:
+    if val is None:
+        return ""
+    if isinstance(val, str):
+        return val.strip()
+    try:
+        if pd.isna(val):
+            return ""
+    except (TypeError, ValueError):
+        pass
+    return str(val).strip()
+
+
 def build_bandcamp_search_query(
     artist: str,
     title: str,
@@ -448,11 +462,8 @@ def build_bandcamp_search_query(
     primary_artist: str | None = None,
 ) -> str:
     """Build an unscoped Bandcamp search query resilient to multi-artist & `(feat. ...)` billing."""
-    chosen_artist = (
-        str(primary_artist).strip()
-        if primary_artist is not None and isinstance(primary_artist, str)
-        else ""
-    )
+    clean_primary = primary_artist.strip() if isinstance(primary_artist, str) else ""
+    chosen_artist = clean_primary
     if not chosen_artist:
         raw_artist = artist.strip()
         parts = [p.strip() for p in _PRIMARY_ARTIST_FALLBACK_SPLIT_RE.split(raw_artist) if p.strip()]
@@ -462,7 +473,7 @@ def build_bandcamp_search_query(
             chosen_artist = chosen_artist.split(" & ", 1)[0].strip()
 
     stripped_title = _FEAT_CLAUSE_RE.sub("", title).strip()
-    if " + " in stripped_title and primary_artist and primary_artist.casefold() != artist.casefold():
+    if " + " in stripped_title and clean_primary and clean_primary.casefold() != artist.casefold():
         stripped_title = stripped_title.split(" + ", 1)[0].strip()
     if not stripped_title:
         stripped_title = title.strip()
@@ -613,9 +624,7 @@ def parse_bandcamp_search_metadata(
             # Strip ` - {Album/Label}` from right when snippet confirms `by {Artist}`
             if " - " in right:
                 r_head, r_tail = right.split(" - ", 1)
-                if snip_artist and _fold_text(r_head) == _fold_text(snip_artist):
-                    right = r_head.strip()
-                elif snip_album and _fold_text(r_tail) == _fold_text(snip_album):
+                if snip_artist and _fold_text(r_head) == _fold_text(snip_artist) or snip_album and _fold_text(r_tail) == _fold_text(snip_album):
                     right = r_head.strip()
             tag_title = left
             tag_artist = right
@@ -649,10 +658,9 @@ def parse_bandcamp_search_metadata(
         final_title = snip_title
 
     final_artist = snip_artist or tag_artist or subdomain
-    if tag_artist and not tag_artist.endswith(("...", "…")):
+    if tag_artist and not tag_artist.endswith(("...", "…")) and not snip_artist:
         # Prefer snippet artist when tag_artist includes label noise or when tag_artist was absent
-        if not snip_artist:
-            final_artist = tag_artist
+        final_artist = tag_artist
 
     if url_kind == "album" and snip_album and not tag_title:
         final_title = snip_album
@@ -762,14 +770,14 @@ def score_bandcamp_candidate(
             return (
                 min(score, 0.35),
                 f"rejected_parent_album_page({base_ver.reason})",
-                tuple([*warns, "album_title_mismatch"]),
+                (*warns, "album_title_mismatch"),
             )
         if cand.is_multitrack_album_mismatch:
             # Multi-track album sharing the title track's name where Track 1 is a different song
             return (
                 min(score, 0.45),
                 f"rejected_multitrack_album_not_track1({base_ver.reason})",
-                tuple([*warns, "multitrack_album_not_track1"]),
+                (*warns, "multitrack_album_not_track1"),
             )
 
     # 3. Extra Bandcamp version modifiers (`edit`, `rmx`, `rework`, `vip`, `dub mix`, `cover`)
@@ -916,10 +924,10 @@ def hydrate_bandcamp_for_songs(
     eligible_songs: list[dict[str, Any]] = []
     for s in songs:
         cid = str(s["canonical_id"])
-        ov_bc = s.get("override_bandcamp_url")
+        ov_bc = _clean_str_val(s.get("override_bandcamp_url"))
         sc_bcs = list(s.get("scraped_bandcamp_urls") or [])
         if ov_bc:
-            if str(ov_bc).casefold() == "none":
+            if ov_bc.casefold() == "none":
                 stats["bandcamp_override_none"] += 1
                 resolutions[cid] = BandcampResolution(
                     canonical_id=cid,
@@ -961,9 +969,9 @@ def hydrate_bandcamp_for_songs(
 
     # Step 1: Bulk Wikidata SPARQL (`P1902 -> P3283`) for all unique Spotify `artist0` IDs
     artist_ids = [
-        str(s["spotify_artist0_id"])
+        aid
         for s in eligible_songs
-        if s.get("spotify_artist0_id")
+        if (aid := _clean_str_val(s.get("spotify_artist0_id")))
     ]
     wikidata_map = fetch_wikidata_bandcamp_ids_batch(
         artist_ids,
@@ -1021,7 +1029,7 @@ def hydrate_bandcamp_for_songs(
 
     for s in eligible_songs:
         cid = str(s["canonical_id"])
-        aid = str(s.get("spotify_artist0_id") or "").strip()
+        aid = _clean_str_val(s.get("spotify_artist0_id"))
         wd_subs = set(wikidata_map.get(aid, [])) if aid else set()
         raw_resp = search_payloads.get(cid) or {}
 
@@ -1070,13 +1078,13 @@ def hydrate_bandcamp_for_songs(
             cands = candidates_by_cid.get(cid) or []
             if not cands:
                 continue
-            aid = str(s.get("spotify_artist0_id") or "").strip()
+            aid = _clean_str_val(s.get("spotify_artist0_id"))
             wd_list = wikidata_map.get(aid, []) if aid else []
             payload = build_bandcamp_systemone_payload(
                 artist=str(s["canonical_artist"]),
                 title=str(s["canonical_title"]),
                 wikidata_subdomains=wd_list,
-                review_text=s.get("review_text"),
+                review_text=_clean_str_val(s.get("review_text")) or None,
                 candidates=cands,
                 target_year=target_year,
                 model=jev_client.model,

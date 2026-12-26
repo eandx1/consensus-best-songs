@@ -23,6 +23,8 @@ const DETENT_HOLD_RADIUS = 1.8;
 const DETENT_RAMP_RADIUS = 5.0;
 const INITIAL_DISPLAY_LIMIT = 25;
 const TOLERANCE = 1e-4;
+const ISRC_RE = /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i;
+const YT_NOCOOKIE_ORIGIN = "https://www.youtube-nocookie.com";
 
 let activeCurveDrag = null;
 
@@ -88,7 +90,7 @@ const STATE = {
     lists: new Set(),
   },
   youtube: { count: 50, preference: "videos" },
-  download: { count: 100, downloaded: false },
+  download: { count: 100, selectAll: false, downloaded: false },
   yearDataAllLists: false,
   activeView: "ranking",
   lastRankingScrollY: 0,
@@ -302,10 +304,24 @@ function compareSongItems(a, b, maxScore) {
 
 function debounce(fn, delayMs) {
   let timer = null;
-  return (...args) => {
+  const wrapped = (...args) => {
     clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), delayMs);
+    timer = setTimeout(() => {
+      timer = null;
+      fn(...args);
+    }, delayMs);
   };
+  wrapped.cancel = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  };
+  return wrapped;
+}
+
+function isValidIsrc(id) {
+  return typeof id === "string" && ISRC_RE.test(id);
 }
 
 function escapeHtml(value) {
@@ -835,10 +851,12 @@ function syncStateFromURL(defaultConfig, totalSongCount) {
   if (params.has("curve")) {
     const val = parseFloat(params.get("curve"));
     if (Number.isFinite(val)) {
-      config.ranking.curve_position = clamp(
-        val,
-        CONFIG_BOUNDS.ranking.curve_position.min,
-        CONFIG_BOUNDS.ranking.curve_position.max,
+      config.ranking.curve_position = Math.round(
+        clamp(
+          val,
+          CONFIG_BOUNDS.ranking.curve_position.min,
+          CONFIG_BOUNDS.ranking.curve_position.max,
+        ),
       );
     }
   }
@@ -1027,11 +1045,12 @@ function saveHistoryScrollPosition() {
 }
 
 function isYearInDataPath(pathname = window.location.pathname) {
-  return /\/year-in-data\/?$/.test(pathname || "");
+  return /\/year-in-data(?:\/index\.html)?\/?$/.test(pathname || "");
 }
 
 function getRankingPathname(pathname = window.location.pathname) {
-  const stripped = String(pathname || "/").replace(/year-in-data\/?$/, "");
+  const withoutIndex = String(pathname || "/").replace(/\/index\.html$/i, "/");
+  const stripped = withoutIndex.replace(/\/?year-in-data\/?$/, "");
   if (!stripped) return "/";
   return stripped.endsWith("/") ? stripped : `${stripped}/`;
 }
@@ -1093,14 +1112,17 @@ function updateURL(
   } = {},
 ) {
   if (!APP_DATA || !config) return;
+  debouncedUpdateURL.cancel();
   const defaults = APP_DATA.config;
   const params = new URLSearchParams();
 
   if (STATE.displayLimit !== INITIAL_DISPLAY_LIMIT) {
-    const activePoolLen = hasActiveViewFilters()
-      ? STATE.songs.length
-      : APP_DATA.songs.length;
-    if (activePoolLen > 0 && STATE.displayLimit >= activePoolLen) {
+    if (
+      (APP_DATA.songs.length > 0 &&
+        STATE.displayLimit >= APP_DATA.songs.length) ||
+      (STATE.songs.length > INITIAL_DISPLAY_LIMIT &&
+        STATE.displayLimit >= STATE.songs.length)
+    ) {
       params.set("n", "all");
     } else {
       params.set("n", String(STATE.displayLimit));
@@ -1379,6 +1401,8 @@ async function copyRankingLink(triggerBtn = null) {
     }
   }
 
+  if (!copied) return false;
+
   if (copyLinkFeedbackTimer) {
     clearTimeout(copyLinkFeedbackTimer);
     copyLinkFeedbackTimer = null;
@@ -1398,6 +1422,7 @@ async function copyRankingLink(triggerBtn = null) {
   copyLinkFeedbackTimer = setTimeout(() => {
     clearCopyLinkFeedback();
   }, 1800);
+  return true;
 }
 
 function summarizeCustomRanking(config = STATE.config) {
@@ -2156,6 +2181,7 @@ let playerReturnAnimTimer = null;
 let playerVerifyFromManualTap = false;
 let playerTransitionLockUntil = 0;
 let suppressAutoDockUntil = 0;
+let suppressAutoDockTimer = null;
 let lastObservedPlayerState = null;
 let ytPlayerPreconnected = false;
 let playerSlotObserver = null;
@@ -2219,7 +2245,15 @@ function isMobileLandscapeViewport() {
 }
 
 function getActiveCardElement() {
-  if (!STATE.player.open || !STATE.player.songId || !UI.songList) return null;
+  if (
+    !STATE.player.open ||
+    !STATE.player.songId ||
+    !UI.songList ||
+    STATE.activeView !== "ranking" ||
+    UI.rankingView?.hidden
+  ) {
+    return null;
+  }
   return (
     Array.from(UI.songList.querySelectorAll("article.song-card")).find(
       (el) => el.dataset.songId === STATE.player.songId,
@@ -2236,6 +2270,18 @@ function computeSlotVisibilityRatio(slotEl) {
   const rect = slotEl.getBoundingClientRect();
   if (rect.height <= 0 || rect.width <= 0) return 0;
   const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+  let topInset = 0;
+  if (
+    STATE.player.docked &&
+    STATE.player.mode === "docked" &&
+    UI.miniPlayer &&
+    !UI.miniPlayer.hidden
+  ) {
+    const mpRect = UI.miniPlayer.getBoundingClientRect();
+    if (mpRect.height > 0 && mpRect.top <= 4 && mpRect.bottom < vh * 0.5) {
+      topInset = Math.max(mpRect.bottom, Math.ceil(mpRect.height));
+    }
+  }
   const bottomInset =
     STATE.liveBarOpen && UI.liveBar && !UI.liveBar.hidden
       ? UI.liveBar.getBoundingClientRect().height
@@ -2243,7 +2289,7 @@ function computeSlotVisibilityRatio(slotEl) {
   const effectiveBottom = Math.max(0, vh - bottomInset);
   const visibleH = Math.max(
     0,
-    Math.min(rect.bottom, effectiveBottom) - Math.max(rect.top, 0),
+    Math.min(rect.bottom, effectiveBottom) - Math.max(rect.top, topInset),
   );
   return visibleH / rect.height;
 }
@@ -2299,6 +2345,10 @@ function syncPlayerDisplayMode() {
   if (!STATE.player.open) {
     STATE.player.mode = "card";
     STATE.player.docked = false;
+    if (suppressAutoDockTimer) {
+      clearTimeout(suppressAutoDockTimer);
+      suppressAutoDockTimer = null;
+    }
     if (playerReturnAnimTimer) {
       clearTimeout(playerReturnAnimTimer);
       playerReturnAnimTimer = null;
@@ -2317,6 +2367,7 @@ function syncPlayerDisplayMode() {
       "player-docked",
       "player-landscape",
     );
+    document.body.style.removeProperty("--mobile-docked-player-offset");
     disconnectPlayerSlotObserver();
     return;
   }
@@ -2325,6 +2376,10 @@ function syncPlayerDisplayMode() {
   observeActivePlayerSlot(slotEl);
 
   const allowAutoDock = performance.now() >= suppressAutoDockUntil;
+  if (allowAutoDock && suppressAutoDockTimer) {
+    clearTimeout(suppressAutoDockTimer);
+    suppressAutoDockTimer = null;
+  }
   if (!slotEl) {
     if (STATE.player.isPlaying || STATE.player.docked) {
       STATE.player.docked = true;
@@ -2335,12 +2390,19 @@ function syncPlayerDisplayMode() {
   } else {
     const ratio = computeSlotVisibilityRatio(slotEl);
     if (!STATE.player.docked) {
-      if (
-        allowAutoDock &&
-        STATE.player.isPlaying &&
-        ratio < PLAYER_DOCK_THRESHOLD
-      ) {
-        STATE.player.docked = true;
+      if (STATE.player.isPlaying && ratio < PLAYER_DOCK_THRESHOLD) {
+        if (allowAutoDock) {
+          STATE.player.docked = true;
+        } else if (!suppressAutoDockTimer) {
+          const waitMs = Math.max(
+            16,
+            Math.ceil(suppressAutoDockUntil - performance.now()) + 16,
+          );
+          suppressAutoDockTimer = setTimeout(() => {
+            suppressAutoDockTimer = null;
+            if (STATE.player.open) syncPlayerDisplayMode();
+          }, waitMs);
+        }
       }
     } else if (ratio >= PLAYER_UNDOCK_THRESHOLD) {
       STATE.player.docked = false;
@@ -2361,6 +2423,11 @@ function syncPlayerDisplayMode() {
   document.body.classList.add("player-open");
   document.body.classList.toggle("player-docked", nextMode === "docked");
   document.body.classList.toggle("player-landscape", nextMode === "landscape");
+  if (nextMode === "landscape") {
+    closeHamburgerMenu();
+    closeHeaderYearMenu();
+    closeFilterPopover();
+  }
 
   if (UI.miniPlayerStageJump) {
     UI.miniPlayerStageJump.hidden = !(
@@ -2372,6 +2439,19 @@ function syncPlayerDisplayMode() {
     UI.miniPlayer.hidden = false;
     if (UI.miniPlayer.getAttribute("data-mode") !== nextMode) {
       UI.miniPlayer.setAttribute("data-mode", nextMode);
+    }
+    if (nextMode === "docked") {
+      const mpRect = UI.miniPlayer.getBoundingClientRect();
+      if (mpRect.height > 0 && mpRect.top <= 4) {
+        document.body.style.setProperty(
+          "--mobile-docked-player-offset",
+          `${Math.ceil(mpRect.height)}px`,
+        );
+      } else {
+        document.body.style.removeProperty("--mobile-docked-player-offset");
+      }
+    } else {
+      document.body.style.removeProperty("--mobile-docked-player-offset");
     }
     if (nextMode === "card" && slotEl) {
       if (prevMode !== "card" || wasHidden) {
@@ -2466,7 +2546,7 @@ function sendPlayerHandshake() {
         id: PLAYER_WIDGET_ID,
         channel: "widget",
       }),
-      "*",
+      YT_NOCOOKIE_ORIGIN,
     );
     for (const evt of ["onReady", "onStateChange", "onError"]) {
       win.postMessage(
@@ -2477,7 +2557,7 @@ function sendPlayerHandshake() {
           id: PLAYER_WIDGET_ID,
           channel: "widget",
         }),
-        "*",
+        YT_NOCOOKIE_ORIGIN,
       );
     }
   } catch {
@@ -2515,7 +2595,7 @@ function postPlayerCommand(func, args = []) {
         id: PLAYER_WIDGET_ID,
         channel: "widget",
       }),
-      "*",
+      YT_NOCOOKIE_ORIGIN,
     );
     return true;
   } catch {
@@ -2815,6 +2895,12 @@ function loadMiniPlayerSong(
   }
 
   const songIdx = STATE.songs.findIndex((s) => s.id === song.id);
+  if (
+    preferCard &&
+    (scrollCardIntoView || (songIdx !== -1 && songIdx >= STATE.displayLimit))
+  ) {
+    suppressAutoDockUntil = performance.now() + 650;
+  }
   ensureSongIndexRendered(songIdx);
 
   if (preferCard) {
@@ -2827,7 +2913,7 @@ function loadMiniPlayerSong(
           ? ratio < PLAYER_UNDOCK_THRESHOLD
           : ratio < PLAYER_DOCK_THRESHOLD
       ) {
-        suppressAutoDockUntil = performance.now() + 600;
+        suppressAutoDockUntil = performance.now() + 650;
         const prefersReduced = window.matchMedia?.(
           "(prefers-reduced-motion: reduce)",
         )?.matches;
@@ -2925,9 +3011,21 @@ function advanceMiniPlayer(
   if (curIdx !== -1) {
     searchStart = curIdx + step;
   } else if (step > 0) {
-    searchStart = clamp(fallbackPos, 0, STATE.songs.length - 1);
+    if (fallbackPos >= STATE.songs.length) {
+      if (autoEnded) {
+        stopMiniPlayer();
+      } else {
+        syncMiniPlayerTransportUI();
+      }
+      return false;
+    }
+    searchStart = fallbackPos;
   } else {
-    searchStart = clamp(fallbackPos - 1, 0, STATE.songs.length - 1);
+    if (fallbackPos - 1 < 0) {
+      syncMiniPlayerTransportUI();
+      return false;
+    }
+    searchStart = fallbackPos - 1;
   }
 
   const nextIdx = findPlayableSongIndex(searchStart, step);
@@ -3899,7 +3997,7 @@ function renderSettingsUI() {
         <p>Require multi-list agreement before a track appears on the board.</p>
       </hgroup>
       <p id="eligible-songs-counter" style="margin-bottom: 0.9rem;">
-        Including <strong>${STATE.songs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs
+        Including <strong>${STATE.rankedSongs.length}</strong> of <strong>${STATE.totalSongs}</strong> songs
       </p>
       ${createSlider({
         category: "ranking",
@@ -3938,6 +4036,9 @@ function updateSetting(category, key, rawValue, idBase = null) {
       labelEl.classList.toggle("customized-label", parsedBool !== defaultBool);
     }
     render();
+    if (UI.youtubeModal?.open) renderYouTubeUI();
+    if (UI.downloadModal?.open) renderDownloadUI();
+    if (STATE.activeView === "year-data") renderYearInDataModal();
     debouncedUpdateURL();
     return;
   }
@@ -4030,6 +4131,9 @@ function updateSetting(category, key, rawValue, idBase = null) {
   }
 
   render();
+  if (UI.youtubeModal?.open) renderYouTubeUI();
+  if (UI.downloadModal?.open) renderDownloadUI();
+  if (STATE.activeView === "year-data") renderYearInDataModal();
   debouncedUpdateURL();
 }
 
@@ -4115,13 +4219,18 @@ function renderYouTubeUI(
     </div>
   `;
 
-  UI.youtubeFooter.innerHTML = `
+  UI.youtubeFooter.innerHTML =
+    validIds.length === 0
+      ? `
+    <button type="button" disabled>Listen on YouTube</button>
+    <button type="button" class="secondary close-modal">Close</button>
+  `
+      : `
     <a
       href="${escapeHtml(playlistUrl)}"
       role="button"
       target="_blank"
       rel="noopener noreferrer"
-      ${validIds.length === 0 ? 'aria-disabled="true"' : ""}
     >Listen on YouTube</a>
     <button type="button" class="secondary close-modal">Close</button>
   `;
@@ -4129,8 +4238,12 @@ function renderYouTubeUI(
 
 window.renderYouTubeUI = renderYouTubeUI;
 
-function renderDownloadUI(count = STATE.download.count) {
+function renderDownloadUI(
+  count = STATE.download.count,
+  selectAll = STATE.download.selectAll,
+) {
   STATE.download.count = count;
+  STATE.download.selectAll = Boolean(selectAll);
 
   if (UI.downloadSubtitle) {
     UI.downloadSubtitle.innerHTML = isRankingCustomized()
@@ -4152,17 +4265,17 @@ function renderDownloadUI(count = STATE.download.count) {
   }
 
   const totalEligible = STATE.songs.length;
-  const effectiveCount = count >= totalEligible ? totalEligible : count;
+  const isAllSelected = Boolean(STATE.download.selectAll);
+  const requestedCount = isAllSelected ? totalEligible : count;
+  const effectiveCount =
+    requestedCount >= totalEligible ? totalEligible : requestedCount;
   const songsToExport = STATE.songs.slice(0, effectiveCount);
-  const missingIsrc = songsToExport.filter(
-    (s) => !s.id || s.id.includes(":"),
-  );
+  const missingIsrc = songsToExport.filter((s) => !isValidIsrc(s.id));
 
   const chipClass = (active) => (active ? "" : "outline secondary");
-  const isAllSelected = count >= totalEligible && ![25, 100, 200, 500].includes(count) || count === totalEligible && totalEligible > 500;
   const filterNote =
     STATE.songs.length < STATE.totalSongs &&
-    (songsToExport.length < count || count >= totalEligible)
+    (songsToExport.length < requestedCount || isAllSelected || count >= totalEligible)
       ? ' <span style="color: var(--text-muted);">(limited by active filters)</span>'
       : "";
 
@@ -4170,11 +4283,11 @@ function renderDownloadUI(count = STATE.download.count) {
     <fieldset>
       <legend>Songs to include</legend>
       <div class="chip-group">
-        <button type="button" class="${chipClass(count === 25)}" data-action="dl-count" data-count="25">Top 25</button>
-        <button type="button" class="${chipClass(count === 100)}" data-action="dl-count" data-count="100">Top 100</button>
-        <button type="button" class="${chipClass(count === 200)}" data-action="dl-count" data-count="200">Top 200</button>
-        <button type="button" class="${chipClass(count === 500)}" data-action="dl-count" data-count="500">Top 500</button>
-        <button type="button" class="${chipClass(isAllSelected || count === totalEligible && ![25, 100, 200, 500].includes(totalEligible))}" data-action="dl-count" data-count="${totalEligible}">All (${totalEligible})</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 25)}" data-action="dl-count" data-count="25">Top 25</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 100)}" data-action="dl-count" data-count="100">Top 100</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 200)}" data-action="dl-count" data-count="200">Top 200</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 500)}" data-action="dl-count" data-count="500">Top 500</button>
+        <button type="button" class="${chipClass(isAllSelected)}" data-action="dl-count" data-count="${totalEligible}" data-all="1">All (${totalEligible})</button>
       </div>
     </fieldset>
 
@@ -4230,7 +4343,7 @@ function downloadCSV(count) {
   ];
 
   const rows = songsToExport.map((song) => {
-    const isrc = song.id && !song.id.includes(":") ? song.id : "";
+    const isrc = isValidIsrc(song.id) ? song.id.toUpperCase() : "";
     return [
       escapeCSVField(song.rank),
       escapeCSVField(song.name),
@@ -4261,7 +4374,10 @@ function downloadCSV(count) {
   URL.revokeObjectURL(blobUrl);
 
   STATE.download.downloaded = true;
-  renderDownloadUI(count);
+  renderDownloadUI(
+    STATE.download.selectAll ? STATE.songs.length : count,
+    STATE.download.selectAll,
+  );
 }
 
 window.renderDownloadUI = renderDownloadUI;
@@ -4344,12 +4460,19 @@ function populateSourcesTables() {
 // Live-Tuning Bar & Event Wiring
 // ============================================================================
 
+function syncLiveBarVisibility() {
+  const isYearData = STATE.activeView === "year-data";
+  const showBar = Boolean(STATE.liveBarOpen && !isYearData);
+  if (!showBar) resetLiveHudState();
+  if (UI.liveBar) UI.liveBar.hidden = !showBar;
+  document.body.classList.toggle("live-bar-open", showBar);
+  if (showBar) syncLiveTuneBarUI();
+}
+
 function setLiveBarOpen(open) {
   STATE.liveBarOpen = Boolean(open);
   resetLiveHudState();
-  if (UI.liveBar) UI.liveBar.hidden = !STATE.liveBarOpen;
-  document.body.classList.toggle("live-bar-open", STATE.liveBarOpen);
-  if (STATE.liveBarOpen) syncLiveTuneBarUI();
+  syncLiveBarVisibility();
 }
 
 function closeHamburgerMenu() {
@@ -4372,8 +4495,11 @@ function resetAllToDefaults() {
   STATE.config.ranking.one_per_artist = Boolean(
     STATE.config.ranking.one_per_artist,
   );
-  if (UI.tuneModal?.open) renderSettingsUI();
   render();
+  if (UI.tuneModal?.open) renderSettingsUI();
+  if (UI.youtubeModal?.open) renderYouTubeUI();
+  if (UI.downloadModal?.open) renderDownloadUI();
+  if (STATE.activeView === "year-data") renderYearInDataModal();
   updateURL(STATE.config);
 }
 
@@ -4525,6 +4651,7 @@ function computeYearInDataSummary() {
   const artistGroups = new Map();
   const artistPubSets = new Map();
   const genreAllCounts = new Map();
+  const maxRankedSlot = {};
 
   for (const song of songs) {
     const lc = Number(song.list_count || song.sources?.length || 0);
@@ -4546,6 +4673,16 @@ function computeYearInDataSummary() {
     }
     for (const cit of song.sources || []) {
       pubSet.add(cit.name);
+      if (
+        !cit.uses_shadow_rank &&
+        typeof cit.rank === "number" &&
+        Number.isFinite(cit.rank)
+      ) {
+        const slot = Math.ceil(cit.rank);
+        if (!maxRankedSlot[cit.name] || slot > maxRankedSlot[cit.name]) {
+          maxRankedSlot[cit.name] = slot;
+        }
+      }
     }
 
     const gTags = song._genreTags || splitSongGenres(song.genres);
@@ -4665,9 +4802,23 @@ function computeYearInDataSummary() {
     const gain = consRank - convSong.rank;
     if (gain < 3) continue;
     const topCit = convSong.sourceDetails?.[0];
-    const topBadge = topCit
-      ? `${topCit.name} ${topCit.uses_shadow_rank ? `Top ${sourcesCfg[topCit.name]?.song_count || ""}` : `#${formatRankValue(topCit.rank)}`}`
-      : "";
+    let topBadge = "";
+    if (topCit) {
+      const srcCfg = sourcesCfg[topCit.name];
+      const displayName = srcCfg?.card_name || topCit.name;
+      if (topCit.uses_shadow_rank) {
+        const maxSlot = maxRankedSlot[topCit.name];
+        const songCount = srcCfg?.song_count ?? "";
+        const topN =
+          srcCfg?.type === "unranked" ? songCount : maxSlot || songCount;
+        const badgeSuffix = srcCfg?.badge_label
+          ? srcCfg.badge_label
+          : `Top ${topN}`;
+        topBadge = `${displayName} ${badgeSuffix}`;
+      } else {
+        topBadge = `${displayName} #${formatRankValue(topCit.rank)}`;
+      }
+    }
     passionRisers.push({
       id: convSong.id,
       artist: convSong.artist,
@@ -4915,7 +5066,7 @@ function renderYearInDataModal() {
       <div class="yd-callout-row">
         <div>
           <strong>Interactive 3D publication taste &amp; contrast space</strong>
-          <p>Rotate all 35 publications in 3D and compare any two lists head-to-head.</p>
+          <p>Rotate all ${data.totalSources} publications in 3D and compare any two lists head-to-head.</p>
         </div>
         <a
           href="/analysis/2026/taste-space-3d.html"
@@ -4965,7 +5116,7 @@ function renderYearInDataModal() {
           <span class="yd-song-artist">${escapeHtml(s.artist)}</span>
         </div>
         <div class="yd-song-badges">
-          <span class="yd-cite-tag is-lone">${escapeHtml(s.source)} <b>#${s.rank}</b></span>
+          <span class="yd-cite-tag is-lone">${escapeHtml(s.source)} <b>#${escapeHtml(formatRankValue(s.rank))}</b></span>
         </div>
       </button>
     `,
@@ -5006,14 +5157,17 @@ function renderYearInDataModal() {
     })
     .join("");
 
+  const numYear = Number(data.year);
   const deepDiveHref =
-    Number(data.year) === 2026
-      ? "https://github.com/eandx1/consensus-best-songs/blob/main/years/2026/YEAR_IN_DATA.md"
-      : "https://github.com/eandx1/consensus-best-songs-2025#analysis";
+    numYear === 2025
+      ? "https://github.com/eandx1/consensus-best-songs-2025#analysis"
+      : `https://github.com/eandx1/consensus-best-songs/blob/main/years/${encodeURIComponent(data.year)}/YEAR_IN_DATA.md`;
   const deepDiveDesc =
-    Number(data.year) === 2026
-      ? "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
-      : "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub.";
+    numYear === 2025
+      ? "Read the original 2025 repository analysis, exclusivity tables, and ranking calibration notes on GitHub."
+      : numYear === 2026
+        ? "Full 9-part 2026 report on GitHub — including 2025↔2026 calendar-split songs, 84% artist turnover, the Nov–Dec ballot cutoff cliff, and 16 SVG charts."
+        : `Read the full ${data.year} Year in Data empirical analysis, methodology notes, and SVG charts on GitHub.`;
 
   UI.yearDataContent.innerHTML = `
     <div class="yd-kpi-grid" role="list" aria-label="${escapeHtml(String(data.year))} dataset summary">
@@ -5170,6 +5324,7 @@ function setViewMode(
     UI.yearDataView.hidden = !isYearData;
   }
   document.body.classList.toggle("view-year-data", isYearData);
+  syncLiveBarVisibility();
   document.querySelectorAll(".nav-item-ranking-only").forEach((li) => {
     li.hidden = isYearData;
   });
@@ -5334,7 +5489,40 @@ function handleYearDataModalAction(actionEl) {
         STATE.config.ranking.min_sources = 1;
       }
       render();
+      if (UI.tuneModal?.open) renderSettingsUI();
       idx = STATE.songs.findIndex((s) => s.id === songId);
+    }
+    if (idx === -1 && APP_DATA && STATE.config) {
+      const rawSong = (APP_DATA.songs || []).find((s) => s.id === songId);
+      if (rawSong) {
+        let changed = false;
+        if (STATE.config.ranking?.one_per_artist) {
+          STATE.config.ranking.one_per_artist = false;
+          changed = true;
+        }
+        const cites = rawSong.sources || [];
+        const hasActiveSource = cites.some(
+          (cit) => Number(STATE.config.sources?.[cit.name]?.weight) > 0,
+        );
+        if (!hasActiveSource) {
+          for (const cit of cites) {
+            const defaultWeight = APP_DATA.config?.sources?.[cit.name]?.weight;
+            if (
+              STATE.config.sources?.[cit.name] &&
+              typeof defaultWeight === "number" &&
+              defaultWeight > 0
+            ) {
+              STATE.config.sources[cit.name].weight = defaultWeight;
+              changed = true;
+            }
+          }
+        }
+        if (changed) {
+          render();
+          if (UI.tuneModal?.open) renderSettingsUI();
+          idx = STATE.songs.findIndex((s) => s.id === songId);
+        }
+      }
     }
     if (idx !== -1 && idx >= STATE.displayLimit) {
       STATE.displayLimit = Math.min(
@@ -5477,6 +5665,19 @@ function wireEvents() {
 
   // Minimize Tune modal -> dock into Live-Tune Bar
   document.addEventListener("click", (e) => {
+    if (
+      STATE.openFilterPopover &&
+      !UI.genreWrap?.contains(e.target) &&
+      !UI.listWrap?.contains(e.target)
+    ) {
+      closeFilterPopover();
+    }
+
+    const tooltipEl = e.target.closest("[data-tooltip]");
+    if (!tooltipEl) {
+      closeOpenTooltips();
+    }
+
     if (e.target.closest("[data-action='minimize-tune']")) {
       UI.tuneModal?.close();
       setLiveBarOpen(true);
@@ -5566,14 +5767,6 @@ function wireEvents() {
       return;
     }
 
-    if (
-      STATE.openFilterPopover &&
-      !UI.genreWrap?.contains(e.target) &&
-      !UI.listWrap?.contains(e.target)
-    ) {
-      closeFilterPopover();
-    }
-
     const bttTrigger = e.target.closest(".btt-trigger");
     if (bttTrigger) {
       const dialogArticle = bttTrigger.closest("dialog > article");
@@ -5586,7 +5779,6 @@ function wireEvents() {
       });
     }
 
-    const tooltipEl = e.target.closest("[data-tooltip]");
     if (tooltipEl) {
       syncDynamicTooltipPlacement(tooltipEl);
       const wasOpen = tooltipEl.getAttribute("data-tooltip-open") === "true";
@@ -5599,8 +5791,6 @@ function wireEvents() {
       } else {
         tooltipEl.setAttribute("data-tooltip-open", "true");
       }
-    } else {
-      closeOpenTooltips();
     }
   });
 
@@ -5636,6 +5826,7 @@ function wireEvents() {
   document.addEventListener(
     "pointerdown",
     (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       const slider = e.target.closest?.("input[type='range']");
       if (!isCurveRangeInput(slider)) return;
       activeCurveDrag = {
@@ -5669,6 +5860,8 @@ function wireEvents() {
   };
   document.addEventListener("pointerup", clearCurveDrag, true);
   document.addEventListener("pointercancel", clearCurveDrag, true);
+  window.addEventListener("blur", clearCurveDrag);
+  window.addEventListener("contextmenu", clearCurveDrag, true);
 
   const resolveCurveInputVal = (slider) => {
     if (activeCurveDrag && activeCurveDrag.slider === slider) {
@@ -5874,6 +6067,7 @@ function wireEvents() {
     if (
       !STATE.player.open ||
       !playerIframeEl ||
+      e.origin !== YT_NOCOOKIE_ORIGIN ||
       e.source !== playerIframeEl.contentWindow
     ) {
       return;
@@ -6031,7 +6225,7 @@ function wireEvents() {
     if (!actionEl) return;
     const count = parseInt(actionEl.dataset.count, 10);
     if (actionEl.dataset.action === "dl-count") {
-      renderDownloadUI(count);
+      renderDownloadUI(count, actionEl.dataset.all === "1");
     } else if (actionEl.dataset.action === "download-csv") {
       e.preventDefault();
       downloadCSV(count);
@@ -6045,6 +6239,7 @@ function wireEvents() {
       if (UI.yearPillBtn.disabled || !UI.headerYearMenu.children.length) return;
       closeHamburgerMenu();
       closeFilterPopover();
+      closeOpenTooltips();
       const willOpen = UI.headerYearMenu.hidden;
       UI.headerYearMenu.hidden = !willOpen;
       UI.yearPillBtn.setAttribute("aria-expanded", String(willOpen));
@@ -6087,6 +6282,7 @@ function wireEvents() {
       e.stopPropagation();
       closeHeaderYearMenu();
       closeFilterPopover();
+      closeOpenTooltips();
       const willOpen = UI.hamburgerMenu.hidden;
       UI.hamburgerMenu.hidden = !willOpen;
       UI.hamburgerBtn.setAttribute("aria-expanded", String(willOpen));
@@ -6125,7 +6321,8 @@ function wireEvents() {
       e.preventDefault();
       closeHamburgerMenu();
       STATE.download.downloaded = false;
-      renderDownloadUI(100);
+      STATE.download.selectAll = false;
+      renderDownloadUI(100, false);
       UI.downloadModal?.showModal();
     });
 
@@ -6190,6 +6387,7 @@ function wireEvents() {
 
   window.addEventListener("popstate", (e) => {
     if (!APP_DATA) return;
+    debouncedUpdateURL.cancel();
     const wasRanking = STATE.activeView === "ranking";
     const prevRankingScrollY = window.scrollY;
     const prevRankingDisplayLimit = STATE.displayLimit;
@@ -6211,6 +6409,13 @@ function wireEvents() {
         pushHistory: false,
         scrollY: restoredScrollY,
       });
+    }
+    if (UI.tuneModal?.open) renderSettingsUI();
+    if (UI.youtubeModal?.open) renderYouTubeUI();
+    if (UI.downloadModal?.open) renderDownloadUI();
+    if (STATE.activeView === "year-data") {
+      if (UI.reviewsModal?.open) UI.reviewsModal.close();
+      if (UI.statsModal?.open) UI.statsModal.close();
     }
   });
 

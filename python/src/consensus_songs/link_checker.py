@@ -112,8 +112,8 @@ LINK_CHECK_USER_AGENT = (
 _APPLE_STOREFRONT_RE = re.compile(r"^/([a-z]{2})/", re.IGNORECASE)
 _HTML_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 _OG_TITLE_RE = re.compile(
-    r'<meta[^>]+(?:property|name)\s*=\s*["\']og:title["\'][^>]*content\s*=\s*["\']([^"\']+)["\']'
-    r'|<meta[^>]+content\s*=\s*["\']([^"\']+)["\'][^>]*(?:property|name)\s*=\s*["\']og:title["\']',
+    r'<meta\b[^>]*\b(?:property|name)\s*=\s*["\']og:title["\'][^>]*\bcontent\s*=\s*(?:"([^"]*)"|\'([^\']*)\')'
+    r'|<meta\b[^>]*\bcontent\s*=\s*(?:"([^"]*)"|\'([^\']*)\')[^>]*\b(?:property|name)\s*=\s*["\']og:title["\']',
     re.IGNORECASE,
 )
 _BANDCAMP_RELEASE_PATH_RE = re.compile(r"^/(track|album)/([a-z0-9-]+?)/?$", re.IGNORECASE)
@@ -251,7 +251,7 @@ def _extract_html_titles(html_snippet: str) -> tuple[str | None, str | None]:
     og_val: str | None = None
     m_og = _OG_TITLE_RE.search(html_snippet)
     if m_og:
-        raw_og = m_og.group(1) or m_og.group(2) or ""
+        raw_og = next((g for g in m_og.groups() if g is not None), "")
         og_val = " ".join(html_lib.unescape(raw_og).split()).strip() or None
 
     title_val: str | None = None
@@ -542,7 +542,46 @@ def evaluate_youtube_probe(
         str(details.get("oembed_author") or details.get("author") or "").strip() or None
     )
 
-    if ps_status.startswith("ERROR:") and oembed_status is None:
+    if ps_status.startswith("ERROR:"):
+        if oembed_status == 404:
+            return LinkCheckResult(
+                year=year,
+                rank=rank,
+                list_count=song.list_count,
+                song_id=song.id,
+                artist=song.artist,
+                title=song.name,
+                platform=platform,
+                override_column=override_col,
+                current_id=video_id,
+                current_url=current_url,
+                status="dead",
+                severity="error",
+                http_status=404,
+                notes=f"oembed_status=404; youtube_probe_failed({ps_status})",
+            )
+        if oembed_status in (401, 403):
+            return LinkCheckResult(
+                year=year,
+                rank=rank,
+                list_count=song.list_count,
+                song_id=song.id,
+                artist=song.artist,
+                title=song.name,
+                platform=platform,
+                override_column=override_col,
+                current_id=video_id,
+                current_url=current_url,
+                status="unembeddable",
+                severity="error",
+                http_status=int(oembed_status),
+                live_artist=live_artist,
+                live_title=live_title,
+                notes=f"oembed_status={oembed_status}; youtube_probe_failed({ps_status})",
+            )
+        err_notes = f"youtube_probe_failed({ps_status})"
+        if oembed_status is not None:
+            err_notes += f"; oembed_status={oembed_status}"
         return LinkCheckResult(
             year=year,
             rank=rank,
@@ -556,8 +595,10 @@ def evaluate_youtube_probe(
             current_url=current_url,
             status="check_error",
             severity="warning",
-            http_status=None,
-            notes=f"youtube_probe_failed({ps_status})",
+            http_status=int(oembed_status) if isinstance(oembed_status, int) else None,
+            live_artist=live_artist,
+            live_title=live_title,
+            notes=err_notes,
         )
 
     # Dead / removed / private / geo-blocked / age-gated

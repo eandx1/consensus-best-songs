@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Page, expect
-import pytest
 
 from .conftest import disable_animations, mask_video_embeds, wait_for_fonts
 

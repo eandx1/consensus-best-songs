@@ -328,3 +328,88 @@ def test_resolutions_to_dataframe_preserves_fractional_ranks(tmp_path: Path) -> 
     assert df.loc[0, "rank"] == 6.7
     assert df.loc[0, "effective_rank"] == 6.7
     assert df.loc[1, "effective_rank"] == 5.5
+
+
+def test_manual_overrides_bom_na_titles_and_long_query_jev_cache(tmp_path: Path) -> None:
+    from collections import Counter
+
+    from consensus_songs.matching.spotify import (
+        _truncate_spotify_query,
+        item_to_candidate,
+        search_spotify_tracks,
+    )
+    from consensus_songs.matching.systemone import (
+        SystemOneCache,
+        SystemOneClient,
+        build_spotify_systemone_payload,
+        compute_payload_cache_key,
+    )
+
+    # 1. UTF-8 BOM + `"N/A"` and `"None"` literal song titles in manual_overrides.csv
+    ov_csv = tmp_path / "manual_overrides_bom.csv"
+    ov_csv.write_bytes(
+        "\ufeffsource,original_artist,original_title,canonical_artist,canonical_title,isrc,spotify_id,spotify_artist0_id,spotify_artist0_name\n"
+        "Pitchfork,Artist One,N/A,Artist One,N/A,USAAA2600001,,,\n"
+        ",None,None,None,None,USAAA2600002,,,\n".encode("utf-8")
+    )
+    cache = SpotifyCache(tmp_path / "sp_cache.json")
+    res_na, _, _ = canonicalize_entries(
+        [
+            ParsedEntry(source="Pitchfork", rank=1, artist="Artist One", title="N/A"),
+            ParsedEntry(source="Stereogum", rank=2, artist="None", title="None"),
+        ],
+        cache=cache,
+        sp=None,
+        manual_overrides_csv=ov_csv,
+    )
+    assert res_na[0].canonical_title == "N/A"
+    assert res_na[0].spotify_artist0_id is None
+    assert res_na[1].canonical_artist == "None"
+    assert res_na[1].canonical_title == "None"
+
+    # 2. >240-char query truncation matches between `search_spotify_tracks` and Jev pool lookup
+    long_artist = " ".join(f"Collaborator{i}" for i in range(25))
+    long_title = " ".join(f"Movement{i}" for i in range(20))
+    raw_q = create_clean_spotify_query(long_artist, long_title, target_year=2026, include_year_filter=True)
+    assert len(raw_q) > 240
+    trunc_q = _truncate_spotify_query(raw_q)
+    assert len(trunc_q) <= 240
+
+    item = {
+        "id": "1111111111111111111111",
+        "name": long_title,
+        "artists": [{"id": "a1", "name": long_artist}],
+        "external_ids": {"isrc": "USLON2600001"},
+        "album": {"release_date": "2026-05-01"},
+        "popularity": 50,
+        "explicit": False,
+        "is_playable": True,
+    }
+    cache.put(f"search:US:5:{trunc_q}", {"tracks": {"items": [item]}})
+    assert len(search_spotify_tracks(None, raw_q, cache, Counter(), limit=5)) == 1
+
+    s1_cache = SystemOneCache(tmp_path / "jev_sp.json")
+    s1_client = SystemOneClient(cache=s1_cache, api_key="dummy")
+    mq = MatchQuery(artist=long_artist, title=long_title, target_year=2026)
+    pl = build_spotify_systemone_payload(mq, [item_to_candidate(item)], review_text=None)
+    s1_cache.put(
+        compute_payload_cache_key(pl),
+        {
+            "model": "jev-latest",
+            "answers": {
+                "best_candidate": {"choice": "cand_1"},
+                "is_same_song": {"noul": 0.99},
+                "is_exact_version": {"noul": 0.99},
+            },
+        },
+    )
+    res_long, stats_long, _ = canonicalize_entries(
+        [ParsedEntry(source="Pitchfork", rank=1, artist=long_artist, title=long_title)],
+        cache=cache,
+        sp=None,
+        systemone_client=s1_client,
+        systemone_offline_only=True,
+    )
+    assert stats_long["jev_cache_hits"] == 1
+    assert res_long[0].canonical_id == "USLON2600001"
+    assert res_long[0].match_status == "accepted"

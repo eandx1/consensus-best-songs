@@ -33,7 +33,6 @@ from consensus_songs.schema import (
     SourceCitation,
     SourceConfig,
     SpotifyMedia,
-    UrlMedia,
     YouTubeMedia,
 )
 
@@ -483,7 +482,7 @@ def test_fractional_rank_scoring_and_metadata_roundtrip(tmp_path: Path) -> None:
 
 def test_curve_weight_matches_single_unified_product_formula() -> None:
     """Verify the About modal's Zipf–Mandelbrot W(r) formula matches curve_weight() identically."""
-    for c_step in range(0, 201):
+    for c_step in range(201):
         c = c_step * 0.5
         k = 64.0 * ((1.0 - c / 100.0) ** 4)
         p = 1.0 + 2.0 * ((c / 100.0) ** 6)
@@ -760,6 +759,87 @@ def test_filter_ranked_songs_global_order_and_diacritic_search() -> None:
     # List OR + Search AND (diacritic-folded multi-token out-of-order query)
     by_query = rank_songs(payload, query="ronnenfelt wire", lists=["S1", "S3"])
     assert [(r.song.id, r.rank) for r in by_query] == [("SONG_2", 2)]
+
+
+def test_shadow_rank_clamped_without_override_and_nan_uses_shadow_rank() -> None:
+    # 1. `rank_songs` clamps out-of-range `src_cfg.shadow_rank` to `[1.0, 100.0]` even without `shadow_ranks` override
+    high_src = SourceConfig.model_construct(
+        url="https://high.example",
+        weight=1.0,
+        cluster="C",
+        type="unranked",
+        song_count=1,
+        shadow_rank=150.0,
+    )
+    low_src = SourceConfig.model_construct(
+        url="https://low.example",
+        weight=1.0,
+        cluster="C",
+        type="unranked",
+        song_count=1,
+        shadow_rank=0.2,
+    )
+    payload = DataJson.model_construct(
+        year=2026,
+        config=AppConfig.model_construct(
+            ranking=RankingConfig(),
+            clusters={"C": ClusterConfig(name="C", descriptor="D")},
+            sources={"High": high_src, "Low": low_src},
+        ),
+        songs=[
+            Song(
+                id="S_HIGH",
+                artist="Artist A",
+                name="Song High",
+                list_count=1,
+                sources=[SourceCitation(name="High", uses_shadow_rank=True)],
+            ),
+            Song(
+                id="S_LOW",
+                artist="Artist B",
+                name="Song Low",
+                list_count=1,
+                sources=[SourceCitation(name="Low", uses_shadow_rank=True)],
+            ),
+        ],
+    )
+    ranked = {r.song.id: r for r in rank_songs(payload, curve_position=25.0)}
+    assert ranked["S_LOW"].source_details[0].rank == 1.0
+    assert math.isclose(ranked["S_LOW"].raw_score, curve_weight(1.0, 25.0), rel_tol=1e-12)
+    assert ranked["S_HIGH"].source_details[0].rank == 100.0
+    assert math.isclose(ranked["S_HIGH"].raw_score, curve_weight(100.0, 25.0), rel_tol=1e-12)
+
+    # 2. `build_year_data_json` treats `uses_shadow_rank=NaN` as False on ranked rows
+    built = build_year_data_json(
+        year=2026,
+        sources_meta={
+            "Pitchfork": {
+                "url": "https://pitchfork.com/2026",
+                "weight": 1.0,
+                "cluster": "C",
+                "type": "ranked",
+            }
+        },
+        cluster_metadata={"C": {"name": "C", "descriptor": "D"}},
+        media_df=pd.DataFrame(
+            [{"canonical_id": "ISRC1", "canonical_artist": "Artist", "canonical_title": "N/A"}]
+        ),
+        quotes_df=pd.DataFrame(
+            [
+                {
+                    "source": "Pitchfork",
+                    "canonical_id": "ISRC1",
+                    "rank": 4,
+                    "uses_shadow_rank": float("nan"),
+                    "quote": None,
+                    "review_url": None,
+                }
+            ]
+        ),
+    )
+    assert built.songs[0].name == "N/A"
+    assert built.songs[0].sources[0].rank == 4
+    assert built.songs[0].sources[0].uses_shadow_rank is None
 
 
 

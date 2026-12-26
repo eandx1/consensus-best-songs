@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import os
+import re
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
-import json
-import os
 from pathlib import Path
-import re
-import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -235,6 +235,16 @@ class AppleMusicClient:
         raise last_exc
 
 
+def _isrc_cache_key(isrc: str, storefront: str = "us") -> str:
+    sf = (storefront or "us").strip().lower()
+    return f"isrc:{isrc}" if sf == "us" else f"isrc:{sf}:{isrc}"
+
+
+def _song_id_cache_key(song_id: str, storefront: str = "us") -> str:
+    sf = (storefront or "us").strip().lower()
+    return f"song_id:{song_id}" if sf == "us" else f"song_id:{sf}:{song_id}"
+
+
 def lookup_apple_music_isrcs_batch(
     client: AppleMusicClient | None,
     isrcs: list[str],
@@ -244,6 +254,7 @@ def lookup_apple_music_isrcs_batch(
     batch_size: int = 25,
 ) -> dict[str, list[dict[str, Any]]]:
     """Batch-lookup ISRCs on Apple Music (`filter[isrc]`, max 25 per request), caching hits and empty results."""
+    storefront = (client.storefront if client is not None else "us") or "us"
     unique_isrcs: list[str] = []
     seen: set[str] = set()
     for raw in isrcs:
@@ -256,7 +267,7 @@ def lookup_apple_music_isrcs_batch(
     missing: list[str] = []
 
     for isrc in unique_isrcs:
-        key = f"isrc:{isrc}"
+        key = _isrc_cache_key(isrc, storefront)
         if cache.has(key):
             stats["apple_isrc_cache_hits"] += 1
             out[isrc] = list(cache.get(key) or [])
@@ -281,12 +292,12 @@ def lookup_apple_music_isrcs_batch(
                     if item_isrc:
                         grouped[item_isrc].append(item)
                     if item.get("id"):
-                        by_id[f"song_id:{item['id']}"] = item
+                        by_id[_song_id_cache_key(str(item["id"]), storefront)] = item
 
                 updates: dict[str, Any] = dict(by_id)
                 for isrc in chunk:
                     items = grouped.get(isrc, [])
-                    updates[f"isrc:{isrc}"] = items
+                    updates[_isrc_cache_key(isrc, storefront)] = items
                     out[isrc] = items
                     if items:
                         stats["apple_isrc_found"] += 1
@@ -307,6 +318,7 @@ def lookup_apple_music_song_ids_batch(
     batch_size: int = 50,
 ) -> dict[str, dict[str, Any] | None]:
     """Batch-lookup numeric Apple Music song IDs (`GET /songs?ids=...`) for scraped-URL cross-checking."""
+    storefront = (client.storefront if client is not None else "us") or "us"
     unique_ids: list[str] = []
     seen: set[str] = set()
     for raw in song_ids:
@@ -319,7 +331,7 @@ def lookup_apple_music_song_ids_batch(
     missing: list[str] = []
 
     for sid in unique_ids:
-        key = f"song_id:{sid}"
+        key = _song_id_cache_key(sid, storefront)
         if cache.has(key):
             stats["apple_id_cache_hits"] += 1
             out[sid] = cache.get(key)
@@ -343,7 +355,7 @@ def lookup_apple_music_song_ids_batch(
                 updates: dict[str, Any] = {}
                 for sid in chunk:
                     item = by_id.get(sid)
-                    updates[f"song_id:{sid}"] = item
+                    updates[_song_id_cache_key(sid, storefront)] = item
                     out[sid] = item
                 cache.put_many(updates)
                 cache.save()
@@ -363,7 +375,7 @@ def search_apple_music_songs(
     cleaned_term = " ".join(term.strip().split())
     if not cleaned_term:
         return []
-    storefront = client.storefront if client is not None else "us"
+    storefront = ((client.storefront if client is not None else "us") or "us").strip().lower()
     key = f"search:{storefront}:{limit}:{cleaned_term.casefold()}"
     if cache.has(key):
         stats["apple_search_cache_hits"] += 1
@@ -382,7 +394,7 @@ def search_apple_music_songs(
     updates: dict[str, Any] = {key: items}
     for item in items:
         if item and item.get("id"):
-            updates[f"song_id:{item['id']}"] = item
+            updates[_song_id_cache_key(str(item["id"]), storefront)] = item
     cache.put_many(updates)
     return items
 
@@ -535,15 +547,13 @@ def _are_equivalent_apple_candidates(a: AppleMusicCandidate, b: AppleMusicCandid
         return True
     if a.isrc and b.isrc and a.isrc == b.isrc:
         return True
-    if (
+    return bool(
         a.artist_name.casefold() == b.artist_name.casefold()
         and a.title.casefold() == b.title.casefold()
         and a.duration_ms
         and b.duration_ms
         and abs(a.duration_ms - b.duration_ms) <= 3000
-    ):
-        return True
-    return False
+    )
 
 
 def hydrate_apple_music_for_songs(

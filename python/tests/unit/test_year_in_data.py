@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -116,3 +116,98 @@ def test_2026_cross_year_sidecar_matches_generator_and_omits_2025() -> None:
     with tempfile.TemporaryDirectory() as td:
         regen_path = build_cross_year_sidecar(p25, p26, Path(td) / "cross_year.json")
         assert regen_path.read_text(encoding="utf-8") == on_disk_path.read_text(encoding="utf-8")
+
+
+def test_load_song_metadata_03_media_fallback_na_titles_and_empty_durations(
+    tmp_path: Path,
+) -> None:
+    from consensus_songs.analysis.year_in_data import (
+        load_or_build_song_metadata_df,
+        plot_platform_coverage_and_durations,
+    )
+    from consensus_songs.schema import (
+        AppConfig,
+        ClusterConfig,
+        RankingConfig,
+        Song,
+        SourceCitation,
+        SourceConfig,
+    )
+
+    payload = DataJson(
+        year=2026,
+        config=AppConfig(
+            ranking=RankingConfig(),
+            clusters={"C": ClusterConfig(name="C", descriptor="D")},
+            sources={
+                "S1": SourceConfig(
+                    url="https://example.com",
+                    weight=1.0,
+                    cluster="C",
+                    type="ranked",
+                    song_count=2,
+                )
+            },
+        ),
+        songs=[
+            Song(
+                id="ISRC_SP",
+                artist="Artist One",
+                name="N/A",
+                list_count=1,
+                sources=[SourceCitation(name="S1", rank=1)],
+            ),
+            Song(
+                id="ISRC_AP",
+                artist="Artist Two",
+                name="No Duration Yet",
+                list_count=1,
+                sources=[SourceCitation(name="S1", rank=2)],
+            ),
+        ],
+    )
+
+    # 1. Build from `03_media.csv` using `spotify_duration_ms` / `apple_duration_ms`
+    year_dir = tmp_path / "year_build"
+    (year_dir / "caches").mkdir(parents=True)
+    (year_dir / "checkpoints").mkdir(parents=True)
+    (year_dir / "caches/spotify_cache.json").write_text("{}", encoding="utf-8")
+    (year_dir / "checkpoints/03_media.csv").write_text(
+        "canonical_id,spotify_duration_ms,apple_duration_ms\n"
+        "ISRC_SP,210000,\n"
+        "ISRC_AP,,185000\n",
+        encoding="utf-8",
+    )
+    summary_csv = tmp_path / "summary.csv"
+    built_df = load_or_build_song_metadata_df(
+        payload, year_dir=year_dir, summary_csv_path=summary_csv
+    )
+    by_id = built_df.set_index("id")
+    assert by_id.loc["ISRC_SP", "duration_sec"] == 210.0
+    assert by_id.loc["ISRC_AP", "duration_sec"] == 185.0
+
+    # 2. Read fallback `summary_csv_path` with `"N/A"` song title and blank `duration_sec`
+    empty_dur_csv = tmp_path / "summary_empty_dur.csv"
+    empty_dur_csv.write_text(
+        "id,artist,name,release_date,release_month,duration_sec\n"
+        "ISRC_SP,Artist One,N/A,2026-03-01,2026-03,\n"
+        "ISRC_AP,Artist Two,None,2026-04-01,2026-04,\n",
+        encoding="utf-8",
+    )
+    loaded_df = load_or_build_song_metadata_df(
+        payload,
+        year_dir=tmp_path / "no_caches_dir",
+        summary_csv_path=empty_dur_csv,
+    )
+    assert list(loaded_df["name"]) == ["N/A", "None"]
+    assert loaded_df["duration_sec"].isna().all()
+
+    # 3. `plot_platform_coverage_and_durations` handles empty `dur_map` without `StatisticsError`
+    svg_out = plot_platform_coverage_and_durations(
+        payload.model_copy(update={"year": 2025}),
+        payload,
+        loaded_df,
+        tmp_path / "15_empty_dur.svg",
+    )
+    assert svg_out.exists()
+    assert "<svg" in svg_out.read_text(encoding="utf-8")

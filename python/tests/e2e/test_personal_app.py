@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 import csv
 import io
-from pathlib import Path
 import sys
 import threading
+from collections.abc import Iterator
+from pathlib import Path
 
+import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Page, expect
-import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PERSONAL_DIR = REPO_ROOT / "personal"
@@ -20,7 +20,7 @@ TEST_DATA_2026 = Path(__file__).resolve().parent / "testdata" / "test_data_2026.
 if str(PERSONAL_DIR) not in sys.path:
     sys.path.insert(0, str(PERSONAL_DIR))
 
-import server  # noqa: E402
+import server
 
 
 @pytest.fixture
