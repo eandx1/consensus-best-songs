@@ -26,6 +26,8 @@ Companion full-length reference tables:
 
 ## 1. Fragmentation vs. Monoculture: How Often Do Critics Agree?
 
+With streaming making every musical niche accessible, year-end critic lists no longer converge on a single shared canon—most cited songs appear on only one list, while a small handful of crossover hits unite broad coalitions.
+
 ![Citation Funnel and Consensus Step Ladder](./analysis/07_citation_distribution_and_step_ladder.svg)
 
 A striking pattern from 2025 grew even stronger in 2026: **nearly four out of every five songs cited on a year-end critic list appear on no other list**. Even after expanding our coverage from 29 lists in 2025 to 35 lists in 2026, adding 6 more outlets did not converge onto a tighter canon—it added **243 more single-list songs** alongside 35 additional multi-list songs, pushing the 1-list share from `75.06%` to **`78.02%` (`905 / 1,160` songs)**.
@@ -80,6 +82,8 @@ No. Even when you collapse every song by the same primary artist together, **`55
 
 ## 2. Multi-Track Artists, Album Vote-Splitting, & Artist Acclaim Boost
 
+When critics pick different tracks by the same artist, their acclaim gets split across multiple songs instead of concentrating behind one flagship single—a gap our optional **Artist Acclaim Boost** (`?artist_boost=1`) is designed to surface.
+
 ![Multi-Track Artists and Artist Acclaim Boost](./analysis/09_multi_track_artists_and_acclaim_boost.svg)
 
 Among the `279` primary artists who *did* earn multiple citations, `182` had **two or more distinct songs** cited (`14` artists had **5 to 8 different songs** make year-end lists). That creates a classic ballot-splitting tension:
@@ -115,6 +119,8 @@ See **[`ARTISTS.md`](ARTISTS.md)** for the complete 829-artist table.
 
 ## 3. Year-Over-Year Artist Churn vs. Two-Year Darlings (2025 -> 2026)
 
+Album release cycles drive dramatic turnover from one December to the next: more than four-fifths of 2026's cited primary artists weren't on a single 2025 list, making back-to-back critical darlings the exception rather than the rule.
+
 ![Artist Churn 2025 to 2026](./analysis/10_artist_churn_2025_to_2026.svg)
 
 Comparing 2025 (`628` primary artists) against 2026 (`829` primary artists) tests the monoculture question across time:
@@ -126,6 +132,8 @@ Comparing 2025 (`628` primary artists) against 2026 (`829` primary artists) test
 ---
 
 ## 4. Publication Overlap, Personalities, & Interactive 3D Taste Contrast
+
+Comparing which songs and artists our 35 publications share reveals each outlet's editorial personality—from generalist barometers that overlap broadly across pop and indie to scene specialists exploring almost completely separate worlds.
 
 ### Hierarchical Clustering & Song-vs.-Artist Overlap Across All 35 Lists
 
@@ -175,6 +183,8 @@ Leaving long lists completely uncapped under our purely additive Zipf–Mandelbr
 
 ## 5. Cross-Category Coalitions, Single-Silo Hits, & Boldest Lone-Wolf Picks
 
+Reaching the top of the consensus board usually requires support across multiple critic camps—mainstream outlets, legacy institutions, indie tastemakers, and genre specialists—while some of the year's most intriguing discoveries are `#1` and `#2` "lone wolves" championed by a single publication.
+
 ![Category Crossover Top 15](./analysis/12_category_crossover_top15.svg)
 
 ### Category Voting Share & 4-Group Bridge Songs
@@ -207,6 +217,8 @@ Across the 30 ranked lists, **`38` Top-5 placements (`#1–#5`) were complete 1-
 ---
 
 ## 6. Songs Split Across 2025 & 2026 & The November–December Dead Zone
+
+Because publications lock their year-end ballots in November and follow different eligibility rules for late-year releases, autumn songs often split their critical votes across two separate years—leaving 2026 breakouts like *"Choosin' Texas"* and *"Stateside"* undercounted in either edition alone.
 
 ![Calendar Split and Release-Month Seasonality](./analysis/13_calendar_split_and_seasonality.svg)
 
@@ -243,6 +255,8 @@ To mirror the in-app **[Songs split across 2025 & 2026](https://www.thestereorec
 
 ## 7. Consensus vs. Conviction, Split-Half Reliability, & Polarizing Songs
 
+Sliding the ranking curve from Consensus Mode toward Conviction Mode rewards passionate `#1` and `#2` picks over broad multi-list agreement—spotlighting songs that inspired deep devotion from a smaller circle of lists alongside the year's widest critic disagreements.
+
 ![Consensus vs Conviction Rank Comparison](./analysis/05a_consensus_vs_conviction_scatter.svg)
 
 ![Consensus vs Conviction Rank Shifts](./analysis/05b_consensus_vs_conviction_dumbbell.svg)
@@ -273,6 +287,8 @@ Randomly splitting the 35 publications into two disjoint halves 300 times (`17` 
 
 ## 8. Genre Landscape, Hyperpop's 3.9x Top-50 Punch, & 2025 -> 2026 Shifts
 
+Comparing each genre's share of the Top 50 against all `1,160` cited songs shows which styles critics rallied around near the top—led by Hyperpop, Pop, and Rap—versus genres like Rock and Alt Country whose votes were dispersed across dozens of single-list picks.
+
 ![Genre Landscape and YoY Shifts](./analysis/14_genre_landscape_and_yoy_shifts.svg)
 
 With `100%` normalized genre coverage across both 2026 (`1,160` songs) and 2025 (`882` songs):
@@ -288,6 +304,8 @@ With `100%` normalized genre coverage across both 2026 (`1,160` songs) and 2025 
 ---
 
 ## 9. Streaming vs. Bandcamp Coverage, Song Lengths, Collaborations, & Blurbs
+
+Beyond rankings and genres, the catalog highlights how music is released and reviewed in 2026—from Bandcamp serving as the primary home for off-Spotify releases to a two-minute song-length divide between rap and electronic music.
 
 ![Platform Coverage and Song Durations](./analysis/15_platform_coverage_and_durations.svg)
 

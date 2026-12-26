@@ -2,33 +2,33 @@
 
 ## Project Overview
 
-**Consensus Best Songs** aggregates year-end *"Best Songs of the Year"* critic lists across years (starting with **2026**), normalizes tracks across streaming platforms, extracts verified review quotes, and serves a static, interactive ranking web app where every customization persists in the URL.
+**The Stereo Record** (*Consensus Best Songs*) aggregates annual *"Best Songs of the Year"* critic lists across years (**2026** and **2025**, architected for future editions), normalizes tracks across streaming platforms and Bandcamp, extracts deterministically verified review quotes, and serves a zero-build static web app where every ranking customization persists in the URL.
 
-For detailed roadmap and UI feature checklists, consult:
-- [`docs/PLAN.md`](docs/PLAN.md) — Architecture, data pipeline stages, ranking math, and v1.0 vs. v1.1 scope.
-- [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) — Complete UI/UX feature checklist (carried over and updated from the 2025 site).
+Companion docs:
+- [`README.md`](README.md) — 5-stage pipeline overview, local commands, and live roadmap.
+- [`docs/PLAN.md`](docs/PLAN.md) & [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) — Architecture design doc and UI feature parity map.
+- [`docs/SITE_COPY.md`](docs/SITE_COPY.md) — Canonical inventory of user-facing UI strings.
+- Historical 2025 repo (read-only reference): `~/projects/consensus-best-songs-2025`.
 
-For the code and data for the previous incarnation from 2025, see ~/projects/consensus-best-songs-2025.
+> **Scope Note**: Ignore `personal/` during normal pipeline, ranking, or `site/` tasks unless the user explicitly asks to work on the personal listening/ranking tool. Never directly mutate `personal/data/*.sqlite` (`PersonalStore.heal_fallback_ids()` heals upgraded fallback song IDs automatically).
 
 ---
 
-## Technical Design
+## Technical Design & Frontend Invariants
 
-- **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/2025/`, and `/` -> latest year, plus `/<year>/year-in-data/` subpages).
+- **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/2025/`, `/` -> latest year, and crawlable `/<year>/year-in-data/` subpages).
 - **Frontend Stack**:
-  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`).
-  - Vanilla JavaScript (ES6+), zero frameworks (no React/Vue), **zero build steps** (no Webpack/Vite/Tailwind CLI).
-  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory, with pre-paint `Auto` / `Light` / `Dark` resolution persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches)—not Pico CSS.
-  - **Video Previews & Playback**: Zero-dependency native `<button class="video-preview">` + `<picture>` (`hqdefault.webp` with `hqdefault.jpg` fallback, `video_id` preferred, `music_id` fallback) on song cards backed by a single persistent `youtube-nocookie.com` `#mini-player` container that plays directly over the active song card's `16:9` slot (`data-mode="card"`), auto-docks into a floating Mini-Player (`data-mode="docked"`) when scrolled out of view while playing (and returns to the card when scrolled back), and expands into a full-viewport theater view (`data-mode="landscape"`) when rotated horizontally on mobile.
-  - **Typography**: Self-hosted WOFF2 fonts under `site/fonts/` to avoid layout shift (CLS).
-- **Per-Year Data Isolation**:
-  - Each year ships a standalone `site/data/<year>/data.json` indexed by `site/data/years.json`. Never merge multiple years into a single payload.
-  - Treat `data.json` as an **immutable source of truth** on the client; all rankings and filters are computed as a derived view in `<5ms` on slider `input` events so live curve dragging stays smooth on mobile and desktop.
-- **URL State Persistence**:
-  - Synchronize non-default ranking and list state (curve position, artist options `artist_boost` / `one_per_artist`, source weights `w_*`, shadow ranks `sr_*`, `min_sources`, search/filter state `q` / `genre` / `list`, and display count `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState` (while keeping Light/Dark theme selection as a browser-level `localStorage` preference).
-  - Keep URLs sparse: write **only** parameters that differ from `data.json` defaults. Every URL must be deep-linkable and reproducible.
+  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`), vanilla ES6+ JavaScript, **zero frameworks**, and **zero build steps**.
+  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, self-hosted WOFF2 fonts (`site/fonts/`), and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory; `Auto` / `Light` / `Dark` persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches).
+  - **Video Previews & Playback**: Native `<button class="video-preview">` + `<picture>` (`hqdefault.webp` with `hqdefault.jpg` fallback; `video_id` preferred, `music_id` fallback) backed by a single persistent `youtube-nocookie.com` `#mini-player` container (`data-mode="card" | "docked" | "landscape"`).
+- **Per-Year Data Isolation & Year Agnosticism**:
+  - Each year ships an isolated `site/data/<year>/data.json` indexed by `site/data/years.json` (plus optional `<1 KB` `site/data/<year>/cross_year.json` looking back to `year - 1`). Never merge multiple years into one payload.
+  - Treat `data.json` as immutable on the client; compute rankings and filters as a derived view in `<5ms` on slider `input` events.
+  - Never hardcode a specific year (`2026`) or source count (`35`) in `site/app.js` or `python/src/consensus_songs/`; derive them from `years.json` and `data.json`.
+- **Sparse URL State Persistence**:
+  - Sync non-default state (`curve`, `artist_boost`, `one_per_artist`, `w_*`, `sr_*`, `min_sources`, `q`, `genre`, `list`, `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState`, writing **only** parameters that differ from `data.json` defaults. Keep theme selection strictly in `localStorage`.
 - **Copy & Tone**:
-  - Keep UI labels, tooltips, modals, and documentation concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes on headings/controls; prefer inline SVG icons and clean typographic badges.
+  - Keep UI labels, tooltips, modals, and docs concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes; use inline SVG symbols and clean typographic badges.
 
 ---
 
@@ -36,162 +36,89 @@ For the code and data for the previous incarnation from 2025, see ~/projects/con
 
 ```text
 consensus-best-songs/
-├── .github/workflows/            # CI: pytest + Playwright E2E/visual, Pydantic JSON validation, PR review
-├── docs/
-│   ├── PLAN.md                   # Architecture, pipeline stages, and v1.0 / v1.1 scope
-│   ├── FEATURE_MAP.md            # Complete UI/UX feature map
-│   └── RANKING_REVIEW_2025.md    # Historical 2025 math audit
+├── .github/workflows/            # CI: test.yml (unit + Playwright E2E/axe + Docker visual), lint-json.yml
+├── docs/                         # Architecture plan, UI feature map, UI copy reference, & 2026 experiment studies
 ├── site/                         # Static web root deployed by Vercel (zero build step)
-│   ├── index.html                # Semantic HTML app shell & <dialog> modals
-│   ├── 2025/ & 2026/             # Synced per-year static HTML shells (Top-25 JSON-LD + /year-in-data/)
-│   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, rendering
-│   ├── styles/
-│   │   ├── main.css              # Layered base, layout, and component styles
-│   │   └── skins/                # Per-skin custom properties & structural overrides
+│   ├── index.html                # Master HTML app shell & <dialog> modals
+│   ├── 2025/ & 2026/             # Generated per-year shells (Top-25 JSON-LD + /year-in-data/ subpages)
+│   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, player, rendering
+│   ├── styles/                   # main.css (@layer) + skins/ custom-property overrides
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
-│   └── data/
-│       ├── years.json            # Manifest of available years
-│       ├── 2025/data.json        # Immutable 2025 song & config payload
-│       └── 2026/                 # Immutable 2026 data.json + cross_year.json split sidecar
+│   └── data/                     # years.json + <year>/data.json (+ optional <year>/cross_year.json)
 ├── python/
-│   ├── pyproject.toml            # Python 3.13+, uv-managed `consensus-songs` package
-│   ├── src/consensus_songs/      # Reusable, year-agnostic library code
-│   │   ├── schema.py             # Pydantic models (ParsedEntry, Song, DataJson, CrossYearJson)
-│   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/app.js)
-│   │   ├── site_shells.py        # Static per-year HTML shell, Top-25 JSON-LD, & sitemap generator
-│   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL ID extractors
-│   │   ├── matching/             # Spotify, YouTube/YTM, Apple Music (+ISRC promotion), Bandcamp, & verifier
-│   │   ├── quotes.py             # Pluggable LLM quote extractor + deterministic '...' substring check
-│   │   ├── link_checker.py       # CLI auditor (`check-links`) for link rot, drift, & YouTube embeddability
-│   │   └── analysis/             # Overlap clustering, split-half sensitivity, Year-in-Data SVG plots
-│   └── tests/
-│       ├── unit/                 # Fast unit tests for parsers, matching, verifier, ranking, quotes
-│       └── e2e/                  # Playwright browser, accessibility (axe), & visual regression tests
-├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker (ignore unless requested)
+│   ├── pyproject.toml            # Python 3.13+, uv-managed `consensus-songs` package (`check-links` CLI)
+│   ├── scripts/test-docker.sh    # Runs full test suite + Linux visual snapshots in Playwright Docker
+│   ├── src/consensus_songs/
+│   │   ├── schema.py             # Executable source of truth for DataJson, CrossYearJson, ParsedEntry
+│   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/app.js) & formatter
+│   │   ├── site_shells.py        # Syncs site/<year>/index.html, /year-in-data/index.html, & site/sitemap.xml
+│   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL/ID extractors
+│   │   ├── matching/             # Spotify, Apple Music (+ISRC promotion), YouTube/YTM, Bandcamp, playlists, Jev
+│   │   ├── quotes.py             # Claude Haiku 5.5 quote extractor + deterministic '...' substring verifier
+│   │   ├── link_checker.py       # Standalone live media link & embeddability auditor (`uv run check-links`)
+│   │   └── analysis/             # Overlap clustering, split-half sensitivity, & Year-in-Data SVG/3D generators
+│   └── tests/                    # unit/ (fast offline pytest) & e2e/ (Playwright, parity, axe, visual PNGs)
+├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker
 └── years/
-    └── 2025/ & 2026/             # Year-isolated inputs, BS4 parsers, overrides, and notebooks
-        ├── config.yaml           # Sources, URLs, list types, weights, default curve position
-        ├── parsers/              # Per-publication BS4 parsers tailored to 2026 HTML markup
-        ├── overrides/            # Tracked CSV manual overrides & verifier review queues
-        ├── scrapes/              # Raw outerHTML files (*.html gitignored) + list tracking CSV
-        ├── caches/               # Gitignored API & LLM JSON caches
-        ├── checkpoints/          # Gitignored stage outputs (01_parsed .. 04_quotes)
-        ├── notebooks/            # Thin interactive stage notebooks importing `consensus_songs`
-        └── analysis/             # Generated 2026 SVG charts & write-ups
+    └── 2025/ & 2026/             # Year-isolated sources.py, BS4 parsers/, overrides/, notebooks/, & analysis/
 ```
-
-> **Scope Note**: Ignore `personal/` during normal pipeline, ranking, or `site/` tasks unless the user explicitly asks to work on the personal listening/ranking tool.
 
 ---
 
-## Ranking Engine Invariants
+## Ranking Engine & Pipeline Invariants
 
-1. **Purely Additive Single-Curve Model (v1.0)**:
-   - Each song's score is strictly the weighted sum of its per-list curve values:
-     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$$
-   - **No global boost multipliers** (Podium `#1/#2/#3`, Provocation, Cluster, and Consensus boosts were intentionally retired for 2026).
-   - A single continuous `curve_position` parameter $C \in [0, 100]$ drives the Zipf–Mandelbrot decay curve $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$, normalized so $W(1;\, C) = 1.0$: interpolating smoothly from deep-breadth left overdrive (`C = 0`, `K = 64, P = 1`) through the **Consensus** (`C = 25`, `K = 20.25, P ≈ 1`, default) and **Conviction** (`C = 75`, `K = 0.25, P ≈ 1.36`) snap marks up to pure `1/r^3` `#1` passion at `C = 100` (`K = 0, P = 3`).
-   - Unranked lists use a configurable midpoint **Shadow Rank** $\bar{r} = (1 + N) / 2$. Hybrid ranked lists that bundle additional unnumbered picks into a single artist slot (e.g. *The Guardian* 2026, default `15.5`) may also define a source-level `shadow_rank` applied only to citations with `uses_shadow_rank: true` (and must receive a Shadow Rank slider + URL sync whenever `shadow_rank` is defined).
-   - Setting a source's `weight` to `0` must completely zero out its score contribution and exclude songs whose remaining active contributions are all zero.
-   - Do **not** cap scraped list lengths (e.g., 200-song lists stay intact).
-2. **Strict 1:1 Python <-> JavaScript Parity**:
-   - Any change to scoring, filtering, normalization, or tie-breaking in `site/app.js` **must** be mirrored identically in `python/src/consensus_songs/ranking.py` and covered by parity tests.
-
----
-
-## Data Models
-
-### 1. Frontend Payload (`site/data/<year>/data.json`)
-
-Validated in CI against `python/src/consensus_songs/schema.py`:
-
-```text
-root (object)
-├── year (integer: e.g. 2026)
-├── config (object)
-│   ├── ranking (object)
-│   │   ├── curve_position (number: 0..100, default 25)
-│   │   ├── min_sources (integer: 1..10, default 1)
-│   │   ├── artist_boost (boolean, optional: default false)
-│   │   └── one_per_artist (boolean, optional: default false)
-│   ├── clusters (object: map of cluster_id -> metadata)
-│   │   └── [cluster_id] (object)
-│   │       ├── name (string)
-│   │       └── descriptor (string)
-│   └── sources (object: map of source_key -> source_config)
-│       └── [source_key] (object)
-│           ├── url (string: canonical article URL)
-│           ├── weight (float: 0.0..1.5)
-│           ├── cluster (string: key in config.clusters)
-│           ├── type (string: "ranked" | "unranked")
-│           ├── song_count (integer)
-│           ├── full_name (string, optional)
-│           └── shadow_rank (float, optional: required when type == "unranked"; also allowed on hybrid "ranked" sources with unnumbered bundled citations)
-└── songs (array of song objects)
-    └── [song] (object)
-        ├── id (string: Spotify or Stage-3 promoted Apple Music ISRC when available, else deterministic OTHER:/YT:/NAME: fallback ID)
-        ├── artist (string)
-        ├── artist_id (string, optional: canonical primary artist ID)
-        ├── name (string: song title)
-        ├── list_count (integer: number of citing sources)
-        ├── genres (string, optional)
-        ├── sources (array of source citations)
-        │   └── [citation] (object)
-        │       ├── name (string: key in config.sources)
-        │       ├── rank (integer, optional: present when source is ranked)
-        │       ├── uses_shadow_rank (boolean, optional: true when unranked)
-        │       ├── quote (string, optional: verified substring excerpt)
-        │       └── review_url (string, optional: per-song #anchor or sub-page URL; falls back to source.url)
-        └── media (object)
-            ├── spotify (object, optional)    -> { id: string }
-            ├── youtube (object, optional)    -> { video_id?: string, music_id?: string }
-            ├── apple (object, optional)      -> { url: string }
-            ├── bandcamp (object, optional)   -> { url: string }
-            ├── soundcloud (object, optional) -> { url: string }
-            └── other (object, optional)      -> { url: string }
-```
-
-### 2. Per-Year BS4 Parser Output (`ParsedEntry` -> `01_parsed`)
-
-Each parser in `years/<year>/parsers/` is isolated to that year's HTML markup and produces `ParsedEntry` records with:
-- `source` (`str`), `rank` (`int | None`), `artist` (`str`), `title` (`str`), `review_text` (`str | None`)
-- `review_url` (`str | None`): Full URL including paginated sub-page and song element `#id` anchor when present in the DOM.
-- `scraped_media` (`dict[str, str]`): Any `spotify`, `youtube`, `apple_music`, `bandcamp`, or `soundcloud` links/embeds found directly in the song's HTML block (used as Stage 1 matching seeds).
+1. **Purely Additive Single-Curve Model**:
+   - Song base score: $\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$ with **zero global boost multipliers** and **uncapped list lengths**.
+   - Zipf–Mandelbrot `(4, 6)` decay for $C \in [0, 100]$: $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ ($W(1;\, C) = 1.0$; `C = 25` Consensus default, `C = 75` Conviction).
+   - Unranked lists use midpoint **Shadow Rank** $(1 + N) / 2$. Hybrid ranked lists with bundled unnumbered picks (e.g. *The Guardian*) also define `shadow_rank` applied only where `citation.uses_shadow_rank == true`; generate Shadow Rank sliders + URL sync whenever `typeof srcCfg.shadow_rank === "number"`, and check `Boolean(citation.uses_shadow_rank)` per citation.
+   - Setting a source's `weight` to `0` zeroes its score contribution (dimming its card pill/details row when other active sources remain, and excluding songs whose active contributions are all `0`).
+   - Optional **Artist Acclaim Boost** (`?artist_boost=1`, folding $0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$ into each artist's top-scoring song before `min_sources` filtering) and **One Song Per Artist** (`?one_per_artist=1`).
+2. **Strict 1:1 Python `<->` JavaScript Parity**:
+   - Any change to scoring, artist grouping, filtering (`min_sources`, `q`, `genre`, `list`), normalization, or tie-breaking in `site/app.js` **must** be mirrored identically in `python/src/consensus_songs/ranking.py` and covered by parity tests.
+3. **Schemas, Source Registry, & Stage 3 -> Stage 5 ID Alignment**:
+   - Consult [`python/src/consensus_songs/schema.py`](python/src/consensus_songs/schema.py) for exact `DataJson`, `CrossYearJson`, `YearManifestEntry`, and `ParsedEntry` contracts.
+   - `years/<year>/sources.py` (`SOURCES` & `CLUSTER_METADATA`) is each year's canonical publication/weight/cluster registry.
+   - Stage 3 (`hydrate_stage3_media()` in `matching/media.py`) promotes verified non-colliding Apple Music ISRCs (`accepted` / `override`) onto off-Spotify tracks while preserving `stage2_canonical_id` for `media_overrides.csv` / cache compatibility. Stage 5 remaps `04_quotes` via `align_quotes_to_promoted_ids()` right before calling `build_year_data_json()`, keeping `ranking.py` a pure formatter.
+   - Every LLM-extracted quote must pass deterministic normalized-substring verification (`quotes.verify_quote`); never bypass verification.
+4. **Static HTML Shell Sync**:
+   - Whenever `site/index.html`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync.
 
 ---
 
 ## Security & Secrets Hygiene
 
-- **XSS Prevention**: Always sanitize data-driven strings with `escapeHtml()` before inserting into DOM `innerHTML` or attribute values, and validate external URLs (`https://` / `http://`) before rendering `href` attributes.
+- **XSS Prevention**: Sanitize all data-driven strings with `escapeHtml()` before inserting into `innerHTML` or attributes, and validate external URLs (`https://` / `http://`) before rendering `href`s.
 - **External Links**: Include `rel="noopener noreferrer"` on all `target="_blank"` links.
-- **CSV Safety**: Always escape fields via `escapeCSVField()` (quoting commas, quotes, CR/LF) when generating playlist CSV exports.
-- **Git & Secrets**: Never commit raw publication scrapes (`years/*/scrapes/*.html`), API keys (`.env*`), `ytmusicapi` auth files (`browser.json`, `oauth.json`), or raw API/LLM caches (`years/*/caches/`).
+- **CSV Safety**: Escape all fields via `escapeCSVField()` when generating playlist CSV exports.
+- **Git & Secrets**: Never commit raw publication scrapes (`years/*/scrapes/*.html`), API keys (`.env*`), `ytmusicapi` auth files (`browser.json`, `oauth.json`), or caches (`years/*/caches/`).
 
 ---
 
 ## Testing & Verification
 
-All Python code and browser tests live under `python/` and use `uv` (Python 3.13+):
+All Python code and browser tests live under `python/` (Python 3.13+, `uv`):
 
 ```bash
 cd python
-uv sync                  # Install dependencies & editable consensus_songs package
-uv run pytest tests/unit # Fast unit tests (schema, ranking, quotes, matching, parsers, link_checker)
-uv run pytest tests/e2e  # Playwright E2E + axe accessibility tests (visual tests auto-skipped on macOS)
-uv run check-links --year 2026 --top 25 # Live media link & YouTube embeddability audit (-> years/<year>/caches/link_check_{issues.csv,report.json})
+uv sync                                              # Install dependencies & editable consensus_songs package
+uv run ruff check src tests                          # Fast Python static lint & import check
+uv run pytest tests/unit                             # Fast offline unit tests (schema, ranking, matching, parsers, shells, link_checker)
+uv run python -m consensus_songs.schema ../site      # Validate years.json & all site/data/*/data.json payloads
+uv run python -m consensus_songs.site_shells --check # Verify generated per-year HTML shells & sitemap are in sync
+uv run pytest tests/e2e                              # Playwright E2E, Python<->JS score parity, & axe WCAG AA tests
+uv run check-links --year 2026 --top 25              # Live media link & YouTube embeddability audit
+./scripts/test-docker.sh                             # Full suite + Linux visual regression snapshots in Docker
 ```
 
-- **Schema Validation**: Any generated or test `data.json` must validate cleanly against `consensus_songs.schema.DataJson`.
-- **Quote Verification**: Every LLM-extracted quote must pass deterministic normalized-substring verification (allowing `...` joins) against the scraped `review_text`; never bypass verification.
-- **Visual Regression Tests**: Run inside the pinned Linux Playwright Docker container so font rendering matches GitHub Actions CI.
+- **Visual Regression Baselines**: `Visual Regression (Docker)` runs automatically on PRs in `.github/workflows/test.yml` (and supports manual `workflow_dispatch` with `update_snapshots=true` to regenerate Linux PNG baselines when Docker is not running locally on macOS).
 
 ---
 
 ## Agent Sandbox Execution
 
 - **Direct Sandbox Bypass (`BypassSandbox: true`)**: Skip the initial sandboxed attempt and run directly with `BypassSandbox: true` for single commands that:
-  - Run Playwright E2E tests (`pytest tests/e2e`) or Playwright scripts connecting to a local `127.0.0.1` HTTP server.
+  - Run Playwright E2E tests (`pytest tests/e2e`) or Playwright scripts connecting to a local `127.0.0.1` / `localhost` HTTP server.
   - Make live network requests to `spotify.com`, `apple.com` (`api.music.apple.com`), `youtube.com` (`music.youtube.com`), `bandcamp.com`, `soundcloud.com`, `wikidata.org` (`query.wikidata.org`), `serper.dev` (`google.serper.dev`), `typesafe.ai`, or `anthropic.com`.
-  - Run `git` write or remote operations (`add`, `commit`, `checkout`, `branch`, `pull`, `push`) or `gh-gemini` CLI calls.
+  - Run `git` write or remote operations (`add`, `commit`, `rm`, `checkout`, `branch`, `pull`, `push`) or `gh-gemini` CLI calls.
   - Copy user-reviewed CSV files from `~/Downloads/`.
-- **Keep Offline Work Sandboxed**: Run offline Python scripts, cache inspections, file processing, and `pytest` unit tests inside the standard sandbox (`BypassSandbox: false`), splitting mixed chains so only the network/git step runs unsandboxed.
+- **Keep Offline Work Sandboxed**: Run offline Python scripts, cache inspections, file processing, `ruff`, `site_shells`, and `pytest` unit tests inside the standard sandbox (`BypassSandbox: false`), splitting mixed chains so only the network/git step runs unsandboxed.

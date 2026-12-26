@@ -1,8 +1,31 @@
 # The Stereo Record (Consensus Best Songs)
 
-Static web app and Python data pipeline for **The Stereo Record** — aggregating, normalizing, and interactively ranking year-end **"Best Songs of the Year"** critic lists across years (**2026** and **2025**, architected for future editions).
+Live site: **[thestereorecord.com](https://www.thestereorecord.com/)** · **[2026 Ranking](https://www.thestereorecord.com/2026/)** · **[2026 Year in Data](https://www.thestereorecord.com/2026/year-in-data/)** · **[2025 Ranking](https://www.thestereorecord.com/2025/)**
 
-Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025).
+## About
+
+**The Stereo Record** combines annual **"Best Songs of the Year"** critic lists into one interactive consensus ranking (**1,160** unique songs across **35** publications in **2026**; **882** songs across **29** publications in **2025**). Watch and listen to continuous previews, read verified critic review excerpts, filter by search, genre, or publication, export playlists, or tune the ranking curve and publication weights yourself—with every customization saved directly in the URL for sharing.
+
+I built it because each December I read through dozens of year-end lists to find great songs I missed, and I wanted a better way to prioritize what to listen to first.
+
+### New for 2026
+
+Rewritten from the ground up on the lessons of [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025) (see [`years/2026/README.md`](years/2026/README.md) for the full 2026 edition overview and 35-source table):
+
+- **Ground-Up Rewrite & Architecture Changes**:
+  - **Evergreen multi-year site & modular pipeline**: Replaced year-locked repos/domains and 2025's 340-cell notebook monolith with a single evergreen site (**[thestereorecord.com](https://www.thestereorecord.com/)**, `/2026/` + backfilled `/2025/`), isolated per-year `data.json` payloads, a unit-tested Python 3.13 package ([`consensus_songs`](python/src/consensus_songs/)), and per-year BeautifulSoup parsers capturing embedded media seeds and `#anchor` review deep links.
+  - **Purely additive single-curve ranking**: Retired all four 2025 boost multipliers in favor of a single continuous Zipf–Mandelbrot `(4, 6)` **Ranking Curve** slider ($C \in [0, 100]$, Consensus `25` ↔ Conviction `75`)—keeping 200-song lists uncapped without top-score distortion, making every score breakdown strictly additive, and adding optional **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`).
+  - **Upgraded entity verification, Bandcamp, ISRC, & quote hydration**: Paired **RapidFuzz + TypeSafe Jev** across Spotify, Apple Music, and YouTube; added automated **Bandcamp** hydration, collision-safe **Apple Music ISRC promotion** (`100%` ISRC coverage across multi-list 2026 songs), `100%` genre coverage, **Claude Haiku 5.5** verified quote extraction, and a standalone live link/embeddability auditor (`uv run check-links`).
+  - **Zero-build UI, continuous Mini-Player, & Year in Data**: Rebuilt in zero-framework Vanilla Modern CSS (`Auto` / `Dark` / `Light` themes) with a dockable **Live-Tuning Bar**, collapsible **Search & Genre/List Filter Bar** (`/`), persistent in-card + auto-docking **YouTube Mini-Player**, custom-ranking summary banner with one-tap `Copy link`, and crawlable **`/<year>/year-in-data/`** subpages + **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**.
+- **Standout 2026 Data Findings** *(full 9-part report & 16 SVG charts in [`years/2026/YEAR_IN_DATA.md`](years/2026/YEAR_IN_DATA.md))*:
+  - **78% single-list fragmentation**: **`905 of 1,160` songs (`78.0%`)** and **`66.3%` of primary artists (`550 / 829`)** appear on only a single list—even across 35 outlets—while **Tinashe — *"Melatonin"*** (`20` lists) leads a small tier of cross-coalition consensus hits.
+  - **Multi-track vote-splitting**: *Olivia Rodrigo* (`25` lists, `34` citations across `7` songs) and *Slayyyter* (`25` lists, `30` citations across `5` songs) appeared on more publications than *Tinashe* (`24`), and 8-song album splitters *Charli xcx* (`#28 -> #12`) and *Phoebe Bridgers* (`#27 -> #17`) surge into the Top 20 when **Artist Acclaim Boost** is enabled.
+  - **84% artist turnover & 2025/2026 split hits**: `83.7%` of 2026's primary artists were absent from 2025 lists (`only 8 of 25` top 2025 stars returned), while late-2025 releases that broke big in 2026 split their critical votes across two Decembers—combining non-overlapping 2025 citations vaults **Ella Langley — *"Choosin' Texas"*** **`+53` spots (`#63 -> #10`)** and **PinkPantheress & Zara Larsson — *"Stateside"*** **`+32` spots (`#62 -> #30`)**.
+  - **Hyperpop's `3.9×` Top-50 punch & off-Spotify Bandcamp coverage**: Hyperpop is just `3.6%` of cited songs yet claims **`14.0%` of the Top 50** (while Rock placed `0` of its `46` songs in the Top 50), and Bandcamp hosts **`64.3%` (`18 / 28`)** of 2026 songs absent from Spotify.
+
+### Contact
+
+Questions, feedback, or publication suggestions? Reach out to **Everett Anderson** on **[LinkedIn](https://www.linkedin.com/in/everett-anderson-swe/)** or open an issue on **[GitHub](https://github.com/eandx1/consensus-best-songs/issues)**.
 
 ## Architecture Overview
 
@@ -24,7 +47,8 @@ Builds on the lessons and foundation of [`consensus-best-songs-2025`](https://gi
 consensus-best-songs/
 ├── docs/
 │   ├── PLAN.md                   # 2026 & multi-year architecture, pipeline, and scope plan
-│   ├── FEATURE_MAP.md            # UI/UX feature checklist (2025 baseline -> 2026 v1.0)
+│   ├── FEATURE_MAP.md            # UI/UX feature checklist (2025 baseline -> 2026+)
+│   ├── SITE_COPY.md              # Canonical reference of user-facing UI copy across views & modals
 │   ├── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
 │   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 entity-matching verifier experiment write-up
 │   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 quote-extraction model bakeoff write-up
@@ -42,8 +66,8 @@ consensus-best-songs/
 │   └── tests/                    # Unit + Playwright E2E/visual tests
 ├── personal/                     # Local-only personal listening tracker & BTL pairwise ranker
 └── years/
-    ├── 2025/                     # 2025 config, BS4 parsers, overrides, notebooks, & analysis
-    └── 2026/                     # 2026 config, BS4 parsers, overrides, notebooks, & analysis
+    ├── 2025/                     # 2025 sources.py, BS4 parsers, overrides, notebooks, & analysis
+    └── 2026/                     # 2026 sources.py, BS4 parsers, overrides, notebooks, & analysis
 ```
 
 ## Data & Media Hydration Pipeline
@@ -130,18 +154,18 @@ uv run --project python python -m consensus_songs.link_checker --year 2026
 ## Design Docs & Year-in-Data Analyses
 
 - **[2026 Edition Overview (`years/2026/README.md`)](years/2026/README.md)** & **[2026 Year in Data (`years/2026/YEAR_IN_DATA.md`)](years/2026/YEAR_IN_DATA.md)** — 2026 overview, 2025->2026 architecture/feature upgrades, 35-source directory, and full 9-part empirical analysis & 16-SVG visual suite (including the interactive **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**, crawlable **[`/2026/year-in-data/`](https://www.thestereorecord.com/2026/year-in-data/)**, **[`ARTISTS.md`](years/2026/ARTISTS.md)**, and **[`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md)**).
-- **[AGENTS.md](AGENTS.md)** — Technical invariants, data schemas, security rules, and test commands for contributors and coding agents.
-- **[2026 & Multi-Year Plan](docs/PLAN.md)** — Full technical plan, data pipeline stages, ranking model, and v1.0 vs. v1.1 roadmap.
-- **[UI & UX Feature Map](docs/FEATURE_MAP.md)** — Complete feature tree comparing the 2025 baseline against 2026 v1.0.
+- **[AGENTS.md](AGENTS.md)** — Technical invariants, pipeline guardrails, security rules, and test commands for contributors and coding agents.
+- **[2026 & Multi-Year Plan](docs/PLAN.md)** — Architectural design doc covering data pipeline stages, single-curve ranking math, and frontend design.
+- **[UI & UX Feature Map](docs/FEATURE_MAP.md)** & **[Site Copy Reference](docs/SITE_COPY.md)** — Feature parity tree (2025 -> 2026+) and canonical inventory of live user-facing UI strings.
 - **[2025 Ranking Engine Review](docs/RANKING_REVIEW_2025.md)** — Mathematical review of the 2025 ranking engine and boost interactions.
 - **[2026 Entity-Matching Verifier Experiment](docs/VERIFIER_EXPERIMENT_2026.md)** — Stage 2 evaluation of RapidFuzz, TypeSafe Jev, and local Kev-4B.
 - **[2026 Quote-Extraction Model Bakeoff](docs/QUOTE_EXPERIMENT_2026.md)** — Stage 4 evaluation of Gemini 4 Hydrogen vs. Claude Haiku 5.5 and deterministic quote verification.
 - **[2026 Stage 5 Ranking, Group, & Weight Report](years/2026/analysis/STAGE5_REPORT_2026.md)** — Plain-English audit of publication overlap groups, source voting power, single-curve split-half calibration, and the 2026 leaderboard.
 - **[Ranking Curve Retrospective: Zipf–Mandelbrot `(4, 6)`](years/2026/experiments/curve_comparison/RETROSPECTIVE.md)** — Why we replaced the piecewise interpolation formula with a first-principles Zipf–Mandelbrot curve (`C = 25` Consensus default, `C = 75` Conviction).
 
-## 2026 Editorial & Ranking Notes
+## Ranking Model & Editorial Notes
 
-- **Single Continuous Ranking Curve (`curve_position` $C \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, C)$ with zero global boost multipliers, following the Zipf–Mandelbrot decay $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$—interpolating smoothly from deep-breadth left overdrive (`C = 0`, `K = 64, P = 1`) through **Consensus** (`C = 25`, `K = 20.25, P ≈ 1`, default) and **Conviction** (`C = 75`, `K = 0.25, P ≈ 1.36`) up to steep `1/r^3` `#1` obsession at `C = 100` (`K = 0, P = 3`).
+- **Single Continuous Ranking Curve (`curve_position` $C \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, C)$ with zero global boost multipliers, following the `#1`-normalized Zipf–Mandelbrot decay $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ ($K = 64(1 - C/100)^4$, $P = 1 + 2(C/100)^6$) from deep-breadth overdrive (`C = 0`) through **Consensus** (`C = 25`, default) and **Conviction** (`C = 75`) up to pure `1/r^3` `#1` passion (`C = 100`).
 - **Midpoint Shadow Ranks & Hybrid Multi-Song Slots**: Unranked lists use a configurable midpoint shadow rank $(1 + N) / 2$. When *The Guardian* (2026) bundled multiple Top-20 tracks by repeat artists into a single numbered slot, the lead track uses its published integer rank (`1..20`) and the 7 bundled runner-up tracks use `uses_shadow_rank: true` with a configurable back-half Top-20 `shadow_rank` (`15.5`).
 - **Artist Acclaim Boost & One Song Per Artist**: Optional `Off / On` switches (`?artist_boost=1`, `?one_per_artist=1`) in Tune Ranking handle artists who split critic votes across multiple tracks—either folding a decayed share of an artist's lower-ranked tracks ($0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$) into their currently highest-scoring lead track, or filtering the leaderboard to each artist's top track.
 

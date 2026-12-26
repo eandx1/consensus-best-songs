@@ -2,6 +2,9 @@
 
 This document records the experimental setup, model configurations, prompt iterations, benchmark results, and final ensemble design for Stage 2 song canonicalization (`01_parsed` -> `02_canonical`) on the 2026 dataset.
 
+> [!NOTE]
+> This benchmark was conducted mid-December against the initial **27-list** 2026 snapshot (`1,400` citations / `1,086` unique queries). The winning **RapidFuzz + TypeSafe Jev** ensemble shipped unchanged across the final **35-list** 2026 edition (`1,780` citations / `1,160` songs) and the **29-list** 2025 backfill (`1,438` citations / `882` songs).
+
 ---
 
 ## 1. Problem Statement & Dataset Scope

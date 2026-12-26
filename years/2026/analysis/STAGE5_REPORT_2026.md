@@ -1,6 +1,6 @@
 # 2026 Stage 5 Report: Publication Groups, Source Weights, & the First 2026 Leaderboard
 
-> **Looking for the full 35-list 2026 Year in Data analysis?** See **[`years/2026/README.md`](../README.md)** and **[`years/2026/YEAR_IN_DATA.md`](../YEAR_IN_DATA.md)** (along with **[`ARTISTS.md`](../ARTISTS.md)**, **[`EXCLUSIVE_SONGS.md`](../EXCLUSIVE_SONGS.md)**, and the **[Interactive 3D Publication Taste & Contrast Explorer](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**) for the complete 35-list / 1,160-song report and 15-SVG visualization suite.
+> **Looking for the full 35-list 2026 Year in Data analysis?** See **[`years/2026/README.md`](../README.md)** and **[`years/2026/YEAR_IN_DATA.md`](../YEAR_IN_DATA.md)** (along with **[`ARTISTS.md`](../ARTISTS.md)**, **[`EXCLUSIVE_SONGS.md`](../EXCLUSIVE_SONGS.md)**, and the **[Interactive 3D Publication Taste & Contrast Explorer](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**) for the complete 35-list / 1,160-song report and 16-SVG visualization suite.
 
 This report preserves our initial Stage 5 calibration audit after building the 2026 ranking engine, exporting [`site/data/2026/data.json`](../../../site/data/2026/data.json) (**984 unique songs** across **29 publications** and **1,490 citations**), and checking our publication groups, weights, and new single Ranking Curve slider against the real 2026 data.
 

@@ -1,6 +1,7 @@
 # Consensus Best Songs: 2026 & Multi-Year Plan
 
-This document lays out the concrete plan for the 2026 edition—built from the ground up to support 2026, 2027+, and a v1.1 backfill of 2025—reflecting our locked architecture, ranking simplifications, pipeline upgrades, and UI direction. (See also [`FEATURE_MAP.md`](FEATURE_MAP.md) and [`RANKING_REVIEW_2025.md`](RANKING_REVIEW_2025.md).)
+> [!NOTE]
+> Architectural design document for the 2026 & multi-year redesign of **The Stereo Record**. For current local commands, pipeline overview, and the live roadmap / open GitHub Issues, see **[`README.md`](../README.md)** and **[`AGENTS.md`](../AGENTS.md)**. (See also [`FEATURE_MAP.md`](FEATURE_MAP.md), [`SITE_COPY.md`](SITE_COPY.md), and [`RANKING_REVIEW_2025.md`](RANKING_REVIEW_2025.md).)
 
 ---
 
@@ -11,7 +12,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 - **Pragmatic HTML acquisition**: Manually saving rendered outerHTML per publication (`scrapes/*.html`) + deterministic **per-year** BeautifulSoup parsers (`years/2026/parsers/`). Avoids brittle headless-browser anti-bot arms races for ~30 pages once a year.
 - **Persistent local JSON caches + CSV manual overrides**: Caching Spotify, YouTube Music, YouTube Video, Apple Music, and LLM quote responses on disk so re-runs are instant and free, paired with explicit CSV override tables for edge cases.
 - **LLM quote extraction with deterministic verification**: Structured extraction via **Claude Haiku 5.5** (`effort="high"`, selected after benchmarking against **Gemini 4 Hydrogen**—see [`QUOTE_EXPERIMENT_2026.md`](QUOTE_EXPERIMENT_2026.md)) paired with strict forward-order normalized substring verification (allowing `" ... "` joins, minimal `[bracket]` glue, and explicit abstention when a blurb isn't descriptive of the song).
-- **1:1 Python <-> JavaScript ranking parity + CI guardrails**: Python reference implementation, Playwright E2E + visual regression tests in GitHub Actions, Pydantic JSON validation, Claude Code PR review on `main`, and promoting `main` -> `live` for production Vercel deploys.
+- **1:1 Python <-> JavaScript ranking parity + CI guardrails**: Python reference implementation, Playwright E2E + Linux Docker visual regression tests in GitHub Actions, Pydantic JSON validation, and promoting `main` -> `live` for production Vercel deploys.
 
 ### Key Upgrades & Simplifications for 2026 (v1.0)
 1. **Evergreen naming, domain, and multi-year URL routing** (`/2026/`, and `/2025/` in v1.1) instead of year-locked repo and domain names.
@@ -30,7 +31,7 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 
 ### Domain, Data Isolation, & URL Structure
 - **Single evergreen repo**: `eandx1/consensus-best-songs`.
-- **Single evergreen domain**: **`thestereorecord.com`** (*The Stereo Record* — branding & UI style migration slated right after initial UI polish).
+- **Single evergreen domain**: **`thestereorecord.com`** (*The Stereo Record*, with `bestsongs2025.com` -> `/2025/` and `bestsongs2026.com` -> `/2026/` redirects in [`vercel.json`](../vercel.json)).
 - **Separate `data.json` per year**:
   - Each year lives in its own isolated payload (`site/data/2026/data.json`, `site/data/2025/data.json`) indexed by a tiny ~100-byte `site/data/years.json` manifest. The browser only ever downloads and parses the active year's JSON.
   - Inside `site/data/2026/data.json`, a top-level `"year": 2026` metadata header self-identifies the payload for Pydantic schema validation and CSV/playlist exports.
@@ -45,54 +46,58 @@ This document lays out the concrete plan for the 2026 edition—built from the g
 ```text
 consensus-best-songs/
 ├── .github/workflows/
-│   ├── test.yml                  # Python unit tests + Playwright E2E/visual (Python 3.13)
-│   ├── lint-json.yml             # Validates site/data/years.json & site/data/*/data.json against Pydantic schema
-│   └── claude-code-review.yml    # Automated PR review targeting main
+│   ├── test.yml                  # Python unit tests + Playwright E2E/axe + Linux Docker visual regression
+│   └── lint-json.yml             # Validates site/data/years.json & site/data/*/data.json against Pydantic schema
 ├── docs/
-│   ├── PLAN.md                   # This plan
-│   ├── FEATURE_MAP.md            # 2025 -> 2026 UI/UX feature checklist
+│   ├── PLAN.md                   # This architectural plan
+│   ├── FEATURE_MAP.md            # 2025 -> 2026+ UI/UX feature checklist
+│   ├── SITE_COPY.md              # Canonical reference of user-facing UI strings
 │   ├── RANKING_REVIEW_2025.md    # 2025 math review motivating single-curve design
 │   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 RapidFuzz vs. TypeSafe Jev vs. Kev-4B study
 │   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 Gemini 4 Hydrogen vs. Claude Haiku 5.5 study
 ├── site/                         # Static web root deployed by Vercel (zero build step)
 │   ├── index.html                # Semantic HTML app shell
-│   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, rendering
+│   ├── 2025/ & 2026/             # Per-year static HTML shells (Top-25 JSON-LD + /year-in-data/ subpages)
+│   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, player, rendering
 │   ├── styles/                   # Vanilla Modern CSS (@layer base, layout, components, skins)
 │   │   ├── main.css
 │   │   └── skins/                # Per-skin CSS custom properties & structural overrides
 │   ├── fonts/                    # Self-hosted WOFF2 fonts (zero CLS)
 │   └── data/
 │       ├── years.json            # Tiny manifest: [{"year": 2026, "default": true, ...}]
-│       └── 2026/
-│           └── data.json         # Standalone 2026 song & config payload
+│       ├── 2025/data.json        # Standalone 2025 song & config payload
+│       └── 2026/                 # Standalone 2026 data.json + cross_year.json split sidecar
 ├── python/
 │   ├── pyproject.toml            # Python 3.13+, uv-managed
 │   ├── src/consensus_songs/      # Reusable, unit-tested year-agnostic library code
-│   │   ├── schema.py             # Pydantic models for ParsedEntry, Song, SourceConfig, DataJson
+│   │   ├── schema.py             # Pydantic models for ParsedEntry, Song, SourceConfig, DataJson, CrossYearJson
 │   │   ├── ranking.py            # Reference single-curve ranking engine (1:1 parity with app.js)
+│   │   ├── site_shells.py        # Static per-year HTML shell, Top-25 JSON-LD, & sitemap generator
 │   │   ├── html_utils.py         # Markup-agnostic text normalizers & Spotify/YT/Apple/BC URL parsers
 │   │   ├── matching/
 │   │   │   ├── spotify.py        # Spotipy search, ISRC lookup, canonical artist formatting
 │   │   │   ├── youtube.py        # ytmusicapi + official video matching + embeddability check
 │   │   │   ├── apple_music.py    # Apple Music ISRC + fallback search
+│   │   │   ├── bandcamp.py       # Wikidata SPARQL + cached web search + two-tier verification
 │   │   │   ├── genres.py         # Cross-platform Spotify + Apple Music genre normalization
-│   │   │   ├── media.py          # Stage 3 multi-platform hydration orchestrator & audits
+│   │   │   ├── media.py          # Stage 3 hydration orchestrator, Apple ISRC promotion, & audits
 │   │   │   ├── playlists.py      # Official publication playlist discovery, caching, & read-only match audit
 │   │   │   ├── systemone.py      # TypeSafe Jev (/v1/systemone) multi-candidate verifier client
 │   │   │   └── verifier.py       # RapidFuzzMatchVerifier & MatchVerifier protocol
 │   │   ├── quotes.py             # Pluggable LLM quote extractor (Claude Haiku 5.5) + '...' verifier
-│   │   ├── link_checker.py       # [v1.2] CLI/script to audit broken, drifted, or unembeddable media links (primarily for 2025 backfill)
+│   │   ├── link_checker.py       # Standalone CLI (`check-links`) auditing broken, relinked, or unembeddable media links
 │   │   └── analysis/
 │   │       ├── overlap.py        # Song/artist overlap matrices & empirical source clustering
 │   │       ├── sensitivity.py    # Monte Carlo split-half calibration & curve stability
-│   │       └── plots.py          # Reusable SVG chart generators
+│   │       ├── plots.py          # Reusable Stage 5 SVG chart generators
+│   │       └── year_in_data.py   # 2026 Year-in-Data SVGs, 3D viewer, cross_year.json, & markdown tables
 │   └── tests/
-│       ├── unit/                 # Fast unit tests for matching, verifier, ranking, quotes, URL helpers
-│       └── e2e/                  # Playwright browser, live-slider, & visual regression tests
+│       ├── unit/                 # Fast unit tests for matching, verifier, ranking, quotes, parsers, link_checker
+│       └── e2e/                  # Playwright browser, parity, axe WCAG AA, & Docker visual regression tests
 └── years/                        # Strictly year-specific inputs, BS4 parsers, overrides, and notebooks
-    └── 2026/
-        ├── config.yaml           # Sources, URLs, list types, weights, default curve position
-        ├── parsers/              # Per-year BS4 parsers (isolated to 2026 markup; extracts media + #anchors)
+    └── 2025/ & 2026/
+        ├── sources.py            # Canonical source registry: URLs, list types, clusters, calibrated weights
+        ├── parsers/              # Per-year BS4 parsers (isolated to year markup; extracts media + #anchors)
         ├── overrides/
         │   ├── manual_overrides.csv       # Stage 2 citation-level identity overrides
         │   ├── media_overrides.csv        # Stage 3 song-level media & genre overrides
@@ -123,12 +128,12 @@ Because publication layouts and DOM markup change significantly every year, all 
 
 | Component in 2025 Repo | Action for 2026 Repo | Notes |
 | :--- | :--- | :--- |
-| `.github/workflows/test.yml`, `lint-json.yml`, `claude-code-review.yml` | **Copy & upgrade** | Bump Python `3.11` -> `3.13`; upgrade `lint-json.yml` to full Pydantic schema validation on `site/data/*/data.json`. |
+| `.github/workflows/test.yml`, `lint-json.yml` | **Copy & upgrade** | Bump Python `3.11` -> `3.13`; upgrade `lint-json.yml` to full Pydantic schema validation on `site/data/*/data.json`. |
 | `best_songs_merge.ipynb` BS4 helpers | **Write fresh per-year parsers in `years/2026/parsers/`** | Move generic URL/whitespace helpers to `html_utils.py`; build 2026 parsers against `years/2026/scrapes/*.html` capturing media embeds + `#anchors`. |
 | `best_songs_merge.ipynb` cells 114–191 (Spotify + Apple Music) | **Extract to `consensus_songs/matching/`** | Seed first with `scraped_media` IDs when present; keep `create_clean_spotify_query`, acronym handling, Oxford-comma artist joiner, and ISRC-first Apple Music lookup + JSON cache. |
 | `best_songs_merge.ipynb` cells 244–258 (YTM + Official Video) | **Extract to `consensus_songs/matching/youtube.py`** | Keep `verify_youtube_song_match_v4` and `find_official_video_smart` (`99.1%` coverage in 2025), plus batch `status.embeddable` check. |
 | `best_songs_merge.ipynb` cells 259–271 (Quote extraction) | **Extract to `consensus_songs/quotes.py`** | Benchmarked **Gemini 4 Hydrogen (`low` / `medium`) vs. Claude Haiku 5.5 (`medium` / `high`)** on a 40-blurb stratified sample; standardized on **`claude-haiku-5-5` (`effort="high"`)** with forward-order `verify_quote` substring/`" ... "` verification. |
-| `python/notebooks/parameter_sensitivity.py` | **Adapt in `consensus_songs/analysis/sensitivity.py`** | Run 300-trial split-half reliability & stability checks across the new single-curve parameter $t \in [0, 100]$. |
+| `python/notebooks/parameter_sensitivity.py` | **Adapt in `consensus_songs/analysis/sensitivity.py`** | Run 300-trial split-half reliability & stability checks across the single-curve parameter $C \in [0, 100]$. |
 | `python/tests/*` & `scripts/test-docker.sh` | **Port & adapt** | Keep local CORS test server, `test_score_accuracy.py` Python-vs-JS parity suite, filter/export E2E tests, and `axe` accessibility checks. |
 | `index.html` & `script.js` | **Refactor cleanly into `site/`** | Keep URL state sync, lazy YouTube poster previews, progressive loading, export modals, and SVG icons; rebuild styles in Vanilla Modern CSS with live-tuning mini-bar. |
 
@@ -250,43 +255,10 @@ Let visitors watch videos directly in full-width song cards while preserving con
   3. **Hi-Fi Industrial *(Light/Metallic)***: Dieter Rams / Teenage Engineering matte aluminum, recessed slider trackwells, international orange accents.
   4. **Retro Keeper**: Carry over one polished favorite from 2025 (*Studio 808* or *Deep-Space CRT*).
 
-### v1.0 Feature Scope vs. v1.1–v1.4 Roadmap
-- **In v1.0 (2026 Launch)**:
-  - Multi-year repo layout + `/` & `/2026/` routing + `site/data/2026/data.json` indexed by `site/data/years.json`.
-  - Uncapped lists, single continuous Ranking Curve slider (zero boost multipliers), data-driven source groupings, lean `Minimum Source Count` song filter, and hybrid shadow-rank support (*The Guardian* `15.5`).
-  - Rich BS4 extraction (embedded media cross-checks + official publication playlist audit + per-song `#anchor` review links) + **TypeSafe Jev** ensemble verification + **Claude Haiku 5.5 (`effort="high"`)** verified quote extraction.
-  - Clean, high-readability **Dark Mode skin** with familiar 2025-style Song Cards (built on skin-ready CSS `@layer` + custom properties), **Minimized Live-Tuning Bar**, all **6 `<dialog>` modals** (Tune with live Decay Curve & Rank Equalizer visualizations, Reviews, Ranking Details, Listen on YouTube, Download CSV with first-tier Bandcamp + SoundCloud columns, About), and full Playwright E2E + Python-vs-JS score parity + `axe` accessibility + Docker Linux visual regression tests on every PR.
-- **Shipped in v1.1 So Far**:
-  - Category & Shadow-Rank SVG symbols + accessible tooltips, copy polish (`SITE_COPY.md`), and *The Stereo Record* (`www.thestereorecord.com`) identity.
-  - Default Dark (*Midnight Blue Note*) & Light (*Daylight Ivory*) modes (`Auto` / `Light` / `Dark` in the hamburger menu, persisted in `localStorage`).
-  - 2025 backfill (`site/data/2025/data.json`), multi-year switcher, and `vercel.json` host redirects (`bestsongs2025.com` -> `/2025/`, `bestsongs2026.com` -> `/2026/`).
-  - In-Page Continuous Mini-Player ("Play Through the List" persistent YouTube split-shelf player with live re-ranking queue tracking).
-  - **Artist Options** in Tune Ranking: **Artist Acclaim Boost** (`?artist_boost=1`, with inline borderless `+Acclaim` pill on boosted lead-song cards and Ranking Details breakdown) and **One Song Per Artist** (`?one_per_artist=1`) with 1:1 Python + JS parity.
-  - **Automated Bandcamp Link Hydration (`bandcamp.py`)**: Bulk Wikidata SPARQL (`P1902 -> P3283`) + cached Serper/Brave web search + two-tier RapidFuzz/Jev verification across 2026 (`394 / 1,160` songs, `34.0%`) and 2025 (`282 / 882` songs, `32.0%`).
-  - **35-List 2026 Roster, `1.00/0.90` Flagship Weight Calibration, & `100%` Genre Coverage**: Added *The Quietus* (`100` tracks) and *POW Magazine* (`50` rap singles) to `Specialists` (`1,160` songs / `1,780` citations), rebalanced default source weights under a `1.00` flagship ceiling (`Tastemakers 44.7%`, `Critical Authority 25.8%`, `Mainstream 19.0%`, `Specialists 10.5%` of Consensus Top-50 points), completed `100%` genre coverage across both 2026 (`1,160 / 1,160`) and 2025 (`882 / 882`), and disabled the `lite-youtube` top thumbnail vignette across embeds and `og-image.png`.
-  - **Collapsible Search & Genre / Publication List Filter Bar**: Header search icon toggle (`/` shortcut) revealing a flush control bar above `#1` with diacritic-insensitive multi-token search (`?q=`), searchable multi-select `Genre` (`?genre=`) and `List` (`?list=`) dropdowns (`OR` within Genre/List, `AND` across controls), Global Order rank preservation, and 1:1 Python + JS parity.
-  - **Expanded 2026 "Year in Data" Repo Analyses, Crawlable `/<year>/year-in-data/` Full-Page View, & Static Top-25 `ItemList` JSON-LD ([`years/2026/README.md`](../years/2026/README.md), [`YEAR_IN_DATA.md`](../years/2026/YEAR_IN_DATA.md), [`ARTISTS.md`](../years/2026/ARTISTS.md), [`EXCLUSIVE_SONGS.md`](../years/2026/EXCLUSIVE_SONGS.md), `#year-data-view`, [`site_shells.py`](../python/src/consensus_songs/site_shells.py))**: 16-SVG visualization suite (fragmentation funnel & step ladder, song/artist exclusivity, multi-track vote-splitting & `+Acclaim` movers, 2025→2026 artist churn, cross-category coalitions & lone-wolf `#1/#2` picks, Nov–Dec ballot dead zone & 2025/2026 split-song counterfactuals, genre over-indexing & YoY shifts, platform/Bandcamp coverage & track durations), interactive 3D Publication Taste & Contrast viewer mirrored at `site/analysis/2026/taste-space-3d.html`, lazy-loaded `<1 KB` `cross_year.json` 2025/2026 split sidecar, pre-rendered crawlable `/<year>/year-in-data/` full-page view (linked from `☰` and the `About` modal, with `View ranking` header action and exact Back/Forward scroll restoration), and Schema.org Top-25 `ItemList` JSON-LD embedded in `site/<year>/index.html`.
-  - **Muted Zero-Weight (`0.00`) Source Visual Feedback**: When a publication's weight is set to `0.00`, keep its `.source-pill` in place on remaining multi-list song cards in a muted gray state (still clickable to read its review excerpt, with `(muted · 0 weight)` tooltip and muted review heading + `Muted (0 weight)` subtitle), dim its row with `(Muted)` after the rank + muted `0.00` badge in Ranking Details (`#modal-stats`), and dim its `0.00` slider row in `Tune Ranking`.
-  - **Custom-Ranking Sharing Link & Explanation Banner (`#tuned-banner` & `#tune-copy-link`)**: Compact summary bar above `#1` whenever non-default ranking params (`curve`, `artist_boost`, `one_per_artist`, `min_sources`, `w_*`, `sr_*`) are active, displaying a human-readable summary of active tweaks alongside *Copy link* (`Copied!` feedback), *Tune*, and *Reset* actions, paired with a `Copy link` button in the `Tune Ranking` modal footer.
-  - **Apple Music ISRC Hydration for Non-Spotify Songs**: Collision-safe Stage 3 promotion of verified Apple Music `attributes.isrc` values (`accepted` / `override`) onto off-Spotify tracks across 2026 (`+10` tracks -> `1,142 / 1,160` ISRCs, `100%` of multi-list songs) and 2025 (`+7` tracks -> `874 / 882` ISRCs), recording `stage2_canonical_id` and `isrc_source` while remapping Stage 4 quotes via `align_quotes_to_promoted_ids()` ahead of `build_year_data_json()`.
-  - **Standalone Link & Embeddability Checker (`link_checker.py` / `uv run check-links`)**: Read-only live CLI auditor checking 2025 and 2026 YouTube video/music embeddability (`player_broken` vs. `fallback_ok`), Spotify IDs/relinks, Apple Music catalog tracks, and Bandcamp/SoundCloud/`other` URLs into structured `link_check_issues.csv` and `link_check_report.json` outputs.
-  - **Automated Playwright Docker Visual Regression on PRs**: Re-enabled the `Visual Regression (Docker)` job on `pull_request` and `push` in `.github/workflows/test.yml`.
-- **Remaining in v1.1**:
-  1. *(Optional)* **Additional Visual Skins ([#97](https://github.com/eandx1/consensus-best-songs/issues/97))** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
-  2. *(If published)* **Late-Straggler 2026 Lists ([#99](https://github.com/eandx1/consensus-best-songs/issues/99))** (*Time*, *Okayplayer*).
-- **Next Up (v1.2 — Ordered Priorities)**:
-  1. **Quick Group / Category Source Weight Presets in `Tune Ranking` ([#98](https://github.com/eandx1/consensus-best-songs/issues/98))**:
-     - One-tap preset chips ("Lenses") and/or per-category quick controls (*Critical Authority*, *Tastemakers*, *Specialists*, *Mainstream*) in *Source Weights* so visitors can reshape the 35 source weights on mobile and desktop without dragging individual sliders, serializing directly to standard `?w_*` URL params.
-- **Additional Maintenance & Deferred Items**:
-  - **Spotify OAuth Playlist Export ([#95](https://github.com/eandx1/consensus-best-songs/issues/95))**: PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification.
-- **Parking Lot**:
-  - **Compact Row View (`Cards <-> Compact` toggle, [#101](https://github.com/eandx1/consensus-best-songs/issues/101))** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
-  - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`, [#96](https://github.com/eandx1/consensus-best-songs/issues/96))** (showing how many spots a song moved relative to default Consensus while tuning).
-  - **"Find My Critic Twin" ([#100](https://github.com/eandx1/consensus-best-songs/issues/100))** taste-alignment tool.
-
 ---
 
-## 7. Remaining Open Questions
+## 7. Roadmap & Open Future Work
 
-1. **Late-Straggler 2026 Lists**: Monitor whether *Time* or *Okayplayer* publish year-end 2026 song lists before closing out the 2026 roster at `35` publications.
-2. **Additional Optional Visual Skins**: Decide whether Dark (*Midnight Blue Note*) and Light (*Daylight Ivory*) cover all needs for 2026 or if a third optional theme from `years/2026/experiments/theme_exploration/` is worth adding.
+All v1.0, v1.1, and core v1.2 milestones (Light/Dark themes, 2025 backfill & domain redirects, continuous in-card/auto-docking Mini-Player, Artist Acclaim Boost & One Song Per Artist, automated Bandcamp hydration, collapsible Search/Genre/List filter bar, crawlable `/<year>/year-in-data/` views & Top-25 JSON-LD, muted `0.00`-weight visual feedback, shared custom-ranking summary banner & `Copy link`, Stage-3 Apple Music ISRC promotion, standalone `uv run check-links` auditor, and PR visual regression checks) have shipped.
+
+To avoid maintaining duplicate checklists across docs, live status and remaining open enhancements are tracked in **[`README.md` — Roadmap & TODOs](../README.md#roadmap--todos)** and GitHub Issues (**[#95](https://github.com/eandx1/consensus-best-songs/issues/95)**–**[#101](https://github.com/eandx1/consensus-best-songs/issues/101)**).
