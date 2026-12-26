@@ -1004,3 +1004,139 @@ def test_zero_weight_muted_source_pills_stats_and_reviews(
     assert aurora_card.locator("button.source-pill.is-muted").count() == 0
 
 
+def test_custom_ranking_summary_banner_and_copy_link(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Shared custom URLs show a summary bar above #1 with Copy link / Tune / Reset actions, Tune modal footer Copy link flushes URL synchronously, 320px mobile avoids overflow, and Dark/Light pass axe."""
+    from axe_playwright_python.sync_playwright import Axe
+
+    def assert_axe_clean(context_label: str) -> None:
+        res = Axe().run(synthetic_page)
+        serious = [
+            v
+            for v in res.response.get("violations", [])
+            if v.get("impact") in ("critical", "serious")
+        ]
+        assert serious == [], f"{context_label} WCAG AA violations: {serious}"
+
+    synthetic_page.add_init_script(
+        """(() => {
+            window.__copiedUrls = [];
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: {
+                    writeText: async (text) => {
+                        window.__copiedUrls.push(String(text));
+                    },
+                },
+            });
+        })();"""
+    )
+
+    # 1. Default ranking (and view-only search/pagination params) keeps #tuned-banner hidden
+    synthetic_page.emulate_media(color_scheme="dark")
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/?q=Aurora")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+    banner = synthetic_page.locator("#tuned-banner")
+    expect(banner).to_be_hidden()
+
+    # 2. Deep-linked custom ranking URL renders #tuned-banner with human-readable explanation
+    custom_qs = "?curve=75&artist_boost=1&w_pitchfork=0.00&w_stereogum=1.50&sr_guardian=12"
+    synthetic_page.goto(f"{server_url}/2026/{custom_qs}")
+    synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
+
+    expect(banner).to_be_visible()
+    summary = synthetic_page.locator("#tuned-banner-summary")
+    expect(summary).to_have_text(
+        "Conviction (75) · Acclaim Boost · Pitchfork muted · 1 weight adjusted · 1 shadow rank adjusted"
+    )
+    assert_axe_clean("Tuned ranking summary banner (dark)")
+
+    # 3. Clicking Copy link on #tuned-banner writes full URL & shows Copied! confirmation
+    banner_copy = synthetic_page.locator("#banner-copy-link")
+    expect(banner_copy.locator(".copy-link-label")).to_have_text("Copy link")
+    banner_copy.click()
+    expect(banner_copy).to_have_class(re.compile(r"\bis-copied\b"))
+    expect(banner_copy.locator(".copy-link-label")).to_have_text("Copied!")
+    copied_1 = synthetic_page.evaluate("() => window.__copiedUrls.at(-1)")
+    assert "curve=75" in copied_1
+    assert "artist_boost=1" in copied_1
+    assert "w_pitchfork=0.00" in copied_1
+    assert "w_stereogum=1.50" in copied_1
+    assert "sr_guardian=12" in copied_1
+    assert_axe_clean("Tuned ranking summary banner in Copied! state (dark)")
+
+    # 4. Light skin WCAG AA check on #tuned-banner (including Copied! state)
+    synthetic_page.locator("#hamburger-btn").click()
+    synthetic_page.locator("[data-action='set-theme'][data-theme='light']").click()
+    synthetic_page.keyboard.press("Escape")
+    expect(synthetic_page.locator("html")).to_have_attribute("data-skin", "light")
+    banner_copy.click()
+    expect(banner_copy).to_have_class(re.compile(r"\bis-copied\b"))
+    assert_axe_clean("Tuned ranking summary banner in Copied! state (light)")
+
+    # 5. Narrow 320px mobile check: banner wraps cleanly with zero horizontal overflow & right-justified actions
+    synthetic_page.set_viewport_size({"width": 320, "height": 667})
+    mobile_banner_geo = synthetic_page.evaluate(
+        """() => {
+            const b = document.getElementById('tuned-banner');
+            const bStyle = getComputedStyle(b);
+            const bRect = b.getBoundingClientRect();
+            const aRect = b.querySelector('.tuned-banner-actions').getBoundingClientRect();
+            const innerRight = bRect.right - parseFloat(bStyle.borderRightWidth) - parseFloat(bStyle.paddingRight);
+            return {
+                scrollWidth: document.documentElement.scrollWidth,
+                actionsRightDelta: Math.abs(innerRight - aRect.right),
+            };
+        }"""
+    )
+    assert mobile_banner_geo["scrollWidth"] <= 320
+    assert mobile_banner_geo["actionsRightDelta"] <= 2
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+
+    # 6. Banner Tune button opens #modal-tune; footer Copy link flushes synchronous slider changes immediately
+    banner.locator("[data-action='open-tune-modal']").click()
+    expect(synthetic_page.locator("#modal-tune")).to_be_visible()
+    min_src_slider = synthetic_page.locator("#setting-ranking-min_sources")
+    min_src_slider.fill("2")
+    min_src_slider.dispatch_event("input")
+
+    # Moving a setting immediately clears any prior Copied! feedback; clicking #tune-copy-link flushes min_sources=2
+    tune_copy = synthetic_page.locator("#tune-copy-link")
+    expect(tune_copy.locator(".copy-link-label")).to_have_text("Copy link")
+    tune_copy.click()
+    expect(tune_copy).to_have_class(re.compile(r"\bis-copied\b"))
+    expect(tune_copy.locator(".copy-link-label")).to_have_text("Copied!")
+    copied_2 = synthetic_page.evaluate("() => window.__copiedUrls.at(-1)")
+    assert "min_sources=2" in copied_2
+    assert_axe_clean("Tune modal with footer Copied! state (light)")
+    synthetic_page.locator("#modal-tune .close-modal").first.click()
+
+    expect(summary).to_contain_text("2+ lists required")
+
+    # 7. Clicking Reset on #tuned-banner hides the banner, restores Tune button, and strips ranking params from URL
+    banner.locator("[data-action='reset-ranking']").click()
+    expect(banner).to_be_hidden()
+    expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tune")
+    assert "?" not in synthetic_page.url
+
+    # 8. Multi-source & plural summary formatting (2 muted vs. 3+ muted, One song per artist, plural weights & shadow ranks)
+    synthetic_page.goto(
+        f"{server_url}/2026/?one_per_artist=1&w_consequence=0&w_pitchfork=0&w_stereogum=1.20&w_hnhh=0.50&sr_guardian=12&sr_rough_trade=20"
+    )
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(banner).to_be_visible()
+    expect(summary).to_have_text(
+        "One song per artist · Consequence & Pitchfork muted · 2 weights adjusted · 2 shadow ranks adjusted"
+    )
+
+    synthetic_page.goto(
+        f"{server_url}/2026/?w_consequence=0&w_pitchfork=0&w_stereogum=0"
+    )
+    synthetic_page.wait_for_selector("article.song-card")
+    expect(summary).to_have_text("3 lists muted")
+
+

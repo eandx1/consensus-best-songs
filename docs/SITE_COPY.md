@@ -94,6 +94,22 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
   - Clear all action:
     > Clear all
 
+### Custom-Ranking Summary Banner (`#tuned-banner`, shown above `#1` whenever ranking settings differ from defaults)
+- **Prefix Label:**
+  > **Tuned ranking:**
+- **Summary Items (`·`-separated active customizations):**
+  - Curve: `{mode_label} ({curve_value})` *(e.g. `Conviction (75)`)*
+  - Artist acclaim boost: `Acclaim Boost`
+  - One song per artist: `One song per artist`
+  - Minimum source count: `{min_sources}+ lists required`
+  - Muted lists (`0.00` weight): `{pub} muted` · `{pub1} & {pub2} muted` · `{count} lists muted`
+  - Adjusted weights: `{count} {weight|weights} adjusted`
+  - Shadow ranks: `{count} {shadow rank|shadow ranks} adjusted`
+- **Banner Action Buttons:**
+  > Copy link *(switches briefly to `Copied!`)*
+  > Tune
+  > Reset
+
 ### Song Cards & Pagination
 - **Artist Acclaim Boost Card Indicator & Tooltip (inline next to artist name when `Artist Acclaim Boost` is active on a multi-song artist's lead track):**
   - Pill label:
@@ -391,6 +407,14 @@ Dynamic placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs
 
 - **Slider Helper:**
   > Only include songs cited by at least this many active lists.
+
+### Modal Footer Actions
+- **Buttons:**
+  > Copy link *(switches briefly to `Copied!`)*
+  > Back to top
+  > Minimize
+  > Reset
+  > Close
 
 ---
 

@@ -85,7 +85,7 @@ Legend: `[KEEP]` carried forward · `[SIMPLIFY]` streamlined · `[UPGRADE]` enha
 │   │   ├── [KEEP] About (includes inline "See the Year in data." link)
 │   │   └── [v1.2] Export to Spotify (PKCE OAuth playlist creation, deferred to v1.2)
 │   ├── [SHIPPED v1.1] Collapsible Search & Genre / Publication List Filter Bar (`/` shortcut, `?q=`, `?genre=`, `?list=`)
-│   ├── [v1.2]    Shared Custom-URL Summary Banner above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
+│   ├── [SHIPPED v1.2] Shared Custom-URL Summary Banner (`#tuned-banner`) above `#1` when opening non-default customized links + `Copy link` button in Tune modal footer
 │   └── [v1.2]    Quick Group / Category Source Weight Presets ("Lenses" & category controls) in `Tune Ranking`
 │
 ├── Sticky / Minimized Live-Tuning Bar & Mini-Player
