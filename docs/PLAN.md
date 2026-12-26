@@ -269,17 +269,19 @@ Let visitors watch videos directly in full-width song cards while preserving con
 - **Remaining in v1.1**:
   1. *(Optional)* **Additional Visual Skins** drawing from `years/2026/experiments/theme_exploration/` if desired beyond Dark and Daylight Ivory.
   2. *(If published)* **Late-Straggler 2026 Lists** (*Time*, *Okayplayer*).
-- **Next Up (v1.2)**:
-  - **Custom-Ranking Sharing Polish**:
-    - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `artist_boost`, `one_per_artist`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact summary bar above `#1` with quick *Tune* / *Reset* actions so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
-    - **`Copy link` Button in Tune Modal Footer**: One-click share URL copy with confirmation feedback.
-  - **One-Tap Source Weight Presets ("Lenses") in `Tune Ranking`**: Preset chips / per-category controls at the top of *Source Weights* (e.g. *Default*, *Critics & Indie*, *Specialists*, *Pop & Mainstream*) so visitors can reshape the 35 source weights on mobile and desktop without dragging individual sliders, serializing directly to standard `?w_*` URL params.
-  - **Pre-`live` Hardening & Maintenance**:
-    - **Standalone `link_checker.py` CLI (`uv run check-links`)**: Audit 2025 and 2026 YouTube embeddability, Spotify IDs, Apple Music URLs, and Bandcamp links for link rot or metadata drift.
-    - **Re-enable Playwright Docker Visual Regression on PRs**: Remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once UI iteration stabilizes.
-    - **Spotify OAuth Playlist Export**: PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification.
-- **Deferred to v1.3 (Nice-to-Have)**:
-  - **Apple Music ISRC Fallback for Non-Spotify Songs**: When a song has no Spotify match (`OTHER:...`, `YT:...`, or `NAME:...` fallback `canonical_id` from Stage 2, e.g. Spotify-boycotting releases like Massive Attack & Tom Waits's *"Boots on the Ground"*) and Stage 3 verifies a strong Apple Music match with a non-colliding `attributes.isrc`, promote that ISRC to `Song.id` (while preserving backward-compatible `media_overrides.csv` lookup by pre-promotion fallback ID) so CSV playlist exports include authoritative ISRCs for Soundiiz / TuneMyMusic imports.
+- **Next Up (v1.2 — Ordered Priorities)**:
+  1. **Custom-Ranking Sharing Link & Explanation**:
+     - **Shared Custom-URL Explanation Banner**: When a visitor opens a deep-linked custom ranking URL (non-default `curve`, `artist_boost`, `one_per_artist`, `min_sources`, source `w_*` weights, or `sr_*` shadow ranks), display a compact summary bar above `#1` with quick *Tune* / *Copy link* / *Reset* actions so shared links are immediately self-explanatory beyond the `"Tuned"` button state.
+     - **`Copy link` Button in Tune Modal Footer**: One-click share URL copy with `"Copied!"` confirmation feedback.
+  2. **Apple Music ISRC Hydration for Non-Spotify Songs**:
+     - When a song has no Spotify match (`OTHER:...`, `YT:...`, or `NAME:...` fallback `canonical_id` from Stage 2, e.g. Spotify-boycotting releases like Massive Attack & Tom Waits's *"Boots on the Ground"*) and Stage 3 verifies a strong Apple Music match with a non-colliding `attributes.isrc`, promote that ISRC to `Song.id` (while preserving backward-compatible `media_overrides.csv` lookup by pre-promotion fallback ID) so CSV playlist exports include authoritative ISRCs for Soundiiz / TuneMyMusic imports across 2026 and 2025.
+  3. **Standalone Link & Embeddability Checker (`link_checker.py` / `uv run check-links`)**:
+     - CLI auditor checking 2025 and 2026 YouTube video/music embeddability, Spotify IDs, Apple Music URLs, and Bandcamp links for link rot or metadata drift.
+  4. **Quick Group / Category Source Weight Presets in `Tune Ranking`**:
+     - One-tap preset chips ("Lenses") and/or per-category quick controls (*Critical Authority*, *Tastemakers*, *Specialists*, *Mainstream*) in *Source Weights* so visitors can reshape the 35 source weights on mobile and desktop without dragging individual sliders, serializing directly to standard `?w_*` URL params.
+- **Additional Maintenance & Deferred Items**:
+  - **Re-enable Playwright Docker Visual Regression on PRs**: Remove the `workflow_dispatch`-only guard on the `visual` job in `.github/workflows/test.yml` once UI iteration stabilizes.
+  - **Spotify OAuth Playlist Export**: PKCE OAuth `POST /v1/me/playlists` pending developer tier quota verification.
 - **Parking Lot**:
   - **Compact Row View (`Cards <-> Compact` toggle)** (dense ~44px crate-digger / mobile live-tuning rows + `?view=compact` URL param).
   - **Live Rank-Shift Pills (`▲ +N` / `▼ -N`)** (showing how many spots a song moved relative to default Consensus while tuning).
