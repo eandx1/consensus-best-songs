@@ -103,6 +103,30 @@ uv run --directory python python ../personal/server.py --year 2026 --port 8765 -
 
 Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal/data/2026.sqlite`). See [`personal/README.md`](personal/README.md) for details and keyboard shortcuts.
 
+### 4. Audit Published Media Links & YouTube Embeddability (`check-links`)
+
+[`link_checker.py`](python/src/consensus_songs/link_checker.py) audits the live IDs and URLs in `site/data/<year>/data.json` without touching pipeline search/LLM caches or mutating `data.json`:
+
+```bash
+# Audit all published years (2026 + 2025) across YouTube, Spotify, Apple Music, Bandcamp, SoundCloud, & other
+uv run --project python check-links
+
+# Audit a single year or spot-check only the Consensus Top 100 on specific platforms
+uv run --project python check-links --year 2025
+uv run --project python check-links --year 2026 --top 100 --platforms youtube,bandcamp
+
+# Force fresh probes (ignoring the 24-hour resume cache) or write outputs to custom paths
+uv run --project python check-links --year 2025 --refresh --csv-out /tmp/2025_issues.csv --json-out /tmp/2025_report.json
+
+# Equivalent module invocation
+uv run --project python python -m consensus_songs.link_checker --year 2026
+```
+
+- **Credentials**: YouTube (`YTMusic.get_song` + `oEmbed`), Bandcamp, SoundCloud, and `other` links work with zero API keys. When `<repo-root>/.env` (or `--env-file`) defines `SPOTIPY_CLIENT_ID` / `SPOTIPY_CLIENT_SECRET` and `APPLE_MUSIC_KEY_ID` / `APPLE_MUSIC_TEAM_ID` / `APPLE_MUSIC_AUTH_KEY`, Spotify and Apple Music run fast 50-ID batch API checks (with an automatic HTTP fallback for Apple Music if keys are absent).
+- **Structured Outputs**: By default, each audited year writes two gitignored reports under `years/<year>/caches/` (alongside a 24-hour resumable `link_check_probe_cache.json`):
+  - `years/<year>/caches/link_check_issues.csv` — Non-OK findings sorted by severity (`error` then `warning`) and Consensus `rank`, carrying `song_id` (`canonical_id`), `override_column` (`youtube_video_id`, `spotify_id`, `bandcamp_url`, etc.), `player_impact` (`player_broken` vs. `fallback_ok`), and `replacement_id` / `replacement_url` (e.g. Spotify track relinks or Bandcamp `301` moves) ready to paste into `years/<year>/overrides/media_overrides.csv`. Pass `--include-ok` to include all `ok` rows as well.
+  - `years/<year>/caches/link_check_report.json` — Structured summary counts by platform plus the full `issues` array.
+
 ## Design Docs & Year-in-Data Analyses
 
 - **[2026 Edition Overview (`years/2026/README.md`)](years/2026/README.md)** & **[2026 Year in Data (`years/2026/YEAR_IN_DATA.md`)](years/2026/YEAR_IN_DATA.md)** — 2026 overview, 2025->2026 architecture/feature upgrades, 35-source directory, and full 9-part empirical analysis & 16-SVG visual suite (including the interactive **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**, crawlable **[`/2026/year-in-data/`](https://www.thestereorecord.com/2026/year-in-data/)**, **[`ARTISTS.md`](years/2026/ARTISTS.md)**, and **[`EXCLUSIVE_SONGS.md`](years/2026/EXCLUSIVE_SONGS.md)**).
@@ -127,7 +151,7 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [x] **v1.1 Port 2025 (`/2025/`) & host-matched domain redirects** (`882` songs across `29` sources in `site/data/2025/data.json`, plus `bestsongs2025.com` / `bestsongs2026.com` redirects in [`vercel.json`](vercel.json)).
 - [x] **v1.1 In-Page Continuous Mini-Player** ("Play Through the List" persistent `youtube-nocookie.com` split-shelf player with live re-ranking queue tracking).
 - [x] **v1.1 Artist Acclaim Boost & One Song Per Artist** (1:1 Python [`ranking.py`](python/src/consensus_songs/ranking.py) + JS [`site/app.js`](site/app.js) parity and Ranking Details boost breakdown).
-- [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `395 / 1,160` songs in 2026, `282 / 882` songs in 2025).
+- [x] **v1.1 Automated Bandcamp Link Hydration ([`bandcamp.py`](python/src/consensus_songs/matching/bandcamp.py))** (Wikidata SPARQL + cached Serper/Brave search + two-tier RapidFuzz/Jev verification: `394 / 1,160` songs in 2026, `282 / 882` songs in 2025).
 - [x] **v1.1 Late-December 2026 roster expansion, `1.00/0.90` flagship weight calibration, & `100%` genre coverage** (`35` lists / `1,160` songs / `1,780` citations adding *The Quietus* and *POW Magazine*, `1.00`-ceiling weight tiering in [`years/2026/sources.py`](years/2026/sources.py), and `100%` genre coverage across both `1,160 / 1,160` 2026 songs and `882 / 882` 2025 songs).
 - [x] **v1.1 Collapsible Search & Genre / Publication Filter Bar** (`/` shortcut, diacritic-insensitive multi-token search `?q=`, searchable multi-select `?genre=` and `?list=` dropdowns in Global Order, 1:1 Python + JS parity).
 - [x] **v1.1 `+Acclaim` badge & accessible tooltip on boosted song cards** (inline borderless `--primary` indicator when `?artist_boost=1` boosts an artist's lead track).
@@ -135,7 +159,7 @@ Opens `http://localhost:8765/` backed by a gitignored local SQLite DB (`personal
 - [x] **v1.1 Muted `0.00`-weight source visual feedback** (dimmed in-place `.source-pill.is-muted` citations on song cards that stay clickable for Reviews, dimmed `(Muted)` + `0.00` rows in Ranking Details, and dimmed `0.00` slider rows in Tune Ranking).
 - [x] **v1.2 Custom-ranking sharing link & explanation** (shared custom-URL summary banner above `#1` explaining active non-default tuning with quick *Copy link* / *Tune* / *Reset* actions, plus a one-tap **`Copy link`** button in the Tune modal footer).
 - [x] **v1.2 Apple Music ISRC hydration for non-Spotify songs** (collision-safe Stage 3 promotion of verified Apple Music `attributes.isrc` values onto off-Spotify songs across 2026 and 2025, preserving `stage2_canonical_id` override/audit compatibility and reaching `100%` ISRC coverage on multi-list 2026 tracks for Soundiiz / TuneMyMusic CSV imports).
-- [ ] **[v1.2] Standalone media link & embeddability checker (`uv run check-links`)**: [`link_checker.py`](python/src/consensus_songs/link_checker.py) CLI auditing 2025 & 2026 YouTube embeddability, Spotify IDs, Apple Music URLs, and Bandcamp links for link rot or drift.
+- [x] **v1.2 Standalone media link & embeddability checker (`uv run check-links`)** ([`link_checker.py`](python/src/consensus_songs/link_checker.py) CLI auditing 2025 & 2026 YouTube embeddability + fallback impact, Spotify relinks/playability, Apple Music catalog IDs, and Bandcamp/SoundCloud redirects or `404`s into structured CSV + JSON reports).
 - [ ] **[v1.2] Quick group / category source weight presets in `Tune Ranking`**: One-tap preset chips ("Lenses") and/or per-category quick actions (*Critical Authority*, *Tastemakers*, *Specialists*, *Mainstream*) at the top of *Source Weights* that serialize directly to `?w_*` URL params.
 - [ ] **[v1.2] Additional maintenance & integrations**: Re-enable Playwright Docker visual regression checks automatically on PRs, monitor optional late-straggler 2026 lists (*Time*, *Okayplayer*), and evaluate Spotify OAuth playlist export (pending developer tier quota verification).
 
