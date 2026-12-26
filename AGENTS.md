@@ -85,8 +85,8 @@ consensus-best-songs/
    - Stage 3 (`hydrate_stage3_media()` in `matching/media.py`) promotes verified non-colliding Apple Music ISRCs (`accepted` / `override`) onto off-Spotify tracks while preserving `stage2_canonical_id` for `media_overrides.csv` / cache compatibility; Stage-3 override and playlist-audit consumers must accept **both** `stage2_canonical_id` and promoted ISRCs. Stage 5 remaps `04_quotes` via `align_quotes_to_promoted_ids()` right before calling `build_year_data_json()`, keeping `ranking.py` a pure formatter.
    - Read pipeline and override CSVs with `encoding="utf-8-sig"` and `keep_default_na=False` (or `pd.isna()`-safe cleaners before `bool()` / `int()` / `str()` coercion, since `bool(float("nan"))` is `True`).
    - Every LLM-extracted quote must pass deterministic normalized-substring verification (`quotes.verify_quote`); never bypass verification.
-4. **Static HTML Shell Sync**:
-   - Whenever `site/index.html`, `site/app.js` (`renderYearInDataModal()`), `python/src/consensus_songs/site_shells.py`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync.
+4. **Static HTML Shell & Routing Sync**:
+   - Whenever `site/index.html`, `site/app.js` (`renderYearInDataModal()`), `python/src/consensus_songs/site_shells.py`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync (and update `vercel.json` redirects/rewrites when `site/data/years.json` adds a new year).
 
 ---
 
@@ -105,7 +105,7 @@ All Python code and browser tests live under `python/` (Python 3.13+, `uv`):
 
 ```bash
 cd python
-uv sync                                              # Install dependencies & editable consensus_songs package
+uv sync --locked                                     # Install locked dependencies & editable package
 uv run ruff check src tests                          # Fast Python static lint & import check
 uv run pytest tests/unit                             # Fast offline unit tests (schema, ranking, matching, parsers, shells, link_checker)
 uv run python -m consensus_songs.schema ../site      # Validate years.json & all site/data/*/data.json payloads
