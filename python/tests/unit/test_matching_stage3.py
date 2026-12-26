@@ -12,7 +12,9 @@ from consensus_songs.matching import (
     MatchQuery,
     RapidFuzzMatchVerifier,
     YouTubeCandidate,
+    align_quotes_to_promoted_ids,
     audit_media_hydration,
+    audit_playlists_against_matches,
     extract_apple_music_track_id,
     fix_genre_casing,
     format_apple_music_genres,
@@ -20,11 +22,13 @@ from consensus_songs.matching import (
     hydrate_apple_music_for_songs,
     hydrate_stage3_media,
     hydrate_youtube_for_songs,
+    is_valid_isrc,
     load_stage3_overrides,
     score_yt_video_candidate,
     select_display_genres,
     to_geo_apple_music_url,
 )
+from consensus_songs.ranking import build_year_data_json
 
 
 def test_genre_casing_and_display_selection() -> None:
@@ -559,5 +563,385 @@ def test_youtube_video_prefers_official_mv_over_lyric_visualizer_and_ugc(tmp_pat
     assert sp_score < 0.50
     assert sp_reason == "third_party_lyric_channel"
     assert "third_party_lyric_channel" in sp_warns
+
+
+def test_is_valid_isrc_and_align_quotes_idempotency() -> None:
+    assert is_valid_isrc("GBENL2604763") is True
+    assert is_valid_isrc(" us6pq2600138 ") is True
+    assert is_valid_isrc("OTHER:https://example.com/track") is False
+    assert is_valid_isrc("YT:kVTVWRaAImM") is False
+    assert is_valid_isrc("NAME:artist::title") is False
+    assert is_valid_isrc("GBENL260476") is False  # 11 chars
+    assert is_valid_isrc("GBENL26ABCDE") is False  # non-numeric last 7 chars
+    assert is_valid_isrc(None) is False
+    assert is_valid_isrc(123456789012) is False
+
+    quotes_df = pd.DataFrame(
+        [
+            {"source": "The Quietus", "canonical_id": "OTHER:https://example.com/boots", "rank": 5},
+            {"source": "Pitchfork", "canonical_id": "US6PQ2600138", "rank": 12},
+            {"source": "Resident Advisor", "canonical_id": "NAME:unmatched::dubplate", "rank": None},
+        ]
+    )
+    media_df = pd.DataFrame(
+        [
+            {
+                "canonical_id": "GBENL2604763",
+                "stage2_canonical_id": "OTHER:https://example.com/boots",
+            },
+            {
+                "canonical_id": "US6PQ2600138",
+                "stage2_canonical_id": "US6PQ2600138",
+            },
+            {
+                "canonical_id": "NAME:unmatched::dubplate",
+                "stage2_canonical_id": "NAME:unmatched::dubplate",
+            },
+        ]
+    )
+
+    aligned_once = align_quotes_to_promoted_ids(quotes_df, media_df)
+    assert list(aligned_once["canonical_id"]) == [
+        "GBENL2604763",
+        "US6PQ2600138",
+        "NAME:unmatched::dubplate",
+    ]
+    # Idempotent on repeated calls and non-mutating on input
+    aligned_twice = align_quotes_to_promoted_ids(aligned_once, media_df)
+    assert list(aligned_twice["canonical_id"]) == list(aligned_once["canonical_id"])
+    assert quotes_df.iloc[0]["canonical_id"] == "OTHER:https://example.com/boots"
+
+
+def test_stage3_apple_music_isrc_promotion_collisions_overrides_and_export(tmp_path: Path) -> None:
+    """Verify collision-safe Apple Music ISRC promotion, override overlay, playlist audit, and DataJson export."""
+    caches_dir = tmp_path / "caches"
+    caches_dir.mkdir(parents=True, exist_ok=True)
+    apple_cache = JsonDiskCache(caches_dir / "apple_music_cache.json")
+
+    # 1. Spotify track whose Apple match carries a different Atmos/distributor ISRC -> keep Spotify ISRC
+    apple_cache.put(
+        "isrc:US6PQ2600138",
+        [],
+    )
+    apple_cache.put(
+        "search:us:5:horse lords brain of the firm",
+        [
+            {
+                "id": "1880763999",
+                "attributes": {
+                    "name": "Brain of the Firm",
+                    "artistName": "Horse Lords",
+                    "albumName": "As It Ever Was",
+                    "url": "https://music.apple.com/us/album/brain-of-the-firm/1880763990?i=1880763999",
+                    "isrc": "US6PQ2699999",
+                    "durationInMillis": 281000,
+                    "contentRating": "clean",
+                    "genreNames": ["Rock", "Music"],
+                },
+            }
+        ],
+    )
+
+    # 2. Non-Spotify track accepted via Apple Music search -> promotes to GBENL2604763
+    apple_cache.put(
+        "search:us:5:massive attack & tom waits boots on the ground",
+        [
+            {
+                "id": "1886123358",
+                "attributes": {
+                    "name": "Boots on the Ground",
+                    "artistName": "Massive Attack & Tom Waits",
+                    "albumName": "Boots on the Ground - Single",
+                    "url": "https://music.apple.com/us/album/boots-on-the-ground/1886123355?i=1886123358",
+                    "isrc": "GBENL2604763",
+                    "durationInMillis": 265000,
+                    "contentRating": "clean",
+                    "genreNames": ["Electronic", "Music"],
+                },
+            }
+        ],
+    )
+
+    # 3. Non-Spotify track resolved via Apple Music URL override -> promotes to QZDST2600010
+    apple_cache.put(
+        "song_id:1867539529",
+        {
+            "id": "1867539529",
+            "attributes": {
+                "name": "dance! skip! hop!",
+                "artistName": "Tomeka Reid Quartet",
+                "albumName": "dance! skip! hop!",
+                "url": "https://music.apple.com/us/album/dance-skip-hop/1867539522?i=1867539529",
+                "isrc": "QZDST2600010",
+                "durationInMillis": 382000,
+                "contentRating": "clean",
+                "genreNames": ["Jazz", "Music"],
+            },
+        },
+    )
+
+    # 4. Non-Spotify track whose Apple ISRC collides with existing Spotify ISRC US6PQ2600138 -> skipped
+    apple_cache.put(
+        "search:us:5:horse lords brain of the firm alt",
+        [
+            {
+                "id": "1880764001",
+                "attributes": {
+                    "name": "Brain of the Firm Alt",
+                    "artistName": "Horse Lords",
+                    "albumName": "As It Ever Was",
+                    "url": "https://music.apple.com/us/album/brain-of-the-firm-alt/1880763990?i=1880764001",
+                    "isrc": "US6PQ2600138",
+                    "durationInMillis": 281000,
+                    "contentRating": "clean",
+                    "genreNames": ["Rock", "Music"],
+                },
+            }
+        ],
+    )
+
+    # 5. Non-Spotify track whose Apple ISRC collides with earlier promoted Apple ISRC GBENL2604763 -> skipped
+    apple_cache.put(
+        "search:us:5:massive attack boots radio edit",
+        [
+            {
+                "id": "1886123399",
+                "attributes": {
+                    "name": "Boots Radio Edit",
+                    "artistName": "Massive Attack",
+                    "albumName": "Boots - Single",
+                    "url": "https://music.apple.com/us/album/boots-radio-edit/1886123355?i=1886123399",
+                    "isrc": "GBENL2604763",
+                    "durationInMillis": 210000,
+                    "contentRating": "clean",
+                    "genreNames": ["Electronic", "Music"],
+                },
+            }
+        ],
+    )
+
+    # 6. Non-Spotify track with borderline `review` Apple status (live version mismatch) -> must NOT promote
+    apple_cache.put(
+        "search:us:5:dubious act studio cut",
+        [
+            {
+                "id": "1899990001",
+                "attributes": {
+                    "name": "Studio Cut (Live at Wembley)",
+                    "artistName": "Dubious Act",
+                    "albumName": "Live 2026",
+                    "url": "https://music.apple.com/us/album/studio-cut-live/1899990000?i=1899990001",
+                    "isrc": "GBAAA2600001",
+                    "durationInMillis": 300000,
+                    "contentRating": "clean",
+                    "genreNames": ["Rock", "Music"],
+                },
+            }
+        ],
+    )
+
+    # 7. Non-Spotify track with malformed Apple ISRC -> must NOT promote
+    apple_cache.put(
+        "search:us:5:indie unit bad code",
+        [
+            {
+                "id": "1899990002",
+                "attributes": {
+                    "name": "Bad Code",
+                    "artistName": "Indie Unit",
+                    "albumName": "Bad Code - Single",
+                    "url": "https://music.apple.com/us/album/bad-code/1899990000?i=1899990002",
+                    "isrc": "NOT-AN-ISRC",
+                    "durationInMillis": 200000,
+                    "contentRating": "clean",
+                    "genreNames": ["Alternative", "Music"],
+                },
+            }
+        ],
+    )
+    apple_cache.save()
+
+    def _row(
+        cid: str,
+        artist: str,
+        title: str,
+        *,
+        isrc: str | None = None,
+        spotify_id: str | None = None,
+        rank: int = 1,
+    ) -> dict[str, object]:
+        return {
+            "canonical_id": cid,
+            "canonical_artist": artist,
+            "canonical_title": title,
+            "isrc": isrc,
+            "spotify_id": spotify_id,
+            "spotify_artist0_id": "sp_art_1" if spotify_id else None,
+            "spotify_artist0_name": artist if spotify_id else None,
+            "spotify_popularity": 50 if spotify_id else 0,
+            "spotify_is_playable": bool(spotify_id),
+            "spotify_explicit": False,
+            "release_date": "2026",
+            "source": "The Quietus",
+            "rank": rank,
+            "effective_rank": float(rank),
+            "original_artist": artist,
+            "original_title": title,
+            "review_text": f"Review for {title}.",
+            "scraped_apple_music_url": None,
+            "scraped_youtube_id": None,
+            "scraped_youtube_music_id": None,
+            "scraped_bandcamp_url": None,
+            "scraped_soundcloud_url": None,
+            "scraped_other_url": None,
+        }
+
+    canonical_df = pd.DataFrame(
+        [
+            _row("US6PQ2600138", "Horse Lords", "Brain of the Firm", isrc="US6PQ2600138", spotify_id="sp_hl", rank=1),
+            _row("OTHER:https://example.com/boots", "Massive Attack & Tom Waits", "Boots on the Ground", rank=2),
+            _row("YT:kVTVWRaAImM", "Tomeka Reid Quartet", "dance! skip! hop!", rank=3),
+            _row("NAME:horse-lords::brain-alt", "Horse Lords", "Brain of the Firm Alt", rank=4),
+            _row("NAME:massive-attack::boots-radio", "Massive Attack", "Boots Radio Edit", rank=5),
+            _row("NAME:dubious-act::studio-cut", "Dubious Act", "Studio Cut", rank=6),
+            _row("NAME:indie-unit::bad-code", "Indie Unit", "Bad Code", rank=7),
+        ]
+    )
+
+    # Override file tests BOTH:
+    # - Stage-2 fallback ID (`YT:kVTVWRaAImM`) supplying `apple_music_url`
+    # - Post-promotion ISRC (`GBENL2604763`) supplying `bandcamp_url` and `genres_override`
+    media_csv = tmp_path / "media_overrides.csv"
+    media_csv.write_text(
+        "canonical_id,canonical_artist,canonical_title,apple_music_url,youtube_music_id,youtube_video_id,"
+        "bandcamp_url,soundcloud_url,other_url,genres_override,notes\n"
+        "YT:kVTVWRaAImM,Tomeka Reid Quartet,dance! skip! hop!,"
+        "https://music.apple.com/us/album/dance-skip-hop/1867539522?i=1867539529,kVTVWRaAImM,,,,,"
+        "Avant-Garde Jazz,Apple override by fallback ID\n"
+        "GBENL2604763,Massive Attack & Tom Waits,Boots on the Ground,,,,"
+        "https://massiveattack.bandcamp.com/track/boots-on-the-ground,,,Trip-Hop,Override keyed by promoted ISRC\n",
+        encoding="utf-8",
+    )
+
+    media_df, _review_df, stats = hydrate_stage3_media(
+        canonical_df,
+        caches_dir=caches_dir,
+        media_overrides_csv=media_csv,
+        enable_jev=False,
+        offline_only=True,
+    )
+
+    assert stats["apple_isrc_promoted"] == 2
+    assert stats["apple_isrc_collision_skipped"] == 2
+
+    by_s2 = media_df.set_index("stage2_canonical_id")
+
+    # 1. Spotify track preserved its Spotify ISRC
+    r_sp = by_s2.loc["US6PQ2600138"]
+    assert r_sp["canonical_id"] == "US6PQ2600138"
+    assert r_sp["isrc"] == "US6PQ2600138"
+    assert r_sp["isrc_source"] == "spotify"
+    assert r_sp["apple_isrc"] == "US6PQ2699999"
+
+    # 2. Accepted Apple search promoted ISRC and applied post-promotion media_overrides.csv fields
+    r_boots = by_s2.loc["OTHER:https://example.com/boots"]
+    assert r_boots["canonical_id"] == "GBENL2604763"
+    assert r_boots["isrc"] == "GBENL2604763"
+    assert r_boots["isrc_source"] == "apple_music"
+    assert r_boots["bandcamp_url"] == "https://massiveattack.bandcamp.com/track/boots-on-the-ground"
+    assert r_boots["genres"] == "Trip-Hop"
+
+    # 3. Override Apple URL promoted ISRC from cached song_id metadata
+    r_tomeka = by_s2.loc["YT:kVTVWRaAImM"]
+    assert r_tomeka["canonical_id"] == "QZDST2600010"
+    assert r_tomeka["isrc"] == "QZDST2600010"
+    assert r_tomeka["isrc_source"] == "apple_music"
+    assert r_tomeka["genres"] == "Avant-Garde Jazz"
+
+    # 4 & 5. Collisions stayed on their Stage-2 fallback IDs
+    for s2_col in ("NAME:horse-lords::brain-alt", "NAME:massive-attack::boots-radio"):
+        r_col = by_s2.loc[s2_col]
+        assert r_col["canonical_id"] == s2_col
+        assert pd.isna(r_col["isrc"])
+        assert pd.isna(r_col["isrc_source"])
+
+    # 6 & 7. Review-status and malformed-ISRC tracks did not promote
+    assert by_s2.loc["NAME:dubious-act::studio-cut"]["apple_status"] == "review"
+    assert by_s2.loc["NAME:dubious-act::studio-cut"]["canonical_id"] == "NAME:dubious-act::studio-cut"
+    assert pd.isna(by_s2.loc["NAME:dubious-act::studio-cut"]["isrc"])
+    assert by_s2.loc["NAME:indie-unit::bad-code"]["apple_status"] == "accepted"
+    assert by_s2.loc["NAME:indie-unit::bad-code"]["canonical_id"] == "NAME:indie-unit::bad-code"
+    assert pd.isna(by_s2.loc["NAME:indie-unit::bad-code"]["isrc"])
+
+    # Coverage audit includes `isrc` column (3 of 7 songs carry an ISRC)
+    cov = audit_media_hydration(media_df)["coverage_summary"]
+    assert "isrc" in cov.columns
+    assert cov.iloc[0]["isrc"] == "3 (42.9%)"
+
+    # Playlist audit resolves Stage-2 fallback IDs against promoted `media_df` rows via `stage2_canonical_id`
+    playlists_data = {
+        "The Quietus::apple::pl.quietus": {
+            "source": "The Quietus",
+            "service": "apple",
+            "status": "ok",
+            "tracks": [
+                {
+                    "position": 1,
+                    "track_id": "1867539529",
+                    "isrc": "QZDST2600010",
+                    "artist_str": "Tomeka Reid Quartet",
+                    "title": "dance! skip! hop!",
+                    "geo_url": "https://geo.music.apple.com/us/album/dance-skip-hop/1867539522?i=1867539529",
+                }
+            ],
+        }
+    }
+    pl_audit = audit_playlists_against_matches(
+        playlists_data,
+        canonical_df,
+        media_df,
+        media_overrides_csv=media_csv,
+    )
+    pl_summary = pl_audit["summary"].set_index("service")
+    assert int(pl_summary.loc["apple", "exact_id"]) == 1
+
+    # Stage 4 -> Stage 5 export round-trip with `align_quotes_to_promoted_ids` + untouched `build_year_data_json`
+    quotes_df = canonical_df[["source", "canonical_id", "rank"]].copy()
+    quotes_df["uses_shadow_rank"] = False
+    quotes_df["quote"] = "A standout recording."
+    quotes_df["review_url"] = "https://thequietus.com/tracks-2026#track"
+
+    aligned_quotes_df = align_quotes_to_promoted_ids(quotes_df, media_df)
+    payload = build_year_data_json(
+        year=2026,
+        sources_meta={
+            "The Quietus": {
+                "short_name": "The Quietus",
+                "url": "https://thequietus.com/tracks-2026",
+                "weight": 0.75,
+                "cluster": "specialists",
+                "type": "ranked",
+            }
+        },
+        cluster_metadata={
+            "specialists": {
+                "name": "Specialists",
+                "descriptor": "Scene and genre specialists.",
+            }
+        },
+        media_df=media_df,
+        quotes_df=aligned_quotes_df,
+    )
+    exported_ids = [s.id for s in payload.songs]
+    assert exported_ids == [
+        "US6PQ2600138",
+        "GBENL2604763",
+        "QZDST2600010",
+        "NAME:horse-lords::brain-alt",
+        "NAME:massive-attack::boots-radio",
+        "NAME:dubious-act::studio-cut",
+        "NAME:indie-unit::bad-code",
+    ]
+
 
 
