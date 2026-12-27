@@ -754,6 +754,10 @@
     padding: 0.35rem 0;
   }
 
+  .hamburger-menu ul + ul {
+    border-top: 1px solid var(--border-subtle);
+  }
+
   .hamburger-menu li a {
     display: flex;
     align-items: center;
