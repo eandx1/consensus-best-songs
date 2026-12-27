@@ -386,6 +386,7 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
     synthetic_page.set_viewport_size({"width": 393, "height": 852})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
 
     synthetic_page.locator("#open-tune").click()
     modal = synthetic_page.locator("#modal-tune")
@@ -412,7 +413,10 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
             const actions = actionsEl.getBoundingClientRect();
             const actionBtnSizes = Array.from(actionsEl.querySelectorAll('button')).map((b) => {
                 const r = b.getBoundingClientRect();
-                return { w: r.width, h: r.height };
+                return {
+                    w: Math.round(r.width * 100) / 100,
+                    h: Math.round(r.height * 100) / 100,
+                };
             });
             const subtitle = header.querySelector('hgroup > p').getBoundingClientRect();
             const label = document.getElementById('label-setting-ranking-curve_position').getBoundingClientRect();
@@ -455,7 +459,10 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
                 dlg.showModal();
                 const btn = dlg.querySelector('header .icon-close-btn');
                 const r = btn.getBoundingClientRect();
-                const res = { w: r.width, h: r.height };
+                const res = {
+                    w: Math.round(r.width * 100) / 100,
+                    h: Math.round(r.height * 100) / 100,
+                };
                 dlg.close();
                 return res;
             }""",
@@ -730,26 +737,38 @@ def test_theme_auto_detection_default_dark_and_hamburger_selector(
     assert light_styles["yearBg"] == "rgb(23, 33, 51)"  # #172133 inverted dark pill
     assert light_styles["yearFg"] == "rgb(125, 211, 252)"  # #7dd3fc sky digits
 
-    # 4. Hamburger menu layout (`Edition` -> `Theme` -> single divider -> Actions) & localStorage persistence
+    # 4. Hamburger menu layout (`Edition` -> `Theme` -> divider -> Export actions -> divider -> Info pages) & localStorage persistence
     synthetic_page.locator("#hamburger-btn").click()
     expect(synthetic_page.locator("#hamburger-menu")).to_be_visible()
     menu_geometry = synthetic_page.evaluate(
         """() => {
             const edition = document.getElementById('menu-year-switcher');
             const theme = document.getElementById('menu-theme-switcher');
-            const list = document.querySelector('#hamburger-menu ul');
+            const lists = document.querySelectorAll('#hamburger-menu ul');
+            const exportList = lists[0];
+            const infoList = lists[1];
             return {
+                listCount: lists.length,
                 editionTop: edition.getBoundingClientRect().top,
                 themeTop: theme.getBoundingClientRect().top,
-                listTop: list.getBoundingClientRect().top,
+                listTop: exportList.getBoundingClientRect().top,
+                infoListTop: infoList ? infoList.getBoundingClientRect().top : 0,
                 editionBorderBottom: getComputedStyle(edition).borderBottomStyle,
                 themeBorderBottom: getComputedStyle(theme).borderBottomStyle,
+                infoListBorderTop: infoList ? getComputedStyle(infoList).borderTopStyle : 'none',
             };
         }"""
     )
-    assert menu_geometry["editionTop"] < menu_geometry["themeTop"] < menu_geometry["listTop"]
+    assert menu_geometry["listCount"] == 2
+    assert (
+        menu_geometry["editionTop"]
+        < menu_geometry["themeTop"]
+        < menu_geometry["listTop"]
+        < menu_geometry["infoListTop"]
+    )
     assert menu_geometry["editionBorderBottom"] == "none"
     assert menu_geometry["themeBorderBottom"] == "solid"
+    assert menu_geometry["infoListBorderTop"] == "solid"
 
     auto_btn = synthetic_page.locator(
         "#hamburger-menu [data-action='set-theme'][data-theme='auto']"

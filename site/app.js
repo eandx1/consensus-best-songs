@@ -91,6 +91,10 @@ const STATE = {
   },
   youtube: { count: 50, preference: "videos" },
   download: { count: 100, selectAll: false, downloaded: false },
+  lastDownloadSongsSig: "",
+  openReviewsSongId: null,
+  openReviewsTargetSource: null,
+  openStatsSongId: null,
   yearDataAllLists: false,
   activeView: "ranking",
   lastRankingScrollY: 0,
@@ -98,6 +102,8 @@ const STATE = {
   yearDataCache: null,
   crossYearSidecar: undefined,
   crossYearFetchPromise: null,
+  crossYearByYear: {},
+  crossYearFetchPromises: {},
   liveBarOpen: false,
   player: {
     open: false,
@@ -421,6 +427,25 @@ function closeOpenTooltips(except = null) {
       el.removeAttribute("data-tooltip-open");
     }
   });
+}
+
+function syncScrollbarCompensation() {
+  if (document.querySelector("dialog[open]")) return;
+  const sbw = Math.max(
+    0,
+    window.innerWidth - document.documentElement.clientWidth,
+  );
+  document.documentElement.style.setProperty("--scrollbar-comp", `${sbw}px`);
+}
+
+function openModalDialog(dlg, { returnFocusEl = document.activeElement } = {}) {
+  if (!dlg) return;
+  if (!dlg.open) {
+    syncScrollbarCompensation();
+    dlg._returnFocusEl = returnFocusEl || null;
+    dlg._suppressReturnFocus = false;
+    dlg.showModal();
+  }
 }
 
 function syncDynamicTooltipPlacement(el) {
@@ -1069,7 +1094,7 @@ function syncDocumentMeta(isYearDataOpen = STATE.activeView === "year-data") {
   const songCount = APP_DATA?.songs?.length || 0;
   const sourceCount = Object.keys(APP_DATA?.config?.sources || {}).length;
   const pageDescription = isYearDataOpen
-    ? `Explore ${songCount.toLocaleString()} cited songs across ${sourceCount} critic lists, top ${year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.`
+    ? `Explore ${songCount.toLocaleString("en-US")} cited songs across ${sourceCount} critic lists, top ${year} artists, publication overlap, curve risers, and genre trends on The Stereo Record.`
     : `Explore the top songs of ${year} aggregated across music publications and tune the ranking curve and source weights yourself.`;
   const canonicalHref = isYearDataOpen
     ? `https://www.thestereorecord.com/${encodeURIComponent(year)}/year-in-data/`
@@ -1102,43 +1127,9 @@ function syncDocumentMeta(isYearDataOpen = STATE.activeView === "year-data") {
     ?.setAttribute("content", pageDescription);
 }
 
-function updateURL(
-  config = STATE.config,
-  {
-    historyMethod = "replaceState",
-    forceRankingPath = false,
-    forceYearDataPath = false,
-    state = null,
-  } = {},
-) {
-  if (!APP_DATA || !config) return;
-  debouncedUpdateURL.cancel();
+function appendCustomTuningParams(params, config = STATE.config) {
+  if (!APP_DATA || !config) return params;
   const defaults = APP_DATA.config;
-  const params = new URLSearchParams();
-
-  if (STATE.displayLimit !== INITIAL_DISPLAY_LIMIT) {
-    if (
-      (APP_DATA.songs.length > 0 &&
-        STATE.displayLimit >= APP_DATA.songs.length) ||
-      (STATE.songs.length > INITIAL_DISPLAY_LIMIT &&
-        STATE.displayLimit >= STATE.songs.length)
-    ) {
-      params.set("n", "all");
-    } else {
-      params.set("n", String(STATE.displayLimit));
-    }
-  }
-
-  const trimmedQuery = STATE.filters.query.trim();
-  if (trimmedQuery) {
-    params.set("q", trimmedQuery);
-  }
-  for (const g of Array.from(STATE.filters.genres).sort(codepointCmp)) {
-    params.append("genre", g);
-  }
-  for (const l of Array.from(STATE.filters.lists).sort(codepointCmp)) {
-    params.append("list", l);
-  }
 
   if (
     Math.abs(
@@ -1183,6 +1174,112 @@ function updateURL(
     }
   }
 
+  return params;
+}
+
+function fnv1a32Hex(str) {
+  let h = 0x811c9dc5;
+  const s = String(str || "");
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+function slugifyPermalinkPart(str, maxLen) {
+  if (!str) return "";
+  const folded = normalizeSearchText(str)
+    .replace(/ß/g, "ss")
+    .replace(/æ/g, "ae")
+    .replace(/œ/g, "oe")
+    .replace(/ø/g, "o")
+    .replace(/ł/g, "l")
+    .replace(/đ/g, "d");
+  const slug = folded.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (slug.length <= maxLen) return slug;
+  const cut = slug.slice(0, maxLen);
+  const lastDash = cut.lastIndexOf("-");
+  return lastDash >= 12 ? cut.slice(0, lastDash) : cut.replace(/-+$/g, "");
+}
+
+function buildBaseSongPermalinkSlug(song) {
+  const artistPart = slugifyPermalinkPart(song?.artist, 32);
+  const namePart = slugifyPermalinkPart(song?.name, 36);
+  const joined = [artistPart, namePart].filter(Boolean).join("-");
+  if (joined) return joined;
+  const id = String(song?.id || "");
+  return isValidIsrc(id) ? id.toLowerCase() : `s-${fnv1a32Hex(id)}`;
+}
+
+function getSongPermalinkSlug(songOrId) {
+  if (!songOrId) return "";
+  if (typeof songOrId === "object") {
+    if (songOrId._permalinkSlug) return songOrId._permalinkSlug;
+    if (songOrId.id && STATE.slugBySongId?.has(songOrId.id)) {
+      return STATE.slugBySongId.get(songOrId.id);
+    }
+    return buildBaseSongPermalinkSlug(songOrId);
+  }
+  const id = String(songOrId);
+  if (STATE.slugBySongId?.has(id)) {
+    return STATE.slugBySongId.get(id);
+  }
+  const found = (APP_DATA?.songs || []).find((s) => s.id === id);
+  return found ? getSongPermalinkSlug(found) : encodeURIComponent(id);
+}
+
+function buildSongPermalinkPrefix(config = STATE.config) {
+  const params = appendCustomTuningParams(new URLSearchParams(), config);
+  const qs = params.toString();
+  const basePath = getRankingPathname();
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
+function buildSongPermalinkHref(songOrId, config = STATE.config) {
+  return `${buildSongPermalinkPrefix(config)}#${getSongPermalinkSlug(songOrId)}`;
+}
+
+function updateURL(
+  config = STATE.config,
+  {
+    historyMethod = "replaceState",
+    forceRankingPath = false,
+    forceYearDataPath = false,
+    state = null,
+    hash = "",
+  } = {},
+) {
+  if (!APP_DATA || !config) return;
+  debouncedUpdateURL.cancel();
+  const params = new URLSearchParams();
+
+  if (STATE.displayLimit !== INITIAL_DISPLAY_LIMIT) {
+    if (
+      (APP_DATA.songs.length > 0 &&
+        STATE.displayLimit >= APP_DATA.songs.length) ||
+      (STATE.songs.length > INITIAL_DISPLAY_LIMIT &&
+        STATE.displayLimit >= STATE.songs.length)
+    ) {
+      params.set("n", "all");
+    } else {
+      params.set("n", String(STATE.displayLimit));
+    }
+  }
+
+  const trimmedQuery = STATE.filters.query.trim();
+  if (trimmedQuery) {
+    params.set("q", trimmedQuery);
+  }
+  for (const g of Array.from(STATE.filters.genres).sort(codepointCmp)) {
+    params.append("genre", g);
+  }
+  for (const l of Array.from(STATE.filters.lists).sort(codepointCmp)) {
+    params.append("list", l);
+  }
+
+  appendCustomTuningParams(params, config);
+
   const useYearDataPath =
     forceYearDataPath ||
     (!forceRankingPath && STATE.activeView === "year-data");
@@ -1190,7 +1287,12 @@ function updateURL(
     ? getYearInDataPathname()
     : getRankingPathname();
   const qs = params.toString();
-  const newUrl = qs ? `${targetPathname}?${qs}` : targetPathname;
+  const normalizedHash = hash
+    ? hash.startsWith("#")
+      ? hash
+      : `#${hash}`
+    : "";
+  const newUrl = `${qs ? `${targetPathname}?${qs}` : targetPathname}${normalizedHash}`;
   const nextState =
     state !== null
       ? state
@@ -1223,16 +1325,29 @@ async function fetchYearPayload() {
   const pathMatch = window.location.pathname.match(/^\/(\d{4})(?:\/|$)/);
   if (pathMatch) {
     const year = pathMatch[1];
-    const [payload, manifest] = await Promise.all([
+    const yearNum = Number(year);
+    if (
+      isYearInDataPath() &&
+      document.getElementById("yd-cross-year-section")
+    ) {
+      ensureCrossYearSidecar(yearNum);
+    }
+    const manifestPromise = fetchYearsManifest()
+      .catch(() => [])
+      .then((manifest) => {
+        STATE.availableYears = [...manifest].sort(
+          (a, b) => Number(b.year) - Number(a.year),
+        );
+        ensureCrossYearSidecar(yearNum);
+        return manifest;
+      });
+    const [payload] = await Promise.all([
       fetch(`/data/${year}/data.json`).then((resp) => {
         if (!resp.ok) throw new Error(`HTTP ${resp.status} loading ${year}`);
         return resp.json();
       }),
-      fetchYearsManifest().catch(() => []),
+      manifestPromise,
     ]);
-    STATE.availableYears = [...manifest].sort(
-      (a, b) => Number(b.year) - Number(a.year),
-    );
     return payload;
   }
 
@@ -1246,6 +1361,7 @@ async function fetchYearPayload() {
     throw new Error("No default year configured in years.json");
   }
 
+  ensureCrossYearSidecar(activeEntry.year);
   const dataResp = await fetch(activeEntry.data_path);
   if (!dataResp.ok) {
     throw new Error(`HTTP ${dataResp.status} loading ${activeEntry.data_path}`);
@@ -1353,6 +1469,63 @@ function buildListenLinksHtml(media) {
 }
 
 let copyLinkFeedbackTimer = null;
+let copySongLinkFeedbackTimer = null;
+let hashHighlightTimer = null;
+let hashAnchorSettleTimer = null;
+const HASH_SCROLL_CLEAR_PX = 120;
+
+function disarmHashClearOnScrollAway() {
+  if (hashAnchorSettleTimer) {
+    clearTimeout(hashAnchorSettleTimer);
+    hashAnchorSettleTimer = null;
+  }
+  STATE.hashAnchorScrollY = null;
+  STATE.hashAnchorReady = false;
+}
+
+function armHashClearOnScrollAway({ smooth = false } = {}) {
+  disarmHashClearOnScrollAway();
+  const settleMs = smooth ? 650 : 120;
+  hashAnchorSettleTimer = setTimeout(() => {
+    hashAnchorSettleTimer = null;
+    if (!parseSongIdFromHash()) return;
+    STATE.hashAnchorScrollY = window.scrollY;
+    STATE.hashAnchorReady = true;
+  }, settleMs);
+}
+
+async function writeTextToClipboard(text) {
+  let copied = false;
+  if (
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function"
+  ) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      copied = Boolean(document.execCommand?.("copy"));
+      document.body.removeChild(ta);
+    } catch {
+      copied = false;
+    }
+  }
+  return copied;
+}
 
 function clearCopyLinkFeedback() {
   if (copyLinkFeedbackTimer) {
@@ -1370,37 +1543,26 @@ function clearCopyLinkFeedback() {
     });
 }
 
+function clearCopySongLinkFeedback() {
+  if (copySongLinkFeedbackTimer) {
+    clearTimeout(copySongLinkFeedbackTimer);
+    copySongLinkFeedbackTimer = null;
+  }
+  document
+    .querySelectorAll("[data-action='copy-song-link']")
+    .forEach((btn) => {
+      btn.classList.remove("is-copied");
+      const labelEl = btn.querySelector(".copy-link-label");
+      if (labelEl) labelEl.textContent = "Copy song link";
+      const useEl = btn.querySelector(".copy-link-icon-use");
+      if (useEl) useEl.setAttribute("href", "#icon-link");
+    });
+}
+
 async function copyRankingLink(triggerBtn = null) {
   updateURL(STATE.config);
   const shareUrl = window.location.href;
-  let copied = false;
-
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      copied = true;
-    } catch {
-      copied = false;
-    }
-  }
-
-  if (!copied) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = shareUrl;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "-9999px";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      copied = Boolean(document.execCommand?.("copy"));
-      document.body.removeChild(ta);
-    } catch {
-      copied = false;
-    }
-  }
-
+  const copied = await writeTextToClipboard(shareUrl);
   if (!copied) return false;
 
   if (copyLinkFeedbackTimer) {
@@ -1422,6 +1584,189 @@ async function copyRankingLink(triggerBtn = null) {
   copyLinkFeedbackTimer = setTimeout(() => {
     clearCopyLinkFeedback();
   }, 1800);
+  return true;
+}
+
+async function copySongLink(triggerBtn = null) {
+  const songId = STATE.openStatsSongId;
+  if (!songId || !APP_DATA || !STATE.config) return false;
+  const shareUrl = new URL(
+    buildSongPermalinkHref(songId, STATE.config),
+    window.location.origin,
+  ).toString();
+  const copied = await writeTextToClipboard(shareUrl);
+  if (!copied) return false;
+
+  if (copySongLinkFeedbackTimer) {
+    clearTimeout(copySongLinkFeedbackTimer);
+    copySongLinkFeedbackTimer = null;
+  }
+
+  const targets = triggerBtn
+    ? [triggerBtn]
+    : Array.from(document.querySelectorAll("[data-action='copy-song-link']"));
+  for (const btn of targets) {
+    btn.classList.add("is-copied");
+    const labelEl = btn.querySelector(".copy-link-label");
+    if (labelEl) labelEl.textContent = "Copied!";
+    const useEl = btn.querySelector(".copy-link-icon-use");
+    if (useEl) useEl.setAttribute("href", "#icon-check");
+  }
+
+  copySongLinkFeedbackTimer = setTimeout(() => {
+    clearCopySongLinkFeedback();
+  }, 1800);
+  return true;
+}
+
+function clearHashTargetHighlight() {
+  if (hashHighlightTimer) {
+    clearTimeout(hashHighlightTimer);
+    hashHighlightTimer = null;
+  }
+  STATE.highlightedSongId = null;
+  STATE.highlightedSongUntil = 0;
+  UI.songList
+    ?.querySelectorAll("article.song-card.is-hash-target")
+    .forEach((el) => el.classList.remove("is-hash-target"));
+}
+
+function highlightSongCard(songId, durationMs = 2400) {
+  clearHashTargetHighlight();
+  if (!songId) return;
+  STATE.highlightedSongId = songId;
+  STATE.highlightedSongUntil = Date.now() + durationMs;
+  const cardEl = UI.songList?.querySelector(
+    `article.song-card[data-song-id="${CSS.escape(songId)}"]`,
+  );
+  cardEl?.classList.add("is-hash-target");
+  hashHighlightTimer = setTimeout(() => {
+    clearHashTargetHighlight();
+  }, durationMs);
+}
+
+function parseSongIdFromHash(rawHash = window.location.hash) {
+  if (typeof rawHash !== "string" || !rawHash.startsWith("#")) return "";
+  const rawToken = rawHash.slice(1).trim();
+  if (!rawToken || !APP_DATA?.songs) return "";
+  let decoded = rawToken;
+  try {
+    decoded = decodeURIComponent(rawToken);
+  } catch {
+    decoded = rawToken;
+  }
+  const lower = decoded.toLowerCase();
+  if (STATE.songIdBySlug?.has(lower)) {
+    return STATE.songIdBySlug.get(lower);
+  }
+  const exact = APP_DATA.songs.find((s) => s.id === decoded);
+  if (exact) return exact.id;
+  const ci = APP_DATA.songs.find((s) => s.id.toLowerCase() === lower);
+  return ci ? ci.id : "";
+}
+
+function revealSongFromHash({ isInitialLoad = false, scroll = true } = {}) {
+  if (!APP_DATA || !STATE.config) return false;
+  const songId = parseSongIdFromHash();
+  if (!songId) {
+    disarmHashClearOnScrollAway();
+    clearHashTargetHighlight();
+    return false;
+  }
+
+  let exclusionsCleared = false;
+  let idx = STATE.songs.findIndex((s) => s.id === songId);
+  if (idx === -1) {
+    if (
+      STATE.filters.query ||
+      STATE.filters.genres.size > 0 ||
+      STATE.filters.lists.size > 0 ||
+      STATE.config.ranking?.min_sources > 1
+    ) {
+      STATE.filters.query = "";
+      if (UI.searchInput) UI.searchInput.value = "";
+      STATE.filters.genres.clear();
+      STATE.filters.lists.clear();
+      if (STATE.config.ranking?.min_sources > 1) {
+        STATE.config.ranking.min_sources = 1;
+      }
+      exclusionsCleared = true;
+      render();
+      if (UI.tuneModal?.open) renderSettingsUI();
+      idx = STATE.songs.findIndex((s) => s.id === songId);
+    }
+  }
+  if (idx === -1) {
+    const rawSong = (APP_DATA.songs || []).find((s) => s.id === songId);
+    if (rawSong) {
+      let changed = false;
+      if (STATE.config.ranking?.one_per_artist) {
+        STATE.config.ranking.one_per_artist = false;
+        changed = true;
+      }
+      const cites = rawSong.sources || [];
+      const hasActiveSource = cites.some(
+        (cit) => Number(STATE.config.sources?.[cit.name]?.weight) > 0,
+      );
+      if (!hasActiveSource) {
+        for (const cit of cites) {
+          const defaultWeight = APP_DATA.config?.sources?.[cit.name]?.weight;
+          if (
+            STATE.config.sources?.[cit.name] &&
+            typeof defaultWeight === "number" &&
+            defaultWeight > 0
+          ) {
+            STATE.config.sources[cit.name].weight = defaultWeight;
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        exclusionsCleared = true;
+        render();
+        if (UI.tuneModal?.open) renderSettingsUI();
+        idx = STATE.songs.findIndex((s) => s.id === songId);
+      }
+    }
+  }
+
+  if (idx === -1) return false;
+
+  if (idx >= STATE.displayLimit) {
+    STATE.displayLimit = Math.min(
+      STATE.songs.length,
+      idx < 100 ? 100 : idx < 200 ? 200 : idx < 500 ? 500 : STATE.songs.length,
+    );
+    render();
+  }
+
+  if (STATE.activeView === "year-data") {
+    setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
+  }
+
+  if (exclusionsCleared) {
+    updateURL(STATE.config, {
+      forceRankingPath: true,
+      hash: `#${getSongPermalinkSlug(songId)}`,
+    });
+  }
+
+  const cardEl = UI.songList?.querySelector(
+    `article.song-card[data-song-id="${CSS.escape(songId)}"]`,
+  );
+  const prefersReduced =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const useSmooth = Boolean(scroll && !isInitialLoad && !prefersReduced);
+  if (cardEl && scroll) {
+    cardEl.scrollIntoView({
+      behavior: useSmooth ? "smooth" : "instant",
+      block: "center",
+    });
+    STATE.lastRankingScrollY = window.scrollY;
+    STATE.lastRankingDisplayLimit = STATE.displayLimit;
+  }
+  highlightSongCard(songId);
+  armHashClearOnScrollAway({ smooth: useSmooth });
   return true;
 }
 
@@ -1571,22 +1916,28 @@ function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   }
 }
 
+function getNextDisplayLimit(currentLimit, totalSongs) {
+  if (currentLimit < 100) return Math.min(100, totalSongs);
+  if (currentLimit < 200) return Math.min(200, totalSongs);
+  if (currentLimit < 500) return Math.min(500, totalSongs);
+  return totalSongs;
+}
+
 function updateLoadMoreButton() {
   if (!UI.loadMoreBtn) return;
-  const remaining = STATE.songs.length - STATE.displayLimit;
+  const total = STATE.songs.length;
+  const remaining = total - STATE.displayLimit;
   if (remaining <= 0) {
     UI.loadMoreBtn.hidden = true;
     return;
   }
 
   UI.loadMoreBtn.hidden = false;
-  let nextStep = 75;
-  if (STATE.displayLimit === 100) nextStep = 100;
-  else if (STATE.displayLimit === 200) nextStep = 300;
-  else if (STATE.displayLimit >= 500) nextStep = remaining;
+  const nextTarget = getNextDisplayLimit(STATE.displayLimit, total);
+  const nextStep = nextTarget - STATE.displayLimit;
 
   UI.loadMoreBtn.textContent =
-    remaining > nextStep
+    nextTarget < total
       ? `Show More (${nextStep})`
       : `Show All (${remaining})`;
 }
@@ -1611,14 +1962,23 @@ function closeFilterPopover() {
 }
 
 function setFilterPopover(which) {
-  const next = STATE.openFilterPopover === which ? null : which;
+  const prev = STATE.openFilterPopover;
+  const next = prev === which ? null : which;
   STATE.openFilterPopover = next;
+  if (UI.genreFilterInput && (prev === "genre" || next === "genre")) {
+    UI.genreFilterInput.value = "";
+  }
+  if (UI.listFilterInput && (prev === "list" || next === "list")) {
+    UI.listFilterInput.value = "";
+  }
   if (UI.genrePopover && UI.genreTrigger) {
     const isGenre = next === "genre";
     UI.genrePopover.hidden = !isGenre;
     UI.genreTrigger.setAttribute("aria-expanded", String(isGenre));
-    if (isGenre) {
+    if (isGenre || prev === "genre") {
       renderGenrePopover();
+    }
+    if (isGenre) {
       UI.genreFilterInput?.focus();
     }
   }
@@ -1626,8 +1986,10 @@ function setFilterPopover(which) {
     const isList = next === "list";
     UI.listPopover.hidden = !isList;
     UI.listTrigger.setAttribute("aria-expanded", String(isList));
-    if (isList) {
+    if (isList || prev === "list") {
       renderListPopover();
+    }
+    if (isList) {
       UI.listFilterInput?.focus();
     }
   }
@@ -1834,7 +2196,7 @@ function renderFilterBarUI() {
   }
   if (anyViewFilter) {
     if (UI.filterResultCount) {
-      UI.filterResultCount.innerHTML = `Showing <strong>${STATE.songs.length.toLocaleString()}</strong> of ${STATE.rankedSongs.length.toLocaleString()} songs`;
+      UI.filterResultCount.innerHTML = `Showing <strong>${STATE.songs.length.toLocaleString("en-US")}</strong> of ${STATE.rankedSongs.length.toLocaleString("en-US")} songs`;
     }
     if (UI.activeChipsWrap) {
       const chips = [];
@@ -1936,6 +2298,11 @@ function render() {
   STATE.totalSongs = APP_DATA.songs.length;
   STATE.rankedSongs = RankingEngine.compute(APP_DATA.songs, STATE.config);
   STATE.songs = RankingEngine.filterRanked(STATE.rankedSongs, STATE.filters);
+  const nextSongsSig = STATE.songs.map((s) => s.id).join("|");
+  if (nextSongsSig !== STATE.lastDownloadSongsSig) {
+    STATE.lastDownloadSongsSig = nextSongsSig;
+    STATE.download.downloaded = false;
+  }
 
   const counter = document.getElementById("eligible-songs-counter");
   if (counter) {
@@ -1953,6 +2320,7 @@ function render() {
     ? 5
     : 2;
   const visible = STATE.songs.slice(0, STATE.displayLimit);
+  const nowMs = Date.now();
 
   UI.songList.innerHTML = visible
     .map((song, idx) => {
@@ -1968,6 +2336,7 @@ function render() {
       const videoTitle = `${song.name} by ${song.artist}`;
       const videoActionLabel = `${isActivelyPlaying ? "Pause" : "Play"}: ${videoTitle}`;
       const imgLoading = idx < eagerPosterLimit ? "eager" : "lazy";
+      const imgFetchPriority = idx === 0 ? ' fetchpriority="high"' : "";
       const encodedVid = safeEmbedId ? encodeURIComponent(safeEmbedId) : "";
       const videoHtml = safeEmbedId
         ? `<button
@@ -1984,7 +2353,9 @@ function render() {
                <img
                  src="https://i.ytimg.com/vi/${encodedVid}/hqdefault.jpg"
                  alt=""
-                 loading="${imgLoading}"
+                 width="480"
+                 height="360"
+                 loading="${imgLoading}"${imgFetchPriority}
                  decoding="async"
                  referrerpolicy="origin"
                />
@@ -2019,7 +2390,10 @@ function render() {
         : "";
 
       const linksHtml = buildListenLinksHtml(song.media);
-      const cardClass = isPlayingCard ? "song-card is-playing" : "song-card";
+      const isHashTarget =
+        STATE.highlightedSongId === song.id &&
+        nowMs < (STATE.highlightedSongUntil || 0);
+      const cardClass = `song-card${isPlayingCard ? " is-playing" : ""}${isHashTarget ? " is-hash-target" : ""}`;
       const playbackAttr = isPlayingCard
         ? ` data-playback="${isActivelyPlaying ? "playing" : "paused"}"`
         : "";
@@ -2247,7 +2621,31 @@ function observeActivePlayerSlot(slotEl) {
   }
 }
 
+function compensateWebKitDockScroll(canCompensate, prevBodyPadTop) {
+  if (!canCompensate) return;
+  const nextBodyPadTop =
+    parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+  const padDelta = nextBodyPadTop - prevBodyPadTop;
+  if (Math.abs(padDelta) >= 1) {
+    const targetY = Math.max(0, window.scrollY + padDelta);
+    if (targetY !== window.scrollY) {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+    }
+  }
+}
+
 function syncPlayerDisplayMode() {
+  const canCompensateWebKitDock =
+    STATE.activeView === "ranking" &&
+    !UI.rankingView?.hidden &&
+    window.scrollY > 0 &&
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    !CSS.supports("overflow-anchor", "auto");
+  const prevBodyPadTop = canCompensateWebKitDock
+    ? parseFloat(getComputedStyle(document.body).paddingTop) || 0
+    : 0;
+
   if (!STATE.player.open) {
     STATE.player.mode = "card";
     STATE.player.docked = false;
@@ -2275,6 +2673,7 @@ function syncPlayerDisplayMode() {
       "player-landscape",
     );
     document.body.style.removeProperty("--mobile-docked-player-offset");
+    compensateWebKitDockScroll(canCompensateWebKitDock, prevBodyPadTop);
     disconnectPlayerSlotObserver();
     return;
   }
@@ -2364,6 +2763,7 @@ function syncPlayerDisplayMode() {
     } else {
       document.body.style.removeProperty("--mobile-docked-player-offset");
     }
+    compensateWebKitDockScroll(canCompensateWebKitDock, prevBodyPadTop);
     if (nextMode === "card" && slotEl) {
       if (prevMode !== "card" || wasHidden) {
         lastCardSlotBoundsKey = "";
@@ -2881,7 +3281,7 @@ function loadMiniPlayerSong(
         )?.matches;
         cardEl.scrollIntoView({
           behavior:
-            prefersReduced || !scrollCardIntoView ? "auto" : "smooth",
+            prefersReduced || !scrollCardIntoView ? "instant" : "smooth",
           block: "nearest",
         });
       }
@@ -3006,7 +3406,7 @@ function scrollToMiniPlayerCard() {
     "(prefers-reduced-motion: reduce)",
   )?.matches;
   card.scrollIntoView({
-    behavior: switchedFromYearData || prefersReduced ? "auto" : "smooth",
+    behavior: switchedFromYearData || prefersReduced ? "instant" : "smooth",
     block: "start",
   });
   if (switchedFromYearData) {
@@ -3121,6 +3521,8 @@ function formatModalSongSubtitleHtml(song) {
 function showReviews(idx, targetSource = null) {
   const song = STATE.songs[idx];
   if (!song || !UI.reviewsContent || !UI.reviewsModal) return;
+  STATE.openReviewsSongId = song.id;
+  STATE.openReviewsTargetSource = targetSource || null;
 
   if (UI.reviewsSubtitle) {
     UI.reviewsSubtitle.innerHTML = formatModalSongSubtitleHtml(song);
@@ -3175,7 +3577,7 @@ function showReviews(idx, targetSource = null) {
     .join("");
 
   UI.reviewsContent.innerHTML = entriesHtml;
-  UI.reviewsModal.showModal();
+  openModalDialog(UI.reviewsModal);
 
   const scrollContainer = UI.reviewsModal.querySelector("article");
   const modalHeader = UI.reviewsModal.querySelector("article > header");
@@ -3211,6 +3613,10 @@ function showReviews(idx, targetSource = null) {
 function showStats(idx) {
   const song = STATE.songs[idx];
   if (!song || !UI.statsContent || !UI.statsModal) return;
+  if (STATE.openStatsSongId !== song.id) {
+    clearCopySongLinkFeedback();
+  }
+  STATE.openStatsSongId = song.id;
 
   if (UI.statsSubtitle) {
     UI.statsSubtitle.innerHTML = formatModalSongSubtitleHtml(song);
@@ -3345,7 +3751,7 @@ function showStats(idx) {
     </section>${boostDetailsHtml}
   `;
 
-  UI.statsModal.showModal();
+  openModalDialog(UI.statsModal);
   const scrollContainer = UI.statsModal.querySelector("article");
   if (scrollContainer) scrollContainer.scrollTop = 0;
 }
@@ -4047,6 +4453,14 @@ function updateSetting(category, key, rawValue, idBase = null) {
 
 window.updateSetting = updateSetting;
 
+function getExportEmptyStateMessage() {
+  const viewFilteredOnly =
+    STATE.rankedSongs.length > 0 && hasActiveViewFilters();
+  return viewFilteredOnly
+    ? "No songs match your search or filters. Clear or adjust your search, Genre, or List filters first."
+    : "No songs match your current filters. Adjust Song Filters in Tune Ranking first.";
+}
+
 function renderYouTubeUI(
   count = STATE.youtube.count,
   preference = STATE.youtube.preference,
@@ -4065,7 +4479,7 @@ function renderYouTubeUI(
   if (STATE.songs.length === 0) {
     UI.youtubeContent.innerHTML = `
       <p class="status-warn" style="text-align: center;">
-        No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+        ${escapeHtml(getExportEmptyStateMessage())}
       </p>
     `;
     UI.youtubeFooter.innerHTML = `<button type="button" class="secondary close-modal">Close</button>`;
@@ -4100,17 +4514,17 @@ function renderYouTubeUI(
     <fieldset>
       <legend>Media preference</legend>
       <div class="chip-group">
-        <button type="button" class="${chipClass(preference === "videos")}" data-action="yt-preference" data-preference="videos" data-count="${count}">Music Videos</button>
-        <button type="button" class="${chipClass(preference === "audio")}" data-action="yt-preference" data-preference="audio" data-count="${count}">Audio Only</button>
+        <button type="button" class="${chipClass(preference === "videos")}" aria-pressed="${preference === "videos" ? "true" : "false"}" data-action="yt-preference" data-preference="videos" data-count="${count}">Music Videos</button>
+        <button type="button" class="${chipClass(preference === "audio")}" aria-pressed="${preference === "audio" ? "true" : "false"}" data-action="yt-preference" data-preference="audio" data-count="${count}">Audio Only</button>
       </div>
     </fieldset>
 
     <fieldset>
       <legend>Songs to include</legend>
       <div class="chip-group">
-        <button type="button" class="${chipClass(count === 10)}" data-action="yt-count" data-count="10" data-preference="${preference}">Top 10</button>
-        <button type="button" class="${chipClass(count === 25)}" data-action="yt-count" data-count="25" data-preference="${preference}">Top 25</button>
-        <button type="button" class="${chipClass(count === 50)}" data-action="yt-count" data-count="50" data-preference="${preference}">Top 50</button>
+        <button type="button" class="${chipClass(count === 10)}" aria-pressed="${count === 10 ? "true" : "false"}" data-action="yt-count" data-count="10" data-preference="${preference}">Top 10</button>
+        <button type="button" class="${chipClass(count === 25)}" aria-pressed="${count === 25 ? "true" : "false"}" data-action="yt-count" data-count="25" data-preference="${preference}">Top 25</button>
+        <button type="button" class="${chipClass(count === 50)}" aria-pressed="${count === 50 ? "true" : "false"}" data-action="yt-count" data-count="50" data-preference="${preference}">Top 50</button>
       </div>
     </fieldset>
 
@@ -4164,7 +4578,7 @@ function renderDownloadUI(
   if (STATE.songs.length === 0) {
     UI.downloadContent.innerHTML = `
       <p class="status-warn" style="text-align: center;">
-        No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+        ${escapeHtml(getExportEmptyStateMessage())}
       </p>
     `;
     UI.downloadFooter.className = "modal-controls";
@@ -4191,11 +4605,11 @@ function renderDownloadUI(
     <fieldset>
       <legend>Songs to include</legend>
       <div class="chip-group">
-        <button type="button" class="${chipClass(!isAllSelected && count === 25)}" data-action="dl-count" data-count="25">Top 25</button>
-        <button type="button" class="${chipClass(!isAllSelected && count === 100)}" data-action="dl-count" data-count="100">Top 100</button>
-        <button type="button" class="${chipClass(!isAllSelected && count === 200)}" data-action="dl-count" data-count="200">Top 200</button>
-        <button type="button" class="${chipClass(!isAllSelected && count === 500)}" data-action="dl-count" data-count="500">Top 500</button>
-        <button type="button" class="${chipClass(isAllSelected)}" data-action="dl-count" data-count="${totalEligible}" data-all="1">All (${totalEligible})</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 25)}" aria-pressed="${!isAllSelected && count === 25 ? "true" : "false"}" data-action="dl-count" data-count="25">Top 25</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 100)}" aria-pressed="${!isAllSelected && count === 100 ? "true" : "false"}" data-action="dl-count" data-count="100">Top 100</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 200)}" aria-pressed="${!isAllSelected && count === 200 ? "true" : "false"}" data-action="dl-count" data-count="200">Top 200</button>
+        <button type="button" class="${chipClass(!isAllSelected && count === 500)}" aria-pressed="${!isAllSelected && count === 500 ? "true" : "false"}" data-action="dl-count" data-count="500">Top 500</button>
+        <button type="button" class="${chipClass(isAllSelected)}" aria-pressed="${isAllSelected ? "true" : "false"}" data-action="dl-count" data-count="${totalEligible}" data-all="1">All (${totalEligible})</button>
       </div>
     </fieldset>
 
@@ -4268,7 +4682,9 @@ function downloadCSV(count) {
   });
 
   const csvContent = [headers.join(","), ...rows].join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
   const blobUrl = URL.createObjectURL(blob);
   const year = APP_DATA?.year || 2026;
 
@@ -4433,41 +4849,59 @@ function pickPrimaryArtistDisplayName(groupSongs) {
   return best;
 }
 
-function ensureCrossYearSidecar() {
-  if (!APP_DATA) return Promise.resolve(null);
-  const year = Number(APP_DATA.year);
-  if (STATE.crossYearSidecar !== undefined) {
-    return Promise.resolve(STATE.crossYearSidecar);
+function ensureCrossYearSidecar(targetYear = APP_DATA?.year) {
+  const year = Number(targetYear);
+  if (!Number.isFinite(year) || year <= 0) return Promise.resolve(null);
+
+  if (Object.prototype.hasOwnProperty.call(STATE.crossYearByYear, year)) {
+    const cached = STATE.crossYearByYear[year];
+    if (APP_DATA && Number(APP_DATA.year) === year) {
+      STATE.crossYearSidecar = cached;
+    }
+    return Promise.resolve(cached);
   }
-  if (STATE.crossYearFetchPromise) {
-    return STATE.crossYearFetchPromise;
+  if (STATE.crossYearFetchPromises[year]) {
+    return STATE.crossYearFetchPromises[year];
   }
 
-  const hasPriorYear = (STATE.availableYears || []).some(
-    (entry) => Number(entry.year) === year - 1,
-  );
-  if (!hasPriorYear) {
-    STATE.crossYearSidecar = null;
+  const manifest = STATE.availableYears || [];
+  if (
+    manifest.length > 0 &&
+    !manifest.some((entry) => Number(entry.year) === year - 1)
+  ) {
+    STATE.crossYearByYear[year] = null;
+    if (APP_DATA && Number(APP_DATA.year) === year) {
+      STATE.crossYearSidecar = null;
+    }
     return Promise.resolve(null);
   }
 
-  STATE.crossYearFetchPromise = fetch(
-    `/data/${encodeURIComponent(year)}/cross_year.json`,
-  )
+  const promise = fetch(`/data/${encodeURIComponent(year)}/cross_year.json`)
     .then((resp) => (resp.ok ? resp.json() : null))
     .catch(() => null)
     .then((payload) => {
-      STATE.crossYearFetchPromise = null;
-      STATE.crossYearSidecar =
-        payload && Number(payload.year) === year ? payload : null;
-      STATE.yearDataCache = null;
-      if (STATE.activeView === "year-data") {
-        renderYearInDataModal();
+      delete STATE.crossYearFetchPromises[year];
+      if (STATE.crossYearFetchPromise === promise) {
+        STATE.crossYearFetchPromise = null;
       }
-      return STATE.crossYearSidecar;
+      const validPayload =
+        payload && Number(payload.year) === year ? payload : null;
+      STATE.crossYearByYear[year] = validPayload;
+      if (!APP_DATA || Number(APP_DATA.year) === year) {
+        STATE.crossYearSidecar = validPayload;
+      }
+      if (APP_DATA && Number(APP_DATA.year) === year) {
+        STATE.yearDataCache = null;
+        if (STATE.activeView === "year-data") {
+          renderYearInDataModal();
+        }
+      }
+      return validPayload;
     });
 
-  return STATE.crossYearFetchPromise;
+  STATE.crossYearFetchPromises[year] = promise;
+  STATE.crossYearFetchPromise = promise;
+  return promise;
 }
 
 function computeCrossYearSplits(rankedCons, consMap) {
@@ -4836,7 +5270,7 @@ function renderYearDataPubRow(pub) {
         <span class="yd-stack-shared" style="width: ${pub.sharedPct.toFixed(1)}%"></span>
         <span class="yd-stack-excl" style="width: ${pub.exclPct.toFixed(1)}%"></span>
       </span>
-      <span class="yd-pub-pct">${Math.round(pub.exclPct)}% excl</span>
+      <span class="yd-pub-pct">${jsRound(pub.exclPct)}% excl</span>
     </button>
   `;
 }
@@ -5052,7 +5486,7 @@ function renderYearInDataModal() {
               <strong>${escapeHtml(g.genre)}</strong>
               ${punchBadge}
             </span>
-            <span class="yd-row-meta">Top 50: ${g.top50Pct.toFixed(0)}% · All: ${g.allPct.toFixed(1)}% (${g.count})</span>
+            <span class="yd-row-meta">Top 50: ${jsRound(g.top50Pct)}% · All: ${g.allPct.toFixed(1)}% (${g.count})</span>
           </div>
           <div class="yd-dual-bars" aria-hidden="true">
             <span class="yd-bar-top50" style="width: ${wTop50.toFixed(1)}%"></span>
@@ -5078,22 +5512,22 @@ function renderYearInDataModal() {
   UI.yearDataContent.innerHTML = `
     <div class="yd-kpi-grid" role="list" aria-label="${escapeHtml(String(data.year))} dataset summary">
       <div class="yd-kpi-card" role="listitem">
-        <span class="yd-kpi-val">${data.totalSongs.toLocaleString()}</span>
+        <span class="yd-kpi-val">${data.totalSongs.toLocaleString("en-US")}</span>
         <span class="yd-kpi-label">Unique songs</span>
-        <span class="yd-kpi-sub">${data.totalCitations.toLocaleString()} total citations</span>
+        <span class="yd-kpi-sub">${data.totalCitations.toLocaleString("en-US")} total citations</span>
       </div>
       <div class="yd-kpi-card" role="listitem">
         <span class="yd-kpi-val">${data.exclusiveSongPct.toFixed(1)}%</span>
         <span class="yd-kpi-label">1-list songs</span>
-        <span class="yd-kpi-sub">${data.exclusiveSongCount.toLocaleString()} single-list picks</span>
+        <span class="yd-kpi-sub">${data.exclusiveSongCount.toLocaleString("en-US")} single-list picks</span>
       </div>
       <div class="yd-kpi-card" role="listitem">
-        <span class="yd-kpi-val">${data.totalArtists.toLocaleString()}</span>
+        <span class="yd-kpi-val">${data.totalArtists.toLocaleString("en-US")}</span>
         <span class="yd-kpi-label">Primary artists</span>
         <span class="yd-kpi-sub">${data.exclusiveArtistPct.toFixed(1)}% cited on 1 list</span>
       </div>
       <div class="yd-kpi-card" role="listitem">
-        <span class="yd-kpi-val">${data.distinctGenreCount.toLocaleString()}</span>
+        <span class="yd-kpi-val">${data.distinctGenreCount.toLocaleString("en-US")}</span>
         <span class="yd-kpi-label">Distinct genres</span>
         <span class="yd-kpi-sub">across ${data.totalSources} critic lists</span>
       </div>
@@ -5126,7 +5560,7 @@ function renderYearInDataModal() {
       <div class="yd-section-head">
         <hgroup>
           <h4>Deep-cut lists vs. consensus lists</h4>
-          <p>Most songs (${Math.round(data.exclusiveSongPct)}%) appear on only one critic list! Deep-cut lists with a higher percentage of exclusive songs spotlight niche discoveries nobody else picked while consensus lists focus on widely shared hits.</p>
+          <p>Most songs (${jsRound(data.exclusiveSongPct)}%) appear on only one critic list! Deep-cut lists with a higher percentage of exclusive songs spotlight niche discoveries nobody else picked while consensus lists focus on widely shared hits.</p>
         </hgroup>
         <button
           type="button"
@@ -5180,7 +5614,7 @@ function renderYearInDataModal() {
       </div>
       <div class="yd-legend-inline" aria-hidden="true">
         <span><i class="yd-swatch yd-bar-top50"></i>Consensus Top 50 (%)</span>
-        <span><i class="yd-swatch yd-bar-all"></i>All ${data.totalSongs.toLocaleString()} songs (%)</span>
+        <span><i class="yd-swatch yd-bar-all"></i>All ${data.totalSongs.toLocaleString("en-US")} songs (%)</span>
       </div>
       <div class="yd-list-stack">${genresHtml}</div>
     </section>
@@ -5308,7 +5742,7 @@ function handleYearDataModalAction(actionEl) {
       saveHistoryScrollPosition();
       setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
       updateSetting("ranking", "curve_position", targetCurve);
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo({ top: 0, behavior: "instant" });
       updateURL(STATE.config, {
         historyMethod: "pushState",
         forceRankingPath: true,
@@ -5328,8 +5762,42 @@ function handleYearDataModalAction(actionEl) {
     if (UI.searchInput) UI.searchInput.value = artist;
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    if (STATE.config?.ranking) {
+      if (STATE.config.ranking.one_per_artist) {
+        STATE.config.ranking.one_per_artist = false;
+      }
+      if (STATE.config.ranking.min_sources > 1) {
+        STATE.config.ranking.min_sources = 1;
+      }
+    }
+    if (APP_DATA && STATE.config?.sources) {
+      const artistSongs = RankingEngine.filterRanked(APP_DATA.songs || [], {
+        query: artist,
+      });
+      const hasActiveCitation = artistSongs.some((rawSong) =>
+        (rawSong.sources || []).some(
+          (cit) => Number(STATE.config.sources[cit.name]?.weight) > 0,
+        ),
+      );
+      if (artistSongs.length > 0 && !hasActiveCitation) {
+        for (const rawSong of artistSongs) {
+          for (const cit of rawSong.sources || []) {
+            const defaultWeight =
+              APP_DATA.config?.sources?.[cit.name]?.weight;
+            if (
+              STATE.config.sources[cit.name] &&
+              typeof defaultWeight === "number" &&
+              defaultWeight > 0
+            ) {
+              STATE.config.sources[cit.name].weight = defaultWeight;
+            }
+          }
+        }
+      }
+    }
     setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     render();
+    if (UI.tuneModal?.open) renderSettingsUI();
     window.scrollTo({ top: 0, behavior: "instant" });
     updateURL(STATE.config, {
       historyMethod: "pushState",
@@ -5349,8 +5817,21 @@ function handleYearDataModalAction(actionEl) {
     STATE.filters.lists = new Set([listKey]);
     STATE.filterPanelOpen = true;
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
+    if (STATE.config?.ranking && STATE.config.ranking.min_sources > 1) {
+      STATE.config.ranking.min_sources = 1;
+    }
+    if (
+      STATE.config?.sources?.[listKey] &&
+      Number(STATE.config.sources[listKey].weight) <= 0
+    ) {
+      const defaultWeight = APP_DATA?.config?.sources?.[listKey]?.weight;
+      if (typeof defaultWeight === "number" && defaultWeight > 0) {
+        STATE.config.sources[listKey].weight = defaultWeight;
+      }
+    }
     setViewMode("ranking", { pushHistory: false, scrollToTarget: false });
     render();
+    if (UI.tuneModal?.open) renderSettingsUI();
     window.scrollTo({ top: 0, behavior: "instant" });
     updateURL(STATE.config, {
       historyMethod: "pushState",
@@ -5457,13 +5938,36 @@ function handleYearDataModalAction(actionEl) {
   }
 }
 
+function dismissActiveDialogTooltips(dlg) {
+  if (!dlg || !dlg.open) return false;
+  let dismissed = false;
+  dlg
+    .querySelectorAll("[data-tooltip][data-tooltip-open='true']")
+    .forEach((el) => {
+      el.removeAttribute("data-tooltip-open");
+      el.setAttribute("data-tooltip-dismissed", "true");
+      dismissed = true;
+    });
+  const activeEl = document.activeElement;
+  if (
+    activeEl &&
+    dlg.contains(activeEl) &&
+    activeEl.matches?.("[data-tooltip]:not([data-tooltip-dismissed='true'])")
+  ) {
+    activeEl.removeAttribute("data-tooltip-open");
+    activeEl.setAttribute("data-tooltip-dismissed", "true");
+    dismissed = true;
+  }
+  return dismissed;
+}
+
 function wireEvents() {
   if (UI.loadMoreBtn) {
     UI.loadMoreBtn.addEventListener("click", () => {
-      if (STATE.displayLimit === 25) STATE.displayLimit = 100;
-      else if (STATE.displayLimit === 100) STATE.displayLimit = 200;
-      else if (STATE.displayLimit === 200) STATE.displayLimit = 500;
-      else STATE.displayLimit = STATE.songs.length;
+      STATE.displayLimit = getNextDisplayLimit(
+        STATE.displayLimit,
+        STATE.songs.length,
+      );
       updateURL(STATE.config);
       render();
     });
@@ -5526,6 +6030,76 @@ function wireEvents() {
   UI.genreFilterInput?.addEventListener("input", renderGenrePopover);
   UI.listFilterInput?.addEventListener("input", renderListPopover);
 
+  const bindPopoverFilterEscape = (inputEl, renderFn, triggerEl) => {
+    inputEl?.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (inputEl.value.length > 0) {
+        inputEl.value = "";
+        renderFn();
+      } else {
+        closeFilterPopover();
+        triggerEl?.focus();
+      }
+    });
+  };
+  bindPopoverFilterEscape(
+    UI.genreFilterInput,
+    renderGenrePopover,
+    UI.genreTrigger,
+  );
+  bindPopoverFilterEscape(
+    UI.listFilterInput,
+    renderListPopover,
+    UI.listTrigger,
+  );
+
+  const bindFloatingFocusOut = (elements, isOpenFn, closeFn) => {
+    const validEls = elements.filter(Boolean);
+    const containsNode = (node) =>
+      Boolean(node && validEls.some((el) => el.contains(node)));
+    const handleFocusOut = (e) => {
+      if (!isOpenFn()) return;
+      if (e.relatedTarget && containsNode(e.relatedTarget)) return;
+      requestAnimationFrame(() => {
+        if (!isOpenFn()) return;
+        const active = document.activeElement;
+        if (
+          active &&
+          active !== document.body &&
+          active !== document.documentElement &&
+          !containsNode(active)
+        ) {
+          closeFn();
+        }
+      });
+    };
+    for (const el of validEls) {
+      el.addEventListener("focusout", handleFocusOut);
+    }
+  };
+  bindFloatingFocusOut(
+    [UI.genreWrap],
+    () => STATE.openFilterPopover === "genre",
+    closeFilterPopover,
+  );
+  bindFloatingFocusOut(
+    [UI.listWrap],
+    () => STATE.openFilterPopover === "list",
+    closeFilterPopover,
+  );
+  bindFloatingFocusOut(
+    [UI.headerYearMenu, UI.yearPillBtn],
+    () => Boolean(UI.headerYearMenu && !UI.headerYearMenu.hidden),
+    closeHeaderYearMenu,
+  );
+  bindFloatingFocusOut(
+    [UI.hamburgerMenu, UI.hamburgerBtn],
+    () => Boolean(UI.hamburgerMenu && !UI.hamburgerMenu.hidden),
+    closeHamburgerMenu,
+  );
+
   UI.genreClearBtn?.addEventListener("click", () => {
     STATE.filters.genres.clear();
     STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
@@ -5561,7 +6135,7 @@ function wireEvents() {
       closeFilterPopover();
       setLiveBarOpen(false);
       renderSettingsUI();
-      UI.tuneModal?.showModal();
+      openModalDialog(UI.tuneModal, { returnFocusEl: UI.openTuneBtn });
     });
   }
 
@@ -5585,8 +6159,21 @@ function wireEvents() {
     }
 
     if (e.target.closest("[data-action='minimize-tune']")) {
-      UI.tuneModal?.close();
+      if (UI.tuneModal) {
+        UI.tuneModal._suppressReturnFocus = true;
+        UI.tuneModal.addEventListener(
+          "close",
+          () => {
+            if (STATE.liveBarOpen && !UI.liveBar?.hidden) {
+              UI.liveSlider?.focus({ preventScroll: true });
+            }
+          },
+          { once: true },
+        );
+        UI.tuneModal.close();
+      }
       setLiveBarOpen(true);
+      UI.liveSlider?.focus({ preventScroll: true });
     }
 
     const closeBtn = e.target.closest(".close-modal");
@@ -5598,15 +6185,26 @@ function wireEvents() {
       window.location.reload();
     }
 
-    if (e.target.closest("[data-action='open-tune-modal']")) {
+    const openTuneTrigger = e.target.closest("[data-action='open-tune-modal']");
+    if (openTuneTrigger) {
       setLiveBarOpen(false);
       renderSettingsUI();
-      UI.tuneModal?.showModal();
+      openModalDialog(UI.tuneModal, {
+        returnFocusEl: openTuneTrigger.isConnected
+          ? openTuneTrigger
+          : UI.openTuneBtn,
+      });
     }
 
     const copyBtn = e.target.closest("[data-action='copy-ranking-link']");
     if (copyBtn) {
       copyRankingLink(copyBtn);
+      return;
+    }
+
+    const copySongBtn = e.target.closest("[data-action='copy-song-link']");
+    if (copySongBtn) {
+      copySongLink(copySongBtn);
       return;
     }
 
@@ -5624,11 +6222,19 @@ function wireEvents() {
     if (genreOpt) {
       const g = genreOpt.dataset.genre;
       if (g) {
+        const hadFocus = document.activeElement === genreOpt;
         if (STATE.filters.genres.has(g)) STATE.filters.genres.delete(g);
         else STATE.filters.genres.add(g);
         STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
         render();
         updateURL(STATE.config);
+        if (hadFocus && UI.genreOptionsList) {
+          UI.genreOptionsList
+            .querySelector(
+              `[data-action="toggle-genre"][data-genre="${CSS.escape(g)}"]`,
+            )
+            ?.focus({ preventScroll: true });
+        }
       }
       return;
     }
@@ -5637,11 +6243,19 @@ function wireEvents() {
     if (listOpt) {
       const src = listOpt.dataset.list;
       if (src) {
+        const hadFocus = document.activeElement === listOpt;
         if (STATE.filters.lists.has(src)) STATE.filters.lists.delete(src);
         else STATE.filters.lists.add(src);
         STATE.displayLimit = INITIAL_DISPLAY_LIMIT;
         render();
         updateURL(STATE.config);
+        if (hadFocus && UI.listOptionsList) {
+          UI.listOptionsList
+            .querySelector(
+              `[data-action="toggle-list"][data-list="${CSS.escape(src)}"]`,
+            )
+            ?.focus({ preventScroll: true });
+        }
       }
       return;
     }
@@ -5681,18 +6295,19 @@ function wireEvents() {
         window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
       scrollTarget.scrollTo({
         top: 0,
-        behavior: prefersReduced ? "auto" : "smooth",
+        behavior: prefersReduced ? "instant" : "smooth",
       });
     }
 
     if (tooltipEl) {
+      tooltipEl.removeAttribute("data-tooltip-dismissed");
       syncDynamicTooltipPlacement(tooltipEl);
       const wasOpen = tooltipEl.getAttribute("data-tooltip-open") === "true";
       closeOpenTooltips(tooltipEl);
       if (wasOpen) {
         tooltipEl.removeAttribute("data-tooltip-open");
         if (document.activeElement === tooltipEl) {
-          tooltipEl.blur();
+          tooltipEl.setAttribute("data-tooltip-dismissed", "true");
         }
       } else {
         tooltipEl.setAttribute("data-tooltip-open", "true");
@@ -5701,6 +6316,10 @@ function wireEvents() {
   });
 
   document.addEventListener("pointerover", (e) => {
+    const dismissedTip = e.target.closest?.(
+      "[data-tooltip][data-tooltip-dismissed]",
+    );
+    if (dismissedTip) dismissedTip.removeAttribute("data-tooltip-dismissed");
     const badge = e.target.closest?.(".acclaim-badge[data-tooltip]");
     if (badge) syncDynamicTooltipPlacement(badge);
   });
@@ -5710,13 +6329,52 @@ function wireEvents() {
     if (badge) syncDynamicTooltipPlacement(badge);
   });
 
-  // Close <dialog> on backdrop click & clear tooltips on dialog close
+  document.addEventListener("focusout", (e) => {
+    const dismissedTip = e.target.closest?.(
+      "[data-tooltip][data-tooltip-dismissed]",
+    );
+    if (dismissedTip) dismissedTip.removeAttribute("data-tooltip-dismissed");
+  });
+
+  // Close <dialog> on backdrop click, intercept Escape when a tooltip is open, & restore focus on close
   document.querySelectorAll("dialog").forEach((dlg) => {
     dlg.addEventListener("click", (e) => {
       if (e.target === dlg) dlg.close();
     });
+    dlg.addEventListener("cancel", (e) => {
+      if (dlg._suppressNextCancel || dismissActiveDialogTooltips(dlg)) {
+        dlg._suppressNextCancel = false;
+        e.preventDefault();
+      }
+    });
     dlg.addEventListener("close", () => {
       closeOpenTooltips();
+      dlg
+        .querySelectorAll("[data-tooltip-dismissed]")
+        .forEach((el) => el.removeAttribute("data-tooltip-dismissed"));
+      if (dlg === UI.reviewsModal) {
+        STATE.openReviewsSongId = null;
+        STATE.openReviewsTargetSource = null;
+      } else if (dlg === UI.statsModal) {
+        STATE.openStatsSongId = null;
+        clearCopySongLinkFeedback();
+      }
+      const returnEl = dlg._returnFocusEl;
+      const suppress = dlg._suppressReturnFocus;
+      dlg._returnFocusEl = null;
+      dlg._suppressReturnFocus = false;
+      if (
+        !suppress &&
+        returnEl &&
+        returnEl.isConnected &&
+        typeof returnEl.focus === "function" &&
+        returnEl.getClientRects().length > 0 &&
+        (document.activeElement === document.body ||
+          document.activeElement === document.documentElement ||
+          dlg.contains(document.activeElement))
+      ) {
+        returnEl.focus({ preventScroll: true });
+      }
     });
   });
 
@@ -5797,13 +6455,24 @@ function wireEvents() {
     ?.addEventListener("click", () => {
       setLiveBarOpen(false);
       renderSettingsUI();
-      UI.tuneModal?.showModal();
+      openModalDialog(UI.tuneModal, { returnFocusEl: UI.openTuneBtn });
     });
 
   document
     .getElementById("live-tune-close")
     ?.addEventListener("click", () => {
+      const hadFocusInBar = Boolean(
+        UI.liveBar && UI.liveBar.contains(document.activeElement),
+      );
       setLiveBarOpen(false);
+      if (
+        hadFocusInBar &&
+        STATE.activeView === "ranking" &&
+        UI.openTuneBtn &&
+        UI.openTuneBtn.getClientRects().length > 0
+      ) {
+        UI.openTuneBtn.focus({ preventScroll: true });
+      }
     });
 
   // Tune modal slider inputs & switch toggles
@@ -5874,7 +6543,32 @@ function wireEvents() {
 
   // Mini-Player controls, layout observers, & YouTube postMessage bridge
   UI.miniPlayerClose?.addEventListener("click", () => {
+    const hadFocusInPlayer = Boolean(
+      UI.miniPlayer && UI.miniPlayer.contains(document.activeElement),
+    );
+    const closingSongId = STATE.player.songId;
     stopMiniPlayer();
+    if (hadFocusInPlayer) {
+      let targetFocusEl = null;
+      if (
+        closingSongId &&
+        STATE.activeView === "ranking" &&
+        !UI.rankingView?.hidden &&
+        UI.songList
+      ) {
+        const cardEl = Array.from(
+          UI.songList.querySelectorAll("article.song-card"),
+        ).find((el) => el.dataset.songId === closingSongId);
+        const previewBtn = cardEl?.querySelector("button.video-preview");
+        if (previewBtn && previewBtn.getClientRects().length > 0) {
+          targetFocusEl = previewBtn;
+        }
+      }
+      if (!targetFocusEl && UI.hamburgerBtn) {
+        targetFocusEl = UI.hamburgerBtn;
+      }
+      targetFocusEl?.focus({ preventScroll: true });
+    }
   });
 
   UI.miniPlayerPlayPause?.addEventListener("click", () => {
@@ -6092,14 +6786,21 @@ function wireEvents() {
   UI.youtubeModal?.addEventListener("click", (e) => {
     const actionEl = e.target.closest("[data-action]");
     if (!actionEl) return;
-    if (
-      actionEl.dataset.action === "yt-preference" ||
-      actionEl.dataset.action === "yt-count"
-    ) {
-      renderYouTubeUI(
-        parseInt(actionEl.dataset.count, 10),
-        actionEl.dataset.preference,
-      );
+    const action = actionEl.dataset.action;
+    if (action === "yt-preference" || action === "yt-count") {
+      const hadFocus = document.activeElement === actionEl;
+      const countAttr = actionEl.dataset.count || "";
+      const prefAttr = actionEl.dataset.preference || "";
+      renderYouTubeUI(parseInt(countAttr, 10), prefAttr);
+      if (hadFocus && UI.youtubeContent) {
+        const selector =
+          action === "yt-preference"
+            ? `[data-action="yt-preference"][data-preference="${CSS.escape(prefAttr)}"]`
+            : `[data-action="yt-count"][data-count="${CSS.escape(countAttr)}"]`;
+        UI.youtubeContent
+          .querySelector(selector)
+          ?.focus({ preventScroll: true });
+      }
     }
   });
 
@@ -6109,10 +6810,33 @@ function wireEvents() {
     if (!actionEl) return;
     const count = parseInt(actionEl.dataset.count, 10);
     if (actionEl.dataset.action === "dl-count") {
-      renderDownloadUI(count, actionEl.dataset.all === "1");
+      const hadFocus = document.activeElement === actionEl;
+      const isAll = actionEl.dataset.all === "1";
+      const countAttr = actionEl.dataset.count || "";
+      if (
+        STATE.download.selectAll !== isAll ||
+        (!isAll && STATE.download.count !== count)
+      ) {
+        STATE.download.downloaded = false;
+      }
+      renderDownloadUI(count, isAll);
+      if (hadFocus && UI.downloadContent) {
+        const selector = isAll
+          ? '[data-action="dl-count"][data-all="1"]'
+          : `[data-action="dl-count"][data-count="${CSS.escape(countAttr)}"]:not([data-all])`;
+        UI.downloadContent
+          .querySelector(selector)
+          ?.focus({ preventScroll: true });
+      }
     } else if (actionEl.dataset.action === "download-csv") {
+      const hadFocus = document.activeElement === actionEl;
       e.preventDefault();
       downloadCSV(count);
+      if (hadFocus && UI.downloadFooter) {
+        UI.downloadFooter
+          .querySelector('[data-action="download-csv"]')
+          ?.focus({ preventScroll: true });
+      }
     }
   });
 
@@ -6195,8 +6919,9 @@ function wireEvents() {
     ?.addEventListener("click", (e) => {
       e.preventDefault();
       closeHamburgerMenu();
+      UI.hamburgerBtn?.focus({ preventScroll: true });
       renderYouTubeUI();
-      UI.youtubeModal?.showModal();
+      openModalDialog(UI.youtubeModal, { returnFocusEl: UI.hamburgerBtn });
     });
 
   document
@@ -6204,10 +6929,11 @@ function wireEvents() {
     ?.addEventListener("click", (e) => {
       e.preventDefault();
       closeHamburgerMenu();
+      UI.hamburgerBtn?.focus({ preventScroll: true });
       STATE.download.downloaded = false;
       STATE.download.selectAll = false;
       renderDownloadUI(100, false);
-      UI.downloadModal?.showModal();
+      openModalDialog(UI.downloadModal, { returnFocusEl: UI.hamburgerBtn });
     });
 
   document
@@ -6225,7 +6951,7 @@ function wireEvents() {
       e.preventDefault();
       closeHamburgerMenu();
       if (STATE.activeView === "year-data") {
-        window.scrollTo({ top: 0, behavior: "auto" });
+        window.scrollTo({ top: 0, behavior: "instant" });
         return;
       }
       saveHistoryScrollPosition();
@@ -6293,22 +7019,101 @@ function wireEvents() {
         pushHistory: false,
         scrollY: restoredScrollY,
       });
+      if (parseSongIdFromHash()) {
+        const hasSavedScroll = typeof e.state?.scrollY === "number";
+        revealSongFromHash({
+          isInitialLoad: true,
+          scroll: !hasSavedScroll,
+        });
+      } else {
+        clearHashTargetHighlight();
+      }
     }
-    if (UI.tuneModal?.open) renderSettingsUI();
-    if (UI.youtubeModal?.open) renderYouTubeUI();
-    if (UI.downloadModal?.open) renderDownloadUI();
     if (STATE.activeView === "year-data") {
-      if (UI.reviewsModal?.open) UI.reviewsModal.close();
-      if (UI.statsModal?.open) UI.statsModal.close();
+      for (const dlg of [
+        UI.reviewsModal,
+        UI.statsModal,
+        UI.tuneModal,
+        UI.youtubeModal,
+        UI.downloadModal,
+      ]) {
+        if (dlg?.open) {
+          dlg._suppressReturnFocus = true;
+          dlg.close();
+        }
+      }
+    } else {
+      if (UI.tuneModal?.open) renderSettingsUI();
+      if (UI.youtubeModal?.open) renderYouTubeUI();
+      if (UI.downloadModal?.open) renderDownloadUI();
+      if (UI.reviewsModal?.open) {
+        const revIdx = STATE.openReviewsSongId
+          ? STATE.songs.findIndex((s) => s.id === STATE.openReviewsSongId)
+          : -1;
+        if (revIdx !== -1) {
+          showReviews(revIdx, STATE.openReviewsTargetSource);
+        } else {
+          UI.reviewsModal.close();
+        }
+      }
+      if (UI.statsModal?.open) {
+        const statsIdx = STATE.openStatsSongId
+          ? STATE.songs.findIndex((s) => s.id === STATE.openStatsSongId)
+          : -1;
+        if (statsIdx !== -1) {
+          showStats(statsIdx);
+        } else {
+          UI.statsModal.close();
+        }
+      }
     }
   });
+
+  window.addEventListener("hashchange", () => {
+    if (!APP_DATA) return;
+    revealSongFromHash({ isInitialLoad: false, scroll: true });
+  });
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (
+        !STATE.hashAnchorReady ||
+        typeof STATE.hashAnchorScrollY !== "number" ||
+        STATE.activeView !== "ranking" ||
+        !window.location.hash
+      ) {
+        return;
+      }
+      if (
+        Math.abs(window.scrollY - STATE.hashAnchorScrollY) >
+        HASH_SCROLL_CLEAR_PX
+      ) {
+        disarmHashClearOnScrollAway();
+        clearHashTargetHighlight();
+        try {
+          window.history.replaceState(
+            window.history.state && typeof window.history.state === "object"
+              ? window.history.state
+              : { scrollY: window.scrollY },
+            "",
+            `${window.location.pathname}${window.location.search}`,
+          );
+        } catch {
+          // Ignore history errors on local file:// URLs.
+        }
+      }
+    },
+    { passive: true },
+  );
 
   document
     .getElementById("open-about-menu")
     ?.addEventListener("click", (e) => {
       e.preventDefault();
       closeHamburgerMenu();
-      UI.aboutModal?.showModal();
+      UI.hamburgerBtn?.focus({ preventScroll: true });
+      openModalDialog(UI.aboutModal, { returnFocusEl: UI.hamburgerBtn });
     });
 
   document
@@ -6324,7 +7129,10 @@ function wireEvents() {
         return;
       }
       e.preventDefault();
-      UI.aboutModal?.close();
+      if (UI.aboutModal) {
+        UI.aboutModal._suppressReturnFocus = true;
+        UI.aboutModal.close();
+      }
       if (STATE.activeView === "year-data") {
         window.scrollTo({ top: 0, behavior: "instant" });
         return;
@@ -6337,6 +7145,7 @@ function wireEvents() {
   window.addEventListener(
     "resize",
     () => {
+      syncScrollbarCompensation();
       handlePlayerViewportChange();
     },
     { passive: true },
@@ -6357,6 +7166,24 @@ function wireEvents() {
   );
 }
 
+// Intercept Escape inside open <dialog> when a [data-tooltip] is visible
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (e.key !== "Escape") return;
+    const openDlg = document.querySelector("dialog[open]");
+    if (openDlg && dismissActiveDialogTooltips(openDlg)) {
+      openDlg._suppressNextCancel = true;
+      queueMicrotask(() => {
+        openDlg._suppressNextCancel = false;
+      });
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  true,
+);
+
 // Dismiss open tooltips or filter popovers on Escape; `/` opens search
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
@@ -6376,7 +7203,7 @@ document.addEventListener("keydown", (e) => {
     }
     closeOpenTooltips();
     if (document.activeElement?.matches?.("[data-tooltip]")) {
-      document.activeElement.blur();
+      document.activeElement.setAttribute("data-tooltip-dismissed", "true");
     }
   } else if (
     e.key === "/" &&
@@ -6519,11 +7346,22 @@ async function init() {
 
   const maxRankedSlot = {};
   const canonicalGenreLookup = new Map();
+  const songIdBySlug = new Map();
+  const slugBySongId = new Map();
   for (const song of APP_DATA.songs || []) {
     song._genreTags = splitSongGenres(song.genres);
     song._normalizedHaystack = normalizeSearchText(
       `${song.name || ""} ${song.artist || ""} ${song.genres || ""}`,
     );
+    const baseSlug = buildBaseSongPermalinkSlug(song);
+    let slug = baseSlug;
+    let suffix = 2;
+    while (songIdBySlug.has(slug)) {
+      slug = `${baseSlug}-${suffix++}`;
+    }
+    song._permalinkSlug = slug;
+    songIdBySlug.set(slug, song.id);
+    slugBySongId.set(song.id, slug);
     for (const g of song._genreTags) {
       const lower = g.toLowerCase();
       if (!canonicalGenreLookup.has(lower)) {
@@ -6545,20 +7383,26 @@ async function init() {
   }
   STATE.maxRankedSlot = maxRankedSlot;
   STATE.canonicalGenreLookup = canonicalGenreLookup;
+  STATE.songIdBySlug = songIdBySlug;
+  STATE.slugBySongId = slugBySongId;
 
   STATE.config = syncStateFromURL(APP_DATA.config, APP_DATA.songs.length);
   populateSourcesTables();
   render();
+  syncScrollbarCompensation();
   syncYearSwitcherHrefs(STATE.activeView === "year-data");
+  ensureCrossYearSidecar(year);
 
   if (isYearInDataPath()) {
-    await ensureCrossYearSidecar();
+    await ensureCrossYearSidecar(year);
     if (isYearInDataPath()) {
       setViewMode("year-data", {
         pushHistory: false,
         scrollToTarget: false,
       });
     }
+  } else {
+    revealSongFromHash({ isInitialLoad: true, scroll: true });
   }
 }
 

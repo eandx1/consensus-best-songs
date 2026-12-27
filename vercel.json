@@ -27,6 +27,31 @@
       "statusCode": 308
     },
     {
+      "source": "/index.html",
+      "destination": "/2026/",
+      "statusCode": 308
+    },
+    {
+      "source": "/2025",
+      "destination": "/2025/",
+      "statusCode": 308
+    },
+    {
+      "source": "/2025/year-in-data",
+      "destination": "/2025/year-in-data/",
+      "statusCode": 308
+    },
+    {
+      "source": "/2026",
+      "destination": "/2026/",
+      "statusCode": 308
+    },
+    {
+      "source": "/2026/year-in-data",
+      "destination": "/2026/year-in-data/",
+      "statusCode": 308
+    },
+    {
       "source": "/",
       "destination": "/2026/",
       "statusCode": 307
@@ -34,32 +59,16 @@
   ],
   "rewrites": [
     {
-      "source": "/2025",
-      "destination": "/2025/index.html"
-    },
-    {
       "source": "/2025/",
       "destination": "/2025/index.html"
-    },
-    {
-      "source": "/2025/year-in-data",
-      "destination": "/2025/year-in-data/index.html"
     },
     {
       "source": "/2025/year-in-data/",
       "destination": "/2025/year-in-data/index.html"
     },
     {
-      "source": "/2026",
-      "destination": "/2026/index.html"
-    },
-    {
       "source": "/2026/",
       "destination": "/2026/index.html"
-    },
-    {
-      "source": "/2026/year-in-data",
-      "destination": "/2026/year-in-data/index.html"
     },
     {
       "source": "/2026/year-in-data/",
@@ -71,8 +80,16 @@
       "source": "/(.*)",
       "headers": [
         {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
         },
         {
           "key": "Referrer-Policy",
@@ -84,7 +101,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://vitals.vercel-insights.com https://www.youtube-nocookie.com https://s.ytimg.com https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-ddSsUC0nu3rZInmf7ImWTH4v3dxNc2JQ8jqmLFy/T8s=' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; connect-src 'self' https://vitals.vercel-insights.com https://www.youtube-nocookie.com https://s.ytimg.com https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
         }
       ]
     },
@@ -94,6 +111,24 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(app\\.js|init-head\\.js|styles/.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=86400"
         }
       ]
     }

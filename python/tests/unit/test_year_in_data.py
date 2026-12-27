@@ -57,7 +57,11 @@ def test_2026_readme_and_year_in_data_links_and_toc_anchors_resolve() -> None:
 
 
 def test_mirrored_3d_html_contains_pairwise_contrast_and_matches_repo_copy() -> None:
-    """site/analysis/2026/taste-space-3d.html must match the repo copy and include contrast UI."""
+    """site/analysis/2026/taste-space-3d.html must match the repo copy, include SEO meta & on-demand draw, and match vercel.json CSP SHA-256."""
+    import base64
+    import hashlib
+    import json
+
     repo_html = REPO_ROOT / "years/2026/analysis/06_publication_taste_space_3d.html"
     site_html = REPO_ROOT / "site/analysis/2026/taste-space-3d.html"
     assert repo_html.exists() and site_html.exists()
@@ -66,6 +70,44 @@ def test_mirrored_3d_html_contains_pairwise_contrast_and_matches_repo_copy() -> 
     assert 'id="sel-contrast"' in content
     assert '"pairs":' in content
     assert "https://www.thestereorecord.com/2026/" in content
+
+    # SEO / social / icon tags
+    assert (
+        '<link rel="canonical" href="https://www.thestereorecord.com/analysis/2026/taste-space-3d.html">'
+        in content
+    )
+    assert '<meta name="description" content="Interactive 3D publication taste' in content
+    assert '<meta name="theme-color" content="#0f172a">' in content
+    assert '<meta name="color-scheme" content="dark">' in content
+    assert '<meta property="og:site_name" content="The Stereo Record">' in content
+    assert '<meta property="og:image" content="https://www.thestereorecord.com/og-image.png">' in content
+    assert '<meta name="twitter:card" content="summary_large_image">' in content
+    assert '<link rel="icon" type="image/svg+xml" href="/favicon.svg">' in content
+    assert '<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">' in content
+
+    # On-demand scheduleDraw() & prefers-reduced-motion (no unconditional idle rAF loop)
+    assert "function scheduleDraw()" in content
+    assert "(prefers-reduced-motion: reduce)" in content
+    assert "if (autoSpin && !document.hidden) scheduleDraw();" in content
+    assert content.count("requestAnimationFrame(drawFrame)") == 1
+
+    # CSP SHA-256 parity with vercel.json (no 'unsafe-inline' in script-src)
+    scripts = re.findall(r"<script>(.*?)</script>", content, flags=re.DOTALL)
+    assert len(scripts) == 1
+    expected_sha = "sha256-" + base64.b64encode(
+        hashlib.sha256(scripts[0].encode("utf-8")).digest()
+    ).decode("ascii")
+
+    vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    global_headers = next(
+        h["headers"] for h in vercel_cfg["headers"] if h["source"] == "/(.*)"
+    )
+    csp = next(item["value"] for item in global_headers if item["key"] == "Content-Security-Policy")
+    script_src_m = re.search(r"script-src\s+([^;]+)", csp)
+    assert script_src_m is not None
+    script_src = script_src_m.group(1)
+    assert "'unsafe-inline'" not in script_src
+    assert f"'{expected_sha}'" in script_src
 
 
 def test_year_in_data_markdown_and_svg_generators(tmp_path: Path) -> None:

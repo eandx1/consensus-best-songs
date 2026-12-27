@@ -2,47 +2,38 @@
 <html lang="en" data-skin="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <link rel="canonical" href="https://www.thestereorecord.com/2025/year-in-data/" />
     <title>The Stereo Record · 2025 Year in Data</title>
     <meta name="description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
     <meta name="theme-color" content="#0a0f17" />
-    <script>
-      (function () {
-        var mode = "auto";
-        try {
-          var stored = window.localStorage.getItem("stereo-record-theme");
-          if (stored === "light" || stored === "dark") mode = stored;
-        } catch {
-          // Ignore storage access errors in strict privacy modes.
-        }
-        var skin =
-          mode === "light" || mode === "dark"
-            ? mode
-            : window.matchMedia &&
-                window.matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark";
-        document.documentElement.setAttribute("data-skin", skin);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) {
-          meta.setAttribute("content", skin === "light" ? "#f3f2ed" : "#0a0f17");
-        }
-      })();
-    </script>
+    <meta name="color-scheme" content="dark light" />
+    <script src="/init-head.js"></script>
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Stereo Record" />
     <meta property="og:url" content="https://www.thestereorecord.com/2025/year-in-data/" />
     <meta property="og:title" content="The Stereo Record · 2025 Year in Data" />
     <meta property="og:image" content="https://www.thestereorecord.com/og-image.png" />
-    <meta property="og:image:width" content="2400" />
-    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
+    <meta
+      property="og:image:alt"
+      content="The Stereo Record — Annual Best Songs of the Year critic consensus ranking"
+    />
     <meta property="og:description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.thestereorecord.com/2025/year-in-data/" />
     <meta name="twitter:title" content="The Stereo Record · 2025 Year in Data" />
     <meta name="twitter:description" content="Explore 882 cited songs across 29 critic lists, top 2025 artists, publication overlap, curve risers, and genre trends on The Stereo Record." />
     <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="The Stereo Record — Annual Best Songs of the Year critic consensus ranking"
+    />
 
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -86,30 +77,6 @@
     <link rel="stylesheet" href="/styles/skins/light.css" />
 
     <script src="/app.js" defer></script>
-    <script>
-      (function () {
-        window.va =
-          window.va ||
-          function () {
-            (window.vaq = window.vaq || []).push(arguments);
-          };
-        const host = window.location.hostname;
-        const isProd =
-          host === "thestereorecord.com" || host.endsWith(".thestereorecord.com");
-        let isOptedOut = false;
-        try {
-          isOptedOut = window.localStorage.getItem("va-disable") === "true";
-        } catch {
-          // Ignore storage access errors in strict privacy modes.
-        }
-        if (isProd && !isOptedOut) {
-          const script = document.createElement("script");
-          script.src = "/_vercel/insights/script.js";
-          script.defer = true;
-          document.head.appendChild(script);
-        }
-      })();
-    </script>
   </head>
   <body class="view-year-data">
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
@@ -602,6 +569,8 @@
           <ul>
             <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
             <li><a href="#" id="open-download-menu">Download playlist</a></li>
+          </ul>
+          <ul>
             <li><a href="/2025/year-in-data/" id="open-year-data-menu">Year in data</a></li>
             <li><a href="#" id="open-about-menu">About</a></li>
           </ul>
@@ -1050,6 +1019,17 @@
         </header>
         <div id="stats-content" class="modal-body"></div>
         <footer class="modal-controls">
+          <button
+            type="button"
+            id="stats-copy-song-link"
+            class="outline secondary copy-link-footer-btn"
+            data-action="copy-song-link"
+          >
+            <svg aria-hidden="true">
+              <use class="copy-link-icon-use" href="#icon-link"></use>
+            </svg>
+            <span class="copy-link-label">Copy song link</span>
+          </button>
           <button type="button" class="secondary outline btt-trigger">
             Back to top
           </button>

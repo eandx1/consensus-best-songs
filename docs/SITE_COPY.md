@@ -461,6 +461,12 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
   > Other Cited Song
   > Boost
 
+### Modal Footer Actions
+- **Buttons:**
+  > Copy song link *(switches briefly to `Copied!`)*
+  > Back to top
+  > Close
+
 ---
 
 ## 6. Modal: Reviews (`#modal-reviews`)
@@ -522,7 +528,10 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
   > {missing_count} song(s) without a YouTube ID will be skipped:
 
 - **Zero Eligible Songs Warning (if all songs are filtered out):**
-  > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+  - When search, Genre, or List view filters exclude all ranked songs:
+    > No songs match your search or filters. Clear or adjust your search, Genre, or List filters first.
+  - When ranking settings (`min_sources` / muted sources) exclude all songs:
+    > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
 
 - **Primary Action Button:**
   > Listen on YouTube
@@ -559,7 +568,10 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
   > {missing_count} song(s) lack(s) an ISRC code (platform URLs are still included in the CSV):
 
 - **Zero Eligible Songs Warning (if all songs are filtered out):**
-  > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
+  - When search, Genre, or List view filters exclude all ranked songs:
+    > No songs match your search or filters. Clear or adjust your search, Genre, or List filters first.
+  - When ranking settings (`min_sources` / muted sources) exclude all songs:
+    > No songs match your current filters. Adjust Song Filters in Tune Ranking first.
 
 - **Primary Action Button (before download):**
   > Download CSV

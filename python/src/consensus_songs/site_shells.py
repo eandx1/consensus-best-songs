@@ -720,6 +720,47 @@ def render_year_in_data_body_html(
     )
 
 
+def _replace_description_metas(rendered: str, description: str) -> str:
+    esc_desc = _esc(description)
+    rendered = re.sub(
+        r'<meta\s+name="description"\s+content="[^"]*"\s*/?>',
+        f'<meta name="description" content="{esc_desc}" />',
+        rendered,
+        count=1,
+    )
+    rendered = re.sub(
+        r'<meta\s+property="og:description"\s+content="[^"]*"\s*/?>',
+        f'<meta property="og:description" content="{esc_desc}" />',
+        rendered,
+        count=1,
+    )
+    rendered = re.sub(
+        r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/?>',
+        f'<meta name="twitter:description" content="{esc_desc}" />',
+        rendered,
+        count=1,
+    )
+    return rendered
+
+
+def render_top_songs_noscript(data_json: DataJson, *, top_n: int = 25) -> str:
+    """Render a semantic ``<noscript>`` Top-N fallback list for non-JS crawlers and readers."""
+    year = data_json.year
+    ranked_top = rank_songs(data_json)[:top_n]
+    items_html = "".join(
+        f"<li><strong>{_esc(entry.song.name)}</strong> — {_esc(entry.song.artist)}</li>"
+        for entry in ranked_top
+    )
+    return (
+        '<noscript id="year-top-songs-noscript">'
+        '<section class="noscript-fallback">'
+        f"<h2>Top {len(ranked_top)} Consensus Best Songs of {year}</h2>"
+        f"<ol>{items_html}</ol>"
+        "</section>"
+        "</noscript>"
+    )
+
+
 def render_top_songs_jsonld(data_json: DataJson, *, top_n: int = 25) -> str:
     """Render a Schema.org ``ItemList`` JSON-LD payload for the Top ``top_n`` Consensus songs."""
     year = data_json.year
@@ -853,6 +894,13 @@ def render_year_html(
         data_path = Path(site_dir) / "data" / str(target_year) / "data.json"
         if data_path.is_file():
             data_json = DataJson.model_validate_json(data_path.read_text(encoding="utf-8"))
+            description = (
+                f"Explore {len(data_json.songs):,} cited songs across "
+                f"{len(data_json.config.sources)} Best Songs of {target_year} critic lists on "
+                "The Stereo Record, and tune the consensus curve and publication weights yourself."
+            )
+            rendered = _replace_description_metas(rendered, description)
+
             jsonld_str = render_top_songs_jsonld(data_json, top_n=25)
             script_block = (
                 '    <script id="year-itemlist-jsonld" type="application/ld+json">\n'
@@ -868,6 +916,17 @@ def render_year_html(
             )
             if head_subs != 1:
                 raise ValueError("Template HTML is missing closing </head> tag")
+
+            noscript_block = render_top_songs_noscript(data_json, top_n=25)
+            rendered, song_list_subs = re.subn(
+                r'^([ \t]*)(<div\b[^>]*\bid="song-list"[^>]*>\s*</div>)',
+                lambda m: f"{m.group(1)}{m.group(2)}\n{m.group(1)}{noscript_block}",
+                rendered,
+                count=1,
+                flags=re.MULTILINE,
+            )
+            if song_list_subs != 1:
+                raise ValueError('Template HTML is missing <div id="song-list"></div> anchor')
 
     return rendered
 
@@ -922,24 +981,32 @@ def render_year_in_data_html(
         raise ValueError(f"Rendered HTML is missing title {year_title!r}")
     rendered = rendered.replace(year_title, page_title)
 
-    rendered = re.sub(
-        r'<meta\s+name="description"\s+content="[^"]*"\s*/?>',
-        f'<meta name="description" content="{_esc(description)}" />',
-        rendered,
-        count=1,
-    )
-    rendered = re.sub(
-        r'<meta\s+property="og:description"\s+content="[^"]*"\s*/?>',
-        f'<meta property="og:description" content="{_esc(description)}" />',
-        rendered,
-        count=1,
-    )
-    rendered = re.sub(
-        r'<meta\s+name="twitter:description"\s+content="[^"]*"\s*/?>',
-        f'<meta name="twitter:description" content="{_esc(description)}" />',
-        rendered,
-        count=1,
-    )
+    rendered = _replace_description_metas(rendered, description)
+
+    if cross_year is not None:
+        cross_preload = (
+            "    <link\n"
+            '      rel="preload"\n'
+            f'      href="/data/{target_year}/cross_year.json"\n'
+            '      as="fetch"\n'
+            '      type="application/json"\n'
+            '      crossorigin="anonymous"\n'
+            "    />"
+        )
+        rendered, preload_subs = re.subn(
+            r'(<link\b[^>]*\bhref="/data/years\.json"[^>]*/>)',
+            lambda m: f"{m.group(1)}\n{cross_preload}",
+            rendered,
+            count=1,
+        )
+        if preload_subs == 0:
+            rendered = re.sub(
+                r"^([ \t]*)</head>",
+                lambda m: f"{cross_preload}\n{m.group(1)}</head>",
+                rendered,
+                count=1,
+                flags=re.MULTILINE | re.IGNORECASE,
+            )
 
     def _add_body_year_data_class(match: re.Match[str]) -> str:
         attrs = match.group(1) or ""
@@ -1018,8 +1085,8 @@ def render_year_in_data_html(
     return rendered
 
 
-def render_sitemap_xml(years: list[int]) -> str:
-    """Render a deterministic ``sitemap.xml`` listing canonical per-year and Year in Data URLs."""
+def render_sitemap_xml(years: list[int], site_dir: Path | None = None) -> str:
+    """Render a deterministic ``sitemap.xml`` listing canonical per-year, Year in Data, and 3D analysis URLs."""
     if not years:
         raise ValueError("years must be non-empty")
     validated = [_validate_year(year) for year in years]
@@ -1034,6 +1101,15 @@ def render_sitemap_xml(years: list[int]) -> str:
         lines.append("  <url>")
         lines.append(f"    <loc>{CANONICAL_ORIGIN}/{year}/year-in-data/</loc>")
         lines.append("  </url>")
+        if site_dir is not None:
+            analysis_dir = Path(site_dir) / "analysis" / str(year)
+            if analysis_dir.is_dir():
+                for html_file in sorted(analysis_dir.glob("*.html")):
+                    lines.append("  <url>")
+                    lines.append(
+                        f"    <loc>{CANONICAL_ORIGIN}/analysis/{year}/{html_file.name}</loc>"
+                    )
+                    lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
 
@@ -1083,7 +1159,7 @@ def sync_year_html_shells(site_dir: Path) -> list[Path]:
         written.append(yd_path)
 
     sitemap_path = site_path / "sitemap.xml"
-    sitemap_path.write_text(render_sitemap_xml(years), encoding="utf-8")
+    sitemap_path.write_text(render_sitemap_xml(years, site_path), encoding="utf-8")
     written.append(sitemap_path)
     return written
 
@@ -1111,7 +1187,7 @@ def check_year_html_shells(site_dir: Path) -> list[Path]:
             mismatched.append(yd_path)
 
     sitemap_path = site_path / "sitemap.xml"
-    expected_sitemap = render_sitemap_xml(years)
+    expected_sitemap = render_sitemap_xml(years, site_path)
     if not sitemap_path.is_file() or sitemap_path.read_text(encoding="utf-8") != expected_sitemap:
         mismatched.append(sitemap_path)
     return mismatched

@@ -2,56 +2,38 @@
 <html lang="en" data-skin="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <link rel="canonical" href="https://www.thestereorecord.com/2026/" />
     <title>The Stereo Record · Best Songs 2026</title>
-    <meta
-      name="description"
-      content="The Stereo Record aggregates annual Best Songs of the Year critic lists into a customizable, URL-shareable consensus ranking."
-    />
+    <meta name="description" content="Explore 1,160 cited songs across 35 Best Songs of 2026 critic lists on The Stereo Record, and tune the consensus curve and publication weights yourself." />
     <meta name="theme-color" content="#0a0f17" />
-    <script>
-      (function () {
-        var mode = "auto";
-        try {
-          var stored = window.localStorage.getItem("stereo-record-theme");
-          if (stored === "light" || stored === "dark") mode = stored;
-        } catch {
-          // Ignore storage access errors in strict privacy modes.
-        }
-        var skin =
-          mode === "light" || mode === "dark"
-            ? mode
-            : window.matchMedia &&
-                window.matchMedia("(prefers-color-scheme: light)").matches
-              ? "light"
-              : "dark";
-        document.documentElement.setAttribute("data-skin", skin);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) {
-          meta.setAttribute("content", skin === "light" ? "#f3f2ed" : "#0a0f17");
-        }
-      })();
-    </script>
+    <meta name="color-scheme" content="dark light" />
+    <script src="/init-head.js"></script>
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="The Stereo Record" />
     <meta property="og:url" content="https://www.thestereorecord.com/2026/" />
     <meta property="og:title" content="The Stereo Record · Best Songs 2026" />
     <meta property="og:image" content="https://www.thestereorecord.com/og-image.png" />
-    <meta property="og:image:width" content="2400" />
-    <meta property="og:image:height" content="1260" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
     <meta
-      property="og:description"
-      content="Explore the top songs of 2026 aggregated across music publications and tune the ranking curve and source weights yourself."
+      property="og:image:alt"
+      content="The Stereo Record — Annual Best Songs of the Year critic consensus ranking"
     />
+    <meta property="og:description" content="Explore 1,160 cited songs across 35 Best Songs of 2026 critic lists on The Stereo Record, and tune the consensus curve and publication weights yourself." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://www.thestereorecord.com/2026/" />
     <meta name="twitter:title" content="The Stereo Record · Best Songs 2026" />
-    <meta
-      name="twitter:description"
-      content="Explore the top songs of 2026 aggregated across music publications and tune the ranking curve and source weights yourself."
-    />
+    <meta name="twitter:description" content="Explore 1,160 cited songs across 35 Best Songs of 2026 critic lists on The Stereo Record, and tune the consensus curve and publication weights yourself." />
     <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="The Stereo Record — Annual Best Songs of the Year critic consensus ranking"
+    />
 
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -95,30 +77,6 @@
     <link rel="stylesheet" href="/styles/skins/light.css" />
 
     <script src="/app.js" defer></script>
-    <script>
-      (function () {
-        window.va =
-          window.va ||
-          function () {
-            (window.vaq = window.vaq || []).push(arguments);
-          };
-        const host = window.location.hostname;
-        const isProd =
-          host === "thestereorecord.com" || host.endsWith(".thestereorecord.com");
-        let isOptedOut = false;
-        try {
-          isOptedOut = window.localStorage.getItem("va-disable") === "true";
-        } catch {
-          // Ignore storage access errors in strict privacy modes.
-        }
-        if (isProd && !isOptedOut) {
-          const script = document.createElement("script");
-          script.src = "/_vercel/insights/script.js";
-          script.defer = true;
-          document.head.appendChild(script);
-        }
-      })();
-    </script>
     <script id="year-itemlist-jsonld" type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1135,6 +1093,8 @@
           <ul>
             <li><a href="#" id="open-youtube-menu">Listen on YouTube</a></li>
             <li><a href="#" id="open-download-menu">Download playlist</a></li>
+          </ul>
+          <ul>
             <li><a href="/2026/year-in-data/" id="open-year-data-menu">Year in data</a></li>
             <li><a href="#" id="open-about-menu">About</a></li>
           </ul>
@@ -1429,6 +1389,7 @@
       </section>
 
       <div id="song-list"></div>
+      <noscript id="year-top-songs-noscript"><section class="noscript-fallback"><h2>Top 25 Consensus Best Songs of 2026</h2><ol><li><strong>Melatonin</strong> — Tinashe</li><li><strong>brand new chanel$</strong> — Slayyyter</li><li><strong>the cure</strong> — Olivia Rodrigo</li><li><strong>Nicole Kidman</strong> — ADÉLA</li><li><strong>Spend Dat</strong> — Yung Miami</li><li><strong>Danceteria</strong> — Madonna</li><li><strong>Autosmile</strong> — @</li><li><strong>Janice STFU</strong> — Drake</li><li><strong>Talk To Me</strong> — Robyn</li><li><strong>BbY WOW</strong> — KAROL G, Judeline, &amp; rusowsky</li><li><strong>White Feather Hawk Tail Deer Hunter</strong> — Lana Del Rey</li><li><strong>Dry Spell</strong> — Kacey Musgraves</li><li><strong>DANCE...</strong> — Slayyyter</li><li><strong>The Peace</strong> — underscores</li><li><strong>expectations (feat. Chappell Roan)</strong> — Olivia Rodrigo &amp; Chappell Roan</li><li><strong>E85</strong> — Don Toliver</li><li><strong>The Ballad of St Nick&#x27;s Park</strong> — 300SkullsAndCounting &amp; Jenny Sparks</li><li><strong>Brutalist</strong> — Kim Petras</li><li><strong>WTF GOIN (feat. 21 Savage)</strong> — Belly Gang Kushington &amp; 21 Savage</li><li><strong>Stupid Bitches</strong> — Grace Ives</li><li><strong>Ain&#x27;t In LA</strong> — ADÉLA</li><li><strong>Where Is Gone?</strong> — Fontaines D.C. &amp; ROSALÍA</li><li><strong>stupid song</strong> — Olivia Rodrigo</li><li><strong>Good Flirts (feat. Kendrick Lamar &amp; Momo Boyd)</strong> — Baby Keem, Kendrick Lamar, &amp; Momo Boyd</li><li><strong>blocking a scene you can&#x27;t remember</strong> — PISS</li></ol></section></noscript>
 
       <section class="page-controls">
         <button id="load-more" type="button" class="outline secondary" hidden>
@@ -1584,6 +1545,17 @@
         </header>
         <div id="stats-content" class="modal-body"></div>
         <footer class="modal-controls">
+          <button
+            type="button"
+            id="stats-copy-song-link"
+            class="outline secondary copy-link-footer-btn"
+            data-action="copy-song-link"
+          >
+            <svg aria-hidden="true">
+              <use class="copy-link-icon-use" href="#icon-link"></use>
+            </svg>
+            <span class="copy-link-label">Copy song link</span>
+          </button>
           <button type="button" class="secondary outline btt-trigger">
             Back to top
           </button>

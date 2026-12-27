@@ -107,15 +107,18 @@ def test_vercel_json_host_redirects_match_root_and_trailing_slashes() -> None:
 
 
 def test_vercel_analytics_loader_present_in_all_html_shells() -> None:
-    """Verify `site/index.html` and all synced per-year shells contain the prod-gated Vercel Analytics loader."""
+    """Verify all HTML shells load `/init-head.js` containing the prod-gated Vercel Analytics loader."""
     site_dir = REPO_ROOT / "site"
     assert check_year_html_shells(site_dir) == []
 
+    init_head = (site_dir / "init-head.js").read_text(encoding="utf-8")
+    assert "/_vercel/insights/script.js" in init_head
+    assert 'host === "thestereorecord.com" || host.endsWith(".thestereorecord.com")' in init_head
+    assert 'getItem("va-disable") === "true"' in init_head
+
     for rel in ("index.html", "2025/index.html", "2026/index.html"):
         html = (site_dir / rel).read_text(encoding="utf-8")
-        assert "/_vercel/insights/script.js" in html, f"Missing Vercel insights script in {rel}"
-        assert 'host === "thestereorecord.com" || host.endsWith(".thestereorecord.com")' in html
-        assert 'getItem("va-disable") === "true"' in html
+        assert '<script src="/init-head.js"></script>' in html, f"Missing /init-head.js in {rel}"
 
 
 def test_per_year_preload_and_font_cache_headers() -> None:
@@ -143,7 +146,7 @@ def test_per_year_preload_and_font_cache_headers() -> None:
 
 
 def test_site_has_zero_third_party_js_bundles_or_external_cdn_scripts() -> None:
-    """Verify `site/third_party/` is removed and all HTML shells load only `/app.js` with no external CDN scripts."""
+    """Verify `site/third_party/` is removed and all HTML shells load only `/init-head.js` and `/app.js` with no external CDN scripts."""
     site_dir = REPO_ROOT / "site"
     assert not (site_dir / "third_party").exists()
 
@@ -153,4 +156,4 @@ def test_site_has_zero_third_party_js_bundles_or_external_cdn_scripts() -> None:
         assert "third_party" not in html
         assert "jsdelivr.net" not in html
         script_srcs = re.findall(r"<script[^>]+src=[\"']([^\"']+)[\"']", html)
-        assert script_srcs == ["/app.js"]
+        assert script_srcs == ["/init-head.js", "/app.js"]

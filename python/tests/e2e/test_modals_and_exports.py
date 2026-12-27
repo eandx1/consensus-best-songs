@@ -240,7 +240,9 @@ def test_download_csv_export_columns_escaping_and_post_download_links(
     download = dl_info.value
     assert download.suggested_filename == "the-stereo-record-2026-top-30.csv"
 
-    csv_text = download.path().read_text(encoding="utf-8")
+    raw_bytes = download.path().read_bytes()
+    assert raw_bytes.startswith(b"\xef\xbb\xbf")
+    csv_text = download.path().read_text(encoding="utf-8-sig")
     rows = list(csv.DictReader(io.StringIO(csv_text)))
     assert len(rows) == 30
     assert list(rows[0].keys()) == [
@@ -594,3 +596,93 @@ def test_mobile_header_stats_single_line_and_touch_pill_jump(
         assert reviews_modal.evaluate("(dlg) => dlg.querySelector('article').scrollTop") == 0
     finally:
         context.close()
+
+
+def test_song_permalinks_plain_title_copy_button_slug_deep_link_and_scroll_clear(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Song titles stay plain non-link h3s, Ranking Details copies #artist-song permalinks with custom tuning, and scrolling away clears the URL fragment."""
+    synthetic_page.context.grant_permissions(
+        ["clipboard-read", "clipboard-write"], origin=server_url
+    )
+    synthetic_page.set_viewport_size({"width": 1280, "height": 800})
+    synthetic_page.goto(f"{server_url}/2026/?curve=75&artist_boost=1&q=Aurora")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    card_1 = synthetic_page.locator("article.song-card[data-song-id='USRC12600001']")
+    assert card_1.locator("h3 a").count() == 0
+    # Clicking/tapping the plain song title never mutates the browser URL
+    initial_url = synthetic_page.url
+    card_1.locator("h3").click()
+    assert synthetic_page.url == initial_url
+    assert synthetic_page.evaluate("() => window.location.hash") == ""
+
+    # Ranking Details modal "Copy song link" copies full shareable URL with custom tuning + readable slug (omitting transient ?q=Aurora)
+    card_1.locator("[data-action='show-stats']").click()
+    stats_modal = synthetic_page.locator("#modal-stats")
+    expect(stats_modal).to_be_visible()
+    copy_btn = stats_modal.locator("#stats-copy-song-link")
+    expect(copy_btn).to_have_text("Copy song link")
+    copy_btn.click()
+    expect(copy_btn).to_have_text("Copied!")
+    expect(copy_btn).to_have_class("outline secondary copy-link-footer-btn is-copied")
+    copied_url = synthetic_page.evaluate("() => navigator.clipboard.readText()")
+    assert (
+        copied_url
+        == f"{server_url}/2026/?curve=75&artist_boost=1#neon-velvet-aurora-borealis"
+    )
+
+    # Closing #modal-stats resets "Copied!" back to "Copy song link"
+    stats_modal.locator("header .close-modal").click()
+    expect(stats_modal).to_be_hidden()
+    card_1.locator("[data-action='show-stats']").click()
+    expect(copy_btn).to_have_text("Copy song link")
+    stats_modal.locator("header .close-modal").click()
+
+    # Discover Track 28's readable slug via Ranking Details Copy song link, then test cold load past initial 25 display limit
+    synthetic_page.goto(f"{server_url}/2026/?n=all")
+    card_28 = synthetic_page.locator(
+        "article.song-card[data-song-id='USRC12600028']"
+    )
+    card_28.locator("[data-action='show-stats']").click()
+    stats_modal.locator("#stats-copy-song-link").click()
+    copied_28 = synthetic_page.evaluate("() => navigator.clipboard.readText()")
+    track28_slug = copied_28.split("#", 1)[1]
+    assert track28_slug and "usrc" not in track28_slug
+
+    synthetic_page.goto(f"{server_url}/2026/?curve=75#{track28_slug}")
+    expect(card_28).to_be_visible()
+    expect(card_28).to_have_class("song-card is-hash-target")
+    in_viewport = card_28.evaluate(
+        """(el) => {
+            const r = el.getBoundingClientRect();
+            return r.top >= 0 && r.top < window.innerHeight;
+        }"""
+    )
+    assert in_viewport is True
+    assert synthetic_page.evaluate("() => window.location.hash") == f"#{track28_slug}"
+
+    # Scrolling away (>120px) after the anchor settles clears the #<slug> fragment while keeping ?curve=75 intact
+    synthetic_page.wait_for_timeout(160)
+    synthetic_page.evaluate("() => window.scrollTo({ top: 0, behavior: 'instant' })")
+    synthetic_page.wait_for_function("() => window.location.hash === ''")
+    assert synthetic_page.url == f"{server_url}/2026/?curve=75"
+    expect(card_28).to_have_class("song-card")
+
+    # Navigating via hashchange to a non-ISRC track's readable slug (#static-youth-ghost-frequency) blocked by min_sources clears exclusion and reveals it
+    synthetic_page.goto(f"{server_url}/2026/?min_sources=5")
+    synthetic_page.wait_for_selector("article.song-card")
+    assert (
+        synthetic_page.locator(
+            "article.song-card[data-song-id='fallback:static_youth:ghost']"
+        ).count()
+        == 0
+    )
+    synthetic_page.evaluate(
+        "() => { window.location.hash = '#static-youth-ghost-frequency'; }"
+    )
+    fallback_card = synthetic_page.locator(
+        "article.song-card[data-song-id='fallback:static_youth:ghost']"
+    )
+    expect(fallback_card).to_be_visible()
+    expect(fallback_card).to_have_class("song-card is-hash-target")
