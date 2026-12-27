@@ -13,9 +13,9 @@ For 2026, we retired all ad-hoc multipliers in favor of a purely additive single
 $$W_{\text{legacy}}(r) = \left(\frac{1 + K}{r + K}\right)^{1 - \alpha} \cdot \frac{1}{r^P}$$
 
 where:
-- $K = \max(20,\; 50 - C)$
-- $\alpha = \operatorname{clamp}\!\left(\frac{C - 30}{30},\; 0,\; 1\right)$
-- $P = 0.55\alpha + 0.35u + 0.95u^2$, with $u = \max\!\left(0,\; \frac{C - 60}{40}\right)$
+- $K = \max(20, 50 - C)$
+- $\alpha = \mathrm{clamp}\left(\frac{C - 30}{30}, 0, 1\right)$
+- $P = 0.55\alpha + 0.35u + 0.95u^2$, with $u = \max\left(0, \frac{C - 60}{40}\right)$
 
 Every threshold and coefficient (`50 - C`, `30`, `60`, `0.55`, `0.35`, `0.95`) was an artifact of stitching 2025's separate `K` (`0..50`, default `20`) and `P` (`0.55`, originally tuned *with* `#1/#2/#3` podium boosts) into one slider, then bolting on a quadratic ramp above `C = 60` after podium boosts were dropped. That piecewise stitching had three drawbacks:
 
@@ -23,7 +23,7 @@ Every threshold and coefficient (`50 - C`, `30`, `60`, `0.55`, `0.35`, `0.95`) w
 2. **A slope kink right at the default (`C = 30`)**: For $C \le 30$, rank `#2` barely moved (`98.0% → 95.5%`); the instant $C$ crossed `30`, $\alpha$ switched on and rank `#2`'s slope steepened roughly **11×**.
 3. **Asymmetric slider landmarks**: Default Consensus sat at `C = 30` (`30%` from the left) while Conviction sat at `C = 75` (`25%` from the right).
 
-We stepped back to ask: *if we designed $W(r;\, C)$ from scratch for aggregating variable-length critic lists (`10` to `200` songs, plus unranked shadow-rank lists), what function should we actually use?*
+We stepped back to ask: *if we designed $W(r; C)$ from scratch for aggregating variable-length critic lists (`10` to `200` songs, plus unranked shadow-rank lists), what function should we actually use?*
 
 ---
 
@@ -31,8 +31,8 @@ We stepped back to ask: *if we designed $W(r;\, C)$ from scratch for aggregating
 
 Any replacement curve had to satisfy five properties:
 
-1. **Normalized & strictly rank-monotonic**: $W(1;\, C) = 1.0$, and $W(r_1;\, C) > W(r_2;\, C) > 0$ for all $1 \le r_1 < r_2$ with no list-length truncation.
-2. **Smooth & strictly slider-monotonic**: Infinitely differentiable ($C^\infty$) with zero `clamp`/`max` hinges, and $\frac{\partial W(r;\, C)}{\partial C} < 0$ for every $r > 1$ across $C \in [0, 100]$ (sliding right always increases top-rank concentration).
+1. **Normalized & strictly rank-monotonic**: $W(1; C) = 1.0$, and $W(r_1; C) > W(r_2; C) > 0$ for all $1 \le r_1 < r_2$ with no list-length truncation.
+2. **Smooth & strictly slider-monotonic**: Infinitely differentiable ($C^\infty$) with zero `clamp`/`max` hinges, and $\frac{\partial W(r; C)}{\partial C} < 0$ for every $r > 1$ across $C \in [0, 100]$ (sliding right always increases top-rank concentration).
 3. **Grounded in established rank-aggregation math**: Standard domain parameters from information retrieval and voting theory rather than ad-hoc curve fitting.
 4. **Symmetric landmarks with continuity at default Consensus**: Quarter marks at **`C = 25` (Consensus default)**, **`C = 50` (Midpoint)**, and **`C = 75` (Conviction)**, preserving our battle-tested `K ≈ 20` Consensus rankings.
 5. **Accelerating extreme overdrive (`0–15` and `85–100`)**: Noticeable visual and ranking movement when a user deliberately pushes past the `25` and `75` snap marks toward either end of the track.
@@ -51,13 +51,13 @@ $$W(r) = \frac{H}{H + r - 1}, \qquad H(C) = 50 \cdot 100^{-C/100}$$
   - Because the exponent on $r$ stays fixed at `1`, the asymptotic tail remains $\propto 1/r$ even at `C = 100`, leaving mid-list citations heavier than true power-law decay.
 
 ### The Zipf–Mandelbrot / Power-Rank Fusion Family
-$$W(r) = \left(\frac{1 + K}{r + K}\right)^P \qquad (K \ge 0,\; P \ge 1)$$
+$$W(r) = \left(\frac{1 + K}{r + K}\right)^P \qquad (K \ge 0, \enspace P \ge 1)$$
 
 - **Why this family won**: It unifies the two canonical rank-decay laws in information retrieval, quantitative linguistics, and positional voting while keeping both parameters inside their standard domains:
-  - **$P = 1,\; K > 0$**: Exact `#1`-normalized **Reciprocal Rank Fusion** (Cormack et al., 2009), where $K$ dampens noisy differences among top ranks (`#1` vs. `#4`) while attenuating `100–200` song tails.
-  - **$K = 0,\; P \ge 1$**: Exact **Zipf / generalized harmonic voting** ($1 / r^P$; $P = 1$ is the Dowdall / harmonic Borda rule).
-  - **$K > 0,\; P > 1$**: `#1`-normalized **Zipf–Mandelbrot law** (Mandelbrot, 1953).
-  - Whenever $K'(C) \le 0$ and $P'(C) \ge 0$ (not both zero), $\frac{\partial \ln W}{\partial C} = K'(C)\frac{P(r - 1)}{(1 + K)(r + K)} + P'(C)\ln\!\left(\frac{1 + K}{r + K}\right) < 0$ for every $r > 1$ automatically.
+  - **$P = 1, \enspace K > 0$**: Exact `#1`-normalized **Reciprocal Rank Fusion** (Cormack et al., 2009), where $K$ dampens noisy differences among top ranks (`#1` vs. `#4`) while attenuating `100–200` song tails.
+  - **$K = 0, \enspace P \ge 1$**: Exact **Zipf / generalized harmonic voting** ($1 / r^P$; $P = 1$ is the Dowdall / harmonic Borda rule).
+  - **$K > 0, \enspace P > 1$**: `#1`-normalized **Zipf–Mandelbrot law** (Mandelbrot, 1953).
+  - Whenever $K'(C) \le 0$ and $P'(C) \ge 0$ (not both zero), $\frac{\partial \ln W}{\partial C} = K'(C)\frac{P(r - 1)}{(1 + K)(r + K)} + P'(C)\ln\left(\frac{1 + K}{r + K}\right) < 0$ for every $r > 1$ automatically.
 
 Within the Zipf–Mandelbrot family, we iterated through five parameterizations of $(K(C), P(C))$:
 
