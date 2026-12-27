@@ -161,15 +161,41 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
             if year == 2026:
                 assert first_rec["name"] == "Melatonin"
                 assert first_rec["byArtist"]["name"] == "Tinashe"
+
+            # Verify year-specific meta description with song/list counts & sibling <noscript> Top-25 fallback
+            data_payload = DataJson.model_validate_json(
+                (SITE_DIR / "data" / str(year) / "data.json").read_text(encoding="utf-8")
+            )
+            expected_desc = (
+                f"Explore {len(data_payload.songs):,} cited songs across "
+                f"{len(data_payload.config.sources)} Best Songs of {year} critic lists on "
+                "The Stereo Record, and tune the consensus curve and publication weights yourself."
+            )
+            assert f'<meta name="description" content="{expected_desc}" />' in shell_text
+            assert f'<meta property="og:description" content="{expected_desc}" />' in shell_text
+            assert f'<meta name="twitter:description" content="{expected_desc}" />' in shell_text
+            assert '<div id="song-list"></div>\n      <noscript id="year-top-songs-noscript">' in shell_text
+            noscript_m = re.search(
+                r'<noscript id="year-top-songs-noscript">(.*?)</noscript>',
+                shell_text,
+                flags=re.DOTALL,
+            )
+            assert noscript_m is not None
+            assert f"<h2>Top 25 Consensus Best Songs of {year}</h2>" in noscript_m.group(1)
+            assert noscript_m.group(1).count("<li>") == 25
+            if year == 2026:
+                assert "<li><strong>Melatonin</strong> — Tinashe</li>" in noscript_m.group(1)
         yd_path = SITE_DIR / str(year) / "year-in-data" / "index.html"
         if yd_path.exists():
             yd_text = yd_path.read_text(encoding="utf-8")
             assert yd_text == render_year_in_data_html(template, year, SITE_DIR)
             assert 'id="year-itemlist-jsonld"' not in yd_text
+            assert 'id="year-top-songs-noscript"' not in yd_text
 
     yd_2026 = (SITE_DIR / "2026" / "year-in-data" / "index.html").read_text(encoding="utf-8")
     assert "<title>The Stereo Record · 2026 Year in Data</title>" in yd_2026
     assert 'href="https://www.thestereorecord.com/2026/year-in-data/"' in yd_2026
+    assert 'href="/data/2026/cross_year.json"' in yd_2026
     assert '<body class="view-year-data">' in yd_2026
     assert '<div id="ranking-view" hidden>' in yd_2026
     assert 'id="year-data-view"' in yd_2026
@@ -180,6 +206,7 @@ def test_on_disk_site_shells_in_sync_with_index_html() -> None:
     yd_2025 = (SITE_DIR / "2025" / "year-in-data" / "index.html").read_text(encoding="utf-8")
     assert "<title>The Stereo Record · 2025 Year in Data</title>" in yd_2025
     assert 'href="https://www.thestereorecord.com/2025/year-in-data/"' in yd_2025
+    assert "cross_year.json" not in yd_2025
     assert '<body class="view-year-data">' in yd_2025
     assert '<div id="ranking-view" hidden>' in yd_2025
     assert 'id="yd-cross-year-section"' not in yd_2025
@@ -195,9 +222,21 @@ def test_render_sitemap_xml_and_on_disk_robots_txt() -> None:
     years = [int(entry["year"]) for entry in manifest]
 
     sitemap_text = (SITE_DIR / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap_text == render_sitemap_xml(years)
+    assert sitemap_text == render_sitemap_xml(years, SITE_DIR)
 
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    # Without site_dir, render_sitemap_xml omits optional analysis HTML pages
+    base_root = ET.fromstring(render_sitemap_xml(years))
+    base_locs = [el.text for el in base_root.findall("sm:url/sm:loc", ns)]
+    assert base_locs == [
+        url
+        for year in years
+        for url in (
+            f"https://www.thestereorecord.com/{year}/",
+            f"https://www.thestereorecord.com/{year}/year-in-data/",
+        )
+    ]
+
     root = ET.fromstring(sitemap_text)
     assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
     locs = [el.text for el in root.findall("sm:url/sm:loc", ns)]
@@ -205,7 +244,14 @@ def test_render_sitemap_xml_and_on_disk_robots_txt() -> None:
     for year in years:
         expected_locs.append(f"https://www.thestereorecord.com/{year}/")
         expected_locs.append(f"https://www.thestereorecord.com/{year}/year-in-data/")
+        analysis_dir = SITE_DIR / "analysis" / str(year)
+        if analysis_dir.is_dir():
+            for html_file in sorted(analysis_dir.glob("*.html")):
+                expected_locs.append(
+                    f"https://www.thestereorecord.com/analysis/{year}/{html_file.name}"
+                )
     assert locs == expected_locs
+    assert "https://www.thestereorecord.com/analysis/2026/taste-space-3d.html" in locs
 
     robots_text = (SITE_DIR / "robots.txt").read_text(encoding="utf-8")
     assert "User-agent: *\nAllow: /" in robots_text
@@ -475,7 +521,7 @@ def test_year_in_data_body_dynamic_total_sources_fractional_lone_wolves_and_shad
 
 
 def test_vercel_json_stays_in_sync_with_years_manifest_and_security_headers() -> None:
-    """Ensure vercel.json redirects/rewrites cover all years in years.json and include baseline security headers."""
+    """Ensure vercel.json canonical 308 redirects, rewrites, cache rules, and CSP/security headers stay valid."""
     vercel_cfg = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
     years_manifest = json.loads((SITE_DIR / "data" / "years.json").read_text(encoding="utf-8"))
 
@@ -483,28 +529,117 @@ def test_vercel_json_stays_in_sync_with_years_manifest_and_security_headers() ->
     assert len(default_entries) == 1
     default_year = int(default_entries[0]["year"])
 
-    root_redirects = [r for r in vercel_cfg.get("redirects", []) if r.get("source") == "/"]
+    redirects_list = vercel_cfg.get("redirects", [])
+    root_redirects = [r for r in redirects_list if r.get("source") == "/"]
     assert len(root_redirects) == 1
     assert root_redirects[0]["destination"] == f"/{default_year}/"
+    assert root_redirects[0]["statusCode"] == 307
+
+    path_redirects = {
+        (r["source"], r["destination"], r.get("statusCode"))
+        for r in redirects_list
+        if not r.get("has")
+    }
+    assert ("/index.html", f"/{default_year}/", 308) in path_redirects
 
     rewrites = {(r["source"], r["destination"]) for r in vercel_cfg.get("rewrites", [])}
     for entry in years_manifest:
         y = int(entry["year"])
-        assert (f"/{y}", f"/{y}/index.html") in rewrites
+        # No-trailing-slash routes must 308-redirect to canonical trailing-slash URLs
+        assert (f"/{y}", f"/{y}/", 308) in path_redirects
+        assert (f"/{y}/year-in-data", f"/{y}/year-in-data/", 308) in path_redirects
+        assert (f"/{y}", f"/{y}/index.html") not in rewrites
+        assert (f"/{y}/year-in-data", f"/{y}/year-in-data/index.html") not in rewrites
+        # Canonical trailing-slash routes rewrite to their static HTML shells
         assert (f"/{y}/", f"/{y}/index.html") in rewrites
-        assert (f"/{y}/year-in-data", f"/{y}/year-in-data/index.html") in rewrites
         assert (f"/{y}/year-in-data/", f"/{y}/year-in-data/index.html") in rewrites
 
-    global_header_blocks = [h for h in vercel_cfg.get("headers", []) if h.get("source") == "/(.*)"]
-    assert len(global_header_blocks) == 1
-    header_map = {item["key"]: item["value"] for item in global_header_blocks[0].get("headers", [])}
+    headers_by_source = {
+        block["source"]: {item["key"]: item["value"] for item in block.get("headers", [])}
+        for block in vercel_cfg.get("headers", [])
+    }
+    assert "/(.*)" in headers_by_source
+    header_map = headers_by_source["/(.*)"]
+    assert (
+        header_map.get("Strict-Transport-Security")
+        == "max-age=63072000; includeSubDomains; preload"
+    )
+    assert header_map.get("X-Frame-Options") == "SAMEORIGIN"
     assert header_map.get("X-Content-Type-Options") == "nosniff"
     assert header_map.get("Referrer-Policy") == "strict-origin-when-cross-origin"
     assert "Permissions-Policy" in header_map
+
     csp = header_map.get("Content-Security-Policy", "")
     assert "default-src 'self'" in csp
     assert "frame-src https://www.youtube-nocookie.com" in csp
     assert "img-src 'self' data: https://i.ytimg.com" in csp
     assert "object-src 'none'" in csp
+    script_src_m = re.search(r"script-src\s+([^;]+)", csp)
+    assert script_src_m is not None
+    script_src = script_src_m.group(1)
+    assert "'unsafe-inline'" not in script_src
+    assert "'self'" in script_src
+    assert "'sha256-" in script_src
+    assert "https://va.vercel-scripts.com" in script_src
+
+    assert (
+        headers_by_source.get("/fonts/(.*)", {}).get("Cache-Control")
+        == "public, max-age=31536000, immutable"
+    )
+    assert (
+        headers_by_source.get("/data/(.*)", {}).get("Cache-Control")
+        == "public, max-age=300, stale-while-revalidate=86400"
+    )
+    assert (
+        headers_by_source.get(r"/(app\.js|init-head\.js|styles/.*)", {}).get("Cache-Control")
+        == "public, max-age=300, stale-while-revalidate=86400"
+    )
+
+
+def test_index_html_zero_inline_scripts_init_head_manifest_and_og_image() -> None:
+    """Verify site/index.html has zero inline executable scripts, external init-head.js, clean manifest, and 1200x630 <150KB og-image.png."""
+    from PIL import Image
+
+    index_html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    for script_m in re.finditer(r"<script\b([^>]*)>(.*?)</script>", index_html, flags=re.DOTALL | re.IGNORECASE):
+        attrs, body = script_m.group(1), script_m.group(2).strip()
+        if 'type="application/ld+json"' in attrs:
+            continue
+        assert re.search(r'\bsrc="[^"]+"', attrs) is not None, (
+            f"Found inline executable <script> in site/index.html: {attrs!r}"
+        )
+        assert body == ""
+
+    assert '<script src="/init-head.js"></script>' in index_html
+    assert "viewport-fit=cover" in index_html
+    assert '<meta name="color-scheme" content="dark light" />' in index_html
+    assert '<meta property="og:site_name" content="The Stereo Record" />' in index_html
+    assert '<meta property="og:image:width" content="1200" />' in index_html
+    assert '<meta property="og:image:height" content="630" />' in index_html
+    assert 'property="og:image:alt"' in index_html
+    assert 'name="twitter:image:alt"' in index_html
+
+    init_head_path = SITE_DIR / "init-head.js"
+    assert init_head_path.is_file()
+    init_head_js = init_head_path.read_text(encoding="utf-8")
+    assert "stereo-record-theme" in init_head_js
+    assert 'meta[name="color-scheme"]' in init_head_js
+    assert "/_vercel/insights/script.js" in init_head_js
+    assert "2026" not in init_head_js and "2025" not in init_head_js
+
+    manifest = json.loads((SITE_DIR / "site.webmanifest").read_text(encoding="utf-8"))
+    assert manifest.get("start_url") == "/"
+    assert manifest.get("scope") == "/"
+    icons = manifest.get("icons", [])
+    assert len(icons) >= 2
+    for icon in icons:
+        purpose = icon.get("purpose", "")
+        assert " " not in purpose.strip(), f"Combined icon purpose is discouraged: {purpose!r}"
+
+    og_path = SITE_DIR / "og-image.png"
+    assert og_path.is_file()
+    assert og_path.stat().st_size < 150 * 1024
+    with Image.open(og_path) as im:
+        assert im.size == (1200, 630)
 
 
