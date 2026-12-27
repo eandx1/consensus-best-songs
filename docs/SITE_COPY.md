@@ -461,6 +461,12 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
   > Other Cited Song
   > Boost
 
+### Modal Footer Actions
+- **Buttons:**
+  > Copy song link *(switches briefly to `Copied!`)*
+  > Back to top
+  > Close
+
 ---
 
 ## 6. Modal: Reviews (`#modal-reviews`)

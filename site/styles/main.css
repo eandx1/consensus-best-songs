@@ -1618,7 +1618,9 @@
   }
 
   button[data-action="copy-ranking-link"].is-copied,
-  button[data-action="copy-ranking-link"].is-copied:hover {
+  button[data-action="copy-ranking-link"].is-copied:hover,
+  button[data-action="copy-song-link"].is-copied,
+  button[data-action="copy-song-link"].is-copied:hover {
     border-color: var(--primary);
     background-color: var(--primary-soft);
     color: var(--tuned-fg, var(--primary));
@@ -1699,8 +1701,21 @@
     color: var(--primary);
   }
 
+  article.song-card.is-hash-target {
+    border-color: var(--primary);
+    box-shadow:
+      0 0 0 2px var(--primary-focus),
+      var(--shadow-card);
+  }
+
   article.song-card {
     scroll-margin-top: 1rem;
+  }
+
+  body.player-docked article.song-card {
+    scroll-margin-top: calc(
+      var(--mobile-docked-player-offset, 4.35rem) + 0.75rem
+    );
   }
 
   article.song-card[data-player-in-card="true"] button.video-preview {
