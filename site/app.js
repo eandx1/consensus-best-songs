@@ -1949,7 +1949,7 @@ function render() {
 
   renderFilterBarUI();
 
-  const eagerPosterLimit = window.matchMedia?.("(min-width: 820px)")?.matches
+  const eagerPosterLimit = window.matchMedia?.("(min-width: 960px)")?.matches
     ? 5
     : 2;
   const visible = STATE.songs.slice(0, STATE.displayLimit);

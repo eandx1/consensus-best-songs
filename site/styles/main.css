@@ -1980,7 +1980,14 @@
     flex-shrink: 0;
   }
 
-  @media (min-width: 820px) {
+  @media (max-width: 959.98px) {
+    #ranking-view {
+      max-width: 680px;
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 960px) {
     article.song-card {
       padding: 1.35rem 1.5rem;
     }
