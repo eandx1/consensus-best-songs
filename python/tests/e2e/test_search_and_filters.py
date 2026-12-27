@@ -159,11 +159,33 @@ def test_mobile_header_four_icon_layout_and_popover_bounds(
 
     synthetic_page.locator("#toggle-search").click()
     expect(synthetic_page.locator("#search-input")).to_have_attribute("placeholder", "Search…")
+    synthetic_page.locator("#search-input").fill("a")
+    expect(synthetic_page.locator("#search-clear-btn")).to_be_visible()
     synthetic_page.locator("#genre-trigger").click()
     box = synthetic_page.locator("#genre-popover").bounding_box()
     assert box is not None
     assert box["x"] >= 8
     assert box["x"] + box["width"] <= 368
+
+    filter_targets = synthetic_page.evaluate(
+        """() => {
+            const r = (sel) => {
+                const b = document.querySelector(sel).getBoundingClientRect();
+                return { w: b.width, h: b.height };
+            };
+            return {
+                searchBox: r('#search-box'),
+                clearBtn: r('#search-clear-btn'),
+                genreTrigger: r('#genre-trigger'),
+                popoverOption: r('#genre-options-list button.popover-option'),
+            };
+        }"""
+    )
+    assert filter_targets["searchBox"]["h"] >= 44 - 0.5
+    assert filter_targets["clearBtn"]["w"] >= 44 - 0.5
+    assert filter_targets["clearBtn"]["h"] >= 44 - 0.5
+    assert filter_targets["genreTrigger"]["h"] >= 44 - 0.5
+    assert filter_targets["popoverOption"]["h"] >= 44 - 0.5
 
 
 def test_mobile_active_filter_pills_left_aligned_without_space_between_gaps(

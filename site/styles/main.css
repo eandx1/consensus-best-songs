@@ -768,7 +768,7 @@
   }
 
   .menu-year-switcher {
-    padding: 0.65rem 1.15rem 0.25rem;
+    padding: 0.65rem 1.15rem 0.45rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -789,16 +789,27 @@
   }
 
   .menu-year-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
     font-family: var(--font-mono);
     font-size: 0.82rem;
     font-weight: 600;
-    padding: 0.24rem 0.58rem;
+    padding: 0.28rem 0.64rem;
     border-radius: var(--radius-pill, 999px);
     border: 1px solid var(--border-default);
     color: var(--text-primary);
     background: var(--bg-card-subtle);
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .menu-year-pill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
 
   .menu-year-pill:hover {
@@ -813,7 +824,7 @@
   }
 
   .menu-theme-switcher {
-    padding: 0.38rem 1.15rem 0.72rem;
+    padding: 0.45rem 1.15rem 0.72rem;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     align-items: center;
@@ -831,18 +842,28 @@
   }
 
   button.menu-theme-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: var(--font-sans);
     font-size: 0.8rem;
     font-weight: 600;
     line-height: 1.25;
-    min-height: 0;
-    padding: 0.25rem 0.56rem;
+    min-height: 36px;
+    padding: 0.28rem 0.6rem;
     border-radius: var(--radius-pill, 999px);
     border: 1px solid var(--border-default);
     color: var(--text-primary);
     background: var(--bg-card-subtle);
     box-shadow: none;
     transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button.menu-theme-pill::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
 
   button.menu-theme-pill:hover {
@@ -936,7 +957,7 @@
     align-items: center;
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 2.42rem;
+    min-height: 44px;
     background-color: var(--bg-card);
     border: 1px solid var(--btn-secondary-outline-border);
     border-radius: var(--radius-btn);
@@ -977,8 +998,9 @@
     flex: 1 1 auto;
     min-width: 0;
     width: 100%;
+    min-height: 42px;
     height: 100%;
-    padding: 0.42rem 2.1rem 0.42rem 0.55rem;
+    padding: 0.42rem 44px 0.42rem 0.55rem;
     font-family: inherit;
     font-size: 0.92rem;
     font-weight: 500;
@@ -1032,9 +1054,12 @@
 
   button.search-clear-btn {
     position: absolute;
-    right: 0.32rem;
-    width: 1.75rem;
-    height: 1.75rem;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
     min-height: 0;
     padding: 0;
     background: transparent;
@@ -1060,7 +1085,7 @@
   }
 
   button.filter-trigger {
-    min-height: 2.42rem;
+    min-height: 44px;
     height: 100%;
     padding: 0.42rem 0.72rem;
     font-size: 0.88rem;
@@ -1119,13 +1144,13 @@
 
     .search-box,
     button.filter-trigger {
-      min-height: 2.26rem;
+      min-height: 44px;
     }
 
     .search-input {
       font-size: 16px;
       padding-left: 0.45rem;
-      padding-right: 1.85rem;
+      padding-right: 44px;
     }
 
     .search-icon {
@@ -1172,7 +1197,8 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.55rem 0.65rem;
+    min-height: 44px;
+    padding: 0.35rem 0.65rem;
     border-bottom: 1px solid var(--border-subtle);
     background-color: var(--bg-card-subtle);
   }
@@ -1187,6 +1213,7 @@
   .popover-filter-input {
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 40px;
     font-family: inherit;
     font-size: 0.82rem;
     color: var(--text-primary);
@@ -1212,14 +1239,21 @@
   }
 
   button.popover-clear-btn {
-    min-height: 0;
-    padding: 0.16rem 0.42rem;
+    position: relative;
+    min-height: 32px;
+    padding: 0.22rem 0.56rem;
     font-size: 0.72rem;
     font-weight: 600;
     background: transparent;
     border: 1px solid var(--border-default);
     color: var(--text-secondary);
     border-radius: var(--radius-sm);
+  }
+
+  button.popover-clear-btn::after {
+    content: "";
+    position: absolute;
+    inset: -6px -2px;
   }
 
   button.popover-clear-btn:hover {
@@ -1260,9 +1294,9 @@
 
   button.popover-option {
     width: 100%;
-    min-height: 0;
+    min-height: 44px;
     justify-content: space-between;
-    padding: 0.4rem 0.52rem;
+    padding: 0.45rem 0.56rem;
     font-size: 0.83rem;
     font-weight: 500;
     color: var(--text-secondary);
@@ -1373,8 +1407,9 @@
   }
 
   button.active-filter-chip {
-    min-height: 0;
-    padding: 0.18rem 0.46rem;
+    position: relative;
+    min-height: 36px;
+    padding: 0.28rem 0.56rem;
     gap: 0.28rem;
     font-size: 0.76rem;
     font-weight: 600;
@@ -1383,6 +1418,12 @@
     border: 1px solid var(--primary);
     color: var(--text-primary);
     border-radius: var(--radius-sm);
+  }
+
+  button.active-filter-chip::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
   }
 
   button.active-filter-chip:hover {
@@ -1404,9 +1445,10 @@
   }
 
   button.clear-all-filters-btn {
-    min-height: 0;
+    position: relative;
+    min-height: 36px;
     margin-left: auto;
-    padding: 0.18rem 0.52rem;
+    padding: 0.28rem 0.6rem;
     font-size: 0.76rem;
     font-weight: 600;
     line-height: 1.3;
@@ -1417,6 +1459,12 @@
     white-space: nowrap;
   }
 
+  button.clear-all-filters-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+  }
+
   button.clear-all-filters-btn:hover {
     background-color: var(--btn-secondary-outline-hover-bg);
     border-color: var(--btn-secondary-outline-hover-border);
@@ -1425,7 +1473,7 @@
 
   @media (max-width: 639.98px) {
     .active-filters-row {
-      gap: 0.42rem 0.5rem;
+      gap: 0.55rem 0.5rem;
     }
 
     .filter-result-count {
@@ -1445,13 +1493,13 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: flex-start;
-      gap: 0.42rem 0.5rem;
+      gap: 0.55rem 0.5rem;
     }
   }
 
   @media (max-width: 479.98px) {
     .active-chips-wrap {
-      gap: 0.36rem;
+      gap: 0.55rem 0.38rem;
     }
   }
 
@@ -2860,6 +2908,10 @@
   }
 
   .chip-group button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 0.38rem 0.9rem;
     border-radius: var(--radius-pill);
     font-size: 0.86rem;
@@ -3007,6 +3059,10 @@
   }
 
   .review-entry footer a[role="button"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     font-size: 0.84rem;
     padding: 0.4rem 0.85rem;
   }
@@ -3601,7 +3657,11 @@
   }
 
   .yd-head-btn {
-    padding: 0.34rem 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.38rem 0.8rem;
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -3652,6 +3712,7 @@
     gap: 0.34rem;
     width: 100%;
     min-width: 0;
+    min-height: 44px;
     padding: 0.5rem 0.68rem;
     text-align: left;
     font-weight: 400;
@@ -3976,8 +4037,9 @@
   a.yd-link-btn {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
     gap: 0.34rem;
-    padding: 0.38rem 0.76rem;
+    padding: 0.38rem 0.82rem;
     font-size: 0.8rem;
     font-weight: 600;
     color: var(--listen-fg);
@@ -4544,9 +4606,16 @@
     }
 
     .mini-player[data-mode="docked"] button.mini-ctrl-btn {
+      position: relative;
       height: 1.84rem;
       min-width: 1.84rem;
       padding: 0 0.36rem;
+    }
+
+    .mini-player[data-mode="docked"] button.mini-ctrl-btn::after {
+      content: "";
+      position: absolute;
+      inset: -6px -2px;
     }
 
     .mini-player[data-mode="docked"] button.mini-ctrl-primary {
