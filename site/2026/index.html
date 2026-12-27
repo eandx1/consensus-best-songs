@@ -1462,20 +1462,6 @@
       hidden
     >
       <div class="live-tune-inner">
-        <div class="live-tune-slider-wrap">
-          <span class="live-curve-symbol" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><use href="#icon-sliders"></use></svg>
-          </span>
-          <input
-            type="range"
-            id="live-curve-slider"
-            min="0"
-            max="100"
-            step="1"
-            value="25"
-            aria-label="Consensus vs. Conviction"
-          />
-        </div>
         <div id="live-curve-hud" class="live-curve-hud" aria-live="polite">
           <kbd id="live-curve-val">25</kbd>
           <span id="live-curve-summary" class="live-curve-summary"></span>
@@ -1507,6 +1493,18 @@
           >
             <svg aria-hidden="true"><use href="#icon-close"></use></svg>
           </button>
+        </div>
+        <div class="live-tune-slider-wrap">
+          <input
+            type="range"
+            id="live-curve-slider"
+            min="0"
+            max="100"
+            step="1"
+            value="25"
+            aria-label="Consensus vs. Conviction"
+            aria-describedby="live-curve-hud"
+          />
         </div>
       </div>
     </aside>

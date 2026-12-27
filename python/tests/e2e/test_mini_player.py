@@ -607,6 +607,7 @@ def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
         """() => {
             const p = document.getElementById('mini-player').getBoundingClientRect();
             const stage = document.querySelector('.mini-player-stage').getBoundingClientRect();
+            const nextBtn = document.getElementById('mini-player-next').getBoundingClientRect();
             const closeBtn = document.getElementById('mini-player-close').getBoundingClientRect();
             const liveBar = document.getElementById('live-tune-bar').getBoundingClientRect();
             return {
@@ -615,7 +616,11 @@ def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
                 height: p.height,
                 stageW: stage.width,
                 stageH: stage.height,
+                nextRight: nextBtn.right,
+                closeLeft: closeBtn.left,
                 closeRight: closeBtn.right,
+                closeW: closeBtn.width,
+                closeH: closeBtn.height,
                 playerRight: p.right,
                 liveTop: liveBar.top,
             };
@@ -625,7 +630,9 @@ def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
     assert abs(mobile_bar["top"]) <= 0.5
     assert mobile_bar["height"] <= 74
     assert abs((mobile_bar["stageW"] / mobile_bar["stageH"]) - (16 / 9)) < 0.06
-    assert mobile_bar["closeRight"] <= mobile_bar["playerRight"]
+    assert mobile_bar["closeW"] == 44 and mobile_bar["closeH"] == 44
+    assert mobile_bar["nextRight"] <= mobile_bar["closeLeft"] + 0.5
+    assert mobile_bar["closeRight"] <= mobile_bar["playerRight"] + 0.5
     assert mobile_bar["liveTop"] - mobile_bar["height"] > 650
 
     # Tapping the slim mobile bar's thumbnail shield (`#mini-player-stage-jump`) scrolls back to Card #1 & undocks!
@@ -654,6 +661,8 @@ def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
                 const prev = document.getElementById('mini-player-prev').getBoundingClientRect();
                 const play = document.getElementById('mini-player-playpause').getBoundingClientRect();
                 const next = document.getElementById('mini-player-next').getBoundingClientRect();
+                const collapse = document.getElementById('mini-player-collapse').getBoundingClientRect();
+                const close = document.getElementById('mini-player-close').getBoundingClientRect();
                 return {
                     pW: p.width,
                     pH: p.height,
@@ -673,11 +682,20 @@ def test_docked_responsive_geometry_slim_mobile_bar_and_landscape_theater(
                     playBottom: play.bottom,
                     nextTop: next.top,
                     nextBottom: next.bottom,
+                    collapseW: collapse.width,
+                    collapseH: collapse.height,
+                    closeW: close.width,
+                    closeH: close.height,
+                    collapseRight: collapse.right,
+                    closeLeft: close.left,
                 };
             }"""
         )
         assert abs(landscape_box["pW"] - lw) <= 1
         assert abs(landscape_box["pH"] - lh) <= 1
+        assert landscape_box["collapseW"] == 44 and landscape_box["collapseH"] == 44
+        assert landscape_box["closeW"] == 44 and landscape_box["closeH"] == 44
+        assert landscape_box["collapseRight"] <= landscape_box["closeLeft"] + 0.5
         assert abs(landscape_box["rankCenterY"] - landscape_box["titleCenterY"]) <= 3
         assert abs(landscape_box["titleCenterY"] - landscape_box["artistCenterY"]) <= 3
         assert landscape_box["metaBottom"] <= landscape_box["sTop"] + 1

@@ -123,7 +123,7 @@ def test_genre_and_list_popovers_clear_buttons_global_order_and_url_round_trip(
 def test_mobile_header_four_icon_layout_and_popover_bounds(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """On 375px mobile, header displays 4 non-overlapping icon buttons and Genre popover stays within viewport."""
+    """On 375px mobile, header displays 3 non-overlapping 44x44px icon buttons with clear title hierarchy and Genre popover stays within viewport."""
     synthetic_page.set_viewport_size({"width": 375, "height": 812})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
@@ -133,18 +133,29 @@ def test_mobile_header_four_icon_layout_and_popover_bounds(
             const title = document.getElementById('site-title');
             const sub = document.querySelector('.brand-subtitle');
             const nav = document.querySelector('.nav-actions');
+            const btnSizes = ['#toggle-search', '#open-tune', '#hamburger-btn'].map((sel) => {
+                const r = document.querySelector(sel).getBoundingClientRect();
+                return { w: r.width, h: r.height };
+            });
             const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
             return {
                 overflow,
                 titleRight: title.getBoundingClientRect().left + title.scrollWidth,
                 navLeft: nav.getBoundingClientRect().left,
                 subHeight: sub.getBoundingClientRect().height,
+                titleFontSize: parseFloat(getComputedStyle(title).fontSize),
+                subFontSize: parseFloat(getComputedStyle(sub).fontSize),
+                btnSizes,
             };
         }"""
     )
     assert not metrics["overflow"]
     assert metrics["titleRight"] <= metrics["navLeft"] - 4
     assert metrics["subHeight"] < 28
+    assert metrics["titleFontSize"] > metrics["subFontSize"]
+    for size in metrics["btnSizes"]:
+        assert size["w"] >= 44 - 0.5
+        assert size["h"] >= 44 - 0.5
 
     synthetic_page.locator("#toggle-search").click()
     expect(synthetic_page.locator("#search-input")).to_have_attribute("placeholder", "Search…")

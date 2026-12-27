@@ -272,9 +272,8 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 *Sources: `site/index.html`, `site/app.js`, `site/data/2026/data.json`, `site/data/2025/data.json`*
 
 ### Modal Header
-- **Title (default / when customized):**
+- **Title (accented in primary blue when customized):**
   > Tune Ranking
-  > Tuned Ranking
 
 - **Subtitle:**
   > Adjust the ranking curve, publication weights, and more
@@ -292,10 +291,10 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 - **Slider Label & Helper:**
   - Label (also `aria-label` on the minimized live-tuning bar slider):
     > Consensus vs. Conviction
-  - Helper below slider:
+  - Helper above slider:
     > Mode: **{mode_label}** · A #10 pick counts for {rank10_pct} of a #1
 
-- **Curve Mode Labels (shown in `Mode:` helper and in the minimized Live-Tuning Bar HUD as the slider moves):**
+- **Curve Mode Labels (shown in `Mode:` helper and alongside the numeric `<kbd>` value above the minimized Live-Tuning Bar slider):**
   - `0–10`:
     > Ultra-Broad Consensus
   - `11–21`:
