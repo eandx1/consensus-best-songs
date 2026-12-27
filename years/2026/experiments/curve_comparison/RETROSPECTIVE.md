@@ -1,6 +1,6 @@
 # Ranking Curve Retrospective: From Piecewise Interpolation to Zipf–Mandelbrot `(4, 6)`
 
-Interactive companion lab: [`index.html`](index.html)
+Interactive companion lab: **[Live Curve Comparison Lab](https://eandx1.github.io/consensus-best-songs/years/2026/experiments/curve_comparison/)** *(source: [`index.html`](index.html))*
 
 ---
 

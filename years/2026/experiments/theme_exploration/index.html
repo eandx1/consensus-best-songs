@@ -8,11 +8,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@100..800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="site-base.css" />
-    <link rel="stylesheet" href="../../../../site/styles/skins/dark.css" />
+    <link rel="stylesheet" href="dark.css" />
     <link rel="stylesheet" href="themes.css" />
     <style>
       .exp-lab-bar {
@@ -274,18 +274,10 @@
               headers: { "Content-Type": "application/json" },
             });
           }
+          if (url.includes("/data/2026/cross_year.json") || url.includes("/data/2025/cross_year.json")) {
+            return new Response("null", { status: 404 });
+          }
           if (url.includes("/data/2026/data.json") || url.includes("/data/2025/data.json")) {
-            if (window.location.protocol.startsWith("http") && origFetch) {
-              try {
-                const rel = url.includes("2025")
-                  ? "../../../../site/data/2025/data.json"
-                  : "../../../../site/data/2026/data.json";
-                const resp = await origFetch(rel, init);
-                if (resp.ok) return resp;
-              } catch {
-                // Fall back to embedded 2026 payload below
-              }
-            }
             return new Response(JSON.stringify(window.__EXP_DATA_2026__), {
               status: 200,
               headers: { "Content-Type": "application/json" },
@@ -296,7 +288,7 @@
         };
       })();
     </script>
-    <script type="module" src="../../../../site/app.js"></script>
+    <script type="module" src="site-app.js"></script>
     <script defer>
       (function () {
         const SKINS = [

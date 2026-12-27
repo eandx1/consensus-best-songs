@@ -1,0 +1,133 @@
+@layer skins {
+  :root,
+  [data-skin="dark"] {
+    color-scheme: dark;
+
+    /* Typography */
+    --font-sans: "Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco,
+      Consolas, "Liberation Mono", monospace;
+    --font-rank: var(--font-mono);
+
+    /* Midnight Blue Note Surfaces */
+    --bg-canvas: #0a0f17;
+    --bg-card: #121a27;
+    --bg-card-subtle: #0d141f;
+    --bg-elevated: #172234;
+    --bg-control: #1d2a40;
+    --bg-control-hover: #253652;
+    --bg-backdrop: rgba(4, 7, 13, 0.8);
+    --bg-table-stripe: rgba(255, 255, 255, 0.028);
+
+    /* Borders */
+    --border-subtle: #213049;
+    --border-default: #304463;
+    --border-strong: #4a638a;
+
+    /* Text & Non-Interactive Card Metadata (WCAG AA >= 4.5:1) */
+    --text-primary: #f6f3eb;
+    --text-secondary: #cfd6e3;
+    --text-muted: #8f9db5;
+    --text-inverse: #ffffff;
+    --rank-color: #a3b3cc;
+    --genre-fg: #82b8cf;
+
+    /* Numeric / Monospace Badges (inverse dark ink on warm cream-gray) */
+    --kbd-bg: #e8e3d6;
+    --kbd-color: #0a0f17;
+    --kbd-border: #b8b3a6;
+    --kbd-underline: rgba(10, 15, 23, 0.55);
+
+    /* Primary Brand Accent (Consensus & Interactive UI · Studio Sky Blue #38BDF8) */
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --primary-solid: #38bdf8;
+    --primary-solid-hover: #7dd3fc;
+    --primary-on-solid: #0a0f17;
+    --primary-focus: rgba(56, 189, 248, 0.38);
+    --primary-soft: rgba(56, 189, 248, 0.14);
+    --tuned-fg: #38bdf8;
+
+    /* Semantic Status Colors */
+    --status-ok: #4ade80;
+    --status-warn: #fbbf24;
+    --status-danger: #f87171;
+
+    /* Conviction Accent (Engaged Conviction & High-Signal Sparks · Signal Orange #F26430) */
+    --conviction-accent: #f26430;
+    --conviction-pill-fg: #ff7a47;
+    --conviction-accent-hover: #ff7a47;
+    --conviction-accent-soft: rgba(242, 100, 48, 0.14);
+    --conviction-accent-soft-hover: rgba(242, 100, 48, 0.22);
+    --conviction-accent-outline-hover: #ff8252;
+    --conviction-on-solid: #0a0f17;
+
+    /* Header W10 Stereo Mark & Year Badge */
+    --mark-l: #f26430;
+    --mark-r: #38bdf8;
+    --year-pill-bg: rgba(56, 189, 248, 0.13);
+    --year-pill-hover-bg: rgba(56, 189, 248, 0.22);
+    --year-pill-text: #7dd3fc;
+    --year-pill-border: rgba(56, 189, 248, 0.42);
+
+    /* Song Card Citation Pills, Listen Boxes, & Equalizer Wells */
+    --source-pill-bg: #172234;
+    --source-pill-border: #2a3d5c;
+    --source-pill-fg: #e8edf6;
+    --source-rank-fg: #ff7340;
+    --source-rank-underline: rgba(255, 115, 64, 0.6);
+
+    --listen-bg: #1a273b;
+    --listen-border: #364d70;
+    --listen-fg: #f6f3eb;
+    --listen-hover-bg: #22334d;
+    --listen-hover-border: #38bdf8;
+    --listen-shadow: 0 2px 0 rgba(4, 8, 15, 0.52);
+
+    --eq-track-bg: #172336;
+
+    /* Secondary Button Tokens */
+    --btn-secondary-bg: #374761;
+    --btn-secondary-border: #465a78;
+    --btn-secondary-text: #f6f3eb;
+    --btn-secondary-hover-bg: #465a78;
+    --btn-secondary-hover-border: #5a7296;
+    --btn-secondary-outline-border: #7f90ad;
+    --btn-secondary-outline-text: #d7deeb;
+    --btn-secondary-outline-hover-bg: rgba(143, 157, 181, 0.14);
+    --btn-secondary-outline-hover-border: #f6f3eb;
+
+    /* Category & Shadow-Rank SVG Icon Palette */
+    --cat-authority-primary: #dce2ec;
+    --cat-authority-secondary: #94a3b8;
+    --cat-authority-fill-top: rgba(203, 213, 225, 0.32);
+    --cat-authority-fill-bay: rgba(100, 116, 139, 0.2);
+    --cat-tastemaker-primary: #facc15;
+    --cat-tastemaker-fill: rgba(250, 204, 21, 0.34);
+    --cat-mainstream-wave-outer: #38bdf8;
+    --cat-mainstream-wave-inner: #7dd3fc;
+    --cat-mainstream-tower: #dce2ec;
+    --cat-mainstream-tower-fill: rgba(220, 226, 236, 0.45);
+    --cat-specialist-glass: #dce2ec;
+    --cat-specialist-fluid: #4ade80;
+    --cat-specialist-fluid-fill: rgba(74, 222, 128, 0.52);
+    --cat-ghost-primary: #c4b5fd;
+    --cat-ghost-fill: rgba(196, 181, 253, 0.3);
+    --cat-ghost-eyes: #fef08a;
+
+    /* Geometry, Shadows & Fader Thumb Notch */
+    --radius-btn: 0.25rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-pill: 9999px;
+    --shadow-card: 0 10px 28px rgba(3, 6, 12, 0.48);
+    --shadow-overlay: 0 22px 54px rgba(2, 5, 10, 0.72);
+    --shadow-bar: 0 -8px 24px rgba(0, 0, 0, 0.42);
+    --shadow-hud: 0 10px 26px rgba(2, 6, 14, 0.52);
+    --shadow-fab: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.5);
+    --thumb-notch: rgba(10, 15, 23, 0.55);
+  }
+}
