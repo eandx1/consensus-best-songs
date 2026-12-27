@@ -93,7 +93,7 @@ def build_site_base_css() -> None:
 def build_index_html() -> None:
     site_html = (SITE_DIR / "index.html").read_text("utf-8")
 
-    body_match = re.search(r"<body>(.*)</body>", site_html, flags=re.S)
+    body_match = re.search(r"<body>(.*)</body>", site_html, flags=re.DOTALL)
     if not body_match:
         raise RuntimeError("Could not extract <body> from site/index.html")
     body_inner = body_match.group(1)
@@ -468,6 +468,15 @@ def build_index_html() -> None:
               status: 200,
               headers: { "Content-Type": "application/json" },
             });
+          }
+          if (url.includes("/data/2026/cross_year.json") || url.includes("/data/2025/cross_year.json")) {
+            if (window.location.protocol.startsWith("http") && origFetch) {
+              const rel = url.includes("2025")
+                ? "../../../../site/data/2025/cross_year.json"
+                : "../../../../site/data/2026/cross_year.json";
+              return origFetch(rel, init);
+            }
+            return new Response("null", { status: 404 });
           }
           if (url.includes("/data/2026/data.json") || url.includes("/data/2025/data.json")) {
             if (window.location.protocol.startsWith("http") && origFetch) {
