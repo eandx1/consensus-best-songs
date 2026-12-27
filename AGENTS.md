@@ -17,13 +17,13 @@ Companion references:
 
 - **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/2025/`, `/` -> latest year, and crawlable `/<year>/year-in-data/` subpages).
 - **Frontend Stack**:
-  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`), vanilla ES6+ JavaScript, **zero frameworks**, and **zero build steps**.
-  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;`, CSS Grid/Flexbox, self-hosted WOFF2 fonts (`site/fonts/`), and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory; `Auto` / `Light` / `Dark` persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches).
+  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`), vanilla ES6+ JavaScript modules (`<script type="module" src="/app.js">` + `site/js/*.js` with `<link rel="modulepreload">` hints), **zero frameworks**, and **zero build steps**.
+  - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;` across parallel `<link rel="stylesheet">` files (`main.css`, `cards-and-filters.css`, `modals.css`, `player-and-year-data.css`, plus `skins/dark.css` and `skins/light.css`; never CSS `@import`), CSS Grid/Flexbox, self-hosted WOFF2 fonts (`site/fonts/`), and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory; `Auto` / `Light` / `Dark` persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches).
   - **Video Previews & Playback**: Native `<button class="video-preview">` + `<picture>` (`hqdefault.webp` with `hqdefault.jpg` fallback; `video_id` preferred, `music_id` fallback) backed by a single persistent `youtube-nocookie.com` `#mini-player` container (`data-mode="card" | "docked" | "landscape"`).
 - **Per-Year Data Isolation & Year Agnosticism**:
   - Each year ships an isolated `site/data/<year>/data.json` indexed by `site/data/years.json` (plus optional `<1 KB` `site/data/<year>/cross_year.json` looking back to `year - 1`). Never merge multiple years into one payload.
   - Treat `data.json` as immutable on the client; compute rankings and filters as a derived view in `<5ms` on slider `input` events.
-  - Never hardcode a specific year (`2026`) or source count (`35`) in `site/app.js` or `python/src/consensus_songs/`; derive them from `years.json` and `data.json`.
+  - Never hardcode a specific year (`2026`) or source count (`35`) in `site/app.js`, `site/js/`, or `python/src/consensus_songs/`; derive them from `years.json` and `data.json`.
 - **Sparse URL State & `#<artist-song>` Permalinks**:
   - Sync non-default state (`curve`, `artist_boost`, `one_per_artist`, `w_*`, `sr_*`, `min_sources`, `q`, `genre`, `list`, `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState`, writing **only** parameters that differ from `data.json` defaults. Keep theme selection strictly in `localStorage`.
   - `#<artist-song>` hash fragments (`Copy song link` in `#modal-stats`) carry custom tuning params while omitting transient view filters (`q`, `genre`, `list`, `n`), reveal the target song on load, and auto-clear via `history.replaceState` once the user scrolls away. Keep song card `<h3>` titles plain text (no `<a>` links) so scrolling taps never mutate the URL.
@@ -47,11 +47,12 @@ consensus-best-songs/
 ├── .github/workflows/            # CI: test.yml (unit + Playwright E2E/axe + Docker visual), lint-json.yml
 ├── docs/                         # SITE_COPY.md (live UI copy) + archived 2026 design & experiment studies
 ├── site/                         # Static web root deployed by Vercel (zero build step)
-│   ├── index.html                # Master HTML app shell & <dialog> modals
+│   ├── index.html                # Master HTML app shell, modulepreloads, & <dialog> modals
 │   ├── init-head.js              # Pre-paint theme/color-scheme bootstrap & Vercel Analytics loader
 │   ├── 2025/ & 2026/             # Generated per-year shells (Top-25 JSON-LD + /year-in-data/ subpages)
-│   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, player, rendering
-│   ├── styles/                   # main.css (@layer) + skins/ (dark.css & light.css 1:1 token parity)
+│   ├── app.js                    # ES module entry point (data fetch, card/filter render, event wiring)
+│   ├── js/                       # Modular ES6 subsystems (utils, ranking, state, url-state, player, modals, year-in-data)
+│   ├── styles/                   # Modular @layer CSS (main, cards-and-filters, modals, player-and-year-data) + skins/
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/                     # years.json + <year>/data.json (+ optional <year>/cross_year.json)
 ├── python/
@@ -83,8 +84,8 @@ consensus-best-songs/
    - Setting a source's `weight` to `0` zeroes its score contribution (dimming its card pill/details row when other active sources remain, and excluding songs whose active contributions are all `0`).
    - Optional **Artist Acclaim Boost** (`?artist_boost=1`, folding $0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$ into each artist's top-scoring song before `min_sources` filtering) and **One Song Per Artist** (`?one_per_artist=1`).
 2. **Strict 1:1 Python `<->` JavaScript Parity**:
-   - Any change to scoring, artist grouping, filtering (`min_sources`, `q`, `genre`, `list`), normalization, or tie-breaking in `site/app.js` **must** be mirrored identically in `python/src/consensus_songs/ranking.py` and covered by parity tests.
-   - Keep **Year-in-Data rendering** (`renderYearInDataModal()` in `site/app.js` `<->` `render_year_in_data_body_html()` in `python/src/consensus_songs/site_shells.py`) and **ISRC validation** (`ISRC_RE`) 1:1 across JS and Python.
+   - Any change to scoring, artist grouping, filtering (`min_sources`, `q`, `genre`, `list`), normalization, or tie-breaking in `site/js/ranking.js` (and `site/js/utils.js`) **must** be mirrored identically in `python/src/consensus_songs/ranking.py` and covered by parity tests.
+   - Keep **Year-in-Data rendering** (`renderYearInDataModal()` in `site/js/year-in-data.js` `<->` `render_year_in_data_body_html()` in `python/src/consensus_songs/site_shells.py`) and **ISRC validation** (`ISRC_RE`) 1:1 across JS and Python.
 3. **Schemas, Source Registry, & Stage 3 -> Stage 5 ID Alignment**:
    - Consult [`python/src/consensus_songs/schema.py`](python/src/consensus_songs/schema.py) for exact `DataJson`, `CrossYearJson`, `YearManifestEntry`, and `ParsedEntry` contracts.
    - `years/<year>/sources.py` (`SOURCES` & `CLUSTER_METADATA`) is each year's canonical publication/weight/cluster registry.
@@ -92,7 +93,7 @@ consensus-best-songs/
    - Read pipeline and override CSVs with `encoding="utf-8-sig"` and `keep_default_na=False` (or `pd.isna()`-safe cleaners before `bool()` / `int()` / `str()` coercion, since `bool(float("nan"))` is `True`).
    - Every LLM-extracted quote must pass deterministic normalized-substring verification (`quotes.verify_quote`); never bypass verification.
 4. **Static HTML Shell & Routing Sync**:
-   - Whenever `site/index.html`, `site/app.js` (`renderYearInDataModal()`), `python/src/consensus_songs/site_shells.py`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync (and update `vercel.json` redirects/rewrites when `site/data/years.json` adds a new year).
+   - Whenever `site/index.html`, `site/js/year-in-data.js` (`renderYearInDataModal()`), `python/src/consensus_songs/site_shells.py`, `site/data/years.json`, `site/data/<year>/data.json`, or `site/data/<year>/cross_year.json` changes, run `uv run --project python python -m consensus_songs.site_shells` so `site/<year>/index.html` (Top-25 JSON-LD), `site/<year>/year-in-data/index.html`, and `site/sitemap.xml` stay in sync (and update `vercel.json` redirects/rewrites when `site/data/years.json` adds a new year).
 
 ---
 

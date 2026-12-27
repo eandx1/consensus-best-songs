@@ -52,9 +52,10 @@ consensus-best-songs/
 │   ├── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
 │   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 entity-matching verifier experiment write-up
 │   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 quote-extraction model bakeoff write-up
-├── site/                         # Static web root deployed by Vercel
+├── site/                         # Static web root deployed by Vercel (zero build step)
 │   ├── 2025/ & 2026/             # Per-year static HTML shells (Top-25 JSON-LD + pre-rendered /year-in-data/ subpages)
-│   ├── styles/                   # Base CSS + per-skin stylesheets
+│   ├── app.js & js/              # Native ES6 modules (ranking, state, url-state, player, modals, year-in-data)
+│   ├── styles/                   # Modular @layer CSS stylesheets + per-skin custom properties
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/
 │       ├── years.json            # Manifest of published years
