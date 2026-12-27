@@ -150,11 +150,11 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
 
 2. **100% transparent, additive score breakdowns:**
    - Every song's score is simply the weighted sum of its per-list curve scores:
-     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$$
+     $$\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s}; C)$$
    - In the song stats popup, every publication row shows `+X.XX pts` (`weight × curve(rank)`), and the rows literally add up to the displayed total score—no compounding global multipliers to explain, and zero-weight sources naturally contribute `0`.
 
 3. **One Continuous Zipf–Mandelbrot Ranking Curve Slider (`C ∈ [0, 100]`):**
-   - Smoothly traverses $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ (normalized so $W(1;\, C) = 1.0$ everywhere; see [`years/2026/experiments/curve_comparison/RETROSPECTIVE.md`](../years/2026/experiments/curve_comparison/RETROSPECTIVE.md)):
+   - Smoothly traverses $W(r; C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ (normalized so $W(1; C) = 1.0$ everywhere; see [`years/2026/experiments/curve_comparison/RETROSPECTIVE.md`](../years/2026/experiments/curve_comparison/RETROSPECTIVE.md)):
      - **Left Overdrive (`C = 0` — Deep Breadth)**: Flat shoulder (`K = 64, P = 1`; Rank `#10` = `88%`, Rank `#50` = `57%` of `#1`), rewarding songs cited across the widest coalition of lists.
      - **Consensus Snap Mark (`C = 25`, Default)**: Matches 2025 Consensus (`K = 20.25, P ≈ 1`; Rank `#2` = `96%`, Rank `#10` = `70%`, Rank `#50` = `30%` of `#1`).
      - **Balanced Midpoint (`C = 50`)**: `K = 4, P ≈ 1.03` (`#2` = `83%`, `#5` = `55%`, `#10` = `35%` of `#1`).
@@ -173,7 +173,7 @@ By dropping **all four** 2025 boost multipliers (`Podium #1/#2/#3`, `Provocation
    - Expose two independent `Off / On` toggles in the Tune modal's **Artist Options** section (`Off` by default, synced to sparse URL params `?artist_boost=1` and `?one_per_artist=1`, with strict 1:1 Python `ranking.py` + JS `site/app.js` parity):
      - **Artist Grouping Key**: Group tracks by canonical primary `id:{song.artist_id}` when present, falling back deterministically to `name:{song.artist.strip().lower()}` for off-Spotify releases.
      - **Artist Acclaim Boost (`?artist_boost=1`)**: Over all songs with at least one active (`weight > 0`) citation (evaluated before `min_sources` filtering so split-vote 1-list/2-list tracks still contribute), sort each artist's songs by base curve score $S_{(1)} \ge S_{(2)} \ge \dots \ge S_{(M)}$ using the standard deterministic tie-breaker. Apply a lead-song-only boost uniformly across all ranks (no Top-N cliff) to the artist's top-scoring song $(1)$:
-       $$\text{Boost}_{(1)} = 0.25 \sum_{m=2}^{M} 0.70^{m-2}\, S_{(m)}$$
+       $$\text{Boost}_{(1)} = 0.25 \sum_{m=2}^{M} 0.70^{m-2} S_{(m)}$$
        Non-lead tracks $(m \ge 2)$ keep $\text{Boost}_{(m)} = 0$ so 1-list deep cuts never coat-tail past consensus tracks and intra-artist ordering never inverts. When active on a multi-song artist, **Ranking Details** displays `Song Score`, `Artist Acclaim Boost`, and a per-sibling-song boost breakdown table.
      - **One Song Per Artist (`?one_per_artist=1`)**: After scoring (`base_score + artist_boost`), `min_sources` filtering, and sorting, keep only each artist's highest-ranked eligible song, re-normalizing `#1 = 1.0000` and numbering `#1..#N`.
 
