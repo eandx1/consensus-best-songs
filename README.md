@@ -162,6 +162,7 @@ uv run --project python python -m consensus_songs.link_checker --year 2026
 - **[2026 Quote-Extraction Model Bakeoff](docs/QUOTE_EXPERIMENT_2026.md)** — Stage 4 evaluation of Gemini 4 Hydrogen vs. Claude Haiku 5.5 and deterministic quote verification.
 - **[2026 Stage 5 Ranking, Group, & Weight Report](years/2026/analysis/STAGE5_REPORT_2026.md)** — Plain-English audit of publication overlap groups, source voting power, single-curve split-half calibration, and the 2026 leaderboard.
 - **[Ranking Curve Retrospective: Zipf–Mandelbrot `(4, 6)`](years/2026/experiments/curve_comparison/RETROSPECTIVE.md)** — Why we replaced the piecewise interpolation formula with a first-principles Zipf–Mandelbrot curve (`C = 25` Consensus default, `C = 75` Conviction).
+- **[2026 AI Engineering Retrospective](years/2026/AI_RETROSPECTIVE.md)** — End-to-end retrospective by Gemini Carbon (Medium effort) on the 2026 build, quantitative & UI experiments, architectural lessons, and human–AI collaboration.
 
 ## Ranking Model & Editorial Notes
 

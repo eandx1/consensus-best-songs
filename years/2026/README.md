@@ -26,6 +26,7 @@ This directory holds the per-publication BeautifulSoup parsers, manual verificat
 - **[Interactive 3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)** *(local copy: [`analysis/06_publication_taste_space_3d.html`](analysis/06_publication_taste_space_3d.html))* — Zero-dependency rotatable 3D MDS viewer with head-to-head **`Contrast with...` / `Shift+Click`** pairwise publication comparison.
 - **[`ARTISTS.md`](ARTISTS.md)** — All **829** cited primary artists with Consensus rank, `+Acclaim` boost rank, song counts, and citing lists.
 - **[`EXCLUSIVE_SONGS.md`](EXCLUSIVE_SONGS.md)** — All **905** single-list exclusive songs grouped by publication.
+- **[`AI_RETROSPECTIVE.md`](AI_RETROSPECTIVE.md)** — End-to-end 2026 AI engineering & human–AI collaboration retrospective (experiments run, wins, lessons learned, and recommendations for 2027).
 
 ### Top 10 Consensus Songs of 2026 (`C = 25` Default)
 
