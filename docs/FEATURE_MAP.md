@@ -1,7 +1,7 @@
 # UI & UX Feature Map: 2025 Baseline vs. 2026+
 
 > [!NOTE]
-> Feature parity checklist audited against `consensus-best-songs-2025` (`index.html`, `script.js`, `AGENTS.md`). For exact live UI strings, see **[`SITE_COPY.md`](SITE_COPY.md)**; for current roadmap items and open GitHub Issues, see **[`README.md`](../README.md#roadmap--todos)**.
+> **Historical 2025 -> 2026 Feature Migration Record**: This parity checklist was created during the December 2026 migration from `consensus-best-songs-2025` (`index.html`, `script.js`) and is preserved as an archival snapshot rather than actively maintained. For live technical invariants, UI copy, and open feature requests, see **[`AGENTS.md`](../AGENTS.md)**, **[`SITE_COPY.md`](SITE_COPY.md)**, and **[GitHub Issues](https://github.com/eandx1/consensus-best-songs/issues)**.
 
 ---
 
