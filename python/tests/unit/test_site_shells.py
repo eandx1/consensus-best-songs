@@ -591,9 +591,20 @@ def test_vercel_json_stays_in_sync_with_years_manifest_and_security_headers() ->
         == "public, max-age=300, stale-while-revalidate=86400"
     )
     assert (
-        headers_by_source.get(r"/(app\.js|init-head\.js|styles/.*)", {}).get("Cache-Control")
+        headers_by_source.get(r"/(app\.js|init-head\.js|js/.*|styles/.*)", {}).get("Cache-Control")
         == "public, max-age=300, stale-while-revalidate=86400"
     )
+
+    index_html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+    preloaded_modules = set(
+        re.findall(r'<link\s+rel="modulepreload"\s+href="([^"]+)"', index_html)
+    )
+    expected_modules = {"/app.js"} | {
+        f"/js/{p.name}" for p in (SITE_DIR / "js").glob("*.js")
+    }
+    assert preloaded_modules == expected_modules
+    for href in re.findall(r'<link\s+rel="stylesheet"\s+href="([^"]+)"', index_html):
+        assert (SITE_DIR / href.lstrip("/")).is_file(), f"Missing stylesheet {href}"
 
 
 def test_index_html_zero_inline_scripts_init_head_manifest_and_og_image() -> None:

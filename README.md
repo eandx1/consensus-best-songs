@@ -16,7 +16,7 @@ Rewritten from the ground up on the lessons of [`consensus-best-songs-2025`](htt
   - **Evergreen multi-year site & modular pipeline**: Replaced year-locked repos/domains and 2025's 340-cell notebook monolith with a single evergreen site (**[thestereorecord.com](https://www.thestereorecord.com/)**, `/2026/` + backfilled `/2025/`), isolated per-year `data.json` payloads, a unit-tested Python 3.13 package ([`consensus_songs`](python/src/consensus_songs/)), and per-year BeautifulSoup parsers capturing embedded media seeds and `#anchor` review deep links.
   - **Purely additive single-curve ranking**: Retired all four 2025 boost multipliers in favor of a single continuous Zipf–Mandelbrot `(4, 6)` **Ranking Curve** slider ($C \in [0, 100]$, Consensus `25` ↔ Conviction `75`)—keeping 200-song lists uncapped without top-score distortion, making every score breakdown strictly additive, and adding optional **Artist Acclaim Boost** (`?artist_boost=1`) and **One Song Per Artist** (`?one_per_artist=1`).
   - **Upgraded entity verification, Bandcamp, ISRC, & quote hydration**: Paired **RapidFuzz + TypeSafe Jev** across Spotify, Apple Music, and YouTube; added automated **Bandcamp** hydration, collision-safe **Apple Music ISRC promotion** (`100%` ISRC coverage across multi-list 2026 songs), `100%` genre coverage, **Claude Haiku 5.5** verified quote extraction, and a standalone live link/embeddability auditor (`uv run check-links`).
-  - **Zero-build UI, continuous Mini-Player, & Year in Data**: Rebuilt in zero-framework Vanilla Modern CSS (`Auto` / `Dark` / `Light` themes) with a dockable **Live-Tuning Bar**, collapsible **Search & Genre/List Filter Bar** (`/`), persistent in-card + auto-docking **YouTube Mini-Player**, custom-ranking summary banner with one-tap `Copy link`, and crawlable **`/<year>/year-in-data/`** subpages + **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**.
+  - **Zero-build modular UI, continuous Mini-Player, & Year in Data**: Rebuilt in zero-framework native ES6 modules (`site/app.js` + `site/js/*.js`) and Vanilla Modern CSS (`@layer`, `Auto` / `Dark` / `Light` themes) with a dockable **Live-Tuning Bar**, collapsible **Search & Genre/List Filter Bar** (`/`), persistent in-card + auto-docking **YouTube Mini-Player**, custom-ranking summary banner with one-tap `Copy link`, `#artist-song` permalinks, and crawlable **`/<year>/year-in-data/`** subpages + **[3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)**.
 - **Standout 2026 Data Findings** *(full 9-part report & 16 SVG charts in [`years/2026/YEAR_IN_DATA.md`](years/2026/YEAR_IN_DATA.md))*:
   - **78% single-list fragmentation**: **`905 of 1,160` songs (`78.0%`)** and **`66.3%` of primary artists (`550 / 829`)** appear on only a single list—even across 35 outlets—while **Tinashe — *"Melatonin"*** (`20` lists) leads a small tier of cross-coalition consensus hits.
   - **Multi-track vote-splitting**: *Olivia Rodrigo* (`25` lists, `34` citations across `7` songs) and *Slayyyter* (`25` lists, `30` citations across `5` songs) appeared on more publications than *Tinashe* (`24`), and 8-song album splitters *Charli xcx* (`#28 -> #12`) and *Phoebe Bridgers* (`#27 -> #17`) surge into the Top 20 when **Artist Acclaim Boost** is enabled.
@@ -30,7 +30,7 @@ Questions, feedback, or publication suggestions? Reach out to **Everett Anderson
 ## Architecture Overview
 
 - **Zero-backend, zero-build static web app (`site/`)**:
-  - Plain semantic HTML, vanilla ES6+ JavaScript, and modern CSS (`@layer`, CSS Grid, native `<dialog>`, CSS custom properties for structurally distinct visual skins).
+  - Plain semantic HTML, native ES6+ JavaScript modules (`<script type="module">` with `<link rel="modulepreload">`), and modular modern CSS (`@layer`, CSS Grid, native `<dialog>`, CSS custom properties for Dark & Light visual skins).
   - Separate per-year payloads (`site/data/<year>/data.json` indexed by `site/data/years.json`) so client download and parse overhead stay constant as years are added.
   - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s};\, C)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
 - **Reusable Python library & test suite (`python/`)**:
@@ -52,9 +52,11 @@ consensus-best-songs/
 │   ├── RANKING_REVIEW_2025.md    # 2025 ranking audit motivating the single-curve design
 │   ├── VERIFIER_EXPERIMENT_2026.md # Stage 2 entity-matching verifier experiment write-up
 │   └── QUOTE_EXPERIMENT_2026.md  # Stage 4 quote-extraction model bakeoff write-up
-├── site/                         # Static web root deployed by Vercel
+├── site/                         # Static web root deployed by Vercel (zero build step)
+│   ├── index.html & init-head.js # Master HTML shell + pre-paint theme/analytics head bootstrap
 │   ├── 2025/ & 2026/             # Per-year static HTML shells (Top-25 JSON-LD + pre-rendered /year-in-data/ subpages)
-│   ├── styles/                   # Base CSS + per-skin stylesheets
+│   ├── app.js & js/              # Native ES6 modules (utils, ranking, state, url-state, player, modals, year-in-data)
+│   ├── styles/                   # Modular @layer CSS (main, cards-and-filters, modals, player-and-year-data) + skins/
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/
 │       ├── years.json            # Manifest of published years

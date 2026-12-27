@@ -78,6 +78,12 @@ class SiteRequestHandler(SimpleHTTPRequestHandler):
 
 
 @pytest.fixture(scope="session")
+def base_url(pytestconfig: pytest.Config) -> str | None:
+    """Override pytest-playwright's _BaseUrlFallback instance-method fixture to avoid PytestRemovedIn10Warning."""
+    return pytestconfig.getoption("--base-url") or pytestconfig.getini("base_url") or None
+
+
+@pytest.fixture(scope="session")
 def server_url() -> Iterator[str]:
     """Start a background HTTP server serving `site/` on an ephemeral localhost port."""
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:

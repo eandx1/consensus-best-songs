@@ -124,7 +124,7 @@
       ]
     },
     {
-      "source": "/(app\\.js|init-head\\.js|styles/.*)",
+      "source": "/(app\\.js|init-head\\.js|js/.*|styles/.*)",
       "headers": [
         {
           "key": "Cache-Control",

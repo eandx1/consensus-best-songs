@@ -1,6 +1,6 @@
 """Reference single-curve ranking engine and frontend data.json exporter.
 
-Maintains strict 1:1 numerical and tie-breaking parity with ``site/app.js``:
+Maintains strict 1:1 numerical and tie-breaking parity with ``site/js/ranking.js`` (and ``site/js/utils.js``):
 - Purely additive per-citation scoring: ``Score(i) = sum_s w_s * W(r_{i,s}; C)``
 - Continuous Zipf–Mandelbrot single-curve decay ``W(r; C)`` for ``C in [0, 100]`` normalized so
   ``W(1; C) = 1.0``:
@@ -62,7 +62,7 @@ _COMBINING_MARKS_RE = re.compile(r"[\u0300-\u036f]")
 
 
 def normalize_search_text(text: str) -> str:
-    """Fold case and Latin diacritics identically to ``normalizeSearchText`` in ``site/app.js``."""
+    """Fold case and Latin diacritics identically to ``normalizeSearchText`` in ``site/js/utils.js``."""
     if not text:
         return ""
     decomposed = unicodedata.normalize("NFKD", str(text).lower())
@@ -93,7 +93,7 @@ def filter_ranked_songs(
 ) -> list[RankedSong]:
     """Filter globally ranked songs by search query, genres (OR), and lists (OR) in Global Order.
 
-    Maintains strict 1:1 parity with ``RankingEngine.filterRanked`` in ``site/app.js``,
+    Maintains strict 1:1 parity with ``RankingEngine.filterRanked`` in ``site/js/ranking.js``,
     preserving every matching song's global ``rank`` and ``normalized_score``.
     """
     tokens = normalize_search_text(query).split()
@@ -128,7 +128,7 @@ def js_round(value: float) -> int:
 
 
 def artist_group_key(song: Song) -> str:
-    """Return canonical artist grouping key (1:1 with ``site/app.js`` ``artistGroupKey``)."""
+    """Return canonical artist grouping key (1:1 with ``site/js/utils.js`` ``artistGroupKey``)."""
     if song.artist_id and song.artist_id.strip():
         return f"id:{song.artist_id.strip()}"
     return f"name:{song.artist.strip().lower()}"
@@ -231,7 +231,7 @@ def rank_songs(
 ) -> list[RankedSong]:
     """Compute derived song rankings from an immutable ``DataJson`` payload.
 
-    Mirrors ``site/app.js`` scoring, artist boost, filtering, normalization, and tie-breaking 1:1.
+    Mirrors ``site/js/ranking.js`` scoring, artist boost, filtering, normalization, and tie-breaking 1:1.
     """
     t = (
         float(payload.config.ranking.curve_position)
@@ -416,7 +416,7 @@ def rank_songs(
     if max_raw_score <= 0.0:
         max_raw_score = 1.0
 
-    # Deterministic, locale-independent tie-breaking (1:1 with site/app.js):
+    # Deterministic, locale-independent tie-breaking (1:1 with site/js/utils.js compareSongItems):
     # 1. Normalized score rounded to 1e-8 (descending, half-up)
     # 2. Active list count (descending)
     # 3. Minimum effective rank rounded to 1e-2 (ascending, half-up)
@@ -764,15 +764,54 @@ def build_year_data_json(
     return DataJson.model_validate(final_payload.model_dump(exclude_none=True))
 
 
-def write_data_json(payload: DataJson, output_path: Path) -> None:
-    """Validate and write ``DataJson`` cleanly formatted with ``exclude_none=True``."""
+def format_data_json(payload: DataJson) -> str:
+    """Serialize ``DataJson`` with 1 compact JSON line per cluster, source, and song."""
     raw_dict = payload.model_dump(exclude_none=True)
     DataJson.model_validate(raw_dict)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(raw_dict, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+
+    def _compact(val: Any) -> str:
+        return json.dumps(val, ensure_ascii=False, separators=(",", ":"))
+
+    cfg = raw_dict["config"]
+    cfg_entries: list[str] = []
+    for key, val in cfg.items():
+        if key in ("clusters", "sources") and isinstance(val, Mapping):
+            if val:
+                inner = ",\n".join(
+                    f"    {_compact(k)}:{_compact(v)}" for k, v in val.items()
+                )
+                cfg_entries.append(f"  {_compact(key)}:{{\n{inner}\n  }}")
+            else:
+                cfg_entries.append(f"  {_compact(key)}:{{}}")
+        else:
+            cfg_entries.append(f"  {_compact(key)}:{_compact(val)}")
+
+    songs = raw_dict["songs"]
+    if songs:
+        songs_inner = ",\n".join(f"  {_compact(song)}" for song in songs)
+        songs_block = f"[\n{songs_inner}\n]"
+    else:
+        songs_block = "[]"
+
+    formatted = (
+        "{\n"
+        f'"year":{_compact(raw_dict["year"])},\n'
+        '"config":{\n'
+        + ",\n".join(cfg_entries)
+        + "\n},\n"
+        f'"songs":{songs_block}\n'
+        "}\n"
     )
+    if json.loads(formatted) != raw_dict:
+        raise ValueError("Compact DataJson serialization failed round-trip check")
+    return formatted
+
+
+def write_data_json(payload: DataJson, output_path: Path) -> None:
+    """Validate and write ``DataJson`` in compact 1-song/1-source-per-line format."""
+    formatted = format_data_json(payload)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(formatted, encoding="utf-8")
 
 
 def load_data_json(path: Path) -> DataJson:

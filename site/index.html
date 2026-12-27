@@ -82,10 +82,21 @@
 
     <link rel="preconnect" href="https://i.ytimg.com" />
     <link rel="stylesheet" href="/styles/main.css" />
+    <link rel="stylesheet" href="/styles/cards-and-filters.css" />
+    <link rel="stylesheet" href="/styles/modals.css" />
+    <link rel="stylesheet" href="/styles/player-and-year-data.css" />
     <link rel="stylesheet" href="/styles/skins/dark.css" />
     <link rel="stylesheet" href="/styles/skins/light.css" />
 
-    <script src="/app.js" defer></script>
+    <link rel="modulepreload" href="/app.js" />
+    <link rel="modulepreload" href="/js/utils.js" />
+    <link rel="modulepreload" href="/js/ranking.js" />
+    <link rel="modulepreload" href="/js/state.js" />
+    <link rel="modulepreload" href="/js/url-state.js" />
+    <link rel="modulepreload" href="/js/player.js" />
+    <link rel="modulepreload" href="/js/modals.js" />
+    <link rel="modulepreload" href="/js/year-in-data.js" />
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">

@@ -474,8 +474,18 @@ def test_fractional_rank_scoring_and_metadata_roundtrip(tmp_path: Path) -> None:
     out_file = tmp_path / "data_2025.json"
     write_data_json(payload, out_file)
     raw_text = out_file.read_text(encoding="utf-8")
-    assert '"edition_note": "2025 archive"' in raw_text
-    assert '"badge_label": "Fractional"' in raw_text
+    assert '"edition_note":"2025 archive"' in raw_text
+    assert '"badge_label":"Fractional"' in raw_text
+    song_lines = [
+        line for line in raw_text.splitlines() if line.startswith('  {"id":')
+    ]
+    assert len(song_lines) == len(payload.songs)
+    source_lines = [
+        line
+        for line in raw_text.splitlines()
+        if line.startswith("    ") and '"full_name":' in line
+    ]
+    assert len(source_lines) == len(payload.config.sources)
     reloaded = load_data_json(out_file)
     assert reloaded == payload
 
