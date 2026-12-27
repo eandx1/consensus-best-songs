@@ -17,7 +17,7 @@ Companion references:
 
 - **Hosting & Routing**: Static site deployed on Vercel (`site/` as web root) with path-based year routing (`/2026/`, `/2025/`, `/` -> latest year, and crawlable `/<year>/year-in-data/` subpages).
 - **Frontend Stack**:
-  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`), vanilla ES6+ JavaScript modules (`<script type="module" src="/app.js">` + `site/js/*.js` with `<link rel="modulepreload">` hints), **zero frameworks**, and **zero build steps**.
+  - Plain semantic HTML5 (`<article>`, `<dialog>`, `<nav>`, `<fieldset>`), vanilla ES6+ JavaScript modules (`<script type="module" src="/app.js">` + `site/js/*.js` with `<link rel="modulepreload">` hints in `site/index.html`, enforced by `test_site_shells.py`; keep `site/js/utils.js` and `site/js/ranking.js` DOM-free), **zero frameworks**, and **zero build steps**.
   - **Vanilla Modern CSS**: `@layer reset, base, layout, components, skins;` across parallel `<link rel="stylesheet">` files (`main.css`, `cards-and-filters.css`, `modals.css`, `player-and-year-data.css`, plus `skins/dark.css` and `skins/light.css`; never CSS `@import`), CSS Grid/Flexbox, self-hosted WOFF2 fonts (`site/fonts/`), and CSS custom properties (`[data-skin="dark"]` Midnight Blue Note and `[data-skin="light"]` Daylight Ivory; `Auto` / `Light` / `Dark` persisted in `localStorage` and defaulting to Dark unless `(prefers-color-scheme: light)` matches).
   - **Video Previews & Playback**: Native `<button class="video-preview">` + `<picture>` (`hqdefault.webp` with `hqdefault.jpg` fallback; `video_id` preferred, `music_id` fallback) backed by a single persistent `youtube-nocookie.com` `#mini-player` container (`data-mode="card" | "docked" | "landscape"`).
 - **Per-Year Data Isolation & Year Agnosticism**:
@@ -60,7 +60,7 @@ consensus-best-songs/
 │   ├── scripts/test-docker.sh    # Runs full test suite + Linux visual snapshots in Playwright Docker
 │   ├── src/consensus_songs/
 │   │   ├── schema.py             # Executable source of truth for DataJson, CrossYearJson, ParsedEntry
-│   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/app.js) & formatter
+│   │   ├── ranking.py            # Reference ranking engine (strict 1:1 parity with site/js/ranking.js) & formatter
 │   │   ├── site_shells.py        # Syncs site/<year>/index.html, /year-in-data/index.html, & site/sitemap.xml
 │   │   ├── html_utils.py         # Markup-agnostic text normalizers & media URL/ID extractors
 │   │   ├── matching/             # Spotify, Apple Music (+ISRC promotion), YouTube/YTM, Bandcamp, playlists, Jev
