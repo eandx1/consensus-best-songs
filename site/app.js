@@ -1540,126 +1540,34 @@ function updateTuneIndicators() {
   }
 
   const modalHeading = document.getElementById("tune-modal-heading");
-  const modalTitleText = document.getElementById("tune-modal-title-text");
-  if (modalHeading && modalTitleText) {
+  if (modalHeading) {
     modalHeading.classList.toggle("tuned", customized);
-    modalTitleText.textContent = customized ? "Tuned Ranking" : "Tune Ranking";
   }
 
   syncTunedBannerUI(customized);
   syncLiveTuneBarUI(customized);
 }
 
-const LIVE_HUD_DWELL_MS = 100;
-const LIVE_HUD_HIDE_MS = 1150;
-let liveHudDwellTimer = null;
-let liveHudHideTimer = null;
-let liveHudPendingLabel = null;
-let liveHudShownLabel = null;
-let liveHudDeferring = false;
-
-function isDesktopLiveBar() {
-  return !window.matchMedia?.("(max-width: 639.98px)")?.matches;
-}
-
-function commitLiveHudContent(curveVal) {
-  const info = RankingEngine.describeCurve(curveVal);
-  if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
-  if (UI.liveSummary) UI.liveSummary.textContent = info.label;
-  if (UI.liveHud) {
-    UI.liveHud.classList.toggle(
-      "is-conviction",
-      curveVal >= CONVICTION_SNAP - TOLERANCE,
-    );
-  }
-  return info;
-}
-
-function resetLiveHudState() {
-  if (liveHudDwellTimer) {
-    clearTimeout(liveHudDwellTimer);
-    liveHudDwellTimer = null;
-  }
-  if (liveHudHideTimer) {
-    clearTimeout(liveHudHideTimer);
-    liveHudHideTimer = null;
-  }
-  liveHudPendingLabel = null;
-  liveHudShownLabel = null;
-  liveHudDeferring = false;
-  UI.liveHud?.classList.remove("is-visible");
-}
-
-function scheduleLiveHudHide() {
-  if (liveHudHideTimer) {
-    clearTimeout(liveHudHideTimer);
-    liveHudHideTimer = null;
-  }
-  if (activeCurveDrag && activeCurveDrag.slider === UI.liveSlider) {
-    return;
-  }
-  liveHudHideTimer = setTimeout(() => {
-    liveHudHideTimer = null;
-    liveHudShownLabel = null;
-    UI.liveHud?.classList.remove("is-visible");
-  }, LIVE_HUD_HIDE_MS);
-}
-
-function handleLiveSliderHudInput(rawCurveVal) {
-  if (!STATE.liveBarOpen || !isDesktopLiveBar() || !UI.liveHud) return;
-  const curveVal = clamp(
-    Number(rawCurveVal),
-    CONFIG_BOUNDS.ranking.curve_position.min,
-    CONFIG_BOUNDS.ranking.curve_position.max,
-  );
-  const info = RankingEngine.describeCurve(curveVal);
-  const isVisible = UI.liveHud.classList.contains("is-visible");
-
-  if (isVisible && info.label === liveHudShownLabel && !liveHudDwellTimer) {
-    liveHudDeferring = false;
-    commitLiveHudContent(curveVal);
-    scheduleLiveHudHide();
-    return;
-  }
-
-  liveHudDeferring = true;
-  if (info.label !== liveHudPendingLabel || !liveHudDwellTimer) {
-    if (liveHudDwellTimer) clearTimeout(liveHudDwellTimer);
-    liveHudPendingLabel = info.label;
-    liveHudDwellTimer = setTimeout(() => {
-      liveHudDwellTimer = null;
-      liveHudPendingLabel = null;
-      liveHudDeferring = false;
-      if (!STATE.liveBarOpen || !STATE.config) return;
-      const latestVal = STATE.config.ranking.curve_position;
-      const latestInfo = commitLiveHudContent(latestVal);
-      liveHudShownLabel = latestInfo.label;
-      UI.liveHud?.classList.add("is-visible");
-      scheduleLiveHudHide();
-    }, LIVE_HUD_DWELL_MS);
-  }
-}
-
 function syncLiveTuneBarUI(customized = isRankingCustomized()) {
   if (!STATE.config) return;
   const curveVal = STATE.config.ranking.curve_position;
+  const isConviction = curveVal >= CONVICTION_SNAP - TOLERANCE;
+  const info = RankingEngine.describeCurve(curveVal);
 
   if (UI.liveSlider) {
     UI.liveSlider.value = String(curveVal);
     syncRangeFill(UI.liveSlider);
   }
-  if (!liveHudDeferring) {
-    commitLiveHudContent(curveVal);
+  if (UI.liveVal) UI.liveVal.textContent = formatCurveNumber(curveVal);
+  if (UI.liveSummary) UI.liveSummary.textContent = info.label;
+  if (UI.liveHud) {
+    UI.liveHud.classList.toggle("is-conviction", isConviction);
   }
   if (UI.liveResetBtn) {
     UI.liveResetBtn.classList.toggle("is-reset-hidden", !customized);
   }
-
   if (UI.liveBar) {
-    UI.liveBar.classList.toggle(
-      "is-conviction",
-      curveVal >= CONVICTION_SNAP - TOLERANCE,
-    );
+    UI.liveBar.classList.toggle("is-conviction", isConviction);
   }
 }
 
@@ -2041,7 +1949,7 @@ function render() {
 
   renderFilterBarUI();
 
-  const eagerPosterLimit = window.matchMedia?.("(min-width: 820px)")?.matches
+  const eagerPosterLimit = window.matchMedia?.("(min-width: 960px)")?.matches
     ? 5
     : 2;
   const visible = STATE.songs.slice(0, STATE.displayLimit);
@@ -3724,6 +3632,7 @@ function renderSettingsUI() {
     shortLabel = "",
     sublabel = "",
     helperHtml = "",
+    helperPosition = "below",
   }) => {
     let bounds;
     let currentVal;
@@ -3762,6 +3671,15 @@ function renderSettingsUI() {
     const labelTextHtml = hasResponsiveLabel
       ? `<span class="source-name-full">${escapeHtml(label)}</span><span class="source-name-short">${escapeHtml(shortLabel)}</span>`
       : escapeHtml(label);
+    const helperId = helperHtml ? `helper-${idBase}` : "";
+    const helperAboveHtml =
+      helperHtml && helperPosition === "above"
+        ? `<p id="${helperId}" class="slider-helper slider-helper-above">${helperHtml}</p>`
+        : "";
+    const helperBelowHtml =
+      helperHtml && helperPosition !== "above"
+        ? `<p id="${helperId}" class="slider-helper">${helperHtml}</p>`
+        : "";
 
     return `
       <div class="slider-row${isMutedSource ? " is-muted-source" : ""}">
@@ -3769,6 +3687,7 @@ function renderSettingsUI() {
           <span class="slider-label-text">${labelTextHtml}${sublabel ? `<span class="slider-sublabel">${escapeHtml(sublabel)}</span>` : ""}</span>
           <kbd id="val-${idBase}">${escapeHtml(displayVal)}</kbd>
         </label>
+        ${helperAboveHtml}
         <input
           type="range"
           id="${idBase}"
@@ -3777,12 +3696,13 @@ function renderSettingsUI() {
           step="${bounds.step}"
           value="${currentVal}"
           style="--range-pct: ${fillPct.toFixed(2)}%"
+          ${helperId ? `aria-describedby="${helperId}"` : ""}
           data-action="update-setting"
           data-category="${category}"
           data-key="${escapeHtml(key)}"
           data-id-base="${idBase}"
         />
-        ${helperHtml ? `<p id="helper-${idBase}" class="slider-helper">${helperHtml}</p>` : ""}
+        ${helperBelowHtml}
       </div>
     `;
   };
@@ -3829,6 +3749,7 @@ function renderSettingsUI() {
         key: "curve_position",
         label: "Consensus vs. Conviction",
         helperHtml: buildCurveHelperHtml(curveVal),
+        helperPosition: "above",
       })}
       <div class="curve-viz-stack" id="curve-viz-stack">
         <div class="curve-viz-panel curve-viz-linear" id="curve-viz-linear">
@@ -4450,7 +4371,6 @@ function populateSourcesTables() {
 function syncLiveBarVisibility() {
   const isYearData = STATE.activeView === "year-data";
   const showBar = Boolean(STATE.liveBarOpen && !isYearData);
-  if (!showBar) resetLiveHudState();
   if (UI.liveBar) UI.liveBar.hidden = !showBar;
   document.body.classList.toggle("live-bar-open", showBar);
   if (showBar) syncLiveTuneBarUI();
@@ -4458,7 +4378,6 @@ function syncLiveBarVisibility() {
 
 function setLiveBarOpen(open) {
   STATE.liveBarOpen = Boolean(open);
-  resetLiveHudState();
   syncLiveBarVisibility();
 }
 
@@ -5838,12 +5757,7 @@ function wireEvents() {
   );
 
   const clearCurveDrag = () => {
-    const wasLiveSlider =
-      activeCurveDrag && activeCurveDrag.slider === UI.liveSlider;
     activeCurveDrag = null;
-    if (wasLiveSlider && UI.liveHud?.classList.contains("is-visible")) {
-      scheduleLiveHudHide();
-    }
   };
   document.addEventListener("pointerup", clearCurveDrag, true);
   document.addEventListener("pointercancel", clearCurveDrag, true);
@@ -5871,28 +5785,11 @@ function wireEvents() {
   // Live-Tuning Bar controls
   UI.liveSlider?.addEventListener("input", (e) => {
     const val = resolveCurveInputVal(e.target);
-    handleLiveSliderHudInput(val);
     updateSetting("ranking", "curve_position", val);
   });
 
   UI.liveResetBtn?.addEventListener("click", () => {
-    const prevCurve = STATE.config?.ranking?.curve_position;
-    resetLiveHudState();
     resetAllToDefaults();
-    const nextCurve = STATE.config?.ranking?.curve_position;
-    if (
-      STATE.liveBarOpen &&
-      isDesktopLiveBar() &&
-      UI.liveHud &&
-      Number.isFinite(prevCurve) &&
-      Number.isFinite(nextCurve) &&
-      Math.abs(prevCurve - nextCurve) > TOLERANCE
-    ) {
-      const info = commitLiveHudContent(nextCurve);
-      liveHudShownLabel = info.label;
-      UI.liveHud.classList.add("is-visible");
-      scheduleLiveHudHide();
-    }
   });
 
   document

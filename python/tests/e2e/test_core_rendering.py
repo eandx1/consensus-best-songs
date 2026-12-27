@@ -264,7 +264,7 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert data_2025_requests == []
     assert preload_warnings == []
 
-    # Default Playwright viewport is desktop (`1280x720`, `>= 820px`) -> top 5 cards use `loading="eager"`
+    # Default Playwright viewport is desktop (`1280x720`, `>= 960px`) -> top 5 cards use `loading="eager"`
     previews = synthetic_page.locator("article.song-card button.video-preview")
     for eager_idx in range(5):
         assert previews.nth(eager_idx).locator("img").get_attribute("loading") == "eager"
@@ -289,7 +289,27 @@ def test_preload_reuse_year_isolation_and_eager_lcp_posters(
     assert preview_info["beforeContent"] == "none"
     assert preview_info["beforeBgImage"] == "none"
 
-    # Mobile (`< 820px`) -> only top 2 cards use `loading="eager"`, 3rd+ use `loading="lazy"`
+    # Stacked 1-column layout (`< 960px`) -> only top 2 cards use `loading="eager"`, 3rd+ use `loading="lazy"`
+    synthetic_page.set_viewport_size({"width": 840, "height": 900})
+    synthetic_page.reload()
+    synthetic_page.wait_for_selector("article.song-card")
+    midrange_layout = synthetic_page.evaluate(
+        """() => {
+            const rv = document.getElementById('ranking-view').getBoundingClientRect();
+            const cardLayout = getComputedStyle(document.querySelector('.song-card-layout')).flexDirection;
+            return { rvWidth: rv.width, rvLeft: rv.left, rvRight: window.innerWidth - rv.right, cardLayout };
+        }"""
+    )
+    assert midrange_layout["cardLayout"] == "column"
+    assert midrange_layout["rvWidth"] <= 680.5
+    assert abs(midrange_layout["rvLeft"] - midrange_layout["rvRight"]) <= 1.5
+
+    synthetic_page.set_viewport_size({"width": 960, "height": 900})
+    row_layout = synthetic_page.evaluate(
+        "() => getComputedStyle(document.querySelector('.song-card-layout')).flexDirection"
+    )
+    assert row_layout == "row"
+
     synthetic_page.set_viewport_size({"width": 393, "height": 852})
     synthetic_page.reload()
     synthetic_page.wait_for_selector("article.song-card")
