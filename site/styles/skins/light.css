@@ -131,4 +131,12 @@
     --shadow-thumb: 0 1px 3px rgba(15, 23, 42, 0.3);
     --thumb-notch: rgba(251, 250, 247, 0.78);
   }
+
+  [data-skin="light"] .yd-inline-pill {
+    color: #055280;
+  }
+
+  [data-skin="light"] .yd-shift-tag.is-conviction {
+    color: #9a2f09;
+  }
 }

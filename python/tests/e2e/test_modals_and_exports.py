@@ -240,7 +240,9 @@ def test_download_csv_export_columns_escaping_and_post_download_links(
     download = dl_info.value
     assert download.suggested_filename == "the-stereo-record-2026-top-30.csv"
 
-    csv_text = download.path().read_text(encoding="utf-8")
+    raw_bytes = download.path().read_bytes()
+    assert raw_bytes.startswith(b"\xef\xbb\xbf")
+    csv_text = download.path().read_text(encoding="utf-8-sig")
     rows = list(csv.DictReader(io.StringIO(csv_text)))
     assert len(rows) == 30
     assert list(rows[0].keys()) == [
