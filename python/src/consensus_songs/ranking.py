@@ -764,15 +764,54 @@ def build_year_data_json(
     return DataJson.model_validate(final_payload.model_dump(exclude_none=True))
 
 
-def write_data_json(payload: DataJson, output_path: Path) -> None:
-    """Validate and write ``DataJson`` cleanly formatted with ``exclude_none=True``."""
+def format_data_json(payload: DataJson) -> str:
+    """Serialize ``DataJson`` with 1 compact JSON line per cluster, source, and song."""
     raw_dict = payload.model_dump(exclude_none=True)
     DataJson.model_validate(raw_dict)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(raw_dict, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+
+    def _compact(val: Any) -> str:
+        return json.dumps(val, ensure_ascii=False, separators=(",", ":"))
+
+    cfg = raw_dict["config"]
+    cfg_entries: list[str] = []
+    for key, val in cfg.items():
+        if key in ("clusters", "sources") and isinstance(val, Mapping):
+            if val:
+                inner = ",\n".join(
+                    f"    {_compact(k)}:{_compact(v)}" for k, v in val.items()
+                )
+                cfg_entries.append(f"  {_compact(key)}:{{\n{inner}\n  }}")
+            else:
+                cfg_entries.append(f"  {_compact(key)}:{{}}")
+        else:
+            cfg_entries.append(f"  {_compact(key)}:{_compact(val)}")
+
+    songs = raw_dict["songs"]
+    if songs:
+        songs_inner = ",\n".join(f"  {_compact(song)}" for song in songs)
+        songs_block = f"[\n{songs_inner}\n]"
+    else:
+        songs_block = "[]"
+
+    formatted = (
+        "{\n"
+        f'"year":{_compact(raw_dict["year"])},\n'
+        '"config":{\n'
+        + ",\n".join(cfg_entries)
+        + "\n},\n"
+        f'"songs":{songs_block}\n'
+        "}\n"
     )
+    if json.loads(formatted) != raw_dict:
+        raise ValueError("Compact DataJson serialization failed round-trip check")
+    return formatted
+
+
+def write_data_json(payload: DataJson, output_path: Path) -> None:
+    """Validate and write ``DataJson`` in compact 1-song/1-source-per-line format."""
+    formatted = format_data_json(payload)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(formatted, encoding="utf-8")
 
 
 def load_data_json(path: Path) -> DataJson:
