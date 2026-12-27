@@ -57,8 +57,18 @@ def build_payload_js() -> None:
 
 
 def build_site_base_css() -> None:
-    css = (SITE_DIR / "styles" / "main.css").read_text("utf-8")
-    css = css.replace('url("/fonts/', 'url("../../../../site/fonts/')
+    parts = [
+        (SITE_DIR / "styles" / name).read_text("utf-8")
+        for name in (
+            "main.css",
+            "cards-and-filters.css",
+            "modals.css",
+            "player-and-year-data.css",
+        )
+    ]
+    css = "\n\n".join(parts)
+    # Strip local @font-face declarations (fonts load via Google Fonts in index.html).
+    css = re.sub(r"@font-face\s*\{[^}]*\}\s*", "", css)
     css = css.replace(
         "rgba(10, 15, 23, 0.55)",
         "var(--thumb-notch, rgba(10, 15, 23, 0.55))",
@@ -88,6 +98,48 @@ def build_site_base_css() -> None:
         "box-shadow: var(--shadow-fab, 0 4px 14px rgba(0, 0, 0, 0.45));",
     )
     (HERE / "site-base.css").write_text(css, "utf-8")
+
+
+def build_dark_css() -> None:
+    (HERE / "dark.css").write_text(
+        (SITE_DIR / "styles" / "skins" / "dark.css").read_text("utf-8"),
+        "utf-8",
+    )
+
+
+def build_site_app_js() -> None:
+    order = (
+        "js/utils.js",
+        "js/ranking.js",
+        "js/state.js",
+        "js/url-state.js",
+        "js/player.js",
+        "js/modals.js",
+        "js/year-in-data.js",
+        "app.js",
+    )
+    chunks: list[str] = []
+    for rel in order:
+        src = (SITE_DIR / rel).read_text("utf-8")
+        src = re.sub(
+            r'^import\s+\{[^}]*\}\s+from\s+"[^"]+";\n?',
+            "",
+            src,
+            flags=re.MULTILINE,
+        )
+        src = re.sub(
+            r"^export\s+(async\s+function|function|const|let|class)\b",
+            r"\1",
+            src,
+            flags=re.MULTILINE,
+        )
+        src = re.sub(r"^export\s+\{[^}]*\};\n?", "", src, flags=re.MULTILINE)
+        chunks.append(f"// --- site/{rel} ---\n" + src.strip() + "\n")
+    bundle = (
+        "// Frozen self-contained app bundle for 2026 Theme Exploration Lab\n\n"
+        + "\n".join(chunks)
+    )
+    (HERE / "site-app.js").write_text(bundle, "utf-8")
 
 
 def build_index_html() -> None:
@@ -470,26 +522,9 @@ def build_index_html() -> None:
             });
           }
           if (url.includes("/data/2026/cross_year.json") || url.includes("/data/2025/cross_year.json")) {
-            if (window.location.protocol.startsWith("http") && origFetch) {
-              const rel = url.includes("2025")
-                ? "../../../../site/data/2025/cross_year.json"
-                : "../../../../site/data/2026/cross_year.json";
-              return origFetch(rel, init);
-            }
             return new Response("null", { status: 404 });
           }
           if (url.includes("/data/2026/data.json") || url.includes("/data/2025/data.json")) {
-            if (window.location.protocol.startsWith("http") && origFetch) {
-              try {
-                const rel = url.includes("2025")
-                  ? "../../../../site/data/2025/data.json"
-                  : "../../../../site/data/2026/data.json";
-                const resp = await origFetch(rel, init);
-                if (resp.ok) return resp;
-              } catch {
-                // Fall back to embedded 2026 payload below
-              }
-            }
             return new Response(JSON.stringify(window.__EXP_DATA_2026__), {
               status: 200,
               headers: { "Content-Type": "application/json" },
@@ -776,16 +811,16 @@ def build_index_html() -> None:
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@100..800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="site-base.css" />
-    <link rel="stylesheet" href="../../../../site/styles/skins/dark.css" />
+    <link rel="stylesheet" href="dark.css" />
     <link rel="stylesheet" href="themes.css" />
     <style>{lab_css}</style>
     <script src="payload.js"></script>
     <script>{bootstrap_js}</script>
-    <script type="module" src="../../../../site/app.js"></script>
+    <script type="module" src="site-app.js"></script>
     <script defer>{controller_js}</script>
   </head>
   <body>
@@ -800,5 +835,7 @@ def build_index_html() -> None:
 if __name__ == "__main__":
     build_payload_js()
     build_site_base_css()
+    build_dark_css()
+    build_site_app_js()
     build_index_html()
     print("Built theme_exploration lab successfully.")
