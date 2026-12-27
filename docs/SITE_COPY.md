@@ -1,6 +1,6 @@
 # Site Copy Reference (`thestereorecord.com`)
 
-Canonical inventory of live user-facing copy across `site/index.html`, `site/app.js`, and `python/src/consensus_songs/site_shells.py`. Dynamic runtime placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`).
+Canonical inventory of live user-facing copy across `site/index.html`, `site/app.js`, `site/js/*.js`, and `python/src/consensus_songs/site_shells.py`. Dynamic runtime placeholders appear in `{curly_braces}` (such as `{year}`, `{total_songs}`, or `{count}`).
 
 ---
 
@@ -21,7 +21,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 2. Main Page (Header, Cards, Mini-Player & Page States)
-*Sources: `site/index.html`, `site/app.js`*
+*Sources: `site/index.html`, `site/app.js`, `site/js/url-state.js`, `site/js/modals.js`, `site/js/player.js`*
 
 ### Header & Hamburger Menu
 - **Brand Title:**
@@ -184,7 +184,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 3. Modal: About (`#modal-about`)
-*Sources: `site/index.html`, `site/app.js`, `site/data/*/data.json`*
+*Sources: `site/index.html`, `site/js/modals.js`, `site/data/*/data.json`*
 
 ### Modal Header
 - **Title:**
@@ -269,7 +269,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 4. Modal: Tune Ranking (`#modal-tune`) & Minimized Live-Tuning Bar
-*Sources: `site/index.html`, `site/app.js`, `site/data/2026/data.json`, `site/data/2025/data.json`*
+*Sources: `site/index.html`, `site/js/modals.js`, `site/js/ranking.js`, `site/data/2026/data.json`, `site/data/2025/data.json`*
 
 ### Modal Header
 - **Title (accented in primary blue when customized):**
@@ -419,7 +419,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 5. Modal: Ranking Details (`#modal-stats`)
-*Sources: `site/index.html`, `site/app.js`*
+*Sources: `site/index.html`, `site/js/modals.js`, `site/js/url-state.js`*
 
 ### Modal Header
 - **Title:**
@@ -470,7 +470,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 6. Modal: Reviews (`#modal-reviews`)
-*Sources: `site/index.html`, `site/app.js`*
+*Sources: `site/index.html`, `site/js/modals.js`*
 
 ### Modal Header
 - **Title:**
@@ -495,7 +495,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 7. Modal: Listen on YouTube (`#modal-youtube`)
-*Sources: `site/index.html`, `site/app.js`*
+*Sources: `site/index.html`, `site/js/modals.js`*
 
 ### Modal Header
 - **Title:**
@@ -539,7 +539,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 8. Modal: Download playlist (`#modal-download`)
-*Sources: `site/index.html`, `site/app.js`*
+*Sources: `site/index.html`, `site/js/modals.js`*
 
 ### Modal Header
 - **Title:**
@@ -588,7 +588,7 @@ Canonical inventory of live user-facing copy across `site/index.html`, `site/app
 ---
 
 ## 9. View & Crawlable Subpage: Year in data (`#year-data-view`, `/<year>/year-in-data/`)
-*Sources: `site/index.html`, `site/app.js`, `python/src/consensus_songs/site_shells.py`*
+*Sources: `site/index.html`, `site/js/year-in-data.js`, `python/src/consensus_songs/site_shells.py`*
 
 - **Canonical Subpage Title (`/<year>/year-in-data/`):**
   > The Stereo Record · {year} Year in Data

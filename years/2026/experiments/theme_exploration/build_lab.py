@@ -776,7 +776,7 @@ def build_index_html() -> None:
     <style>{lab_css}</style>
     <script src="payload.js"></script>
     <script>{bootstrap_js}</script>
-    <script src="../../../../site/app.js" defer></script>
+    <script type="module" src="../../../../site/app.js"></script>
     <script defer>{controller_js}</script>
   </head>
   <body>

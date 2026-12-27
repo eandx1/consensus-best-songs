@@ -6,6 +6,51 @@ This directory holds the per-publication BeautifulSoup parsers, manual verificat
 
 ---
 
+<a id="retrospective"></a>
+## Developer thoughts & 2026 retrospective
+
+While [Claude Opus](https://www.anthropic.com/claude-opus-5-5) had been my daily driver most of the year, I'd had good luck with [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) as a chatbot so I decided to go all out and try the [Google Antigravity CLI](https://antigravity.google/) with [Gemini 4 Carbon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/) on medium effort.
+
+When I made the [2025 version of this project](https://github.com/eandx1/consensus-best-songs-2025), I mostly used Claude Opus in the [Claude Code CLI](https://claude.com/product/claude-code) though I found I liked using the Gemini chatbot for planning. Last year, it felt like I could give smaller changes to the AI but I had to keep an eye out for mistakes, CSS problems, and errors in judgment. In retrospect, I also allowed us to build some [complicated ranking features](../../docs/RANKING_REVIEW_2025.md) and neither I nor the AI picked up on some of the poor mathematical interactions, though those really didn't matter much in the common case. I wrote the BeautifulSoup4 parsers for each publication's HTML by hand and did a lot of manual song checking and corrections. Still, I was very impressed that AI helped me build a really nice website since I'd loathed frontend development to the point of avoiding it in the past! That felt very freeing.
+
+This year has felt like a dramatic step forward even though my expectations have also risen. I still primarily did tasks in serial with Carbon, though it occasionally fired off sub-agents. I didn't have to worry about tweaking AGENTS.md or writing skills, though I occasionally asked it to update AGENTS.md itself. I did need to `/compact` occasionally to avoid blowing through quota but that's it. 
+
+**Carbon felt like I had an army of extremely motivated and capable interns.** Without prompting, it would often perform deep analyses to help make decisions and ensure it was fixing bugs well. Some examples:
+*  Benchmarked pretty printed data.json and splitting our JS/CSS files for data size, load time, etc, when I was asking about optimizations
+*  Audited badge and tooltip sizes across all songs across multiple viewport sizes when fixing some overhang issues: `Rendered and measured all 1,288 +Acclaim badge + tooltip instances across every boosted song in 2026 (182) and 2025 (140) at 320px, 375px, 393px, and 430px, catching a 4px overhang on 320px screens and a 1px hidden scrollWidth overflow from inactive tooltips at 430px.`
+*  Wrote scripts behind the scenes to audit the impacts of missing ISRC codes, genres, Bandcamp links
+*  Proved that building the search index client-side beat offline pre-computation with real numbers
+
+It was great at running experiments for [comparing models for quote extraction](../../docs/QUOTE_EXPERIMENT_2026.md) or [adding TypeSafe Jev](../../docs/VERIFIER_EXPERIMENT_2026.md) in addition to programmatic RapidFuzz checks. It was also great for giving me one-off experiment mini-sites to try out different changes like exploring [themes](experiments/theme_exploration/), [branding](experiments/brand_exploration/), [icons](experiments/category_icons/), [curves](experiments/curve_comparison/RETROSPECTIVE.md), and more. 
+
+It made good suggestions for possible features and was excellent at debugging real UI problems by looking at how things actually appeared in the browser either on desktop or mobile. Last year, hooking up Playwright and getting a model to use it was a little tougher. Tools and harnesses are probably a lot better. The 2025 struggles may have also been that I used Pico CSS and this year we used plain modern CSS without any frameworks. 
+
+I was impressed with the [Year in Data](YEAR_IN_DATA.md) visualizations and analysis as well as the [one it built in the site itself](https://www.thestereorecord.com/2026/year-in-data/).
+
+### (Minor) Areas for improvement
+
+Gemini 4 Carbon/medium was amazing (though expensive and a bit slow) but there were still some things that could've been better, often in how I used it. It came to some of the same conclusions in its own [`AI_RETROSPECTIVE.md`](AI_RETROSPECTIVE.md) that I asked it to write. 
+
+#### Auditing and Bugs
+
+Occasionally, near the end, I'd ask it to audit the codebase to look for different classes of bugs, best practices violations, or areas for improvement. Sometimes it found ones that it probably should have surfaced earlier or never introduced.
+
+Most bugs (of which there were very few) resulted from cases where we'd begun to introduce some complex behaviors with a lot of edge cases like the floating mini-player but the particular feature or bug we were tackling only required touching a subset of the code. Sometimes it wouldn't go out of its way to work through all the possible connecting edge cases, leaving something stale or undetected. However, I'd also intentionally disabled the slowest visual tests on PRs during early iteration.
+
+I think occasional step-back-and-audit sessions, perhaps with focused skills or directives, are probably still useful. Phrasing the audit requests differently resulted in different findings and it would be useful to reflect on the types of audits needed. However, I also noticed that I grew fatigued at looking at the details of the findings.
+
+#### Sandboxing errors
+
+It looked like Antigravity CLI was set up to try to run all commands in a local sandbox first and only consider doing it outside if it failed. But the sandbox commands seemed to fail often so I burned a lot of tokens and time on the failures. Eventually I allowlisted more things for better or worse.
+
+#### Circular reasoning blip
+
+One time we were discussing how to simplify from two separate ranking curves for Consensus and Conviction Modes to one formula with a single slider. You can see its explanation of what happened [here](AI_RETROSPECTIVE.md#circular-reasoning).
+
+I must confess, I did not notice the reasoning flaw until it did. But the fact that it made the error at all reawakened my caution around blindly trusting a model.
+
+---
+
 ## 2026 at a Glance
 
 | Metric | **2026** | **2025** *(Backfilled)* |
@@ -26,6 +71,7 @@ This directory holds the per-publication BeautifulSoup parsers, manual verificat
 - **[Interactive 3D Publication Taste & Contrast Space](https://www.thestereorecord.com/analysis/2026/taste-space-3d.html)** *(local copy: [`analysis/06_publication_taste_space_3d.html`](analysis/06_publication_taste_space_3d.html))* — Zero-dependency rotatable 3D MDS viewer with head-to-head **`Contrast with...` / `Shift+Click`** pairwise publication comparison.
 - **[`ARTISTS.md`](ARTISTS.md)** — All **829** cited primary artists with Consensus rank, `+Acclaim` boost rank, song counts, and citing lists.
 - **[`EXCLUSIVE_SONGS.md`](EXCLUSIVE_SONGS.md)** — All **905** single-list exclusive songs grouped by publication.
+- **[`AI_RETROSPECTIVE.md`](AI_RETROSPECTIVE.md)** — End-to-end 2026 AI engineering & human–AI collaboration retrospective (experiments run, wins, lessons learned, and recommendations for 2027).
 
 ### Top 10 Consensus Songs of 2026 (`C = 25` Default)
 
@@ -59,8 +105,8 @@ Building on [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-be
    - Paired deterministic **RapidFuzz** heuristics with **TypeSafe Jev** (`/v1/systemone`) across Spotify, Apple Music (`98.4%`), YouTube Music (`97.4%`), and embeddable Official YouTube Videos (`72.7%`), promoting verified Apple Music ISRCs onto off-Spotify releases (`98.45%` total ISRC coverage; `100%` across multi-list songs), cross-auditing official publication playlists ([`playlists.py`](../../python/src/consensus_songs/matching/playlists.py)), and auditing live link health & embeddability via [`link_checker.py`](../../python/src/consensus_songs/link_checker.py) (`uv run check-links`).
    - Built a cached 3-step **Bandcamp hydration pipeline** ([`bandcamp.py`](../../python/src/consensus_songs/matching/bandcamp.py)) combining bulk Wikidata SPARQL artist anchors, Serper web search, and two-tier verification (`34.0%` overall coverage; `64.3%` among off-Spotify releases), alongside `100%` normalized genre coverage across both 2025 and 2026.
    - Standardized Stage 4 review quote extraction on **Claude Haiku 5.5 (`effort="high"`)** after benchmarking against Gemini 4 Hydrogen ([`QUOTE_EXPERIMENT_2026.md`](../../docs/QUOTE_EXPERIMENT_2026.md)), achieving `100%` deterministic substring verification across `1,481` extracted quotes in 2026 (`1,352` in 2025).
-4. **Zero-Dependency Modern CSS, Live-Tuning Bar, Search/Filter Bar, & Auto-Docking Video**:
-   - Dropped Pico CSS and `lite-youtube` in favor of zero-build, zero-dependency Vanilla Modern CSS (`@layer`, CSS Grid, self-hosted WOFF2 fonts) with `Auto` / `Dark` (*Midnight Blue Note*) / `Light` (*Daylight Ivory*) themes.
+4. **Zero-Dependency Modular ES6 & Modern CSS, Live-Tuning Bar, Search/Filter Bar, & Auto-Docking Video**:
+   - Dropped Pico CSS and `lite-youtube` in favor of zero-build, zero-dependency native ES6 modules ([`site/app.js`](../../site/app.js) + [`site/js/`](../../site/js/)) and modular Vanilla Modern CSS ([`site/styles/`](../../site/styles/) `@layer`, CSS Grid, self-hosted WOFF2 fonts) with `Auto` / `Dark` (*Midnight Blue Note*) / `Light` (*Daylight Ivory*) themes.
    - Added a dockable **Minimized Live-Tuning Bar** for real-time curve dragging, a collapsible **Search & Multi-Select Genre / Publication Filter Bar** (`/` shortcut, synced to `?q=`, `?genre=`, `?list=`), and a single persistent `youtube-nocookie.com` player that plays **directly inside song cards**, **auto-docks into a floating Mini-Player** when scrolled out of view while playing, and **expands into a full-viewport theater view** when rotated horizontally on mobile.
 5. **AI Development Platform**:
    - **Gemini Carbon (Medium effort) in Antigravity CLI** served as the primary implementation model and agentic development platform across the 2026 codebase, data pipeline, UI design, Playwright E2E/accessibility suite, and empirical analyses—paired with Claude Haiku 5.5 for offline quote extraction, TypeSafe Jev for candidate entity verification, and automated Pydantic schema + Playwright E2E/visual CI checks in GitHub Actions.

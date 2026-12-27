@@ -115,7 +115,7 @@ def render_year_in_data_body_html(
     data_json: DataJson,
     cross_year: CrossYearJson | None = None,
 ) -> str:
-    """Pre-render static ``#year-data-content`` HTML matching ``renderYearInDataModal()`` in ``site/app.js``."""
+    """Pre-render static ``#year-data-content`` HTML matching ``renderYearInDataModal()`` in ``site/js/year-in-data.js``."""
     year = data_json.year
     songs = data_json.songs
     sources_cfg = data_json.config.sources
