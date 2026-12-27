@@ -4,11 +4,10 @@
 
 **The Stereo Record** (*Consensus Best Songs*) aggregates annual *"Best Songs of the Year"* critic lists across years (**2026** and **2025**, architected for future editions), normalizes tracks across streaming platforms and Bandcamp, extracts deterministically verified review quotes, and serves a zero-build static web app where every ranking customization persists in the URL.
 
-Companion docs:
-- [`README.md`](README.md) — 5-stage pipeline overview, local commands, and live roadmap.
-- [`docs/PLAN.md`](docs/PLAN.md) & [`docs/FEATURE_MAP.md`](docs/FEATURE_MAP.md) — Architecture design doc and UI feature parity map.
-- [`docs/SITE_COPY.md`](docs/SITE_COPY.md) — Canonical inventory of user-facing UI strings.
-- Historical 2025 repo (read-only reference): `~/projects/consensus-best-songs-2025`.
+Companion references:
+- [`README.md`](README.md) — 5-stage pipeline overview and local commands.
+- [`docs/SITE_COPY.md`](docs/SITE_COPY.md) — Canonical inventory of live user-facing UI strings (update whenever UI copy changes).
+- [GitHub Issues](https://github.com/eandx1/consensus-best-songs/issues) — Canonical backlog for open enhancements and feature requests (`docs/PLAN.md` and `docs/FEATURE_MAP.md` are archived 2026 migration records, not living specs).
 
 > **Scope Note**: Ignore `personal/` during normal pipeline, ranking, or `site/` tasks unless the user explicitly asks to work on the personal listening/ranking tool. Never directly mutate `personal/data/*.sqlite` (`PersonalStore.heal_fallback_ids()` heals upgraded fallback song IDs automatically).
 
@@ -25,11 +24,17 @@ Companion docs:
   - Each year ships an isolated `site/data/<year>/data.json` indexed by `site/data/years.json` (plus optional `<1 KB` `site/data/<year>/cross_year.json` looking back to `year - 1`). Never merge multiple years into one payload.
   - Treat `data.json` as immutable on the client; compute rankings and filters as a derived view in `<5ms` on slider `input` events.
   - Never hardcode a specific year (`2026`) or source count (`35`) in `site/app.js` or `python/src/consensus_songs/`; derive them from `years.json` and `data.json`.
-- **Sparse URL State Persistence**:
+- **Sparse URL State & `#<artist-song>` Permalinks**:
   - Sync non-default state (`curve`, `artist_boost`, `one_per_artist`, `w_*`, `sr_*`, `min_sources`, `q`, `genre`, `list`, `n`) to `window.location.search` via `URLSearchParams` + `history.replaceState`, writing **only** parameters that differ from `data.json` defaults. Keep theme selection strictly in `localStorage`.
+  - `#<artist-song>` hash fragments (`Copy song link` in `#modal-stats`) carry custom tuning params while omitting transient view filters (`q`, `genre`, `list`, `n`), reveal the target song on load, and auto-clear via `history.replaceState` once the user scrolls away. Keep song card `<h3>` titles plain text (no `<a>` links) so scrolling taps never mutate the URL.
 - **Two-View App & Song-Exclusion Matrix**:
   - The app has **two peer views** (`#ranking-view` and `#year-data-view`) sharing persistent overlays (`#mini-player`, `#live-tune-bar`, `<dialog>` modals, and `popstate` history). Any change to persistent chrome, history navigation, or `article.song-card` DOM queries must handle view switches cleanly, and fixed top/bottom bars must be verified at **both** `scrollY = 0` and mid-page scroll.
   - Any "jump to / reveal song" action must account for **all** song exclusion paths (`q`, `genre`, `list`, `min_sources`, `one_per_artist`, and `weight == 0` muted sources).
+- **Mobile Ergonomics, Accessibility, & Motion Hygiene**:
+  - Interactive buttons/controls in headers, menus, modals, and persistent overlays must provide at least a **`44×44px`** hit target on mobile / `@media (pointer: coarse)` viewports.
+  - Place live value/description readouts **above** horizontal `<input type="range">` tracks so a user's thumb never occludes the readout while dragging on touch screens.
+  - Restore keyboard focus to the logical trigger when `<dialog>` modals or popovers close; pressing `Escape` inside an open `<dialog>` must dismiss active child tooltips/popovers first before closing the modal.
+  - Keep CSS custom properties 1:1 across `site/styles/skins/dark.css` and `light.css`, respect `prefers-reduced-motion`, and never leave an idle `requestAnimationFrame` loop running when a canvas/view is static.
 - **Copy & Tone**:
   - Keep UI labels, tooltips, modals, and docs concise and direct. Avoid LLM filler phrasing and decorative emoji prefixes; use inline SVG symbols and clean typographic badges.
 
@@ -40,12 +45,13 @@ Companion docs:
 ```text
 consensus-best-songs/
 ├── .github/workflows/            # CI: test.yml (unit + Playwright E2E/axe + Docker visual), lint-json.yml
-├── docs/                         # Architecture plan, UI feature map, UI copy reference, & 2026 experiment studies
+├── docs/                         # SITE_COPY.md (live UI copy) + archived 2026 design & experiment studies
 ├── site/                         # Static web root deployed by Vercel (zero build step)
 │   ├── index.html                # Master HTML app shell & <dialog> modals
+│   ├── init-head.js              # Pre-paint theme/color-scheme bootstrap & Vercel Analytics loader
 │   ├── 2025/ & 2026/             # Generated per-year shells (Top-25 JSON-LD + /year-in-data/ subpages)
 │   ├── app.js                    # Client-side ranking engine, URL sync, live-tune bar, player, rendering
-│   ├── styles/                   # main.css (@layer) + skins/ custom-property overrides
+│   ├── styles/                   # main.css (@layer) + skins/ (dark.css & light.css 1:1 token parity)
 │   ├── fonts/                    # Self-hosted WOFF2 fonts
 │   └── data/                     # years.json + <year>/data.json (+ optional <year>/cross_year.json)
 ├── python/
@@ -92,6 +98,7 @@ consensus-best-songs/
 
 ## Security & Secrets Hygiene
 
+- **Strict CSP (No `'unsafe-inline'` Scripts)**: `vercel.json` enforces `script-src 'self'` plus the pinned SHA-256 hash of `site/analysis/2026/taste-space-3d.html`'s offline inline `<script>` (verified by `test_year_in_data.py`). Never add inline `<script>` tags or inline event handlers to `site/index.html` (put pre-paint `<head>` logic in `site/init-head.js`), and update the `vercel.json` SHA-256 hash if `plots.py`'s 3D HTML inline script changes.
 - **XSS Prevention**: Sanitize all data-driven strings with `escapeHtml()` before inserting into `innerHTML` or attributes, and validate external URLs (`https://` / `http://`) before rendering `href`s.
 - **External Links**: Include `rel="noopener noreferrer"` on all `target="_blank"` links.
 - **CSV Safety**: Escape all fields via `escapeCSVField()` when generating playlist CSV exports.

@@ -1,7 +1,7 @@
 # Consensus Best Songs: 2026 & Multi-Year Plan
 
 > [!NOTE]
-> Architectural design document for the 2026 & multi-year redesign of **The Stereo Record**. For current local commands, pipeline overview, and the live roadmap / open GitHub Issues, see **[`README.md`](../README.md)** and **[`AGENTS.md`](../AGENTS.md)**. (See also [`FEATURE_MAP.md`](FEATURE_MAP.md), [`SITE_COPY.md`](SITE_COPY.md), and [`RANKING_REVIEW_2025.md`](RANKING_REVIEW_2025.md).)
+> **Historical 2026 Design & Migration Record**: This document guided the December 2026 ground-up rewrite from [`consensus-best-songs-2025`](https://github.com/eandx1/consensus-best-songs-2025) to **The Stereo Record** and is preserved for architectural context rather than actively maintained. Where later UX or pipeline refinements differ, defer to **[`README.md`](../README.md)**, **[`AGENTS.md`](../AGENTS.md)**, **[`SITE_COPY.md`](SITE_COPY.md)**, and **[GitHub Issues](https://github.com/eandx1/consensus-best-songs/issues)**.
 
 ---
 
@@ -261,4 +261,4 @@ Let visitors watch videos directly in full-width song cards while preserving con
 
 All v1.0, v1.1, and core v1.2 milestones (Light/Dark themes, 2025 backfill & domain redirects, continuous in-card/auto-docking Mini-Player, Artist Acclaim Boost & One Song Per Artist, automated Bandcamp hydration, collapsible Search/Genre/List filter bar, crawlable `/<year>/year-in-data/` views & Top-25 JSON-LD, muted `0.00`-weight visual feedback, shared custom-ranking summary banner & `Copy link`, Stage-3 Apple Music ISRC promotion, standalone `uv run check-links` auditor, and PR visual regression checks) have shipped.
 
-To avoid maintaining duplicate checklists across docs, live status and remaining open enhancements are tracked in **[`README.md` — Roadmap & TODOs](../README.md#roadmap--todos)** and GitHub Issues (**[#95](https://github.com/eandx1/consensus-best-songs/issues/95)**–**[#101](https://github.com/eandx1/consensus-best-songs/issues/101)**).
+To avoid maintaining duplicate checklists across docs, open enhancements and future work are tracked strictly in **[GitHub Issues](https://github.com/eandx1/consensus-best-songs/issues)**.
