@@ -981,12 +981,36 @@ def write_interactive_taste_space_3d_html(
         ensure_ascii=False,
     ).replace("</", "<\\/")
 
+    n_sources = len(payload.config.sources)
+    canonical_url = f"https://www.thestereorecord.com/analysis/{payload.year}/taste-space-3d.html"
+    social_title = f"The Stereo Record · {payload.year} Publication Taste Space (Interactive 3D MDS)"
+    meta_desc = (
+        f"Interactive 3D publication taste and pairwise contrast explorer across "
+        f"{n_sources} Best Songs of {payload.year} critic lists on The Stereo Record."
+    )
+
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="{canonical_url}">
   <title>{payload.year} Publication Taste Space (Interactive 3D MDS)</title>
+  <meta name="description" content="{meta_desc}">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Stereo Record">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:title" content="{social_title}">
+  <meta property="og:description" content="{meta_desc}">
+  <meta property="og:image" content="https://www.thestereorecord.com/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{social_title}">
+  <meta name="twitter:description" content="{meta_desc}">
+  <meta name="twitter:image" content="https://www.thestereorecord.com/og-image.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
   <style>
     :root {{
       --bg: #0f172a;
@@ -1160,6 +1184,8 @@ def write_interactive_taste_space_3d_html(
     const DATA = {embedded_json};
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
+    const reducedMotionQuery =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
     let axisX = 0, axisY = 1, axisZ = 2;
     let yaw = -0.68, pitch = 0.36, zoom = 1.0;
@@ -1167,6 +1193,14 @@ def write_interactive_taste_space_3d_html(
     let hoveredNode = null, lockedNode = null, contrastNode = null;
     let isDragging = false, dragMoved = false, lastX = 0, lastY = 0;
     let projectedNodes = [];
+    let rafPending = false;
+
+    function scheduleDraw() {{
+      if (!rafPending) {{
+        rafPending = true;
+        requestAnimationFrame(drawFrame);
+      }}
+    }}
 
     function escapeHtml(str) {{
       return String(str)
@@ -1191,23 +1225,40 @@ def write_interactive_taste_space_3d_html(
           sel.appendChild(opt);
         }});
       }});
-      document.getElementById("sel-x").addEventListener("change", (e) => {{ axisX = +e.target.value; updateVarReadout(); }});
-      document.getElementById("sel-y").addEventListener("change", (e) => {{ axisY = +e.target.value; updateVarReadout(); }});
-      document.getElementById("sel-z").addEventListener("change", (e) => {{ axisZ = +e.target.value; updateVarReadout(); }});
+      document.getElementById("sel-x").addEventListener("change", (e) => {{ axisX = +e.target.value; updateVarReadout(); scheduleDraw(); }});
+      document.getElementById("sel-y").addEventListener("change", (e) => {{ axisY = +e.target.value; updateVarReadout(); scheduleDraw(); }});
+      document.getElementById("sel-z").addEventListener("change", (e) => {{ axisZ = +e.target.value; updateVarReadout(); scheduleDraw(); }});
 
-      document.getElementById("btn-iso").addEventListener("click", () => {{ yaw = -0.68; pitch = 0.36; }});
-      document.getElementById("btn-xy").addEventListener("click", () => {{ yaw = 0.0; pitch = 1.55; }});
-      document.getElementById("btn-xz").addEventListener("click", () => {{ yaw = 0.0; pitch = 0.0; }});
-      document.getElementById("btn-yz").addEventListener("click", () => {{ yaw = -1.5708; pitch = 0.0; }});
+      document.getElementById("btn-iso").addEventListener("click", () => {{ yaw = -0.68; pitch = 0.36; scheduleDraw(); }});
+      document.getElementById("btn-xy").addEventListener("click", () => {{ yaw = 0.0; pitch = 1.55; scheduleDraw(); }});
+      document.getElementById("btn-xz").addEventListener("click", () => {{ yaw = 0.0; pitch = 0.0; scheduleDraw(); }});
+      document.getElementById("btn-yz").addEventListener("click", () => {{ yaw = -1.5708; pitch = 0.0; scheduleDraw(); }});
       const btnSpin = document.getElementById("btn-spin");
+      if (reducedMotionQuery) {{
+        if (reducedMotionQuery.matches) {{
+          autoSpin = false;
+          btnSpin.classList.remove("active");
+        }}
+        const onMotionPrefChange = (e) => {{
+          if (e.matches && autoSpin) {{
+            autoSpin = false;
+            btnSpin.classList.remove("active");
+          }}
+        }};
+        if (typeof reducedMotionQuery.addEventListener === "function") {{
+          reducedMotionQuery.addEventListener("change", onMotionPrefChange);
+        }}
+      }}
       btnSpin.addEventListener("click", () => {{
         autoSpin = !autoSpin;
         btnSpin.classList.toggle("active", autoSpin);
+        if (autoSpin) scheduleDraw();
       }});
       const btnPins = document.getElementById("btn-pins");
       btnPins.addEventListener("click", () => {{
         showPins = !showPins;
         btnPins.classList.toggle("active", showPins);
+        scheduleDraw();
       }});
 
       const leg = document.getElementById("legend");
@@ -1236,6 +1287,7 @@ def write_interactive_taste_space_3d_html(
           selContrast.value = "";
         }}
         renderInspector(lockedNode || hoveredNode || DATA.nodes[0], Boolean(lockedNode));
+        scheduleDraw();
       }});
 
       updateVarReadout();
@@ -1278,7 +1330,10 @@ def write_interactive_taste_space_3d_html(
       canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }}
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => {{ resize(); scheduleDraw(); }});
+    document.addEventListener("visibilitychange", () => {{
+      if (!document.hidden && autoSpin) scheduleDraw();
+    }});
 
     function getPairStats(nodeA, nodeB) {{
       if (!DATA.pairs || !nodeA || !nodeB || nodeA.key === nodeB.key) return null;
@@ -1375,6 +1430,7 @@ def write_interactive_taste_space_3d_html(
     }}
 
     function drawFrame() {{
+      rafPending = false;
       if (autoSpin && !isDragging) yaw += 0.0045;
       const rect = canvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
@@ -1538,7 +1594,7 @@ def write_interactive_taste_space_3d_html(
       }});
       ctx.globalAlpha = 1.0;
 
-      requestAnimationFrame(drawFrame);
+      if (autoSpin && !document.hidden) scheduleDraw();
     }}
 
     function hitTest(clientX, clientY) {{
@@ -1569,6 +1625,7 @@ def write_interactive_taste_space_3d_html(
         pitch = Math.max(-1.55, Math.min(1.55, pitch + dy * 0.0075));
         lastX = e.clientX;
         lastY = e.clientY;
+        scheduleDraw();
         return;
       }}
       const hit = hitTest(e.clientX, e.clientY);
@@ -1576,6 +1633,7 @@ def write_interactive_taste_space_3d_html(
         hoveredNode = hit;
         canvas.style.cursor = hit ? "pointer" : "grab";
         if (!lockedNode && hit) renderInspector(hit, false);
+        scheduleDraw();
       }}
     }});
 
@@ -1592,6 +1650,7 @@ def write_interactive_taste_space_3d_html(
             contrastNode = hit;
             selContrast.value = hit.key;
             renderInspector(lockedNode, true);
+            scheduleDraw();
             return;
           }}
         }}
@@ -1611,16 +1670,23 @@ def write_interactive_taste_space_3d_html(
         if (lockedNode) renderInspector(lockedNode, true);
         else if (hoveredNode) renderInspector(hoveredNode, false);
       }}
+      scheduleDraw();
+    }});
+
+    canvas.addEventListener("pointercancel", () => {{
+      isDragging = false;
+      if (autoSpin) scheduleDraw();
     }});
 
     canvas.addEventListener("wheel", (e) => {{
       e.preventDefault();
       zoom = Math.max(0.55, Math.min(2.4, zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+      scheduleDraw();
     }}, {{ passive: false }});
 
     resize();
     initControls();
-    requestAnimationFrame(drawFrame);
+    scheduleDraw();
   </script>
 </body>
 </html>
