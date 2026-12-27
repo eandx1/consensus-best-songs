@@ -102,10 +102,11 @@ def test_curve_snap_weights_filters_empty_state_and_reset(
 
     synthetic_page.locator("#open-tune").click()
 
-    # Slide curve to 95 -> Obsidian Crown flips to #1 and Tuned indicators activate
+    # Slide curve to 95 -> Obsidian Crown flips to #1 and Tuned indicators activate (modal title keeps "Tune Ranking" text and turns blue)
     synthetic_page.evaluate("window.updateSetting('ranking', 'curve_position', 95)")
     expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tuned")
-    expect(synthetic_page.locator("#tune-modal-title-text")).to_have_text("Tuned Ranking")
+    expect(synthetic_page.locator("#tune-modal-title-text")).to_have_text("Tune Ranking")
+    expect(synthetic_page.locator("#tune-modal-heading")).to_have_class("tuned")
     expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
         "Obsidian Crown"
     )
@@ -133,6 +134,7 @@ def test_curve_snap_weights_filters_empty_state_and_reset(
 
     expect(synthetic_page.locator("#open-tune-label")).to_have_text("Tune")
     expect(synthetic_page.locator("#tune-modal-title-text")).to_have_text("Tune Ranking")
+    expect(synthetic_page.locator("#tune-modal-heading")).not_to_have_class("tuned")
     expect(synthetic_page.locator("#eligible-songs-counter")).to_contain_text(
         "Including 30 of 30 songs"
     )
@@ -161,7 +163,7 @@ def test_sparse_url_deep_link_round_trip(
 def test_minimized_live_tuning_bar_lifecycle(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """Minimizing Tune docks the bottom Live-Tuning Bar with live curve labels, reset, and expand."""
+    """Minimizing Tune docks the bottom Live-Tuning Bar with inline [value] mode readout + buttons above the full-width slider."""
     synthetic_page.set_viewport_size({"width": 1280, "height": 800})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
@@ -172,31 +174,61 @@ def test_minimized_live_tuning_bar_lifecycle(
     expect(synthetic_page.locator("#modal-tune")).to_be_hidden()
     live_bar = synthetic_page.locator("#live-tune-bar")
     live_hud = synthetic_page.locator("#live-curve-hud")
+    live_val = synthetic_page.locator("#live-curve-val")
+    live_summary = synthetic_page.locator("#live-curve-summary")
     live_slider = synthetic_page.locator("#live-curve-slider")
     expect(live_bar).to_be_visible()
     assert live_bar.locator("[data-action='snap-curve']").count() == 0
-    expect(live_bar.locator(".live-curve-symbol svg")).to_be_visible()
-    assert (
-        live_bar.locator(".live-curve-symbol svg use").get_attribute("href")
-        == "#icon-sliders"
-    )
     expect(live_slider).to_have_attribute("aria-label", "Consensus vs. Conviction")
-    expect(live_hud).to_be_hidden()
-    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
+    expect(live_slider).to_have_attribute("aria-describedby", "live-curve-hud")
+    expect(live_hud).to_be_visible()
+    expect(live_val).to_be_visible()
+    expect(live_val).to_have_text("25")
+    expect(live_summary).to_be_visible()
+    expect(live_summary).to_have_text("Consensus")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_hidden()
 
     initial_slider_box = live_slider.bounding_box()
     assert initial_slider_box is not None
 
-    # Slide to 75 via live slider -> HUD fades in after short dwell in Conviction Orange, Reset appears, slider never shifts
+    # Slide to 75 via live slider -> value + summary update immediately in Conviction Orange, Reset appears, slider never shifts
     live_slider.fill("75")
     live_slider.dispatch_event("input")
     expect(live_hud).to_be_visible()
-    expect(synthetic_page.locator("#live-curve-val")).to_have_text("75")
-    expect(live_bar.locator(".live-curve-symbol")).to_have_css("color", "rgb(255, 122, 71)")
-    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
-    expect(synthetic_page.locator("#live-curve-summary")).to_have_css("color", "rgb(255, 122, 71)")
+    expect(live_val).to_have_text("75")
+    expect(live_summary).to_have_text("Conviction")
+    expect(live_summary).to_have_css("color", "rgb(255, 122, 71)")
     expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
+
+    desktop_geometry = synthetic_page.evaluate(
+        """() => {
+            const inner = document.querySelector('#live-tune-bar .live-tune-inner').getBoundingClientRect();
+            const hud = document.getElementById('live-curve-hud').getBoundingClientRect();
+            const val = document.getElementById('live-curve-val').getBoundingClientRect();
+            const summary = document.getElementById('live-curve-summary').getBoundingClientRect();
+            const actions = document.querySelector('#live-tune-bar .live-tune-actions').getBoundingClientRect();
+            const slider = document.getElementById('live-curve-slider').getBoundingClientRect();
+            return {
+                innerWidth: inner.width,
+                innerRight: inner.right,
+                valRight: val.right,
+                summaryLeft: summary.left,
+                hudBottom: hud.bottom,
+                hudRight: hud.right,
+                actionsLeft: actions.left,
+                actionsRight: actions.right,
+                actionsBottom: actions.bottom,
+                sliderTop: slider.top,
+                sliderWidth: slider.width,
+            };
+        }"""
+    )
+    assert desktop_geometry["valRight"] <= desktop_geometry["summaryLeft"]
+    assert desktop_geometry["hudRight"] <= desktop_geometry["actionsLeft"]
+    assert desktop_geometry["actionsRight"] >= desktop_geometry["innerRight"] - 2
+    assert desktop_geometry["sliderTop"] >= desktop_geometry["hudBottom"] - 1
+    assert desktop_geometry["sliderTop"] >= desktop_geometry["actionsBottom"] - 1
+    assert desktop_geometry["sliderWidth"] > desktop_geometry["innerWidth"] * 0.98
 
     for check_val in ("5", "50", "100", "25"):
         live_slider.fill(check_val)
@@ -206,32 +238,15 @@ def test_minimized_live_tuning_bar_lifecycle(
         assert abs(box_now["x"] - initial_slider_box["x"]) < 0.5
         assert abs(box_now["width"] - initial_slider_box["width"]) < 0.5
 
-    # Fast scrub across intermediate buckets (25 -> 45 -> 65 -> 85 -> 95) skips intermediate HUD updates
-    synthetic_page.evaluate(
-        """() => {
-            window.__hudSummaryMutations = [];
-            const el = document.getElementById('live-curve-summary');
-            const obs = new MutationObserver(() => {
-                window.__hudSummaryMutations.push(el.textContent);
-            });
-            obs.observe(el, { childList: true, characterData: true, subtree: true });
-            const slider = document.getElementById('live-curve-slider');
-            for (const v of [45, 65, 85, 95]) {
-                slider.value = String(v);
-                slider.dispatchEvent(new Event('input', { bubbles: true }));
-            }
-        }"""
-    )
-    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Pure #1 Obsession")
-    expect(synthetic_page.locator("#live-curve-val")).to_have_text("95")
-    mutations = synthetic_page.evaluate("() => window.__hudSummaryMutations")
-    assert mutations == ["Pure #1 Obsession"]
+    # Fast scrub across buckets updates value, summary, and song ranking synchronously
+    live_slider.fill("95")
+    live_slider.dispatch_event("input")
+    expect(live_summary).to_have_text("Pure #1 Obsession")
+    expect(live_val).to_have_text("95")
     expect(synthetic_page.locator("article.song-card").first.locator("h3")).to_have_text(
         "Obsidian Crown"
     )
-
-    # After linger delay (~1.15s + fade-out), desktop HUD fades back out to hidden at rest
-    expect(live_hud).to_be_hidden(timeout=3000)
+    expect(live_hud).to_be_visible()
 
     # Expand back to full Tune modal (no modal snap buttons; >=75 turns Curve Position, curve, & EQ orange)
     expand_btn = synthetic_page.locator("#live-tune-expand")
@@ -296,7 +311,7 @@ def test_minimized_live_tuning_bar_lifecycle(
 def test_minimized_live_tuning_bar_mobile_compact_layout(
     synthetic_page: Page, server_url: str
 ) -> None:
-    """On mobile (<640px), minimized Live-Tuning Bar hides snap pills & numeric badge, spans slider across Row 1, and places summary left + actions right on Row 2."""
+    """On mobile (<640px), minimized Live-Tuning Bar shows [value] + mode label left and actions right on Row 1, with full-width slider on Row 2 below."""
     synthetic_page.set_viewport_size({"width": 375, "height": 667})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
@@ -306,44 +321,147 @@ def test_minimized_live_tuning_bar_mobile_compact_layout(
 
     live_bar = synthetic_page.locator("#live-tune-bar")
     expect(live_bar).to_be_visible()
+    expect(live_bar).to_have_css("user-select", "none")
+    expect(synthetic_page.locator("#live-curve-slider")).to_have_css(
+        "-webkit-tap-highlight-color", "rgba(0, 0, 0, 0)"
+    )
     assert live_bar.locator(".live-snap-pill").count() == 0
-    expect(synthetic_page.locator("#live-curve-val")).to_be_hidden()
+    expect(synthetic_page.locator("#live-curve-val")).to_be_visible()
+    expect(synthetic_page.locator("#live-curve-val")).to_have_text("25")
     expect(synthetic_page.locator("#live-curve-slider")).to_be_visible()
     expect(synthetic_page.locator("#live-curve-summary")).to_be_visible()
     expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Consensus")
 
-    # Slide to 75 -> Reset becomes visible alongside Expand and Close without overlapping summary
-    synthetic_page.locator("#live-curve-slider").fill("75")
-    synthetic_page.locator("#live-curve-slider").dispatch_event("input")
-    expect(synthetic_page.locator("#live-curve-summary")).to_have_text("Conviction")
-    expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
+    # Slide to 5 (widest mode label: Ultra-Broad Consensus) and 75 -> Reset fits alongside Expand & Close without overlapping
+    for val_str, expected_label in (("5", "Ultra-Broad Consensus"), ("75", "Conviction")):
+        synthetic_page.locator("#live-curve-slider").fill(val_str)
+        synthetic_page.locator("#live-curve-slider").dispatch_event("input")
+        expect(synthetic_page.locator("#live-curve-val")).to_have_text(val_str)
+        expect(synthetic_page.locator("#live-curve-summary")).to_have_text(expected_label)
+        expect(synthetic_page.locator("#live-tune-reset")).to_be_visible()
 
-    geometry = synthetic_page.evaluate(
+        geometry = synthetic_page.evaluate(
+            """() => {
+                const inner = document.querySelector('#live-tune-bar .live-tune-inner').getBoundingClientRect();
+                const slider = document.getElementById('live-curve-slider').getBoundingClientRect();
+                const val = document.getElementById('live-curve-val').getBoundingClientRect();
+                const summary = document.getElementById('live-curve-summary').getBoundingClientRect();
+                const actions = document.querySelector('#live-tune-bar .live-tune-actions').getBoundingClientRect();
+                const expandBtn = document.getElementById('live-tune-expand').getBoundingClientRect();
+                const closeBtn = document.getElementById('live-tune-close').getBoundingClientRect();
+                return {
+                    innerWidth: inner.width,
+                    innerRight: inner.right,
+                    sliderWidth: slider.width,
+                    sliderTop: slider.top,
+                    valRight: val.right,
+                    summaryBottom: summary.bottom,
+                    summaryLeft: summary.left,
+                    summaryRight: summary.right,
+                    actionsBottom: actions.bottom,
+                    actionsLeft: actions.left,
+                    actionsRight: actions.right,
+                    expandW: expandBtn.width,
+                    expandH: expandBtn.height,
+                    closeW: closeBtn.width,
+                    closeH: closeBtn.height,
+                };
+            }"""
+        )
+        assert geometry["sliderWidth"] > geometry["innerWidth"] * 0.98
+        assert geometry["valRight"] <= geometry["summaryLeft"]
+        assert geometry["sliderTop"] >= geometry["summaryBottom"] - 1
+        assert geometry["sliderTop"] >= geometry["actionsBottom"] - 1
+        assert geometry["summaryLeft"] < geometry["actionsLeft"]
+        assert geometry["summaryRight"] <= geometry["actionsLeft"] + 1
+        assert geometry["actionsRight"] >= geometry["innerRight"] - 2
+        assert geometry["expandW"] == 44 and geometry["expandH"] == 44
+        assert geometry["closeW"] == 44 and geometry["closeH"] == 44
+
+
+def test_tune_modal_mobile_header_and_curve_helper_above_slider(
+    synthetic_page: Page, server_url: str
+) -> None:
+    """Tune Ranking modal spans header subtitle across full width beneath action buttons and renders curve mode helper above the slider."""
+    synthetic_page.set_viewport_size({"width": 393, "height": 852})
+    synthetic_page.goto(f"{server_url}/2026/")
+    synthetic_page.wait_for_selector("article.song-card")
+
+    synthetic_page.locator("#open-tune").click()
+    modal = synthetic_page.locator("#modal-tune")
+    expect(modal).to_be_visible()
+
+    helper = modal.locator("#helper-setting-ranking-curve_position")
+    slider = modal.locator("#setting-ranking-curve_position")
+    expect(helper).to_be_visible()
+    expect(helper).to_contain_text("Mode: Consensus")
+    expect(slider).to_have_attribute(
+        "aria-describedby", "helper-setting-ranking-curve_position"
+    )
+
+    layout = synthetic_page.evaluate(
         """() => {
-            const inner = document.querySelector('#live-tune-bar .live-tune-inner').getBoundingClientRect();
-            const slider = document.getElementById('live-curve-slider').getBoundingClientRect();
-            const summary = document.getElementById('live-curve-summary').getBoundingClientRect();
-            const actions = document.querySelector('#live-tune-bar .live-tune-actions').getBoundingClientRect();
+            const header = document.querySelector('#modal-tune > article > header');
+            const headerStyle = getComputedStyle(header);
+            const headerContentWidth =
+                header.getBoundingClientRect().width -
+                parseFloat(headerStyle.paddingLeft) -
+                parseFloat(headerStyle.paddingRight);
+            const headingRect = document.getElementById('tune-modal-heading').getBoundingClientRect();
+            const actionsEl = header.querySelector('.modal-header-actions');
+            const actions = actionsEl.getBoundingClientRect();
+            const actionBtnSizes = Array.from(actionsEl.querySelectorAll('button')).map((b) => {
+                const r = b.getBoundingClientRect();
+                return { w: r.width, h: r.height };
+            });
+            const subtitle = header.querySelector('hgroup > p').getBoundingClientRect();
+            const label = document.getElementById('label-setting-ranking-curve_position').getBoundingClientRect();
+            const helperRect = document.getElementById('helper-setting-ranking-curve_position').getBoundingClientRect();
+            const sliderRect = document.getElementById('setting-ranking-curve_position').getBoundingClientRect();
+            const vizRect = document.getElementById('curve-viz-stack').getBoundingClientRect();
             return {
-                innerWidth: inner.width,
-                innerRight: inner.right,
-                sliderWidth: slider.width,
-                sliderBottom: slider.bottom,
-                summaryTop: summary.top,
-                summaryLeft: summary.left,
-                summaryRight: summary.right,
-                actionsTop: actions.top,
+                headerContentWidth,
+                headingHeight: headingRect.height,
+                actionBtnSizes,
+                subtitleWidth: subtitle.width,
+                subtitleRight: subtitle.right,
                 actionsLeft: actions.left,
-                actionsRight: actions.right,
+                labelBottom: label.bottom,
+                helperTop: helperRect.top,
+                helperBottom: helperRect.bottom,
+                sliderCenterY: (sliderRect.top + sliderRect.bottom) / 2,
+                sliderVisualThumbBottom: (sliderRect.top + sliderRect.bottom) / 2 + 12,
+                vizTop: vizRect.top,
             };
         }"""
     )
-    assert geometry["sliderWidth"] > geometry["innerWidth"] * 0.92
-    assert geometry["summaryTop"] >= geometry["sliderBottom"] - 1
-    assert geometry["actionsTop"] >= geometry["sliderBottom"] - 1
-    assert geometry["summaryLeft"] < geometry["actionsLeft"]
-    assert geometry["summaryRight"] <= geometry["actionsLeft"] + 1
-    assert geometry["actionsRight"] >= geometry["innerRight"] - 2
+    # "Tune Ranking" fits on a single line (<34px tall) alongside two 44x44px top-right buttons
+    assert layout["headingHeight"] < 34
+    assert layout["actionBtnSizes"] == [{"w": 44, "h": 44}, {"w": 44, "h": 44}]
+    # Subtitle spans across the full modal header width underneath Minimize/Close buttons
+    assert layout["subtitleWidth"] >= layout["headerContentWidth"] - 2
+    assert layout["subtitleRight"] > layout["actionsLeft"] + 40
+    # Curve helper sits between the label and the slider track/thumb, with clean space before the chart
+    assert layout["helperTop"] >= layout["labelBottom"] - 1
+    assert layout["helperBottom"] <= layout["sliderCenterY"] - 10
+    assert layout["vizTop"] >= layout["sliderVisualThumbBottom"] + 6
+
+    # All other <dialog> modals also expose 44x44px top-right close buttons
+    modal.locator(".close-modal").first.click()
+    for dialog_id in ("modal-stats", "modal-reviews", "modal-youtube", "modal-download", "modal-about"):
+        size = synthetic_page.evaluate(
+            """(id) => {
+                const dlg = document.getElementById(id);
+                dlg.showModal();
+                const btn = dlg.querySelector('header .icon-close-btn');
+                const r = btn.getBoundingClientRect();
+                const res = { w: r.width, h: r.height };
+                dlg.close();
+                return res;
+            }""",
+            dialog_id,
+        )
+        assert size == {"w": 44, "h": 44}, f"{dialog_id} close button was {size}"
 
 
 def test_curve_visualizations_responsive_and_live_updates(
