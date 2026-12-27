@@ -386,6 +386,7 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
     synthetic_page.set_viewport_size({"width": 393, "height": 852})
     synthetic_page.goto(f"{server_url}/2026/")
     synthetic_page.wait_for_selector("article.song-card")
+    disable_animations(synthetic_page)
 
     synthetic_page.locator("#open-tune").click()
     modal = synthetic_page.locator("#modal-tune")
@@ -412,7 +413,10 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
             const actions = actionsEl.getBoundingClientRect();
             const actionBtnSizes = Array.from(actionsEl.querySelectorAll('button')).map((b) => {
                 const r = b.getBoundingClientRect();
-                return { w: r.width, h: r.height };
+                return {
+                    w: Math.round(r.width * 100) / 100,
+                    h: Math.round(r.height * 100) / 100,
+                };
             });
             const subtitle = header.querySelector('hgroup > p').getBoundingClientRect();
             const label = document.getElementById('label-setting-ranking-curve_position').getBoundingClientRect();
@@ -455,7 +459,10 @@ def test_tune_modal_mobile_header_and_curve_helper_above_slider(
                 dlg.showModal();
                 const btn = dlg.querySelector('header .icon-close-btn');
                 const r = btn.getBoundingClientRect();
-                const res = { w: r.width, h: r.height };
+                const res = {
+                    w: Math.round(r.width * 100) / 100,
+                    h: Math.round(r.height * 100) / 100,
+                };
                 dlg.close();
                 return res;
             }""",
