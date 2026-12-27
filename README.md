@@ -4,9 +4,13 @@ Live site: **[thestereorecord.com](https://www.thestereorecord.com/)** · **[202
 
 ## About
 
-**The Stereo Record** combines annual **"Best Songs of the Year"** critic lists into one interactive consensus ranking (**1,160** unique songs across **35** publications in **2026**; **882** songs across **29** publications in **2025**). Watch and listen to continuous previews, read verified critic review excerpts, filter by search, genre, or publication, export playlists, or tune the ranking curve and publication weights yourself—with every customization saved directly in the URL for sharing.
+**The Stereo Record** combines annual **"Best Songs of the Year"** critic lists into one interactive consensus ranking.
 
-I built it because each December I read through dozens of year-end lists to find great songs I missed, and I wanted a better way to prioritize what to listen to first.
+You can listen to the songs, jump out to read full reviews, tune the ranking curve and publication weights, and more. All ranking customizations are saved to the URL for sharing.
+
+I built it because each December I read through dozens of year-end lists to find great songs I missed, and I wanted a better way to prioritize what to listen to first. It's also been a good chance for me to check in and reflect on how far AI coding tools have progressed, especially since I've historically been more of a backend/systems engineer.
+
+See [`years/2026/README.md`](years/2026/README.md#retrospective) for my reflections on my 2026 AI coding experience.
 
 ### New for 2026
 
