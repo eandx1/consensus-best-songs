@@ -2,6 +2,8 @@
 
 Live site: **[thestereorecord.com](https://www.thestereorecord.com/)** · **[2026 Ranking](https://www.thestereorecord.com/2026/)** · **[2026 Year in Data](https://www.thestereorecord.com/2026/year-in-data/)** · **[2025 Ranking](https://www.thestereorecord.com/2025/)** · **[2025 Year in Data](https://www.thestereorecord.com/2025/year-in-data/)**
 
+[![The Stereo Record — Best Songs 2026](site/og-image.png)](https://www.thestereorecord.com/)
+
 ## About
 
 **The Stereo Record** combines annual **"Best Songs of the Year"** critic lists into one interactive consensus ranking.
