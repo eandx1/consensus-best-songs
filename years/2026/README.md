@@ -29,6 +29,8 @@ It made good suggestions for possible features and was excellent at debugging re
 
 I was impressed with the [Year in Data](YEAR_IN_DATA.md) visualizations and analysis as well as the [one it built in the site itself](https://www.thestereorecord.com/2026/year-in-data/).
 
+This year, I never looked at the code. My role was more about design, prioritization, feature selection, and making "taste" and feel judgments.
+
 ### (Minor) Areas for improvement
 
 Gemini 4 Carbon/medium was amazing (though expensive and a bit slow) but there were still some things that could've been better, often in how I used it. It came to some of the same conclusions in its own [`AI_RETROSPECTIVE.md`](AI_RETROSPECTIVE.md) that I asked it to write. 
