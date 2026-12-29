@@ -78,8 +78,8 @@ consensus-best-songs/
 ## Ranking Engine & Pipeline Invariants
 
 1. **Purely Additive Single-Curve Model**:
-   - Song base score: $\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s};\, C)$ with **zero global boost multipliers** and **uncapped list lengths**.
-   - Zipf–Mandelbrot `(4, 6)` decay for $C \in [0, 100]$: $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ ($W(1;\, C) = 1.0$; `C = 25` Consensus default, `C = 75` Conviction).
+   - Song base score: $\text{Score}(i) = \sum_{s \in \text{lists}(i)} w_s \cdot W(r_{i,s}; C)$ with **zero global boost multipliers** and **uncapped list lengths**.
+   - Zipf–Mandelbrot `(4, 6)` decay for $C \in [0, 100]$: $W(r; C) = \left(\frac{1 + K}{r + K}\right)^P$ with $K = 64(1 - C/100)^4$ and $P = 1 + 2(C/100)^6$ ($W(1; C) = 1.0$; `C = 25` Consensus default, `C = 75` Conviction).
    - Unranked lists use midpoint **Shadow Rank** $(1 + N) / 2$. Hybrid ranked lists with bundled unnumbered picks (e.g. *The Guardian*) also define `shadow_rank` applied only where `citation.uses_shadow_rank == true`; generate Shadow Rank sliders + URL sync whenever `typeof srcCfg.shadow_rank === "number"`, and check `Boolean(citation.uses_shadow_rank)` per citation.
    - Setting a source's `weight` to `0` zeroes its score contribution (dimming its card pill/details row when other active sources remain, and excluding songs whose active contributions are all `0`).
    - Optional **Artist Acclaim Boost** (`?artist_boost=1`, folding $0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$ into each artist's top-scoring song before `min_sources` filtering) and **One Song Per Artist** (`?one_per_artist=1`).

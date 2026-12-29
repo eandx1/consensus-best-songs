@@ -1,0 +1,65 @@
+name: Deploy Experiment Labs to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/pages.yml"
+      - "years/*/experiments/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy Experiment Labs
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v6
+
+      - name: Stage self-contained experiment HTML labs
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import shutil
+
+          out = pathlib.Path("_pages")
+          if out.exists():
+              shutil.rmtree(out)
+          out.mkdir(parents=True)
+
+          # Copy only per-year self-contained HTML experiment labs (no site/, no root index.html).
+          for exp_dir in sorted(pathlib.Path("years").glob("*/experiments")):
+              if exp_dir.is_dir():
+                  shutil.copytree(
+                      exp_dir,
+                      out / exp_dir,
+                      ignore=shutil.ignore_patterns("*.py", "*.md", "__pycache__", ".*"),
+                  )
+
+          (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+          PY
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _pages
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

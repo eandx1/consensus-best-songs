@@ -2,6 +2,8 @@
 
 Live site: **[thestereorecord.com](https://www.thestereorecord.com/)** · **[2026 Ranking](https://www.thestereorecord.com/2026/)** · **[2026 Year in Data](https://www.thestereorecord.com/2026/year-in-data/)** · **[2025 Ranking](https://www.thestereorecord.com/2025/)** · **[2025 Year in Data](https://www.thestereorecord.com/2025/year-in-data/)**
 
+[![The Stereo Record — Best Songs 2026](site/og-image.png)](https://www.thestereorecord.com/)
+
 ## About
 
 **The Stereo Record** combines annual **"Best Songs of the Year"** critic lists into one interactive consensus ranking.
@@ -36,7 +38,7 @@ Questions, feedback, or publication suggestions? Reach out to **Everett Anderson
 - **Zero-backend, zero-build static web app (`site/`)**:
   - Plain semantic HTML, native ES6+ JavaScript modules (`<script type="module">` with `<link rel="modulepreload">`), and modular modern CSS (`@layer`, CSS Grid, native `<dialog>`, CSS custom properties for Dark & Light visual skins).
   - Separate per-year payloads (`site/data/<year>/data.json` indexed by `site/data/years.json`) so client download and parse overhead stay constant as years are added.
-  - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s};\, C)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
+  - Purely additive, single-curve ranking engine ($\text{Score}(i) = \sum_s w_s \cdot W(r_{i,s}; C)$) with a live dockable curve bar and full URL query-string persistence for shareable custom rankings.
 - **Reusable Python library & test suite (`python/`)**:
   - Managed with `uv` (Python 3.13+).
   - Shared `consensus_songs` package for Pydantic data schemas, reference ranking parity, media matching (Spotify, YouTube Music, Official Video, Apple Music, Bandcamp, SoundCloud), pluggable match verification, verified LLM quote extraction, link-health auditing, and publication-overlap clustering.
@@ -173,7 +175,7 @@ uv run --project python python -m consensus_songs.link_checker --year 2026
 
 ## Ranking Model & Editorial Notes
 
-- **Single Continuous Ranking Curve (`curve_position` $C \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s};\, C)$ with zero global boost multipliers, following the `#1`-normalized Zipf–Mandelbrot decay $W(r;\, C) = \left(\frac{1 + K}{r + K}\right)^P$ ($K = 64(1 - C/100)^4$, $P = 1 + 2(C/100)^6$) from deep-breadth overdrive (`C = 0`) through **Consensus** (`C = 25`, default) and **Conviction** (`C = 75`) up to pure `1/r^3` `#1` passion (`C = 100`).
+- **Single Continuous Ranking Curve (`curve_position` $C \in [0, 100]$)**: Each citation contributes $w_s \cdot W(r_{i,s}; C)$ with zero global boost multipliers, following the `#1`-normalized Zipf–Mandelbrot decay $W(r; C) = \left(\frac{1 + K}{r + K}\right)^P$ ($K = 64(1 - C/100)^4$, $P = 1 + 2(C/100)^6$) from deep-breadth overdrive (`C = 0`) through **Consensus** (`C = 25`, default) and **Conviction** (`C = 75`) up to pure `1/r^3` `#1` passion (`C = 100`).
 - **Midpoint Shadow Ranks & Hybrid Multi-Song Slots**: Unranked lists use a configurable midpoint shadow rank $(1 + N) / 2$. When *The Guardian* (2026) bundled multiple Top-20 tracks by repeat artists into a single numbered slot, the lead track uses its published integer rank (`1..20`) and the 7 bundled runner-up tracks use `uses_shadow_rank: true` with a configurable back-half Top-20 `shadow_rank` (`15.5`).
 - **Artist Acclaim Boost & One Song Per Artist**: Optional `Off / On` switches (`?artist_boost=1`, `?one_per_artist=1`) in Tune Ranking handle artists who split critic votes across multiple tracks—either folding a decayed share of an artist's lower-ranked tracks ($0.25 \sum_{m \ge 2} 0.70^{m-2} S_{(m)}$) into their currently highest-scoring lead track, or filtering the leaderboard to each artist's top track.
 
