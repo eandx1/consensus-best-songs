@@ -147,7 +147,23 @@ def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
     expect(page.locator("#inbox-pub-popover")).to_be_hidden()
     expect(pub_trigger).to_be_focused()
 
-    # Re-select #1 Aurora Borealis from the queue before keyboard triage
+    # Re-select #1 Aurora Borealis, then exercise the queue shuffle toggle beside Queue heading
+    page.locator("#inbox-queue-list .queue-row").first.click()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+
+    shuffle_btn = page.locator("#btn-shuffle-queue")
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "false")
+    shuffle_btn.click()
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#inbox-spotlight h2")).not_to_have_text("Aurora Borealis")
+    _assert_zero_serious_axe(page, "Personal Listening Inbox Shuffled")
+
+    # Turning shuffle back off restores Consensus order; re-select #1 Aurora Borealis for triage
+    shuffle_btn.click()
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "false")
+    expect(page.locator("#inbox-queue-list .queue-row").first).to_contain_text(
+        "Aurora Borealis"
+    )
     page.locator("#inbox-queue-list .queue-row").first.click()
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
     page.locator("#inbox-queue-list .queue-row").first.evaluate("el => el.blur()")

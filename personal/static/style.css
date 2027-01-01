@@ -757,9 +757,60 @@ button.pub-clear-btn {
   margin-bottom: 0.65rem;
 }
 
+.queue-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .queue-header h2 {
   margin: 0;
   font-size: 1rem;
+}
+
+button.queue-icon-btn {
+  position: relative;
+  width: 1.95rem;
+  height: 1.95rem;
+  padding: 0;
+  border-radius: var(--radius-btn);
+  color: var(--text-muted);
+  border-color: var(--border-default);
+}
+
+button.queue-icon-btn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+button.queue-icon-btn svg {
+  width: 0.98rem;
+  height: 0.98rem;
+}
+
+button.queue-icon-btn:hover {
+  background-color: var(--bg-control);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+button.queue-icon-btn.is-active,
+button.queue-icon-btn.is-active:hover {
+  background-color: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+
+@media (pointer: coarse) {
+  button.queue-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  button.queue-icon-btn::after {
+    content: none;
+  }
 }
 
 .shortcut-hint {

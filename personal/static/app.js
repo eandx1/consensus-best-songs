@@ -22,6 +22,7 @@ const APP = {
     publications: new Set(),
     pubPopoverOpen: false,
     pubSearch: "",
+    shuffleOrder: null,
     curve: DEFAULT_CURVE,
     autoAdvance: true,
     selectedId: null,
@@ -488,7 +489,64 @@ function computeFilteredInboxIds() {
     }
     ids.push(s.id);
   }
+
+  const order = APP.inbox.shuffleOrder;
+  if (order) {
+    ids.sort(
+      (a, b) =>
+        (order.get(a) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(b) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }
   return ids;
+}
+
+function updateShuffleButton() {
+  const btn = document.getElementById("btn-shuffle-queue");
+  if (!btn) return;
+  const active = APP.inbox.shuffleOrder !== null;
+  btn.classList.toggle("is-active", active);
+  btn.setAttribute("aria-pressed", String(active));
+  btn.title = active
+    ? "Shuffle on (click to restore Consensus order)"
+    : "Shuffle queue";
+}
+
+function toggleQueueShuffle() {
+  if (!APP.catalog) return;
+  if (APP.inbox.shuffleOrder !== null) {
+    APP.inbox.shuffleOrder = null;
+    updateShuffleButton();
+    refreshInboxFilteredQueue();
+    showToast("Restored Consensus queue order");
+    return;
+  }
+
+  const allIds = APP.catalog.songs.map((s) => s.id);
+  for (let i = allIds.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allIds[i], allIds[j]] = [allIds[j], allIds[i]];
+  }
+  const order = new Map(allIds.map((id, idx) => [id, idx]));
+  APP.inbox.shuffleOrder = order;
+
+  const prevSelected = APP.inbox.selectedId;
+  const nextFiltered = computeFilteredInboxIds();
+  if (nextFiltered.length >= 2 && nextFiltered[0] === prevSelected) {
+    const swapIdx = 1 + Math.floor(Math.random() * (nextFiltered.length - 1));
+    const firstId = nextFiltered[0];
+    const otherId = nextFiltered[swapIdx];
+    const tmp = order.get(firstId);
+    order.set(firstId, order.get(otherId));
+    order.set(otherId, tmp);
+  }
+
+  APP.inbox.filteredIds = computeFilteredInboxIds();
+  APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  updateShuffleButton();
+  renderInboxSpotlight();
+  renderInboxQueue();
+  showToast("Shuffled queue");
 }
 
 function refreshInboxFilteredQueue() {
@@ -1166,6 +1224,9 @@ async function loadCatalog(curve = null) {
   APP.songsById.clear();
   for (const s of APP.catalog.songs) {
     APP.songsById.set(s.id, s);
+    if (APP.inbox.shuffleOrder && !APP.inbox.shuffleOrder.has(s.id)) {
+      APP.inbox.shuffleOrder.set(s.id, APP.inbox.shuffleOrder.size);
+    }
   }
   renderHeaderStats();
   syncPublicationsCatalog();
@@ -1255,8 +1316,16 @@ function wireEvents() {
       ? Math.max(0, Math.min(100, parsed))
       : fallbackCurve;
     APP.inbox.curve = val;
+    if (APP.inbox.shuffleOrder !== null) {
+      APP.inbox.shuffleOrder = null;
+      updateShuffleButton();
+    }
     document.getElementById("inbox-curve-val").textContent = String(val);
     await loadCatalog(val);
+  });
+
+  document.getElementById("btn-shuffle-queue")?.addEventListener("click", () => {
+    toggleQueueShuffle();
   });
 
   document.getElementById("inbox-curve-slider")?.addEventListener("input", (e) => {

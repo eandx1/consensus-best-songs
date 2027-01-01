@@ -155,7 +155,33 @@
 
         <div class="card-panel queue-panel">
           <header class="queue-header">
-            <h2 id="queue-heading">Queue</h2>
+            <div class="queue-title-group">
+              <h2 id="queue-heading">Queue</h2>
+              <button
+                type="button"
+                id="btn-shuffle-queue"
+                class="outline secondary queue-icon-btn"
+                aria-label="Shuffle queue"
+                aria-pressed="false"
+                title="Shuffle queue"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 3h5v5" />
+                  <path d="M4 20 21 3" />
+                  <path d="M21 16v5h-5" />
+                  <path d="m15 15 6 6" />
+                  <path d="m4 4 5 5" />
+                </svg>
+              </button>
+            </div>
             <span class="shortcut-hint">
               Shortcuts: <kbd>5</kbd> SOTY · <kbd>4</kbd> Loved · <kbd>3</kbd> Liked ·
               <kbd>2</kbd> Meh · <kbd>1</kbd> Nope · <kbd>R</kbd> Revisit ·
