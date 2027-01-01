@@ -80,9 +80,58 @@
               placeholder="Search artist, song, genre, or notes..."
               aria-label="Search songs"
             />
-            <select id="inbox-pub-filter" aria-label="Filter by publication">
-              <option value="">All publications</option>
-            </select>
+            <div class="pub-picker-wrap" id="inbox-pub-picker">
+              <button
+                type="button"
+                id="inbox-pub-trigger"
+                class="outline secondary pub-filter-trigger"
+                aria-expanded="false"
+                aria-controls="inbox-pub-popover"
+              >
+                <span id="inbox-pub-label" class="pub-trigger-label">All publications</span>
+                <span id="inbox-pub-badge" class="pub-trigger-badge" hidden>0</span>
+                <svg
+                  class="pub-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div
+                id="inbox-pub-popover"
+                class="pub-filter-popover"
+                role="region"
+                aria-label="Filter by publication"
+                hidden
+              >
+                <div class="pub-popover-head">
+                  <input
+                    type="search"
+                    id="inbox-pub-search"
+                    class="pub-popover-search"
+                    placeholder="Find publication..."
+                    aria-label="Find publication"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    id="inbox-pub-clear"
+                    class="outline secondary pub-clear-btn"
+                    hidden
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div id="inbox-pub-list" class="pub-popover-list"></div>
+              </div>
+            </div>
             <label class="curve-inline-control" for="inbox-curve-slider">
               <span>Priority Curve</span>
               <input

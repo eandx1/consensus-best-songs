@@ -114,6 +114,44 @@ def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
     search_box.evaluate("el => el.blur()")
     expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(30)
 
+    # Multi-select publication checkbox dropdown: select AP (1 song), add HNHH (4 songs total),
+    # verify quick-search inside dropdown, axe accessibility while open, Clear, and Escape close.
+    pub_trigger = page.locator("#inbox-pub-trigger")
+    expect(page.locator("#inbox-pub-label")).to_have_text("All publications")
+    pub_trigger.click()
+    expect(page.locator("#inbox-pub-popover")).to_be_visible()
+    expect(page.locator("#inbox-pub-list .pub-checkbox-row")).to_have_count(8)
+
+    page.locator("#inbox-pub-list input[type='checkbox'][value='AP']").check()
+    expect(page.locator("#inbox-pub-label")).to_have_text("AP")
+    expect(page.locator("#inbox-pub-badge")).to_be_hidden()
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(1)
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Ghost Frequency")
+
+    page.locator("#inbox-pub-search").fill("hn")
+    expect(page.locator("#inbox-pub-list .pub-checkbox-row")).to_have_count(1)
+    page.locator("#inbox-pub-list input[type='checkbox'][value='HNHH']").check()
+    expect(page.locator("#inbox-pub-label")).to_have_text("Publications")
+    expect(page.locator("#inbox-pub-badge")).to_be_visible()
+    expect(page.locator("#inbox-pub-badge")).to_have_text("2")
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(4)
+
+    _assert_zero_serious_axe(page, "Personal Publication Popover Open")
+
+    page.locator("#inbox-pub-clear").click()
+    expect(page.locator("#inbox-pub-label")).to_have_text("All publications")
+    expect(page.locator("#inbox-pub-badge")).to_be_hidden()
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(30)
+
+    page.keyboard.press("Escape")
+    expect(page.locator("#inbox-pub-popover")).to_be_hidden()
+    expect(pub_trigger).to_be_focused()
+
+    # Re-select #1 Aurora Borealis from the queue before keyboard triage
+    page.locator("#inbox-queue-list .queue-row").first.click()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+    page.locator("#inbox-queue-list .queue-row").first.evaluate("el => el.blur()")
+
     _assert_zero_serious_axe(page, "Personal Listening Inbox")
 
     # Keyboard triage: `5` -> SOTY (auto-advances to #2 Obsidian Crown), `4` -> Loved (auto-advances to #3 Autosmile)

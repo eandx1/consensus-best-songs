@@ -19,7 +19,9 @@ const APP = {
   inbox: {
     bucketFilter: "unheard",
     search: "",
-    publication: "",
+    publications: new Set(),
+    pubPopoverOpen: false,
+    pubSearch: "",
     curve: DEFAULT_CURVE,
     autoAdvance: true,
     selectedId: null,
@@ -326,18 +328,143 @@ function renderHeaderStats() {
   }
 }
 
-function populatePublicationDropdown() {
-  const sel = document.getElementById("inbox-pub-filter");
-  if (!sel || !APP.catalog) return;
-  const current = APP.inbox.publication;
-  const options = ['<option value="">All publications</option>'];
-  for (const pub of APP.catalog.publications || []) {
-    const selected = pub === current ? " selected" : "";
-    options.push(
-      `<option value="${escapeHtml(pub)}"${selected}>${escapeHtml(pub)}</option>`,
-    );
+function tokenizeInboxSearch() {
+  return normalizeSearchText(APP.inbox.search)
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function songMatchesBucketAndSearch(song, filter, tokens) {
+  if (filter === "revisit") {
+    if (!song.revisit) return false;
+  } else if (filter !== "all" && song.bucket !== filter) {
+    return false;
   }
-  sel.innerHTML = options.join("");
+  if (tokens.length) {
+    const hay = normalizeSearchText(
+      `${song.artist} ${song.name} ${song.genres} ${song.notes}`,
+    );
+    if (!tokens.every((tok) => hay.includes(tok))) return false;
+  }
+  return true;
+}
+
+function updatePublicationTrigger() {
+  const trigger = document.getElementById("inbox-pub-trigger");
+  const labelEl = document.getElementById("inbox-pub-label");
+  const badgeEl = document.getElementById("inbox-pub-badge");
+  const clearBtn = document.getElementById("inbox-pub-clear");
+  if (!trigger || !labelEl || !badgeEl) return;
+
+  const count = APP.inbox.publications.size;
+  trigger.classList.toggle("is-filtered", count > 0);
+  trigger.setAttribute("aria-expanded", String(APP.inbox.pubPopoverOpen));
+  if (clearBtn) clearBtn.hidden = count === 0;
+
+  if (count === 0) {
+    labelEl.textContent = "All publications";
+    badgeEl.hidden = true;
+    trigger.removeAttribute("title");
+  } else if (count === 1) {
+    const [only] = APP.inbox.publications;
+    labelEl.textContent = only;
+    badgeEl.hidden = true;
+    trigger.title = `Filtered by: ${only}`;
+  } else {
+    const sorted = Array.from(APP.inbox.publications).sort();
+    labelEl.textContent = "Publications";
+    badgeEl.textContent = String(count);
+    badgeEl.hidden = false;
+    trigger.title = `Filtered by: ${sorted.join(", ")}`;
+  }
+}
+
+function renderPublicationPopover() {
+  const listEl = document.getElementById("inbox-pub-list");
+  if (!listEl || !APP.catalog) return;
+
+  updatePublicationTrigger();
+
+  const pubs = APP.catalog.publications || [];
+  const filter = APP.inbox.bucketFilter;
+  const tokens = tokenizeInboxSearch();
+  const counts = new Map();
+  for (const pub of pubs) counts.set(pub, 0);
+
+  for (const song of APP.catalog.songs) {
+    if (!songMatchesBucketAndSearch(song, filter, tokens)) continue;
+    for (const cit of song.sources || []) {
+      if (counts.has(cit.name)) {
+        counts.set(cit.name, counts.get(cit.name) + 1);
+      }
+    }
+  }
+
+  const queryNorm = normalizeSearchText(APP.inbox.pubSearch);
+  const visible = queryNorm
+    ? pubs.filter((p) => normalizeSearchText(p).includes(queryNorm))
+    : pubs;
+
+  if (!visible.length) {
+    listEl.innerHTML =
+      '<div class="pub-popover-empty">No matching publications</div>';
+    return;
+  }
+
+  listEl.innerHTML = visible
+    .map((pub) => {
+      const checked = APP.inbox.publications.has(pub);
+      const cnt = counts.get(pub) || 0;
+      return `
+        <label class="pub-checkbox-row${checked ? " is-selected" : ""}">
+          <span class="pub-opt-left">
+            <input
+              type="checkbox"
+              value="${escapeHtml(pub)}"
+              ${checked ? "checked" : ""}
+            />
+            <span class="pub-opt-name">${escapeHtml(pub)}</span>
+          </span>
+          <span class="pub-opt-count">${cnt}</span>
+        </label>
+      `;
+    })
+    .join("");
+}
+
+function setPubPopoverOpen(open, { restoreFocus = false } = {}) {
+  const popover = document.getElementById("inbox-pub-popover");
+  const trigger = document.getElementById("inbox-pub-trigger");
+  const searchInput = document.getElementById("inbox-pub-search");
+  const next = Boolean(open);
+  if (APP.inbox.pubPopoverOpen === next) return;
+
+  APP.inbox.pubPopoverOpen = next;
+  if (popover) popover.hidden = !next;
+  if (!next && searchInput) {
+    searchInput.value = "";
+    APP.inbox.pubSearch = "";
+  }
+  updatePublicationTrigger();
+
+  if (next) {
+    renderPublicationPopover();
+    searchInput?.focus();
+  } else if (restoreFocus) {
+    trigger?.focus();
+  }
+}
+
+function syncPublicationsCatalog() {
+  if (!APP.catalog) return;
+  const valid = new Set(APP.catalog.publications || []);
+  for (const pub of Array.from(APP.inbox.publications)) {
+    if (!valid.has(pub)) APP.inbox.publications.delete(pub);
+  }
+  updatePublicationTrigger();
+  if (APP.inbox.pubPopoverOpen) {
+    renderPublicationPopover();
+  }
 }
 
 // ============================================================================
@@ -347,32 +474,33 @@ function populatePublicationDropdown() {
 function computeFilteredInboxIds() {
   if (!APP.catalog) return [];
   const filter = APP.inbox.bucketFilter;
-  const pub = APP.inbox.publication;
-  const tokens = normalizeSearchText(APP.inbox.search)
-    .split(/\s+/)
-    .filter(Boolean);
+  const pubs = APP.inbox.publications;
+  const tokens = tokenizeInboxSearch();
 
   const ids = [];
   for (const s of APP.catalog.songs) {
-    if (filter === "revisit") {
-      if (!s.revisit) continue;
-    } else if (filter !== "all" && s.bucket !== filter) {
+    if (!songMatchesBucketAndSearch(s, filter, tokens)) continue;
+    if (
+      pubs.size > 0 &&
+      !(s.sources || []).some((cit) => pubs.has(cit.name))
+    ) {
       continue;
-    }
-
-    if (pub && !(s.sources || []).some((cit) => cit.name === pub)) {
-      continue;
-    }
-
-    if (tokens.length) {
-      const hay = normalizeSearchText(
-        `${s.artist} ${s.name} ${s.genres} ${s.notes}`,
-      );
-      if (!tokens.every((tok) => hay.includes(tok))) continue;
     }
     ids.push(s.id);
   }
   return ids;
+}
+
+function refreshInboxFilteredQueue() {
+  APP.inbox.filteredIds = computeFilteredInboxIds();
+  if (
+    !APP.inbox.selectedId ||
+    !APP.inbox.filteredIds.includes(APP.inbox.selectedId)
+  ) {
+    APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  }
+  renderInboxSpotlight();
+  renderInboxQueue();
 }
 
 function renderInbox() {
@@ -399,16 +527,10 @@ function renderInbox() {
       if (filterLabels[f]) btn.textContent = filterLabels[f];
     });
 
-  APP.inbox.filteredIds = computeFilteredInboxIds();
-  if (
-    !APP.inbox.selectedId ||
-    !APP.inbox.filteredIds.includes(APP.inbox.selectedId)
-  ) {
-    APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  if (APP.inbox.pubPopoverOpen) {
+    renderPublicationPopover();
   }
-
-  renderInboxSpotlight();
-  renderInboxQueue();
+  refreshInboxFilteredQueue();
 }
 
 function renderInboxSpotlight() {
@@ -422,7 +544,7 @@ function renderInboxSpotlight() {
     container.innerHTML = `
       <div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
         <strong>No songs in this filter view.</strong>
-        <p style="margin: 0.35rem 0 0;">Switch bucket filters above or clear your search query.</p>
+        <p style="margin: 0.35rem 0 0;">Switch bucket filters above or clear your search or publication filters.</p>
       </div>
     `;
     return;
@@ -1014,6 +1136,7 @@ function renderRankingsView() {
 // ============================================================================
 
 async function switchTab(tabName) {
+  if (tabName !== "inbox") setPubPopoverOpen(false);
   APP.tab = tabName;
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1045,7 +1168,7 @@ async function loadCatalog(curve = null) {
     APP.songsById.set(s.id, s);
   }
   renderHeaderStats();
-  populatePublicationDropdown();
+  syncPublicationsCatalog();
   if (APP.tab === "inbox") renderInbox();
 }
 
@@ -1087,9 +1210,42 @@ function wireEvents() {
     renderInbox();
   });
 
-  document.getElementById("inbox-pub-filter")?.addEventListener("change", (e) => {
-    APP.inbox.publication = e.target.value;
-    renderInbox();
+  document.getElementById("inbox-pub-trigger")?.addEventListener("click", () => {
+    setPubPopoverOpen(!APP.inbox.pubPopoverOpen);
+  });
+
+  document.getElementById("inbox-pub-search")?.addEventListener("input", (e) => {
+    APP.inbox.pubSearch = e.target.value;
+    renderPublicationPopover();
+  });
+
+  document.getElementById("inbox-pub-clear")?.addEventListener("click", () => {
+    APP.inbox.publications.clear();
+    renderPublicationPopover();
+    refreshInboxFilteredQueue();
+    document.getElementById("inbox-pub-search")?.focus();
+  });
+
+  document.getElementById("inbox-pub-list")?.addEventListener("change", (e) => {
+    const cb = e.target;
+    if (!(cb instanceof HTMLInputElement) || cb.type !== "checkbox") return;
+    const pub = cb.value;
+    if (cb.checked) {
+      APP.inbox.publications.add(pub);
+    } else {
+      APP.inbox.publications.delete(pub);
+    }
+    cb.closest(".pub-checkbox-row")?.classList.toggle("is-selected", cb.checked);
+    updatePublicationTrigger();
+    refreshInboxFilteredQueue();
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!APP.inbox.pubPopoverOpen) return;
+    const picker = document.getElementById("inbox-pub-picker");
+    if (picker && !picker.contains(e.target)) {
+      setPubPopoverOpen(false);
+    }
   });
 
   document.getElementById("inbox-curve-slider")?.addEventListener("change", async (e) => {
@@ -1314,6 +1470,12 @@ function wireEvents() {
 
   // Keyboard shortcuts (inactive when typing inside inputs/selects)
   document.addEventListener("keydown", async (e) => {
+    if (e.key === "Escape" && APP.inbox.pubPopoverOpen) {
+      e.preventDefault();
+      setPubPopoverOpen(false, { restoreFocus: true });
+      return;
+    }
+
     const tag = document.activeElement?.tagName;
     if (
       tag === "INPUT" ||
