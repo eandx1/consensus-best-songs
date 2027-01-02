@@ -11,6 +11,13 @@ if (window.location.hostname === "127.0.0.1") {
 
 const SPRINT_LENGTH = 15;
 const DEFAULT_CURVE = 25;
+const BUCKET_LABELS = {
+  soty: "SOTY",
+  loved: "Loved",
+  liked: "Liked",
+  meh: "Meh",
+  nope: "Nope",
+};
 
 const APP = {
   tab: "inbox",
@@ -19,7 +26,11 @@ const APP = {
   inbox: {
     bucketFilter: "unheard",
     search: "",
-    publication: "",
+    publications: new Set(),
+    pubPopoverOpen: false,
+    pubSearch: "",
+    shuffleOrder: null,
+    pendingBucketConfirm: null,
     curve: DEFAULT_CURVE,
     autoAdvance: true,
     selectedId: null,
@@ -326,18 +337,143 @@ function renderHeaderStats() {
   }
 }
 
-function populatePublicationDropdown() {
-  const sel = document.getElementById("inbox-pub-filter");
-  if (!sel || !APP.catalog) return;
-  const current = APP.inbox.publication;
-  const options = ['<option value="">All publications</option>'];
-  for (const pub of APP.catalog.publications || []) {
-    const selected = pub === current ? " selected" : "";
-    options.push(
-      `<option value="${escapeHtml(pub)}"${selected}>${escapeHtml(pub)}</option>`,
-    );
+function tokenizeInboxSearch() {
+  return normalizeSearchText(APP.inbox.search)
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function songMatchesBucketAndSearch(song, filter, tokens) {
+  if (filter === "revisit") {
+    if (!song.revisit) return false;
+  } else if (filter !== "all" && song.bucket !== filter) {
+    return false;
   }
-  sel.innerHTML = options.join("");
+  if (tokens.length) {
+    const hay = normalizeSearchText(
+      `${song.artist} ${song.name} ${song.genres} ${song.notes}`,
+    );
+    if (!tokens.every((tok) => hay.includes(tok))) return false;
+  }
+  return true;
+}
+
+function updatePublicationTrigger() {
+  const trigger = document.getElementById("inbox-pub-trigger");
+  const labelEl = document.getElementById("inbox-pub-label");
+  const badgeEl = document.getElementById("inbox-pub-badge");
+  const clearBtn = document.getElementById("inbox-pub-clear");
+  if (!trigger || !labelEl || !badgeEl) return;
+
+  const count = APP.inbox.publications.size;
+  trigger.classList.toggle("is-filtered", count > 0);
+  trigger.setAttribute("aria-expanded", String(APP.inbox.pubPopoverOpen));
+  if (clearBtn) clearBtn.hidden = count === 0;
+
+  if (count === 0) {
+    labelEl.textContent = "All publications";
+    badgeEl.hidden = true;
+    trigger.removeAttribute("title");
+  } else if (count === 1) {
+    const [only] = APP.inbox.publications;
+    labelEl.textContent = only;
+    badgeEl.hidden = true;
+    trigger.title = `Filtered by: ${only}`;
+  } else {
+    const sorted = Array.from(APP.inbox.publications).sort();
+    labelEl.textContent = "Publications";
+    badgeEl.textContent = String(count);
+    badgeEl.hidden = false;
+    trigger.title = `Filtered by: ${sorted.join(", ")}`;
+  }
+}
+
+function renderPublicationPopover() {
+  const listEl = document.getElementById("inbox-pub-list");
+  if (!listEl || !APP.catalog) return;
+
+  updatePublicationTrigger();
+
+  const pubs = APP.catalog.publications || [];
+  const filter = APP.inbox.bucketFilter;
+  const tokens = tokenizeInboxSearch();
+  const counts = new Map();
+  for (const pub of pubs) counts.set(pub, 0);
+
+  for (const song of APP.catalog.songs) {
+    if (!songMatchesBucketAndSearch(song, filter, tokens)) continue;
+    for (const cit of song.sources || []) {
+      if (counts.has(cit.name)) {
+        counts.set(cit.name, counts.get(cit.name) + 1);
+      }
+    }
+  }
+
+  const queryNorm = normalizeSearchText(APP.inbox.pubSearch);
+  const visible = queryNorm
+    ? pubs.filter((p) => normalizeSearchText(p).includes(queryNorm))
+    : pubs;
+
+  if (!visible.length) {
+    listEl.innerHTML =
+      '<div class="pub-popover-empty">No matching publications</div>';
+    return;
+  }
+
+  listEl.innerHTML = visible
+    .map((pub) => {
+      const checked = APP.inbox.publications.has(pub);
+      const cnt = counts.get(pub) || 0;
+      return `
+        <label class="pub-checkbox-row${checked ? " is-selected" : ""}">
+          <span class="pub-opt-left">
+            <input
+              type="checkbox"
+              value="${escapeHtml(pub)}"
+              ${checked ? "checked" : ""}
+            />
+            <span class="pub-opt-name">${escapeHtml(pub)}</span>
+          </span>
+          <span class="pub-opt-count">${cnt}</span>
+        </label>
+      `;
+    })
+    .join("");
+}
+
+function setPubPopoverOpen(open, { restoreFocus = false } = {}) {
+  const popover = document.getElementById("inbox-pub-popover");
+  const trigger = document.getElementById("inbox-pub-trigger");
+  const searchInput = document.getElementById("inbox-pub-search");
+  const next = Boolean(open);
+  if (APP.inbox.pubPopoverOpen === next) return;
+
+  APP.inbox.pubPopoverOpen = next;
+  if (popover) popover.hidden = !next;
+  if (!next && searchInput) {
+    searchInput.value = "";
+    APP.inbox.pubSearch = "";
+  }
+  updatePublicationTrigger();
+
+  if (next) {
+    renderPublicationPopover();
+    searchInput?.focus();
+  } else if (restoreFocus) {
+    trigger?.focus();
+  }
+}
+
+function syncPublicationsCatalog() {
+  if (!APP.catalog) return;
+  const valid = new Set(APP.catalog.publications || []);
+  for (const pub of Array.from(APP.inbox.publications)) {
+    if (!valid.has(pub)) APP.inbox.publications.delete(pub);
+  }
+  updatePublicationTrigger();
+  if (APP.inbox.pubPopoverOpen) {
+    renderPublicationPopover();
+  }
 }
 
 // ============================================================================
@@ -347,32 +483,90 @@ function populatePublicationDropdown() {
 function computeFilteredInboxIds() {
   if (!APP.catalog) return [];
   const filter = APP.inbox.bucketFilter;
-  const pub = APP.inbox.publication;
-  const tokens = normalizeSearchText(APP.inbox.search)
-    .split(/\s+/)
-    .filter(Boolean);
+  const pubs = APP.inbox.publications;
+  const tokens = tokenizeInboxSearch();
 
   const ids = [];
   for (const s of APP.catalog.songs) {
-    if (filter === "revisit") {
-      if (!s.revisit) continue;
-    } else if (filter !== "all" && s.bucket !== filter) {
+    if (!songMatchesBucketAndSearch(s, filter, tokens)) continue;
+    if (
+      pubs.size > 0 &&
+      !(s.sources || []).some((cit) => pubs.has(cit.name))
+    ) {
       continue;
-    }
-
-    if (pub && !(s.sources || []).some((cit) => cit.name === pub)) {
-      continue;
-    }
-
-    if (tokens.length) {
-      const hay = normalizeSearchText(
-        `${s.artist} ${s.name} ${s.genres} ${s.notes}`,
-      );
-      if (!tokens.every((tok) => hay.includes(tok))) continue;
     }
     ids.push(s.id);
   }
+
+  const order = APP.inbox.shuffleOrder;
+  if (order) {
+    ids.sort(
+      (a, b) =>
+        (order.get(a) ?? Number.MAX_SAFE_INTEGER) -
+        (order.get(b) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }
   return ids;
+}
+
+function updateShuffleButton() {
+  const btn = document.getElementById("btn-shuffle-queue");
+  if (!btn) return;
+  const active = APP.inbox.shuffleOrder !== null;
+  btn.classList.toggle("is-active", active);
+  btn.setAttribute("aria-pressed", String(active));
+  btn.title = active
+    ? "Shuffle on (click to restore Consensus order)"
+    : "Shuffle queue";
+}
+
+function toggleQueueShuffle() {
+  if (!APP.catalog) return;
+  if (APP.inbox.shuffleOrder !== null) {
+    APP.inbox.shuffleOrder = null;
+    updateShuffleButton();
+    refreshInboxFilteredQueue();
+    showToast("Restored Consensus queue order");
+    return;
+  }
+
+  const allIds = APP.catalog.songs.map((s) => s.id);
+  for (let i = allIds.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allIds[i], allIds[j]] = [allIds[j], allIds[i]];
+  }
+  const order = new Map(allIds.map((id, idx) => [id, idx]));
+  APP.inbox.shuffleOrder = order;
+
+  const prevSelected = APP.inbox.selectedId;
+  const nextFiltered = computeFilteredInboxIds();
+  if (nextFiltered.length >= 2 && nextFiltered[0] === prevSelected) {
+    const swapIdx = 1 + Math.floor(Math.random() * (nextFiltered.length - 1));
+    const firstId = nextFiltered[0];
+    const otherId = nextFiltered[swapIdx];
+    const tmp = order.get(firstId);
+    order.set(firstId, order.get(otherId));
+    order.set(otherId, tmp);
+  }
+
+  APP.inbox.filteredIds = computeFilteredInboxIds();
+  APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  updateShuffleButton();
+  renderInboxSpotlight();
+  renderInboxQueue();
+  showToast("Shuffled queue");
+}
+
+function refreshInboxFilteredQueue() {
+  APP.inbox.filteredIds = computeFilteredInboxIds();
+  if (
+    !APP.inbox.selectedId ||
+    !APP.inbox.filteredIds.includes(APP.inbox.selectedId)
+  ) {
+    APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  }
+  renderInboxSpotlight();
+  renderInboxQueue();
 }
 
 function renderInbox() {
@@ -399,16 +593,10 @@ function renderInbox() {
       if (filterLabels[f]) btn.textContent = filterLabels[f];
     });
 
-  APP.inbox.filteredIds = computeFilteredInboxIds();
-  if (
-    !APP.inbox.selectedId ||
-    !APP.inbox.filteredIds.includes(APP.inbox.selectedId)
-  ) {
-    APP.inbox.selectedId = APP.inbox.filteredIds[0] || null;
+  if (APP.inbox.pubPopoverOpen) {
+    renderPublicationPopover();
   }
-
-  renderInboxSpotlight();
-  renderInboxQueue();
+  refreshInboxFilteredQueue();
 }
 
 function renderInboxSpotlight() {
@@ -422,7 +610,7 @@ function renderInboxSpotlight() {
     container.innerHTML = `
       <div style="text-align: center; padding: 1.5rem; color: var(--text-muted);">
         <strong>No songs in this filter view.</strong>
-        <p style="margin: 0.35rem 0 0;">Switch bucket filters above or clear your search query.</p>
+        <p style="margin: 0.35rem 0 0;">Switch bucket filters above or clear your search or publication filters.</p>
       </div>
     `;
     return;
@@ -626,9 +814,71 @@ function syncUpdatedTrackLocal(track) {
   renderHeaderStats();
 }
 
-async function assignInboxBucket(bucket) {
+function requestInboxBucket(bucket, triggerEl = null) {
   const currentId = APP.inbox.selectedId;
   if (!currentId) return;
+  const song = APP.songsById.get(currentId);
+  if (!song) return;
+
+  const dlg = document.getElementById("confirm-bucket-dialog");
+  const titleEl = document.getElementById("confirm-bucket-title");
+  const descEl = document.getElementById("confirm-bucket-desc");
+  const noBtn = document.getElementById("confirm-bucket-no");
+  if (!dlg || !titleEl || !descEl || !noBtn) {
+    void commitInboxBucket(bucket, currentId);
+    return;
+  }
+
+  const label = BUCKET_LABELS[bucket] || bucket.toUpperCase();
+  titleEl.innerHTML = `Rate song as <span class="bucket-badge bucket-${escapeHtml(bucket)}">${escapeHtml(label)}</span>?`;
+  const currentNote =
+    song.bucket && song.bucket !== "unheard"
+      ? ` <span class="confirm-current-bucket">(currently ${escapeHtml(BUCKET_LABELS[song.bucket] || song.bucket.toUpperCase())})</span>`
+      : "";
+  descEl.innerHTML = `<strong>${escapeHtml(song.name)}</strong> — ${escapeHtml(song.artist)}${currentNote}`;
+
+  APP.inbox.pendingBucketConfirm = {
+    songId: currentId,
+    bucket,
+    triggerEl:
+      triggerEl instanceof HTMLElement
+        ? triggerEl
+        : document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null,
+  };
+
+  if (!dlg.open) {
+    dlg.showModal();
+  }
+  noBtn.focus();
+}
+
+function closeBucketConfirm({ confirmed = false } = {}) {
+  const pending = APP.inbox.pendingBucketConfirm;
+  APP.inbox.pendingBucketConfirm = null;
+  const dlg = document.getElementById("confirm-bucket-dialog");
+  if (dlg?.open) {
+    dlg.close();
+  }
+  if (!confirmed) {
+    const prev = pending?.triggerEl;
+    if (prev && prev !== document.body && prev.isConnected) {
+      prev.focus();
+    }
+  } else if (
+    document.activeElement instanceof HTMLElement &&
+    document.activeElement !== document.body
+  ) {
+    document.activeElement.blur();
+  }
+  return pending;
+}
+
+async function commitInboxBucket(bucket, expectedSongId = null) {
+  const currentId = APP.inbox.selectedId;
+  if (!currentId) return;
+  if (expectedSongId && currentId !== expectedSongId) return;
 
   // Determine next song BEFORE mutating filter membership so auto-advance lands cleanly
   const oldList = APP.inbox.filteredIds;
@@ -1014,6 +1264,10 @@ function renderRankingsView() {
 // ============================================================================
 
 async function switchTab(tabName) {
+  if (tabName !== "inbox") {
+    setPubPopoverOpen(false);
+    closeBucketConfirm({ confirmed: false });
+  }
   APP.tab = tabName;
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1043,9 +1297,12 @@ async function loadCatalog(curve = null) {
   APP.songsById.clear();
   for (const s of APP.catalog.songs) {
     APP.songsById.set(s.id, s);
+    if (APP.inbox.shuffleOrder && !APP.inbox.shuffleOrder.has(s.id)) {
+      APP.inbox.shuffleOrder.set(s.id, APP.inbox.shuffleOrder.size);
+    }
   }
   renderHeaderStats();
-  populatePublicationDropdown();
+  syncPublicationsCatalog();
   if (APP.tab === "inbox") renderInbox();
 }
 
@@ -1087,9 +1344,42 @@ function wireEvents() {
     renderInbox();
   });
 
-  document.getElementById("inbox-pub-filter")?.addEventListener("change", (e) => {
-    APP.inbox.publication = e.target.value;
-    renderInbox();
+  document.getElementById("inbox-pub-trigger")?.addEventListener("click", () => {
+    setPubPopoverOpen(!APP.inbox.pubPopoverOpen);
+  });
+
+  document.getElementById("inbox-pub-search")?.addEventListener("input", (e) => {
+    APP.inbox.pubSearch = e.target.value;
+    renderPublicationPopover();
+  });
+
+  document.getElementById("inbox-pub-clear")?.addEventListener("click", () => {
+    APP.inbox.publications.clear();
+    renderPublicationPopover();
+    refreshInboxFilteredQueue();
+    document.getElementById("inbox-pub-search")?.focus();
+  });
+
+  document.getElementById("inbox-pub-list")?.addEventListener("change", (e) => {
+    const cb = e.target;
+    if (!(cb instanceof HTMLInputElement) || cb.type !== "checkbox") return;
+    const pub = cb.value;
+    if (cb.checked) {
+      APP.inbox.publications.add(pub);
+    } else {
+      APP.inbox.publications.delete(pub);
+    }
+    cb.closest(".pub-checkbox-row")?.classList.toggle("is-selected", cb.checked);
+    updatePublicationTrigger();
+    refreshInboxFilteredQueue();
+  });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!APP.inbox.pubPopoverOpen) return;
+    const picker = document.getElementById("inbox-pub-picker");
+    if (picker && !picker.contains(e.target)) {
+      setPubPopoverOpen(false);
+    }
   });
 
   document.getElementById("inbox-curve-slider")?.addEventListener("change", async (e) => {
@@ -1099,8 +1389,16 @@ function wireEvents() {
       ? Math.max(0, Math.min(100, parsed))
       : fallbackCurve;
     APP.inbox.curve = val;
+    if (APP.inbox.shuffleOrder !== null) {
+      APP.inbox.shuffleOrder = null;
+      updateShuffleButton();
+    }
     document.getElementById("inbox-curve-val").textContent = String(val);
     await loadCatalog(val);
+  });
+
+  document.getElementById("btn-shuffle-queue")?.addEventListener("click", () => {
+    toggleQueueShuffle();
   });
 
   document.getElementById("inbox-curve-slider")?.addEventListener("input", (e) => {
@@ -1167,6 +1465,28 @@ function wireEvents() {
       }
     });
 
+  const confirmDlg = document.getElementById("confirm-bucket-dialog");
+  document.getElementById("confirm-bucket-no")?.addEventListener("click", () => {
+    closeBucketConfirm({ confirmed: false });
+  });
+  document
+    .getElementById("confirm-bucket-yes")
+    ?.addEventListener("click", async () => {
+      const pending = closeBucketConfirm({ confirmed: true });
+      if (pending) {
+        await commitInboxBucket(pending.bucket, pending.songId);
+      }
+    });
+  confirmDlg?.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeBucketConfirm({ confirmed: false });
+  });
+  confirmDlg?.addEventListener("click", (e) => {
+    if (e.target === confirmDlg) {
+      closeBucketConfirm({ confirmed: false });
+    }
+  });
+
   // Delegated click actions across all 3 views
   document.addEventListener("click", async (e) => {
     const actionEl = e.target.closest("[data-action]");
@@ -1186,7 +1506,7 @@ function wireEvents() {
     }
 
     if (action === "set-bucket") {
-      await assignInboxBucket(actionEl.dataset.bucket);
+      requestInboxBucket(actionEl.dataset.bucket, actionEl);
       return;
     }
 
@@ -1314,6 +1634,32 @@ function wireEvents() {
 
   // Keyboard shortcuts (inactive when typing inside inputs/selects)
   document.addEventListener("keydown", async (e) => {
+    if (confirmDlg?.open) {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "y") {
+          e.preventDefault();
+          const pending = closeBucketConfirm({ confirmed: true });
+          if (pending) {
+            await commitInboxBucket(pending.bucket, pending.songId);
+          }
+          return;
+        }
+        if (k === "n") {
+          e.preventDefault();
+          closeBucketConfirm({ confirmed: false });
+          return;
+        }
+      }
+      return;
+    }
+
+    if (e.key === "Escape" && APP.inbox.pubPopoverOpen) {
+      e.preventDefault();
+      setPubPopoverOpen(false, { restoreFocus: true });
+      return;
+    }
+
     const tag = document.activeElement?.tagName;
     if (
       tag === "INPUT" ||
@@ -1331,19 +1677,19 @@ function wireEvents() {
     if (APP.tab === "inbox") {
       if (key === "5") {
         e.preventDefault();
-        await assignInboxBucket("soty");
+        requestInboxBucket("soty");
       } else if (key === "4") {
         e.preventDefault();
-        await assignInboxBucket("loved");
+        requestInboxBucket("loved");
       } else if (key === "3") {
         e.preventDefault();
-        await assignInboxBucket("liked");
+        requestInboxBucket("liked");
       } else if (key === "2") {
         e.preventDefault();
-        await assignInboxBucket("meh");
+        requestInboxBucket("meh");
       } else if (key === "1") {
         e.preventDefault();
-        await assignInboxBucket("nope");
+        requestInboxBucket("nope");
       } else if (key === "r") {
         e.preventDefault();
         document.querySelector("[data-action='toggle-revisit']")?.click();

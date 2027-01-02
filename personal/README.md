@@ -16,7 +16,7 @@ Then visit `http://localhost:8765/` (note: use `localhost` rather than `127.0.0.
 ## Workflow & Keyboard Shortcuts
 
 ### 1. Listening Inbox
-Work through `Unheard` songs in Consensus (or Conviction) order and drop each track into a bucket:
+Work through `Unheard` songs in Consensus (or Conviction, or shuffled) order and drop each track into a bucket (each rating prompts a `Y` / `N` confirmation dialog defaulting to **No**):
 
 | Key | Action |
 | :--- | :--- |

@@ -80,9 +80,58 @@
               placeholder="Search artist, song, genre, or notes..."
               aria-label="Search songs"
             />
-            <select id="inbox-pub-filter" aria-label="Filter by publication">
-              <option value="">All publications</option>
-            </select>
+            <div class="pub-picker-wrap" id="inbox-pub-picker">
+              <button
+                type="button"
+                id="inbox-pub-trigger"
+                class="outline secondary pub-filter-trigger"
+                aria-expanded="false"
+                aria-controls="inbox-pub-popover"
+              >
+                <span id="inbox-pub-label" class="pub-trigger-label">All publications</span>
+                <span id="inbox-pub-badge" class="pub-trigger-badge" hidden>0</span>
+                <svg
+                  class="pub-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div
+                id="inbox-pub-popover"
+                class="pub-filter-popover"
+                role="region"
+                aria-label="Filter by publication"
+                hidden
+              >
+                <div class="pub-popover-head">
+                  <input
+                    type="search"
+                    id="inbox-pub-search"
+                    class="pub-popover-search"
+                    placeholder="Find publication..."
+                    aria-label="Find publication"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <button
+                    type="button"
+                    id="inbox-pub-clear"
+                    class="outline secondary pub-clear-btn"
+                    hidden
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div id="inbox-pub-list" class="pub-popover-list"></div>
+              </div>
+            </div>
             <label class="curve-inline-control" for="inbox-curve-slider">
               <span>Priority Curve</span>
               <input
@@ -106,7 +155,33 @@
 
         <div class="card-panel queue-panel">
           <header class="queue-header">
-            <h2 id="queue-heading">Queue</h2>
+            <div class="queue-title-group">
+              <h2 id="queue-heading">Queue</h2>
+              <button
+                type="button"
+                id="btn-shuffle-queue"
+                class="outline secondary queue-icon-btn"
+                aria-label="Shuffle queue"
+                aria-pressed="false"
+                title="Shuffle queue"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M16 3h5v5" />
+                  <path d="M4 20 21 3" />
+                  <path d="M21 16v5h-5" />
+                  <path d="m15 15 6 6" />
+                  <path d="m4 4 5 5" />
+                </svg>
+              </button>
+            </div>
             <span class="shortcut-hint">
               Shortcuts: <kbd>5</kbd> SOTY · <kbd>4</kbd> Loved · <kbd>3</kbd> Liked ·
               <kbd>2</kbd> Meh · <kbd>1</kbd> Nope · <kbd>R</kbd> Revisit ·
@@ -219,6 +294,35 @@
         </div>
       </section>
     </main>
+
+    <dialog
+      id="confirm-bucket-dialog"
+      class="confirm-dialog"
+      aria-labelledby="confirm-bucket-title"
+      aria-describedby="confirm-bucket-desc"
+    >
+      <div class="confirm-dialog-panel">
+        <h2 id="confirm-bucket-title" class="confirm-dialog-title">Rate song?</h2>
+        <p id="confirm-bucket-desc" class="confirm-dialog-desc"></p>
+        <div class="confirm-dialog-actions">
+          <button
+            type="button"
+            id="confirm-bucket-no"
+            class="secondary confirm-btn-no"
+            autofocus
+          >
+            No <kbd>N</kbd>
+          </button>
+          <button
+            type="button"
+            id="confirm-bucket-yes"
+            class="confirm-btn-yes"
+          >
+            Yes <kbd>Y</kbd>
+          </button>
+        </div>
+      </div>
+    </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </body>

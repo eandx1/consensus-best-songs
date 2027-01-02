@@ -114,21 +114,100 @@ def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
     search_box.evaluate("el => el.blur()")
     expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(30)
 
+    # Multi-select publication checkbox dropdown: select AP (1 song), add HNHH (4 songs total),
+    # verify quick-search inside dropdown, axe accessibility while open, Clear, and Escape close.
+    pub_trigger = page.locator("#inbox-pub-trigger")
+    expect(page.locator("#inbox-pub-label")).to_have_text("All publications")
+    pub_trigger.click()
+    expect(page.locator("#inbox-pub-popover")).to_be_visible()
+    expect(page.locator("#inbox-pub-list .pub-checkbox-row")).to_have_count(8)
+
+    page.locator("#inbox-pub-list input[type='checkbox'][value='AP']").check()
+    expect(page.locator("#inbox-pub-label")).to_have_text("AP")
+    expect(page.locator("#inbox-pub-badge")).to_be_hidden()
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(1)
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Ghost Frequency")
+
+    page.locator("#inbox-pub-search").fill("hn")
+    expect(page.locator("#inbox-pub-list .pub-checkbox-row")).to_have_count(1)
+    page.locator("#inbox-pub-list input[type='checkbox'][value='HNHH']").check()
+    expect(page.locator("#inbox-pub-label")).to_have_text("Publications")
+    expect(page.locator("#inbox-pub-badge")).to_be_visible()
+    expect(page.locator("#inbox-pub-badge")).to_have_text("2")
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(4)
+
+    _assert_zero_serious_axe(page, "Personal Publication Popover Open")
+
+    page.locator("#inbox-pub-clear").click()
+    expect(page.locator("#inbox-pub-label")).to_have_text("All publications")
+    expect(page.locator("#inbox-pub-badge")).to_be_hidden()
+    expect(page.locator("#inbox-queue-list .queue-row")).to_have_count(30)
+
+    page.keyboard.press("Escape")
+    expect(page.locator("#inbox-pub-popover")).to_be_hidden()
+    expect(pub_trigger).to_be_focused()
+
+    # Re-select #1 Aurora Borealis, then exercise the queue shuffle toggle beside Queue heading
+    page.locator("#inbox-queue-list .queue-row").first.click()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+
+    shuffle_btn = page.locator("#btn-shuffle-queue")
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "false")
+    shuffle_btn.click()
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#inbox-spotlight h2")).not_to_have_text("Aurora Borealis")
+    _assert_zero_serious_axe(page, "Personal Listening Inbox Shuffled")
+
+    # Turning shuffle back off restores Consensus order; re-select #1 Aurora Borealis for triage
+    shuffle_btn.click()
+    expect(shuffle_btn).to_have_attribute("aria-pressed", "false")
+    expect(page.locator("#inbox-queue-list .queue-row").first).to_contain_text(
+        "Aurora Borealis"
+    )
+    page.locator("#inbox-queue-list .queue-row").first.click()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+    page.locator("#inbox-queue-list .queue-row").first.evaluate("el => el.blur()")
+
     _assert_zero_serious_axe(page, "Personal Listening Inbox")
 
-    # Keyboard triage: `5` -> SOTY (auto-advances to #2 Obsidian Crown), `4` -> Loved (auto-advances to #3 Autosmile)
+    # Rating confirmation dialog defaults to No (Enter / N cancels without mutating bucket)
+    page.locator("[data-action='set-bucket'][data-bucket='nope']").click()
+    confirm_dlg = page.locator("#confirm-bucket-dialog")
+    expect(confirm_dlg).to_be_visible()
+    expect(page.locator("#confirm-bucket-no")).to_be_focused()
+    _assert_zero_serious_axe(page, "Personal Rating Confirm Dialog")
+    page.keyboard.press("Enter")
+    expect(confirm_dlg).to_be_hidden()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+    expect(page.locator("#progress-ribbon-content")).to_contain_text("Heard 0 / 30")
+    page.locator("[data-action='set-bucket'][data-bucket='nope']").evaluate("el => el.blur()")
+
+    # Pressing `1` then `n` also cancels without rating
+    page.keyboard.press("1")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("n")
+    expect(confirm_dlg).to_be_hidden()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+
+    # Keyboard triage: `5` + `y` -> SOTY (auto-advances to #2 Obsidian Crown), `4` + `y` -> Loved (auto-advances to #3 Autosmile)
     page.keyboard.press("5")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("y")
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Obsidian Crown")
 
     page.keyboard.press("4")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("y")
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Autosmile")
 
-    # Bookmark custom highlight at 48s on song #3 and mark as SOTY
+    # Bookmark custom highlight at 48s on song #3 and mark as SOTY via button + Yes button click
     page.locator("#inbox-start-sec").fill("48")
     page.locator("[data-action='capture-bookmark']").click()
     expect(page.locator("[data-action='capture-bookmark']")).to_contain_text("0:48")
     assert "&start=48" in (page.locator("#yt-inbox").get_attribute("src") or "")
     page.locator("[data-action='set-bucket'][data-bucket='soty']").click()
+    expect(confirm_dlg).to_be_visible()
+    page.locator("#confirm-bucket-yes").click()
 
     expect(page.locator("#progress-ribbon-content")).to_contain_text("Heard 3 / 30")
 
