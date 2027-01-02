@@ -295,6 +295,35 @@
       </section>
     </main>
 
+    <dialog
+      id="confirm-bucket-dialog"
+      class="confirm-dialog"
+      aria-labelledby="confirm-bucket-title"
+      aria-describedby="confirm-bucket-desc"
+    >
+      <div class="confirm-dialog-panel">
+        <h2 id="confirm-bucket-title" class="confirm-dialog-title">Rate song?</h2>
+        <p id="confirm-bucket-desc" class="confirm-dialog-desc"></p>
+        <div class="confirm-dialog-actions">
+          <button
+            type="button"
+            id="confirm-bucket-no"
+            class="secondary confirm-btn-no"
+            autofocus
+          >
+            No <kbd>N</kbd>
+          </button>
+          <button
+            type="button"
+            id="confirm-bucket-yes"
+            class="confirm-btn-yes"
+          >
+            Yes <kbd>Y</kbd>
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </body>
 </html>

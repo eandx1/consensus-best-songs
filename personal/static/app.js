@@ -11,6 +11,13 @@ if (window.location.hostname === "127.0.0.1") {
 
 const SPRINT_LENGTH = 15;
 const DEFAULT_CURVE = 25;
+const BUCKET_LABELS = {
+  soty: "SOTY",
+  loved: "Loved",
+  liked: "Liked",
+  meh: "Meh",
+  nope: "Nope",
+};
 
 const APP = {
   tab: "inbox",
@@ -23,6 +30,7 @@ const APP = {
     pubPopoverOpen: false,
     pubSearch: "",
     shuffleOrder: null,
+    pendingBucketConfirm: null,
     curve: DEFAULT_CURVE,
     autoAdvance: true,
     selectedId: null,
@@ -806,9 +814,71 @@ function syncUpdatedTrackLocal(track) {
   renderHeaderStats();
 }
 
-async function assignInboxBucket(bucket) {
+function requestInboxBucket(bucket, triggerEl = null) {
   const currentId = APP.inbox.selectedId;
   if (!currentId) return;
+  const song = APP.songsById.get(currentId);
+  if (!song) return;
+
+  const dlg = document.getElementById("confirm-bucket-dialog");
+  const titleEl = document.getElementById("confirm-bucket-title");
+  const descEl = document.getElementById("confirm-bucket-desc");
+  const noBtn = document.getElementById("confirm-bucket-no");
+  if (!dlg || !titleEl || !descEl || !noBtn) {
+    void commitInboxBucket(bucket, currentId);
+    return;
+  }
+
+  const label = BUCKET_LABELS[bucket] || bucket.toUpperCase();
+  titleEl.innerHTML = `Rate song as <span class="bucket-badge bucket-${escapeHtml(bucket)}">${escapeHtml(label)}</span>?`;
+  const currentNote =
+    song.bucket && song.bucket !== "unheard"
+      ? ` <span class="confirm-current-bucket">(currently ${escapeHtml(BUCKET_LABELS[song.bucket] || song.bucket.toUpperCase())})</span>`
+      : "";
+  descEl.innerHTML = `<strong>${escapeHtml(song.name)}</strong> — ${escapeHtml(song.artist)}${currentNote}`;
+
+  APP.inbox.pendingBucketConfirm = {
+    songId: currentId,
+    bucket,
+    triggerEl:
+      triggerEl instanceof HTMLElement
+        ? triggerEl
+        : document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null,
+  };
+
+  if (!dlg.open) {
+    dlg.showModal();
+  }
+  noBtn.focus();
+}
+
+function closeBucketConfirm({ confirmed = false } = {}) {
+  const pending = APP.inbox.pendingBucketConfirm;
+  APP.inbox.pendingBucketConfirm = null;
+  const dlg = document.getElementById("confirm-bucket-dialog");
+  if (dlg?.open) {
+    dlg.close();
+  }
+  if (!confirmed) {
+    const prev = pending?.triggerEl;
+    if (prev && prev !== document.body && prev.isConnected) {
+      prev.focus();
+    }
+  } else if (
+    document.activeElement instanceof HTMLElement &&
+    document.activeElement !== document.body
+  ) {
+    document.activeElement.blur();
+  }
+  return pending;
+}
+
+async function commitInboxBucket(bucket, expectedSongId = null) {
+  const currentId = APP.inbox.selectedId;
+  if (!currentId) return;
+  if (expectedSongId && currentId !== expectedSongId) return;
 
   // Determine next song BEFORE mutating filter membership so auto-advance lands cleanly
   const oldList = APP.inbox.filteredIds;
@@ -1194,7 +1264,10 @@ function renderRankingsView() {
 // ============================================================================
 
 async function switchTab(tabName) {
-  if (tabName !== "inbox") setPubPopoverOpen(false);
+  if (tabName !== "inbox") {
+    setPubPopoverOpen(false);
+    closeBucketConfirm({ confirmed: false });
+  }
   APP.tab = tabName;
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -1392,6 +1465,28 @@ function wireEvents() {
       }
     });
 
+  const confirmDlg = document.getElementById("confirm-bucket-dialog");
+  document.getElementById("confirm-bucket-no")?.addEventListener("click", () => {
+    closeBucketConfirm({ confirmed: false });
+  });
+  document
+    .getElementById("confirm-bucket-yes")
+    ?.addEventListener("click", async () => {
+      const pending = closeBucketConfirm({ confirmed: true });
+      if (pending) {
+        await commitInboxBucket(pending.bucket, pending.songId);
+      }
+    });
+  confirmDlg?.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeBucketConfirm({ confirmed: false });
+  });
+  confirmDlg?.addEventListener("click", (e) => {
+    if (e.target === confirmDlg) {
+      closeBucketConfirm({ confirmed: false });
+    }
+  });
+
   // Delegated click actions across all 3 views
   document.addEventListener("click", async (e) => {
     const actionEl = e.target.closest("[data-action]");
@@ -1411,7 +1506,7 @@ function wireEvents() {
     }
 
     if (action === "set-bucket") {
-      await assignInboxBucket(actionEl.dataset.bucket);
+      requestInboxBucket(actionEl.dataset.bucket, actionEl);
       return;
     }
 
@@ -1539,6 +1634,26 @@ function wireEvents() {
 
   // Keyboard shortcuts (inactive when typing inside inputs/selects)
   document.addEventListener("keydown", async (e) => {
+    if (confirmDlg?.open) {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "y") {
+          e.preventDefault();
+          const pending = closeBucketConfirm({ confirmed: true });
+          if (pending) {
+            await commitInboxBucket(pending.bucket, pending.songId);
+          }
+          return;
+        }
+        if (k === "n") {
+          e.preventDefault();
+          closeBucketConfirm({ confirmed: false });
+          return;
+        }
+      }
+      return;
+    }
+
     if (e.key === "Escape" && APP.inbox.pubPopoverOpen) {
       e.preventDefault();
       setPubPopoverOpen(false, { restoreFocus: true });
@@ -1562,19 +1677,19 @@ function wireEvents() {
     if (APP.tab === "inbox") {
       if (key === "5") {
         e.preventDefault();
-        await assignInboxBucket("soty");
+        requestInboxBucket("soty");
       } else if (key === "4") {
         e.preventDefault();
-        await assignInboxBucket("loved");
+        requestInboxBucket("loved");
       } else if (key === "3") {
         e.preventDefault();
-        await assignInboxBucket("liked");
+        requestInboxBucket("liked");
       } else if (key === "2") {
         e.preventDefault();
-        await assignInboxBucket("meh");
+        requestInboxBucket("meh");
       } else if (key === "1") {
         e.preventDefault();
-        await assignInboxBucket("nope");
+        requestInboxBucket("nope");
       } else if (key === "r") {
         e.preventDefault();
         document.querySelector("[data-action='toggle-revisit']")?.click();

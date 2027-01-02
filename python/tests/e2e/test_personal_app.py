@@ -170,19 +170,44 @@ def test_personal_ranker_three_tab_workflow_shortcuts_and_accessibility(
 
     _assert_zero_serious_axe(page, "Personal Listening Inbox")
 
-    # Keyboard triage: `5` -> SOTY (auto-advances to #2 Obsidian Crown), `4` -> Loved (auto-advances to #3 Autosmile)
+    # Rating confirmation dialog defaults to No (Enter / N cancels without mutating bucket)
+    page.locator("[data-action='set-bucket'][data-bucket='nope']").click()
+    confirm_dlg = page.locator("#confirm-bucket-dialog")
+    expect(confirm_dlg).to_be_visible()
+    expect(page.locator("#confirm-bucket-no")).to_be_focused()
+    _assert_zero_serious_axe(page, "Personal Rating Confirm Dialog")
+    page.keyboard.press("Enter")
+    expect(confirm_dlg).to_be_hidden()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+    expect(page.locator("#progress-ribbon-content")).to_contain_text("Heard 0 / 30")
+    page.locator("[data-action='set-bucket'][data-bucket='nope']").evaluate("el => el.blur()")
+
+    # Pressing `1` then `n` also cancels without rating
+    page.keyboard.press("1")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("n")
+    expect(confirm_dlg).to_be_hidden()
+    expect(page.locator("#inbox-spotlight h2")).to_have_text("Aurora Borealis")
+
+    # Keyboard triage: `5` + `y` -> SOTY (auto-advances to #2 Obsidian Crown), `4` + `y` -> Loved (auto-advances to #3 Autosmile)
     page.keyboard.press("5")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("y")
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Obsidian Crown")
 
     page.keyboard.press("4")
+    expect(confirm_dlg).to_be_visible()
+    page.keyboard.press("y")
     expect(page.locator("#inbox-spotlight h2")).to_have_text("Autosmile")
 
-    # Bookmark custom highlight at 48s on song #3 and mark as SOTY
+    # Bookmark custom highlight at 48s on song #3 and mark as SOTY via button + Yes button click
     page.locator("#inbox-start-sec").fill("48")
     page.locator("[data-action='capture-bookmark']").click()
     expect(page.locator("[data-action='capture-bookmark']")).to_contain_text("0:48")
     assert "&start=48" in (page.locator("#yt-inbox").get_attribute("src") or "")
     page.locator("[data-action='set-bucket'][data-bucket='soty']").click()
+    expect(confirm_dlg).to_be_visible()
+    page.locator("#confirm-bucket-yes").click()
 
     expect(page.locator("#progress-ribbon-content")).to_contain_text("Heard 3 / 30")
 
